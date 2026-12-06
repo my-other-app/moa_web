@@ -142,8 +142,8 @@ function ClubSidebar({ user, clubName, rail, onToggle, onNavigate }: { user: Ses
 function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Record<string, number>> }) {
   const pathname = useDcPath();
   return (
-    <nav aria-label="Event" className="flex flex-col gap-1">
-      <Link href={`${V2}/events`} className="dc-small-medium mb-3 inline-flex items-center gap-1 px-1 text-dc-link hover:underline">
+    <nav aria-label="Event" className="flex flex-col gap-0.5">
+      <Link href={`${V2}/events`} className="dc-small-medium mb-1 inline-flex items-center gap-1.5 pb-2.5 pl-2 text-dc-link hover:underline">
         <ArrowLeftIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" /> All events
       </Link>
       {eventNav(eventId).map((i) => (
@@ -241,27 +241,49 @@ function TopBar({ crumbs, onMenu, onSearch }: { crumbs: Crumb[]; onMenu: () => v
 
 /* ── Frame ────────────────────────────────────────────────────────────── */
 
-const ShellCtx = React.createContext<{ setCrumbs: (c: Crumb[]) => void; setEvent: (id: string | null) => void } | null>(null);
+type MenuCounts = Partial<Record<string, number>>;
+const ShellCtx = React.createContext<{ setCrumbs: (c: Crumb[]) => void; setEvent: (id: string | null) => void; setCounts: (c: MenuCounts) => void } | null>(null);
 
-/** A page names its breadcrumb; an event page names its event so the menu appears. */
-export function useDcPage({ crumbs, eventId }: { crumbs: Crumb[]; eventId?: string | number | null }) {
+/**
+ * A page names its breadcrumb; an event page names its event so the menu
+ * appears, and may pass counts for the menu (by label: "Guests", "Closeout").
+ */
+export function useDcPage({ crumbs, eventId, counts }: { crumbs: Crumb[]; eventId?: string | number | null; counts?: MenuCounts }) {
   const ctx = React.useContext(ShellCtx);
   const key = JSON.stringify(crumbs);
+  const countKey = JSON.stringify(counts ?? null);
   React.useEffect(() => {
     ctx?.setCrumbs(JSON.parse(key) as Crumb[]);
     ctx?.setEvent(eventId == null ? null : String(eventId));
   }, [ctx, key, eventId]);
+  React.useEffect(() => {
+    const c = JSON.parse(countKey) as MenuCounts | null;
+    if (c) ctx?.setCounts(c);
+  }, [ctx, countKey]);
 }
 
 export function DcShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
   const pathname = useDcPath();
   const clubName = user.full_name || user.username || "My Other App";
   const [crumbs, setCrumbs] = React.useState<Crumb[]>([{ label: "Home" }]);
-  const [eventId, setEvent] = React.useState<string | null>(null);
+  const [eventId, setEventState] = React.useState<string | null>(null);
+  const [counts, setCounts] = React.useState<MenuCounts>({});
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [railPref, setRailPref] = React.useState<boolean | null>(null);
   const notVerified = useClubNotVerified();
-  const ctx = React.useMemo(() => ({ setCrumbs, setEvent }), []);
+  const ctx = React.useMemo(
+    () => ({
+      setCrumbs,
+      setCounts,
+      // A different event (or none) starts with no counts.
+      setEvent: (id: string | null) =>
+        setEventState((prev) => {
+          if (prev !== id) setCounts({});
+          return id;
+        }),
+    }),
+    []
+  );
 
   const inEvent = eventId !== null;
   const wide = useMedia("(min-width: 1280px)");
@@ -292,17 +314,18 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col overflow-clip rounded-dc-4xl border border-dc-line bg-dc-bg">
-          <div className="shrink-0 p-2 sm:p-4 sm:pb-0">
+          {/* Inside an event the bar sits flush on the card's top edge (F1.x); elsewhere it is inset (D1, E1). */}
+          <div className={cn("shrink-0", inEvent ? "p-0" : "p-2 sm:p-4 sm:pb-0")}>
             <TopBar crumbs={crumbs} onMenu={() => setMobileOpen(true)} onSearch={() => document.dispatchEvent(new CustomEvent("dc:search"))} />
           </div>
           <div className="flex min-h-0 flex-1">
             {inEvent ? (
-              <aside className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-dc-line px-4 py-6 lg:block">
-                <EventMenu eventId={eventId} />
+              <aside className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-dc-line px-3.5 pt-5 pb-6 lg:block">
+                <EventMenu eventId={eventId} counts={counts} />
               </aside>
             ) : null}
             <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
-              <div className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-12 sm:px-8 sm:pt-7">
+              <div className={cn("mx-auto w-full max-w-[1200px]", inEvent ? "px-4 pt-5 pb-8 sm:px-7" : "px-4 pt-5 pb-12 sm:px-8 sm:pt-7")}>
                 {inEvent ? (
                   <div className="mb-5 lg:hidden">
                     <EventSwitcher eventId={eventId} />

@@ -5,20 +5,29 @@ import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@moa/api";
 import type { SessionUser } from "@moa/auth";
 
+import { DcEventOverview } from "../pages/event-overview";
 import { DcEvents } from "../pages/events";
 import { DcHome } from "../pages/home";
 import { DcPreviewPath, DcShell } from "../shell/dc-shell";
 import { clubEventPageSchema } from "@/features/events/schemas";
 import { INVITATIONS_KEY } from "@/features/cohosts/queries";
+import { eventSummarySchema } from "@/features/console";
+import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
+import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { OVERVIEWS, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
-const PATHS: Record<string, string> = { home: "/v2", events: "/v2/events" };
+const PATHS: Record<string, string> = {
+  home: "/v2",
+  events: "/v2/events",
+  ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, `/v2/events/${v.id}`])),
+};
 
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
   events: () => <DcEvents />,
+  ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, () => <DcEventOverview eventId={v.id} />])),
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -41,6 +50,13 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 1 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 1 }), forever);
     qc.setQueryData([...qk.events.all, "figures"], eventsFigures, forever);
     qc.setQueryData([...INVITATIONS_KEY, "pending"], pendingInvites, forever);
+    // Event overview, one event per stage.
+    for (const o of Object.values(OVERVIEWS)) {
+      qc.setQueryData(qk.events.detail(o.id), o.detail, forever);
+      qc.setQueryData([...qk.events.detail(o.id), "summary"], eventSummarySchema.parse(o.summary), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "analytics"], eventAnalyticsSchema.parse(overviewAnalytics), forever);
+      if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
+    }
     return true;
   });
   // ?probe=1: list what sticks out past the window's right edge (layout debugging).

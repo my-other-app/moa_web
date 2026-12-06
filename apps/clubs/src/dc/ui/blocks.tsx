@@ -1,0 +1,90 @@
+"use client";
+
+/**
+ * Panel bodies the event pages share: a bar chart (Figma "plot"), a labelled
+ * proportion row (By door, Where sign-ups come from, the funnel), and a
+ * checklist row (Get it ready to publish, Close out the event).
+ */
+
+import * as React from "react";
+import Link from "next/link";
+import { cn } from "@moa/ui";
+
+import { DcDataBar, DcTag, type TagTone } from "./primitives";
+
+/** Columns of one series. The highlighted bar (default: the tallest) is full colour; the rest muted. */
+export function DcBars({ values, highlight, label, height = 120, className }: { values: number[]; highlight?: number; label: string; height?: number; className?: string }) {
+  const max = Math.max(1, ...values);
+  const hi = highlight ?? values.indexOf(Math.max(...values));
+  return (
+    <div role="img" aria-label={label} className={cn("flex w-full items-end gap-2", className)} style={{ height }}>
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className={cn("min-w-0 flex-1 rounded-t-dc-sm", i === hi ? "bg-dc-chart" : "bg-dc-chart-muted")}
+          style={{ height: `${Math.max(v > 0 ? 3 : 0, (v / max) * 100)}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function DcAxis({ items }: { items: React.ReactNode[] }) {
+  return (
+    <div className="dc-mono flex w-full items-start justify-between gap-3 text-dc-muted">
+      {items.map((t, i) => (
+        <span key={i} className="whitespace-nowrap">
+          {t}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Label + figure on one line, a bar under it, a caption under that. */
+export function DcBarRow({ label, value, share, caption, tone = "data", muted }: { label: string; value: React.ReactNode; share: number; caption?: React.ReactNode; tone?: "data" | "good" | "info" | "bad"; muted?: boolean }) {
+  return (
+    <div className="flex w-full flex-col gap-1.5">
+      <div className="dc-small flex w-full items-start gap-2 text-dc-ink">
+        <span className="dc-small-medium min-w-0 flex-1">{label}</span>
+        <span className="dc-mono-medium shrink-0 whitespace-nowrap">{value}</span>
+      </div>
+      <DcDataBar share={share} tone={tone} className={muted ? "[&>span]:bg-dc-chart-muted" : undefined} />
+      {caption ? <span className="dc-caption text-dc-muted">{caption}</span> : null}
+    </div>
+  );
+}
+
+export type CheckState = "done" | "doing" | "todo" | "blocked" | "unknown" | "optional";
+const CHECK: Record<CheckState, { tone: TagTone; word: string }> = {
+  done: { tone: "good", word: "Done" },
+  doing: { tone: "warn", word: "In progress" },
+  todo: { tone: "neutral", word: "Not started" },
+  blocked: { tone: "neutral", word: "Cannot start yet" },
+  unknown: { tone: "neutral", word: "Check" },
+  optional: { tone: "neutral", word: "Optional" },
+};
+
+/** One step: title + one line, its state as a tag, and the button that moves it on. */
+export function DcCheckRow({ title, body, state, tag, action, href }: { title: string; body: React.ReactNode; state: CheckState; tag?: string; action?: string; href?: string }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5">
+      <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-0.5">
+        <span className="dc-body-medium text-dc-ink">{title}</span>
+        <span className="dc-small text-dc-text">{body}</span>
+      </div>
+      <DcTag tone={CHECK[state].tone} size="sm">
+        {tag ?? CHECK[state].word}
+      </DcTag>
+      {action && href ? (
+        <Link href={href} className="dc-small-medium inline-flex h-8 shrink-0 items-center rounded-dc-img border border-dc-line bg-dc-bg px-3 text-dc-ink hover:border-dc-line-hover">
+          {action}
+        </Link>
+      ) : null}
+    </li>
+  );
+}
+
+export function DcList({ children }: { children: React.ReactNode }) {
+  return <ul className="flex flex-col divide-y divide-dc-line">{children}</ul>;
+}

@@ -53,7 +53,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 
 | Current tab | New section › page | Design | Status |
 |---|---|---|---|
-| Overview | Overview | F1.1–F1.6 | ⬜ |
+| Overview | Overview | F1.1–F1.5 (F1.6 see G19) | ✅ draft · published · live · closed · cancelled; header ⋯ keeps edit/duplicate/public link/cancel/delete |
 | Settings (`/edit`) | Setup › Details & sign-up form | F12 | ⬜ |
 | Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ⬜ |
 | Agenda | Setup › Agenda & speakers | F17 | ⬜ |
@@ -123,6 +123,7 @@ current page keeps working at its old route.
 | G15 | **Guest share link page** (`/s/[token]`) | Guests' phone check-in | route audit |
 | G17 | **Invitation history** (declined / expired / ended co-host invites) | The old Invitations page listed them; E1 shows only pending ones | building E1 |
 | G18 | **Events season strip + attention list** (next event countdown, money collected/outstanding, "closing soon", "attendance not marked", stale drafts) | The current Events page leads with these; E1/E2 have only a one-line summary. Signal line on each row kept | building E1 |
+| G19 | **Test events** (F1.6: "made by College ERP with a test key") | The product has no test-event flag; the frame needs a backend feature first | building F1 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet
@@ -131,6 +132,9 @@ current page keeps working at its old route.
 |---|---|---|---|
 | D1 | Home KPI "Average rating" | A club-level average feedback rating | KPI shows **Page views** until the API returns it |
 | D3 | Events subtitle "389 confirmed all-time" | All-time confirmed count; `/clubs/events/figures` has only upcoming registrations | Subtitle leaves it out |
+| D4 | Live overview "Q&A to review" KPI | Pending questions count beside the door figures | 4th card shows the last check-in; the live room is one click away |
+| D5 | Closed overview "Recommend score" and "What to change next time" themes | NPS-style score and grouped feedback themes | Shows No-shows and Rating instead; themes left out |
+| D6 | Closeout checklist states for Certificates, Money, The report | Whether each step is done | Shown as "Check" with a link until the closeout endpoints are wired |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 
 ## 4. Behaviour kept from the current dashboard

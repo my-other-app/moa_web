@@ -9,7 +9,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CopyIcon, CopyPlusIcon, ExternalLinkIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { BanIcon, CopyIcon, CopyPlusIcon, ExternalLinkIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,7 +39,24 @@ import { V2 } from "../shell/nav";
 
 const ITEM = "dc-body gap-2.5 rounded-dc px-2.5 py-2 text-dc-ink focus:bg-dc-sunken focus:text-dc-ink [&_svg]:text-dc-muted";
 
-export function DcEventMenu({ event, className }: { event: ClubEvent; className?: string }) {
+export type MenuEvent = Pick<ClubEvent, "id" | "name" | "slug"> &
+  Partial<Pick<ClubEvent, "registration_count" | "requests_pending" | "viewer_role">> & { club?: { name: string } | null | undefined };
+
+export function DcEventMenu({
+  event,
+  className,
+  outline,
+  onCancel,
+  onDeleted,
+}: {
+  event: MenuEvent;
+  className?: string;
+  /** The event header's 36px bordered button rather than the row's plain one. */
+  outline?: boolean;
+  /** Offers "Cancel event…" (the event header passes it when the role and the server allow it). */
+  onCancel?: () => void;
+  onDeleted?: () => void;
+}) {
   const router = useRouter();
   const remove = useDeleteEvent();
   const { can } = useAccess();
@@ -67,7 +84,10 @@ export function DcEventMenu({ event, className }: { event: ClubEvent; className?
             type="button"
             aria-label={`More for ${event.name}`}
             className={cn(
-              "relative z-10 grid size-8 shrink-0 place-items-center rounded-dc-img text-dc-muted transition-colors hover:bg-dc-sunken hover:text-dc-ink focus-visible:outline-2 focus-visible:outline-dc-link data-[state=open]:bg-dc-sunken data-[state=open]:text-dc-ink",
+              "relative z-10 grid shrink-0 place-items-center rounded-dc-img transition-colors focus-visible:outline-2 focus-visible:outline-dc-link",
+              outline
+                ? "size-9 border border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover data-[state=open]:border-dc-line-hover"
+                : "size-8 text-dc-muted hover:bg-dc-sunken hover:text-dc-ink data-[state=open]:bg-dc-sunken data-[state=open]:text-dc-ink",
               className
             )}
           >
@@ -96,6 +116,14 @@ export function DcEventMenu({ event, className }: { event: ClubEvent; className?
               <DropdownMenuLabel className="dc-caption px-2.5 py-2 font-normal text-dc-muted">{hostOnlyReason("menu", event.club?.name)}</DropdownMenuLabel>
             </>
           ) : null}
+          {onCancel && !cohost ? (
+            <>
+              <DropdownMenuSeparator className="bg-dc-line" />
+              <DropdownMenuItem className={cn(ITEM, "text-dc-live focus:text-dc-live [&_svg]:text-dc-live")} onClick={onCancel}>
+                <BanIcon className="size-4" strokeWidth={1.75} /> Cancel event…
+              </DropdownMenuItem>
+            </>
+          ) : null}
           {can.delete_events && !cohost ? (
             <>
               <DropdownMenuSeparator className="bg-dc-line" />
@@ -119,7 +147,7 @@ export function DcEventMenu({ event, className }: { event: ClubEvent; className?
                   <strong className="text-dc-ink">
                     {registered.toLocaleString("en-IN")} {registered === 1 ? "person has" : "people have"} already registered.
                   </strong>{" "}
-                  They lose this event and their tickets. This cannot be undone from here.
+                  They lose this event and their tickets. This cannot be undone from here.{onCancel ? " To call it off and tell them, cancel the event instead." : ""}
                 </>
               ) : (
                 "This removes the event from the app. It cannot be undone from here."
@@ -139,7 +167,7 @@ export function DcEventMenu({ event, className }: { event: ClubEvent; className?
             <AlertDialogCancel className="dc-body-medium h-9 rounded-dc-img border-dc-line bg-dc-bg text-dc-ink">Keep it</AlertDialogCancel>
             <AlertDialogAction
               className="dc-body-medium h-9 rounded-dc-img bg-dc-live text-white hover:opacity-90"
-              onClick={() => void remove.mutateAsync(event.id).then(() => undefined, () => undefined)}
+              onClick={() => void remove.mutateAsync(event.id).then(() => onDeleted?.(), () => undefined)}
             >
               Delete event
             </AlertDialogAction>

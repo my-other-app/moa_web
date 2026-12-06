@@ -148,18 +148,58 @@ export function DcAvatar({ text, size = 32, className }: { text: string; size?: 
 
 /* ── Status Badge ─────────────────────────────────────────────────────── */
 
-export type EventStage = "Draft" | "Published" | "Live" | "Closed" | "Cancelled" | "Test";
+export type EventStage = "Draft" | "Published" | "Upcoming" | "Live" | "Closed" | "Cancelled" | "Test";
 
+/** Event stage label (Figma Status Badge): Live and Cancelled in the bad tone, Upcoming in the info tone, the rest neutral. */
 export function DcStatusBadge({ stage, className }: { stage: EventStage; className?: string }) {
   if (stage === "Live") {
     return (
-      <span className={cn("dc-caption inline-flex items-center gap-1.5 rounded-dc-xs px-2 py-1 font-medium text-dc-live", className)} style={{ background: "color-mix(in srgb, var(--dc-live) 10%, transparent)" }}>
+      <span className={cn("dc-caption inline-flex items-center gap-1.5 rounded-dc-xs bg-dc-bad-bg px-2 py-1 text-dc-bad-ink", className)}>
         <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-dc-live" />
         Live
       </span>
     );
   }
+  if (stage === "Cancelled") {
+    return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs border border-dc-bad-line bg-dc-bad-bg px-2 py-1 text-dc-bad-ink", className)}>Cancelled</span>;
+  }
+  if (stage === "Upcoming") {
+    return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs bg-dc-link-soft px-2 py-1 text-dc-info-ink", className)}>Upcoming</span>;
+  }
+  if (stage === "Test") {
+    return <span className={cn("dc-eyebrow inline-flex items-center px-1 py-1 text-dc-muted", className)}>Hidden</span>;
+  }
   return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs border border-dc-line bg-dc-sunken px-2 py-1 text-dc-ink", className)}>{stage}</span>;
+}
+
+/* ── App Tag ──────────────────────────────────────────────────────────── */
+
+export type TagTone = "good" | "warn" | "info" | "bad" | "neutral" | "brand";
+
+const TAG: Record<TagTone, { box: string; dot: string }> = {
+  good: { box: "border-dc-good-line bg-dc-good-bg text-dc-good-ink", dot: "bg-dc-good" },
+  warn: { box: "border-dc-warn-line bg-dc-warn-bg text-dc-warn-ink", dot: "bg-dc-warn" },
+  info: { box: "border-dc-info bg-dc-link-soft text-dc-info-ink", dot: "bg-dc-info" },
+  bad: { box: "border-dc-bad-line bg-dc-bad-bg text-dc-bad-ink", dot: "bg-dc-live" },
+  neutral: { box: "border-dc-line bg-dc-sunken text-dc-text", dot: "bg-dc-muted" },
+  brand: { box: "border-dc-accent-line bg-dc-accent-soft text-dc-ink", dot: "bg-dc-accent-line" },
+};
+
+/** Status of a row or item (Figma App Tag): a pill with a dot; the word always carries the meaning. */
+export function DcTag({ tone, children, dot = true, size = "md", className }: { tone: TagTone; children: React.ReactNode; dot?: boolean; size?: "md" | "sm"; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border whitespace-nowrap",
+        size === "md" ? "dc-small-medium py-1 pr-2.5 pl-2" : "dc-caption py-0.5 pr-2 pl-1.5 font-medium",
+        TAG[tone].box,
+        className
+      )}
+    >
+      {dot ? <span aria-hidden="true" className={cn("size-1.5 rounded-full", TAG[tone].dot)} /> : null}
+      {children}
+    </span>
+  );
 }
 
 /* ── Panel + Panel Header ─────────────────────────────────────────────── */
@@ -191,7 +231,8 @@ export function DcPanelHeader({ eyebrow, meta, action, href }: { eyebrow: string
 export function DcKpiCard({ label, value, caption, href }: { label: string; value: React.ReactNode; caption?: React.ReactNode; href?: string }) {
   const body = (
     <>
-      <div className="flex w-full items-center gap-2">
+      {/* The label row stays 18px tall; the 28px link overhangs it, so cards with and without one line up. */}
+      <div className="flex h-[18px] w-full items-center gap-2">
         <span className="dc-small-medium min-w-0 flex-1 text-dc-text">{label}</span>
         {href ? (
           <span className="grid size-7 shrink-0 place-items-center rounded-dc-modal border border-dc-line text-dc-ink transition-colors group-hover:border-dc-line-hover group-hover:bg-dc-sunken">
@@ -215,11 +256,13 @@ export function DcKpiCard({ label, value, caption, href }: { label: string; valu
 
 /* ── Data Bar + Funnel Step ───────────────────────────────────────────── */
 
-export function DcDataBar({ share, tone = "data", className }: { share: number; tone?: "data" | "good"; className?: string }) {
+const BAR = { data: "bg-dc-chart", good: "bg-dc-good", info: "bg-dc-info", bad: "bg-dc-live" } as const;
+
+export function DcDataBar({ share, tone = "data", className }: { share: number; tone?: keyof typeof BAR; className?: string }) {
   const pct = Math.max(0, Math.min(1, share)) * 100;
   return (
     <span className={cn("relative block h-2 overflow-hidden rounded-dc-sm bg-dc-sunken", className)} role="presentation">
-      <span className={cn("absolute inset-y-0 left-0 rounded-dc-sm", tone === "good" ? "bg-dc-good" : "bg-dc-chart")} style={{ width: `${pct}%` }} />
+      <span className={cn("absolute inset-y-0 left-0 rounded-dc-sm", BAR[tone])} style={{ width: `${pct}%` }} />
     </span>
   );
 }

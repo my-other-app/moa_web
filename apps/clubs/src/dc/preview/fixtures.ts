@@ -150,3 +150,146 @@ export const pendingInvites = {
     },
   ],
 };
+
+/* ── Event overview (F1.1–F1.5) ─────────────────────────────────────── */
+
+const H = 3_600_000;
+const at = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+function detailOf(id: number, status: string, over: Record<string, unknown> = {}) {
+  return {
+    id,
+    name: "Build with AI: Gemini Hackathon",
+    slug: "build-with-ai-gemini-hackathon",
+    poster: null,
+    event_datetime: at(6 * 24 * H),
+    duration: 9,
+    reg_startdate: at(-20 * 24 * H),
+    reg_enddate: at(5 * 24 * H),
+    location_name: "Technopark Phase 3",
+    is_online: false,
+    page_views: 1204,
+    rating: null,
+    total_rating: 0,
+    club: { id: 1, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-trivandrum", logo: null },
+    cohosts: [],
+    viewer_role: "host",
+    status,
+    status_clock: true,
+    retention_mode: "keep",
+    max_participants: 120,
+    has_fee: false,
+    reg_fee: null,
+    requires_approval: true,
+    interests: [],
+    ...over,
+  };
+}
+
+function figures(over: Record<string, unknown> = {}) {
+  return {
+    total_admitted: 0,
+    arrivals: [],
+    by_door: [],
+    by_type: [],
+    deliveries: [],
+    via: [],
+    cards: { printed: 0, failed: 0, holders: 0 },
+    timing: { first_admit_at: null, last_admit_at: null, peak_starts_at: null, peak_admits: 0, half_house_at: null, half_house_minutes: null },
+    contacts: { phone: 0, email: 0, bounced: 0 },
+    ...over,
+  };
+}
+
+function summaryOf(id: number, status: string, over: Record<string, unknown> = {}) {
+  return {
+    event_id: id,
+    status,
+    status_clock: true,
+    door_open: false,
+    starts_at: at(6 * 24 * H),
+    ends_at: at(6 * 24 * H + 9 * H),
+    timezone: "Asia/Kolkata",
+    capacity: 120,
+    registered: 141,
+    checked_in: 0,
+    recent: [],
+    by_source: [
+      { source: "instagram", label: "Instagram", registered: 64, checked_in: 0 },
+      { source: "direct", label: "Direct · app feed", registered: 59, checked_in: 0 },
+      { source: "whatsapp", label: "WhatsApp share", registered: 38, checked_in: 0 },
+      { source: "posters", label: "Guest posters", registered: 21, checked_in: 0 },
+    ],
+    merch: [],
+    tickets: { issued: 141, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 },
+    retention: { mode: "keep", state: null, run_at: null },
+    analytics: figures(),
+    from_report: false,
+    generated_at: new Date().toISOString(),
+    app: { with_app: 0 },
+    requests_pending: 41,
+    requests: {
+      enabled: true, total: 182, pending: 41, approved: 141, declined: 0, withdrawn: 0, lapsed: 0, closed: 0,
+      approved_paid: 0, approved_awaiting_payment: 0, awaiting_payment_amount: 0, earliest_hold_expires_at: null,
+      checked_in: 0, oldest_pending_at: at(-3 * 24 * H), avg_decision_hours: 20, added_directly: 0,
+    },
+    places: { capacity: 120, taken: 141, held: 0, left: 0 },
+    ...over,
+  };
+}
+
+const perDay = [6, 9, 11, 7, 14, 21, 13, 10, 16, 25, 19, 15, 22, 28].map((count, i) => ({ date: new Date(Date.now() - (13 - i) * 24 * H).toISOString().slice(0, 10), count }));
+export const overviewAnalytics = { total_registrations: 182, total_revenue: 0, attendance_rate: 0, conversion_rate: 0, attendance_over_time: [], top_institutions: [], requests_total: 182, requests_per_view: 0.15, requests_by_day: perDay };
+
+const quarter = 15 * 60_000;
+const arrivalsStart = Date.now() - 7 * quarter;
+const arrivals = [3, 12, 28, 45, 52, 61, 11].map((admits, i, all) => ({ starts_at: new Date(arrivalsStart + i * quarter).toISOString(), admits, cumulative: all.slice(0, i + 1).reduce((a, b) => a + b, 0) }));
+
+export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
+  "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
+  "event-published": { id: 202, detail: detailOf(202, "published"), summary: summaryOf(202, "published") },
+  "event-live": {
+    id: 203,
+    detail: detailOf(203, "live", { event_datetime: at(-2 * H) }),
+    summary: summaryOf(203, "live", {
+      door_open: true,
+      starts_at: at(-2 * H),
+      ends_at: at(7 * H),
+      registered: 389,
+      checked_in: 212,
+      recent: [{ id: "1", name: "Aditya S.", door: "Registration", by: "Kiran V.", via: "scan", checked_in_at: at(-60_000) }],
+      analytics: figures({
+        total_admitted: 212,
+        arrivals,
+        by_door: [
+          { door_id: "d1", name: "Registration", kind: "entry", admits: 204, share_pct: 96, last_admit_at: at(-60_000), peak_admits: 58 },
+          { door_id: "d2", name: "Help desk", kind: "desk", admits: 8, share_pct: 4, last_admit_at: at(-9 * 60_000), peak_admits: 3 },
+        ],
+        timing: { first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
+      }),
+    }),
+  },
+  "event-closed": {
+    id: 101,
+    detail: detailOf(101, "closed", { event_datetime: at(-16 * 24 * H), page_views: 3926, rating: 4.6, total_rating: 10, cohosts: [{ club_id: 2, name: "GDG Thiruvananthapuram", slug: null, logo: null }] }),
+    summary: summaryOf(101, "closed", {
+      starts_at: at(-16 * 24 * H),
+      ends_at: at(-16 * 24 * H + 9 * H),
+      registered: 389,
+      checked_in: 288,
+      requests_pending: 0,
+      requests: { enabled: true, total: 1385, pending: 0, approved: 389, declined: 996, withdrawn: 0, lapsed: 0, closed: 0, approved_paid: 0, approved_awaiting_payment: 0, awaiting_payment_amount: 0, earliest_hold_expires_at: null, checked_in: 288, oldest_pending_at: null, avg_decision_hours: 20, added_directly: 0 },
+    }),
+  },
+  "event-cancelled": {
+    id: 204,
+    detail: detailOf(204, "cancelled", { name: "Flutter Study Jam — Kochi", location_name: "Kerala Startup Mission", has_fee: true, reg_fee: 199 }),
+    summary: summaryOf(204, "cancelled", { registered: 120, requests_pending: 0, requests: null }),
+    cancel: {
+      status: "cancelled", cancelled: true, reason: "venue unavailable", cancelled_at: at(-5 * 24 * H), cancelled_by: "Rahul P.", can_cancel: false, blocked_reason: null,
+      registrations: 120, paid_online: 64, refund_total: 12736, paid_at_door: 0, paid_at_door_total: 0,
+      refunds: { total: 64, succeeded: 58, pending: 4, failed: 2, refunded_amount: 11542 }, failures: [],
+      notice: { email_message_id: "m1", push_sent: 96, whatsapp_sent: 0, whatsapp_skipped: 0 },
+    },
+  },
+};
