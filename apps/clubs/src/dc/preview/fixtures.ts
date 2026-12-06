@@ -296,7 +296,8 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
           { door_id: "d2", name: "Help desk", kind: "desk", admits: 8, share_pct: 4, last_admit_at: at(-9 * 60_000), peak_admits: 3 },
         ],
         timing: { first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
-        via: [{ via: "gate", label: "Scanned at a door", admits: 204 }, { via: "walkup", label: "Walk-up at the door", admits: 4 }, { via: "desk", label: "By hand at the desk", admits: 4 }],
+        via: [{ via: "gate", label: "Scanned at a door", admits: 186 }, { via: "kiosk", label: "Self check-in kiosk", admits: 18 }, { via: "walkup", label: "Walk-up at the door", admits: 4 }, { via: "desk", label: "By hand at the desk", admits: 4 }],
+        cards: { printed: 164, failed: 2, holders: 166 },
       }),
     }),
   },
@@ -313,6 +314,7 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
         arrivals: dayArrivals,
         timing: { first_admit_at: dayArrivals[0]!.starts_at, last_admit_at: new Date(new Date(dayArrivals.at(-1)!.starts_at).getTime() + 9 * 60_000).toISOString(), peak_starts_at: dayArrivals[3]!.starts_at, peak_admits: 99, half_house_at: null, half_house_minutes: null },
         via: [{ via: "gate", label: "Scanned at a door", admits: 280 }, { via: "desk", label: "By hand at the desk", admits: 8 }],
+        cards: { printed: 288, failed: 0, holders: 288 },
       }),
       requests_pending: 0,
       requests: { enabled: true, total: 1385, pending: 0, approved: 389, declined: 996, withdrawn: 0, lapsed: 0, closed: 0, approved_paid: 0, approved_awaiting_payment: 0, awaiting_payment_amount: 0, earliest_hold_expires_at: null, checked_in: 288, oldest_pending_at: null, avg_decision_hours: 20, added_directly: 0 },
@@ -872,3 +874,14 @@ export const checkInLog = (closed: boolean) => ({
     last_at: null,
   },
 });
+
+/** Event day › Devices (F18): kiosks and print stations. */
+const device = (id: string, name: string, role: "kiosk" | "printer", door: string, online: boolean, seenMin: number | null) => ({
+  id, event_id: 202, name, door_id: null, door_label: door, token_prefix: "kx9", expires_at: at(10 * H), last_seen_at: seenMin === null ? null : at(-seenMin * 60_000),
+  revoked_at: null, online, active: true, created_at: ago(30), role,
+});
+export const DEVICES = {
+  plan: [device("k1", "Registration desk 1", "printer", "Registration", false, 600), device("k2", "Registration desk 2", "printer", "Registration", false, null), device("k3", "Foyer kiosk", "kiosk", "Registration", false, 620)],
+  live: [device("k1", "Registration desk 1", "printer", "Registration", true, 0), device("k2", "Registration desk 2", "printer", "Registration", false, 34), device("k3", "Foyer kiosk", "kiosk", "Registration", true, 0)],
+  after: [device("k3", "Foyer kiosk", "kiosk", "Registration", false, 900), device("k1", "Registration desk 1", "printer", "Registration", false, 900)],
+};

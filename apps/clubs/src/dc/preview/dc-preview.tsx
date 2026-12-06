@@ -47,7 +47,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -56,6 +56,8 @@ import { updatesPageSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
 import { DcEventAutomaticEmails } from "../pages/event-automatic-emails";
 import { DcEventDoor } from "../pages/event-door";
+import { DcEventDevices } from "../pages/event-devices";
+import { kioskDeviceSchema } from "@/features/kiosk";
 import { checkInLogSchema, teamSchema as doorTeamSchema } from "@/features/doors";
 import { DcEventDeliveryLog } from "../pages/event-delivery-log";
 import { deliveryLogSchema } from "@/features/deliveries";
@@ -121,6 +123,9 @@ const PATHS: Record<string, string> = {
   "messages-after": "/v2/events/101/messages",
   "messages-empty": "/v2/events/201/messages",
   door: "/v2/events/202/day",
+  devices: "/v2/events/202/day/devices",
+  "devices-live": "/v2/events/203/day/devices",
+  "devices-after": "/v2/events/101/day/devices",
   "door-live": "/v2/events/203/day",
   "door-report": "/v2/events/101/day",
   automatic: "/v2/events/202/messages/automatic",
@@ -193,6 +198,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,
   door: () => <DcEventDoor eventId={202} />,
+  devices: () => <DcEventDevices eventId={202} />,
+  "devices-live": () => <DcEventDevices eventId={203} />,
+  "devices-after": () => <DcEventDevices eventId={101} />,
   "door-live": () => <DcEventDoor eventId={203} />,
   "door-report": () => <DcEventDoor eventId={101} />,
   automatic: () => <DcEventAutomaticEmails eventId={202} />,
@@ -309,6 +317,8 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "team"], doorTeamSchema.parse(doorTeam(o.id === 203 || o.id === 101)), forever);
       qc.setQueryData([...qk.events.detail(o.id), "check-ins", { eventId: o.id, order: "newest", page: 1, pageSize: 20 }], checkInLogSchema.parse(checkInLog(false)), forever);
       qc.setQueryData([...qk.events.detail(o.id), "check-ins", { eventId: o.id, order: "newest", page: 1, pageSize: 1 }], checkInLogSchema.parse(checkInLog(true)), forever);
+      // Devices (F18).
+      qc.setQueryData([...qk.events.detail(o.id), "kiosks"], (o.id === 203 ? DEVICES.live : o.id === 101 ? DEVICES.after : DEVICES.plan).map((x) => kioskDeviceSchema.parse(x)), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
