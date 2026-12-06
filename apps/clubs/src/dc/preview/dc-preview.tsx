@@ -18,6 +18,7 @@ import { DcEventPromotionLinks } from "../pages/event-promotion-links";
 import { DcEventPromotionPosts } from "../pages/event-promotion-posts";
 import { DcEventPromotionPosters } from "../pages/event-promotion-posters";
 import { DcEventGuests } from "../pages/event-guests";
+import { DcEventReview } from "../pages/event-review";
 import { registrationSchema } from "@/features/registrations";
 import { deliverySummarySchema } from "@/features/deliveries";
 import { guestProfileSchema } from "@/features/people";
@@ -46,7 +47,8 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { requestPageSchema } from "@/features/requests";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -96,6 +98,10 @@ const PATHS: Record<string, string> = {
   "guests-nomatch": "/v2/events/203/guests",
   "guests-bulk": "/v2/events/101/guests",
   "guests-panel": "/v2/events/101/guests",
+  review: "/v2/events/202/guests/review",
+  "review-one": "/v2/events/202/guests/review",
+  "review-closed": "/v2/events/203/guests/review",
+  "review-done": "/v2/events/101/guests/review",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -145,6 +151,10 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "guests-nomatch": () => <DcEventGuests eventId={203} />,
   "guests-bulk": () => <DcEventGuests eventId={101} picked={["g1", "g2", "g3"]} />,
   "guests-panel": () => <DcEventGuests eventId={101} open="g1" />,
+  review: () => <DcEventReview eventId={202} />,
+  "review-one": () => <DcEventReview eventId={202} mode="one" />,
+  "review-closed": () => <DcEventReview eventId={203} />,
+  "review-done": () => <DcEventReview eventId={101} />,
 };
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -198,7 +208,17 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(cohostsKey(o.id), cohostListingSchema.parse(o.id === 202 ? cohostListing : { ...cohostListing, event_id: o.id, slots_left: 5, items: [] }), forever);
       qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
       for (const [kind, l] of Object.entries(LAYOUTS)) qc.setQueryData([...qk.eventDesigns.detail(o.id, kind, "event_default"), "layout"], l, forever);
-      qc.setQueryData(["registration-requests", o.id, "counts"], { counts: { pending: o.id === 202 ? 12 : 0 }, items: [], total: 0 }, forever);
+      // Registrations under review: 202 open with 7 waiting, 203 live with 3 still waiting, 101 all decided.
+      const rc: Record<number, Record<string, number>> = { 202: { pending: 7, approved: 41, declined: 6 }, 203: { pending: 3, approved: 389, declined: 52, withdrawn: 4 }, 101: { pending: 0, approved: 389, declined: 996, withdrawn: 12, closed: 0 } };
+      const c = rc[o.id] ?? { pending: 0 };
+      const places = o.id === 202 ? 18 : null;
+      const rq = (status: string, n: number) => qc.setQueryData(["registration-requests", o.id, "list", status, "", "", ""], { pages: [requestPageSchema.parse(requestPage(status, n, c, o.id, places))], pageParams: [null] }, forever);
+      qc.setQueryData(["registration-requests", o.id, "counts"], requestPageSchema.parse(requestPage("pending", 0, c, o.id, places)), forever);
+      rq("pending", Math.min(7, c.pending ?? 0));
+      rq("approved", (c.approved ?? 0) ? 6 : 0);
+      rq("declined", (c.declined ?? 0) ? 4 : 0);
+      rq("withdrawn", (c.withdrawn ?? 0) ? 2 : 0);
+      rq("all", 7);
       const lk = LINKS[o.id];
       if (lk) qc.setQueryData(["links", "event", o.id, "overview", 30], linksOverviewSchema.parse(lk), forever);
       if (o.id === 202) qc.setQueryData(["links", "event", 202, "detail", "l1", 30], linkDetailSchema.parse(linkDetail), forever);

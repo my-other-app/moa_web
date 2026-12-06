@@ -145,7 +145,7 @@ export function DcEventGuests({ eventId, open, picked }: { eventId: number; open
   useDcPage({
     crumbs: [{ label: "Events", href: `${V2}/events` }, { label: d?.name ?? "Event", href: `${V2}/events/${eventId}` }, { label: "Guest list" }],
     eventId,
-    counts: pending ? { "Review queue": pending } : undefined,
+    counts: { ...(summary.data?.registered ? { "Guest list": summary.data.registered } : {}), ...(pending ? { "Review queue": pending } : {}) },
   });
   if (detail.isError) return <DcErrorState onRetry={() => detail.refetch()} />;
   if (!d || !client) return <DcSkeletonPage />;

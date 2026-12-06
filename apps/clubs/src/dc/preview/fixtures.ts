@@ -668,3 +668,38 @@ export const guestProfile = {
   ],
   actions: { can_message: true, can_check_in: false },
 };
+
+/** Registrations under review (F3): oldest first, as the queue reads. */
+const REQ_PEOPLE: [string, string, number, string, string, string][] = [
+  ["Aditya Menon", "aditya.m@example.com", 98, "Student", "Model Engineering College, 3rd year", "I've been building Flutter apps for a year and want to meet the people behind the Google libraries I use every day."],
+  ["Fathima Nazar", "fathima.n@example.com", 80, "Student", "CUSAT, 2nd year", "First DevFest. I want to learn how teams ship ML features on phones."],
+  ["Rahul Krishnan", "rahul.k@example.com", 52, "Working professional", "Infosys", "Curious about Gemini on Android."],
+  ["Sneha Pillai", "sneha.p@example.com", 30, "Student", "Rajagiri, final year", "Looking for an internship and to hear the cloud talks."],
+  ["Arjun Das", "arjun.d@example.com", 20, "Working professional", "Freelance", "I run a small dev community in Thrissur and want to bring ideas back."],
+  ["Meera Joseph", "meera.j@example.com", 9, "Student", "TKM, 1st year", "To learn."],
+  ["Kiran Babu", "kiran.b@example.com", 4, "Working professional", "UST", "Web performance talks."],
+];
+export const requestRow = (i: number, status: string, eventId = 202) => {
+  const [full_name, email, h, you_are, college, why] = REQ_PEOPLE[i % REQ_PEOPLE.length]!;
+  return {
+    id: `r${eventId}-${status}-${i}`,
+    status,
+    full_name,
+    email,
+    phone: "+91 98470 1" + String(2000 + i),
+    ticket_type: { id: 1, name: i % 3 === 2 ? "Professional" : "Student" },
+    answers: { you_are: { label: "You are…", value: you_are }, college_and_year: { label: "College and year", value: college }, t_shirt_size: { label: "T-shirt size", value: ["S", "M", "L"][i % 3] }, why_come: { label: "Why do you want to come?", value: why } },
+    submitted_at: ago(h),
+    decided_at: status === "pending" ? null : ago(Math.max(1, h - 2)),
+    decided_by: status === "pending" ? null : "Anjali (you)",
+    decline_note: status === "declined" ? "We're full for students this year." : null,
+    registration_id: status === "approved" ? `g${i + 1}` : null,
+    missing_answers: [],
+  };
+};
+export const requestPage = (status: string, n: number, counts: Record<string, number>, eventId = 202, placesLeft: number | null = 18) => ({
+  items: Array.from({ length: n }, (_, i) => requestRow(i, status === "all" ? (i < 3 ? "pending" : i < 5 ? "approved" : "declined") : status, eventId)),
+  next: null,
+  counts: { ...counts, total: Object.values(counts).reduce((a, b) => a + b, 0) },
+  places_left: placesLeft,
+});
