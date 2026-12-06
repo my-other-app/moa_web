@@ -103,7 +103,19 @@ export function eventNav(eventId: number | string): DcNavItem[] {
         { href: `${base}/day/swag`, label: "Swag & merch", icon: DoorOpenIcon },
       ],
     },
-    { href: `${base}/closeout`, label: "Closeout", icon: ClipboardCheckIcon },
+    {
+      href: `${base}/closeout`,
+      label: "Closeout",
+      icon: ClipboardCheckIcon,
+      children: [
+        { href: `${base}/closeout`, label: "Checklist & report", icon: ClipboardCheckIcon, exact: true },
+        { href: `${base}/closeout/feedback`, label: "Feedback", icon: ClipboardCheckIcon },
+        { href: `${base}/closeout/certificates`, label: "Certificates", icon: ClipboardCheckIcon },
+        { href: `${base}/closeout/results`, label: "Results", icon: ClipboardCheckIcon },
+        { href: `${base}/closeout/money`, label: "Money", icon: ClipboardCheckIcon },
+        { href: `${base}/closeout/guest-data`, label: "Guest data", icon: ClipboardCheckIcon },
+      ],
+    },
   ];
 }
 

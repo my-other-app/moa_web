@@ -78,7 +78,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Store (paid merch) | Event day › Swag & merch (listed; orders and edits on the current page) | F14 | ✅ listed |
 | Quests | Event day › Activities (listed; edits in the current page) | F19 | ✅ listed |
 | Games | Event day › Activities (listed when on; edits in the current page) | F19 | ✅ listed |
-| Closeout | Closeout › Checklist & report | F21 | ⬜ |
+| Closeout | Closeout › Checklist & report | F21, F9.2 | ✅ Before the end (F9.2): door count, swag handed out, shut the door, end the live room, the survey's schedule, what closing does; Close the event. After (F21.1): progress and the checklist (attendance, money, certificates, feedback, results, the report, closing, guest data) on the current Closeout rules, each with its one action. Report (F21.2): signed up, came (walk-ins), rating, projects; arrivals; who came by role; best-rated written feedback; Download PDF makes a fresh report. All done (F21.4): what's kept (report, certificates, guest list, money statement), Reopen moves it back to Live. Closeout now has sub-pages Checklist & report / Feedback / Certificates / Results / Money / Guest data |
 | Certificates | Closeout › Certificates | F9 | ⬜ |
 | Results | Closeout › Results | F20 | ⬜ |
 
@@ -211,6 +211,10 @@ current page keeps working at its old route.
 | G105 | **Offer another size when one runs out** (F14.2 "Offer L instead", door mode offering L when M runs out) | Door mode reports a size has gone; volunteers hand another by hand | building F14 |
 | G106 | **Return leftovers to stock / Back to club** (F14.3) | Store items already share the club's stock; door swag has the event's own stock with no return | building F14 |
 | G107 | **Message the people who didn't collect paid items** (F14.3 "Message 4") | The orders list shows them; no per-order message from here | building F14 |
+| G108 | **Share the report with partners** (F21.2/F21.3: a read-only link with Numbers / Feedback quotes / Photos / Money switches, "opened 5 times", link expiry) | The report is a PDF; the report list gets it by email | building F21 |
+| G109 | **Pick the feedback quotes** for the report (F21.2 "3 picked by you", "11 people said this") | The report shows the best-rated written feedback | building F21 |
+| G110 | **"For next time" notes** carried into a duplicate (F21.4) | Duplicate copies tickets, form and agenda; no notes | building F21 |
+| G111 | **Prize money** — teams' bank details, pay-by date, reminders (F21.1 "4 teams haven't sent bank details · pay by Wed 30 Dec") | Results place winners; prizes aren't paid through the product | building F21 |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

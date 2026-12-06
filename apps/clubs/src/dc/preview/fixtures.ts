@@ -1047,3 +1047,41 @@ export function swag(eventId: number, phase: "plan" | "live" | "after") {
   };
   return { merch: [tee, stickers], store: [hoodie, kit], summary };
 }
+
+/* ── Closeout (F9, F21, F20) ──────────────────────────────────────────── */
+
+/** Closeout reads for an event: "live" (before close), "after" (checklist half done) or "done" (all done). */
+export function closeout(eventId: number, phase: "live" | "after" | "done") {
+  const day = 86_400_000;
+  const ends = phase === "live" ? new Date(Date.now() + 25 * 60_000) : new Date(Date.now() - 3 * day);
+  const starts = new Date(ends.getTime() - 9 * 3_600_000);
+  const done = phase === "done";
+  const settings = {
+    status: phase === "live" ? "live" : "closed", status_clock: true, retention_mode: "delete", retention_hours: 720,
+    report_recipients: [], keep_contacts: true, starts_at: starts.toISOString(), ends_at: ends.toISOString(),
+    statuses: [{ key: "live", label: "Live", note: "" }, { key: "closed", label: "Closed", note: "" }],
+  };
+  const figures = {
+    event_name: "Build with AI: Gemini Hackathon", org_name: "GDG Trivandrum", venue: "Technopark Phase 3", starts_at: starts.toISOString(), ends_at: ends.toISOString(),
+    registered: 389, checked_in: 288, turnout_pct: 74, no_shows: 101,
+    by_role: [{ role: "attendee", label: "General", registered: 290, checked_in: 205 }, { role: "student", label: "Student", registered: 64, checked_in: 53 }, { role: "speaker", label: "Speakers & team", registered: 35, checked_in: 30 }],
+    by_via: [], walk_ins: 38, with_phone: 250, merch: [{ name: "Hackathon T-shirt", collected: 254, total: 288 }],
+    messages: [], certificates_issued: done ? 288 : 0, cards_printed: 280, rating_avg: 4.6, rating_count: 121, requests: null,
+  };
+  const reports = done || phase === "after" ? (done ? [{ id: "r1", filename: "report.pdf", figures: {}, generated_at: new Date(Date.now() - day).toISOString(), generated_by_name: "Rahul P.", delivered_to: ["a@example.com", "b@example.com"] }] : []) : [];
+  const retention = {
+    event_id: eventId, mode: "delete", state: done ? "report_sent" : "pending", run_at: new Date(ends.getTime() + 30 * day).toISOString(), attempts: 0, last_error: null, refusal: null, refused_at: null, completed_at: null,
+    deleted: null, recipients: [], preview: { walkups: 38, phones: 250, answers: 1167, deliveries: 1530, message_deliveries: 2015, self_check_in_sessions: 0, contacts_archived: 212 }, keeps_contacts: true, contacts_kept: 0, ended: phase !== "live", ends_at: ends.toISOString(),
+  };
+  const finance = {
+    scope: "event", period: { start: starts.toISOString(), end: ends.toISOString() },
+    figures: { events: null, regs: 389, paying: 42, gross: 29358, tickets: 0, merch: 29358, other_income: 0, other_income_count: 0, refunds: 0, refund_count: 0, online: 29358, online_count: 42, cash: 0, cash_count: 0, expenses: done ? 50000 : 0, expense_count: done ? 3 : 0, net: done ? -20642 : 29358, margin: null, outstanding: 0, outstanding_count: 0, expected_from_holds: null, avg_ticket: null, cost_per_head: null },
+    deltas: { gross: null, tickets: null, refunds: null, expenses: null, net: null }, by_month: [], by_type: [], by_event: [], income_by_category: [{ category: "merch", amount: 29358, count: 42 }], expenses: [], categories: ["venue", "food", "prizes", "other"], generated_at: new Date().toISOString(),
+  };
+  const certs = { issued: done ? 288 : 0, revoked: 0, attended: 288, registrations: 389, outdated: 0, other_design: 0, design_version: 2, channels: [{ channel: "email", sent: done ? 288 : 0, failed: 0, skipped: 0, pending: 0, unsent: 0 }] };
+  const results = { event_id: eventId, has_competition: true, tracks: [], winners: done || phase === "after" ? [1, 2, 3].map((p) => ({ registration_id: `w${p}`, ticket_id: null, full_name: ["Meera T.", "Arjun N.", "Fathima R."][p - 1], email: null, position: p, team_id: p, team_name: ["Prompt Pirates", "Lambda Lions", "Team Kappa"][p - 1], track_id: null, track_name: null })) : [] };
+  const quotes: [number, string, string][] = [[5, "Best-run hackathon in Trivandrum this year — judging felt fair and fast.", "Anjali S."], [5, "The booth quest got me talking to people I’d never have met.", "Varun M."], [3, "Room B needs more power sockets.", "Kiran V."]];
+  const reviews = { pages: [{ items: quotes.map(([rating, review, full_name], i) => ({ id: `rv${i}`, rating, review, created_at: new Date().toISOString(), user: { id: i, username: null, full_name } })), limit: 20, offset: 0, total: 121 }], pageParams: [0] };
+  const feedbackSent = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }], sent_at: new Date(ends.getTime() + 3_600_000).toISOString(), sent_count: 288, results: { responses: 121, invited: 288, nps: null, averages: [], texts: [] }, checked_in: 288 };
+  return { settings, figures, reports, retention, finance, certs, results, reviews, feedbackSent };
+}

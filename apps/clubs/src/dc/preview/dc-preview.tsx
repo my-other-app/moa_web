@@ -47,7 +47,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -61,6 +61,11 @@ import { DcEventIdCards } from "../pages/event-idcards";
 import { DcEventLive } from "../pages/event-live";
 import { DcEventActivities } from "../pages/event-activities";
 import { DcEventSwag } from "../pages/event-swag";
+import { DcEventCloseout } from "../pages/event-closeout";
+import { closeoutSettingsSchema, figuresSchema, reportSchema, retentionStatusSchema } from "@/features/closeout";
+import { financeSummarySchema } from "@/features/finance";
+import { certificateSummarySchema } from "@/features/deliveries";
+import { resultsSchema } from "@/features/results";
 import { merchItemSchema } from "@/features/merch";
 import { storeItemSchema, summarySchema as storeSummarySchema } from "@/features/store";
 import { competitionSchema } from "@/features/competition";
@@ -149,6 +154,10 @@ const PATHS: Record<string, string> = {
   swag: "/v2/events/202/day/swag",
   "swag-live": "/v2/events/203/day/swag",
   "swag-after": "/v2/events/101/day/swag",
+  "closeout-live": "/v2/events/203/closeout",
+  closeout: "/v2/events/101/closeout",
+  "closeout-report": "/v2/events/101/closeout",
+  "closeout-done": "/v2/events/205/closeout",
   devices: "/v2/events/202/day/devices",
   "devices-live": "/v2/events/203/day/devices",
   "devices-after": "/v2/events/101/day/devices",
@@ -239,6 +248,10 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   swag: () => <DcEventSwag eventId={202} />,
   "swag-live": () => <DcEventSwag eventId={203} />,
   "swag-after": () => <DcEventSwag eventId={101} />,
+  "closeout-live": () => <DcEventCloseout eventId={203} />,
+  closeout: () => <DcEventCloseout eventId={101} />,
+  "closeout-report": () => <DcEventCloseout eventId={101} view="report" />,
+  "closeout-done": () => <DcEventCloseout eventId={205} />,
   devices: () => <DcEventDevices eventId={202} />,
   "devices-live": () => <DcEventDevices eventId={203} />,
   "devices-after": () => <DcEventDevices eventId={101} />,
@@ -386,6 +399,18 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "merch", "items"], sw.merch.map((x) => merchItemSchema.parse(x)), forever);
       qc.setQueryData(["store", o.id, "items"], sw.store.map((x) => storeItemSchema.parse(x)), forever);
       qc.setQueryData(["store", o.id, "summary"], storeSummarySchema.parse(sw.summary), forever);
+      // Closeout (F9, F21, F20).
+      const co = closeout(o.id, o.id === 203 ? "live" : o.id === 205 ? "done" : "after");
+      const ck = [...qk.events.detail(o.id), "closeout"];
+      qc.setQueryData([...ck, "settings"], closeoutSettingsSchema.parse(co.settings), forever);
+      qc.setQueryData([...ck, "figures"], figuresSchema.parse(co.figures), forever);
+      qc.setQueryData([...ck, "reports"], co.reports.map((x) => reportSchema.parse(x)), forever);
+      qc.setQueryData([...ck, "retention"], retentionStatusSchema.parse(co.retention), forever);
+      if (o.id === 101 || o.id === 205 || o.id === 203) qc.setQueryData(["finance", "event", o.id, "", ""], { ...financeSummarySchema.parse(co.finance), income_by_category: co.finance.income_by_category }, forever);
+      qc.setQueryData([...qk.events.detail(o.id), "certificates", "summary"], certificateSummarySchema.parse(co.certs), forever);
+      qc.setQueryData(["results", o.id], resultsSchema.parse(co.results), forever);
+      qc.setQueryData(["club", "event", o.id, "reviews"], co.reviews, forever);
+      if (o.id === 205) qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(co.feedbackSent), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
@@ -396,7 +421,7 @@ export function DcPreview({ screen }: { screen: string }) {
       dl({ kind: undefined, problem: false, search: undefined, page: 1, pageSize: 50 }, [...deliveryRows.good, ...deliveryRows.problems], sum, 2880);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
-      qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);
+      if (o.id !== 101 && o.id !== 205 && o.id !== 203) qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);
       const ag = AGENDAS[o.id];
       if (ag) qc.setQueryData([...qk.events.detail(o.id), "agenda"], agendaSchema.parse(ag), forever);
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
