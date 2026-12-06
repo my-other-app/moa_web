@@ -25,3 +25,7 @@ export {
 export { useSendBy, useDefaultChannel, SendByField, channelOptions, CHANNEL_HELP } from "./components/send-by";
 export { bundleUrl, type DocumentKind, type ChannelMode, type ChannelKind, type DeliveryChannels } from "./api";
 export { certificateSummarySchema, deliverySummarySchema, type CertificateSummary } from "./schemas";
+// The redesign (/v2) draws its own Delivery log over the same hooks.
+export { useDeliveryLog } from "./queries";
+export { fetchDeliveryLog, type DeliveryLogQuery } from "./api";
+export { deliveryLogSchema, type DeliveryLogRow } from "./schemas";

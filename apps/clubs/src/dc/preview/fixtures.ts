@@ -767,3 +767,22 @@ export const liveUpdates = {
     { id: "u2", kind: "general", text: "Doors are open — bring your ticket QR", audience: "registered", recipients: 389, pushed: 301, sent_at: ago(3) },
   ],
 };
+
+/** Delivery log (F29): a few problems and good sends. */
+const drow = (id: string, name: string, address: string, kind: string, channel: string, status: string, outcome: string | null, h: number, reason: string | null = null, what: string | null = null) => ({
+  id, registration_id: `g${id.slice(1)}`, ticket_id: `MOA-${id}`, name, address, kind, what, channel, status, outcome, reason, attempts: 1, sent_at: ago(h), outcome_at: outcome ? ago(h - 0.1) : null, via: null, fallback_code: null, fallback_reason: null,
+});
+export const deliveryRows = {
+  problems: [
+    drow("d1", "Joel Mathew", "joel.m@gmial.com", "ticket", "email", "sent", "bounced", 30, "Recipient address rejected: domain gmial.com does not exist"),
+    drow("d2", "Sneha Thomas", "sneha.t@example.com", "message", "email", "sent", "bounced", 20, "Mailbox full", "Reminder: see you Sunday"),
+    drow("d3", "Fathima K.", "+91 ••••• •••88", "ticket", "whatsapp", "failed", null, 26, "Not on WhatsApp"),
+    drow("d4", "Hiba N.", "hiba.n@exmaple.com", "certificate", "email", "sent", "bounced", 50, "Domain not found"),
+  ],
+  good: [
+    drow("d5", "Meera Iyer", "meera.i@example.com", "message", "email", "sent", "read", 0.2, null, "Doors close at 12:00 — still coming?"),
+    drow("d6", "Varun P.", "+91 ••••• •••12", "message", "whatsapp", "sent", "delivered", 0.21, null, "Doors close at 12:00 — still coming?"),
+    drow("d7", "Hiba N.", "hiba.n@example.com", "ticket", "email", "sent", null, 0.22),
+  ],
+};
+export const tally = (sent: number, delivered: number, awaiting: number, bounced: number, failed: number, pending = 0) => ({ sent, delivered, awaiting, bounced, complained: 0, failed, skipped: 0, pending });

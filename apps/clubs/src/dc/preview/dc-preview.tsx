@@ -47,13 +47,15 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, emailContext, journeyTemplates, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, templatesSchema } from "@/features/emails";
 import { pushAudienceSchema } from "@/features/announcements";
 import { updatesPageSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
+import { DcEventDeliveryLog } from "../pages/event-delivery-log";
+import { deliveryLogSchema } from "@/features/deliveries";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -115,6 +117,9 @@ const PATHS: Record<string, string> = {
   "messages-live": "/v2/events/203/messages",
   "messages-after": "/v2/events/101/messages",
   "messages-empty": "/v2/events/201/messages",
+  log: "/v2/events/101/messages/log",
+  "log-fix": "/v2/events/101/messages/log",
+  "log-sending": "/v2/events/203/messages/log",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -176,6 +181,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "messages-live": () => <DcEventMessages eventId={203} />,
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,
+  log: () => <DcEventDeliveryLog eventId={101} />,
+  "log-fix": () => <DcEventDeliveryLog eventId={101} fix="d1" />,
+  "log-sending": () => <DcEventDeliveryLog eventId={203} />,
 };
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -276,6 +284,14 @@ export function DcPreview({ screen }: { screen: string }) {
       for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
       qc.setQueryData([...qk.notifications.all, "audience", o.id], pushAudienceSchema.parse({ event: { id: o.id, name: "Build with AI", starts_at: null }, registered: 182, checked_in: 0, reachable: 141, by_audience: { all: { people: 182, reachable: 141 }, attendees: { people: 0, reachable: 0 }, non_attendees: { people: 182, reachable: 141 } } }), forever);
       qc.setQueryData(["live", o.id, "updates"], updatesPageSchema.parse(liveUpdates), forever);
+      // Delivery log (F29): tallies per kind and the first page of each view.
+      const sendingNow = o.id === 203;
+      const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
+      const dl = (q: object, items: unknown[], t: ReturnType<typeof tally>, total = items.length) => qc.setQueryData([...qk.events.detail(o.id), "deliveries", "log", { eventId: o.id, ...q }], deliveryLogSchema.parse({ items, total, page: 1, page_size: (q as { pageSize: number }).pageSize, tally: t }), forever);
+      for (const k of ["ticket", "certificate", "message"]) dl({ kind: k, page: 1, pageSize: 1 }, [], tallies[k]!);
+      const sum = tally(2880, 411, 2462, 3, 1, sendingNow ? 35 : 0);
+      dl({ kind: undefined, problem: true, search: undefined, page: 1, pageSize: 50 }, deliveryRows.problems, sum);
+      dl({ kind: undefined, problem: false, search: undefined, page: 1, pageSize: 50 }, [...deliveryRows.good, ...deliveryRows.problems], sum, 2880);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

@@ -12,3 +12,4 @@ export { registrationSchema, eventAnalyticsSchema, type Registration, type Regis
 export { useSetRegistrationRole, useAddAttendee, useMissingCount } from "./queries";
 export { setRegistrationRole, removeRegistration, addAttendee, markAttendance, type RegistrationQuery } from "./api";
 export { GUEST_SORTS, REGISTRATION_ROLES, type RegistrationRole } from "./schemas";
+export { useUpdateRegistration } from "./queries";
