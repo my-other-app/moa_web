@@ -885,3 +885,26 @@ export const DEVICES = {
   live: [device("k1", "Registration desk 1", "printer", "Registration", true, 0), device("k2", "Registration desk 2", "printer", "Registration", false, 34), device("k3", "Foyer kiosk", "kiosk", "Registration", true, 0)],
   after: [device("k3", "Foyer kiosk", "kiosk", "Registration", false, 900), device("k1", "Registration desk 1", "printer", "Registration", false, 900)],
 };
+
+/** Event day › ID cards (F11). */
+export const cardSummary = (live: boolean) => ({
+  registered: 268, printed: live ? 188 : 24, design_version: 3, jobs: live ? 170 : 2,
+  by_role: [{ role: "speaker", registered: 12, printed: 12 }, { role: "volunteer", registered: 12, printed: 12 }, { role: "attendee", registered: 244, printed: live ? 164 : 0 }],
+  settings: { reprint_policy: "organiser", auto_print_badges: true, preprinted_carries: ["logo", "role_band"] },
+  preprinted_layers: [{ key: "logo", label: "Club logo", note: "" }, { key: "role_band", label: "Role band", note: "" }, { key: "background", label: "Background", note: "" }],
+  reprint_policies: [{ key: "anyone", label: "Anyone at the door", note: "Any volunteer can print a second card." }, { key: "organiser", label: "Organisers only", note: "Only organisers can print a second card; volunteers are told to ask one." }, { key: "never", label: "Never", note: "One card each, no second card." }],
+});
+const printer = (id: string, name: string, online: boolean, seenMin: number | null) => ({ id, name, door_label: "Registration", door: { id: "d1", name: "Registration" }, online, last_seen_at: seenMin === null ? null : at(-seenMin * 60_000), expires_at: at(8 * H) });
+export const PRINTERS = { plan: [printer("k1", "Registration desk 1", false, 600), printer("k2", "Registration desk 2", false, null)], live: [printer("k1", "Registration desk 1", true, 0), printer("k2", "Registration desk 2", false, 34)] };
+const preq = (i: number, name: string, status: string, source: string, min: number, station = "k1") => ({
+  id: `p${i}`, registration_id: `r${i}`, name, ticket_code: null, source, status, attempts: 1, printer: null, error: status === "failed" ? "Out of cards" : null,
+  created_at: at(-min * 60_000), printed_at: status === "printed" ? at(-min * 60_000 + 20_000) : null, position: status === "queued" ? i : null, door: { id: "d1", name: "Registration" },
+  station: { id: station, name: station === "k1" ? "Registration desk 1" : "Registration desk 2" },
+});
+export const printQueue = { items: [preq(1, "Divya K.", "queued", "door", 1), preq(2, "Joel M.", "printing", "door", 1), preq(3, "Kiran V.", "printed", "dashboard", 2), preq(4, "Meera T.", "printed", "door", 3), preq(5, "Neha S.", "failed", "dashboard", 4, "k2"), preq(6, "Fathima R.", "printed", "kiosk", 5)], printers_online: 1 };
+const job = (i: number, guest: string | null, source: string, cards: number, hAgo: number, overrode = false, error: string | null = null) => ({ id: `j${i}`, source, door: source === "batch" ? null : "Registration", cards, guest, design_version: 3, overrode, error, created_at: ago(hAgo) });
+export const printJobs = [
+  job(1, "Kiran V.", "manual", 1, 16 * 24 - 4, true), job(2, "Rahul P.", "manual", 1, 16 * 24 - 3.5, true), job(3, "Kiran V.", "manual", 1, 16 * 24 - 2, true),
+  job(4, "Meera T.", "checkin", 1, 16 * 24 - 2), job(5, "Fathima R.", "kiosk", 1, 16 * 24 - 2), job(6, "Kiran V.", "checkin", 1, 16 * 24 - 2.1), job(7, "Divya K.", "checkin", 1, 16 * 24 - 2.2, false, "Out of cards"),
+  job(8, null, "batch", 24, 19 * 24),
+];
