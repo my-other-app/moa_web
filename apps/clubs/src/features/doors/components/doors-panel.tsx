@@ -192,18 +192,21 @@ function GateLinkBody({
   );
 }
 
-function GateLinkDialog({
+export function GateLinkDialog({
   eventId,
   door,
   onClose,
+  className,
 }: {
   eventId: number;
   door: Door | null;
   onClose: () => void;
+  /** For a host that themes its overlays (the redesign's `dc`). */
+  className?: string;
 }) {
   return (
     <Dialog open={door !== null} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-[460px]">
+      <DialogContent className={className ? `sm:max-w-[460px] ${className}` : "sm:max-w-[460px]"}>
         {door ? (
           <GateLinkBody
             key={door.id}

@@ -267,6 +267,9 @@ const quarter = 15 * 60_000;
 const arrivalsStart = Date.now() - 7 * quarter;
 const arrivals = [3, 12, 28, 45, 52, 61, 11].map((admits, i, all) => ({ starts_at: new Date(arrivalsStart + i * quarter).toISOString(), admits, cumulative: all.slice(0, i + 1).reduce((a, b) => a + b, 0) }));
 
+const dayStart = Date.now() - 16 * 24 * H - 30 * 60_000;
+const dayArrivals = [3, 9, 32, 99, 77, 36, 19, 9, 6, 4, 3, 2, 2, 3, 2, 2, 1, 2, 1, 1].map((admits, i, all) => ({ starts_at: new Date(dayStart + i * quarter).toISOString(), admits, cumulative: all.slice(0, i + 1).reduce((a, b) => a + b, 0) }));
+
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
   "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published") },
@@ -293,6 +296,7 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
           { door_id: "d2", name: "Help desk", kind: "desk", admits: 8, share_pct: 4, last_admit_at: at(-9 * 60_000), peak_admits: 3 },
         ],
         timing: { first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
+        via: [{ via: "gate", label: "Scanned at a door", admits: 204 }, { via: "walkup", label: "Walk-up at the door", admits: 4 }, { via: "desk", label: "By hand at the desk", admits: 4 }],
       }),
     }),
   },
@@ -304,6 +308,12 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
       ends_at: at(-16 * 24 * H + 9 * H),
       registered: 389,
       checked_in: 288,
+      analytics: figures({
+        total_admitted: 288,
+        arrivals: dayArrivals,
+        timing: { first_admit_at: dayArrivals[0]!.starts_at, last_admit_at: new Date(new Date(dayArrivals.at(-1)!.starts_at).getTime() + 9 * 60_000).toISOString(), peak_starts_at: dayArrivals[3]!.starts_at, peak_admits: 99, half_house_at: null, half_house_minutes: null },
+        via: [{ via: "gate", label: "Scanned at a door", admits: 280 }, { via: "desk", label: "By hand at the desk", admits: 8 }],
+      }),
       requests_pending: 0,
       requests: { enabled: true, total: 1385, pending: 0, approved: 389, declined: 996, withdrawn: 0, lapsed: 0, closed: 0, approved_paid: 0, approved_awaiting_payment: 0, awaiting_payment_amount: 0, earliest_hold_expires_at: null, checked_in: 288, oldest_pending_at: null, avg_decision_hours: 20, added_directly: 0 },
     }),
@@ -809,3 +819,56 @@ export const deliveryRows = {
   ],
 };
 export const tally = (sent: number, delivered: number, awaiting: number, bounced: number, failed: number, pending = 0) => ({ sent, delivered, awaiting, bounced, complained: 0, failed, skipped: 0, pending });
+
+/** Event day › Door (F5): the door team, the admissions, the day's figures. */
+const vol = (id: number, name: string, door: string | null, approved: boolean, duties: [boolean, boolean, boolean], checkIns: number) => ({
+  id, email: `${name.split(" ")[0]!.toLowerCase()}@example.com`, name, user_id: approved ? 900 + id : null, is_approved: approved, scope: "event",
+  can_check_in: duties[0], can_walkup: duties[1], can_merch: duties[2], door_id: door, check_ins: checkIns, avatar: null,
+});
+const door = (id: string, name: string, kind: string, vols: { id: number; name: string }[], link: boolean, checkIns: number, purpose?: string) => ({
+  id, event_id: 202, name, kind, sort_order: 0, active: true, volunteers: vols, check_ins: checkIns, created_at: ago(200),
+  link: link ? { prefix: "k3Xa", can_walkup: kind === "door", expires_at: at(7 * 24 * H), expired: false } : null,
+  ...(purpose ? { purpose } : {}),
+});
+export const doorTeam = (live: boolean) => ({
+  owner: { name: "Rahul P.", email: null },
+  volunteers: [
+    vol(1, "Kiran Varma", "d1", true, [true, true, false], live ? 156 : 0),
+    vol(2, "Neha Sharma", "d1", true, [true, false, false], live ? 41 : 0),
+    vol(3, "Arun Kumar", "d2", false, [true, true, true], 0),
+    vol(4, "Riya Paul", "d4", false, [false, false, true], 0),
+  ],
+  doors: [
+    door("d1", "Registration", "door", [{ id: 1, name: "Kiran Varma" }, { id: 2, name: "Neha Sharma" }], true, live ? 204 : 0),
+    door("d2", "Help desk", "desk", [], false, live ? 8 : 0),
+    door("d3", "Stalls", "door", [], true, 0, "station"),
+    door("d4", "Swag desk", "door", [], true, 0, "swag_desk"),
+  ],
+  settings: { door_mode: "auto", close_after_minutes: 30, spot_registration_checks_in: true, capture_contact_at_gate: false, require_contact_at_gate: false },
+});
+const admit = (i: number, name: string, doorName: string, via: string, by: string | null, minsAgo: number) => ({
+  id: `c${i}`, registration_id: `r${i}`, name, ticket_id: "•••• 88N9", role: "attendee", door: { id: doorName === "Help desk" ? "d2" : "d1", name: doorName, kind: doorName === "Help desk" ? "desk" : "door" },
+  via, checked_in_at: at(-minsAgo * 60_000), recorded_at: at(-minsAgo * 60_000), by: { kind: by ? "VOLUNTEER" : "KIOSK", id: by ? 1 : null, name: by },
+});
+export const checkInLog = (closed: boolean) => ({
+  items: closed
+    ? []
+    : [
+        admit(1, "Anjali Menon", "Registration", "gate", "Kiran Varma", 1),
+        admit(2, "Arun Nair", "Registration", "gate", "Neha Sharma", 1),
+        admit(3, "Joel Mathew", "Help desk", "walkup", "Rahul Pillai", 2),
+        admit(4, "Arjun Pillai", "Registration", "gate", "Kiran Varma", 2),
+        admit(5, "Sneha Thomas", "Registration", "gate", "Kiran Varma", 3),
+      ],
+  total: closed ? 288 : 212,
+  page: 1,
+  page_size: closed ? 1 : 20,
+  facets: {
+    total: closed ? 288 : 212,
+    doors: [],
+    methods: closed ? [{ via: "gate", count: 280 }, { via: "desk", count: 8 }] : [{ via: "gate", count: 204 }, { via: "walkup", count: 4 }, { via: "desk", count: 4 }],
+    staff: closed ? [{ id: 901, name: "Kiran Varma", count: 256 }, { id: 903, name: "Rahul Pillai", count: 18 }, { id: 902, name: "Neha Sharma", count: 7 }] : [{ id: 901, name: "Kiran Varma", count: 156 }, { id: 902, name: "Neha Sharma", count: 41 }, { id: 903, name: "Rahul Pillai", count: 7 }],
+    first_at: null,
+    last_at: null,
+  },
+});

@@ -69,7 +69,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Messages | Messages | F4 | ✅ Compose & sent (F4.1): journey emails still to come (turn one on), this event's figures, sent list with reach. New message (F4.2) docked at xl / sheet below: everyone, inside or not yet in (on the day), email + app push, subject, tokens, ticket PDF, review before send. On the day (F4.3/F4.7): Send an update (schedule / room / general, in the house or everyone, phone preview, today's updates). After (F4.4): the after-event journey. F4.5 → F29, F4.6 not built (G84) |
 | Emails, Emails/review/[stage] | Messages › Automatic emails | F10 | ✅ In the order guests get them (F10.1): register / before / day / after; review emails always on with source tag + Edit + send-again (F10.3: count, confirm); journey emails switch on/off, timing, audience, sent stats; "Pay for your ticket" not needed on a free event; certificate row. Live (F10.4): what is going out now, done groups fold to one line, no source column. After (F10.5): locked note, what went out, Delivery log. F10.2 editing still opens the current editor; F10.6 not built (G90) |
 | Deliveries | Messages › Delivery log | F29 | ✅ Problems first (F29.1/F4.5): four figures, chips by kind + Problems, the why in words, search, CSV export; Fix and resend (F29.2: correct the email on the registration, send the ticket/certificate again); Sending right now (F29.3: progress, live list, refreshes every 3 s) |
-| Check-ins | Event day › Door | F5 | ⬜ |
+| Check-ins | Event day › Door | F5 | ✅ One page through the event. Before (F5.1): doors with kind, who scans, gate-link state, new link / turn off / remove, Add a door; how the door behaves (opens and shuts itself, always open, shut; shuts N min after the end; desk registration admitted at once; ask for a mobile number); volunteers with door, duties, confirmed / invited. Live (F5.2): in the house, last 15 min, not in yet (journey reminder time), walk-ups; arrivals per 15 min; by door with each volunteer's count; every admission (live, export, undo); shut / open the door now. After (F5.4): came, first in, busiest 15 min, no-shows → messages, arrivals through the day, who ran the door with the one-scanner advice. F5.3 is the current gate screen (/gate/{id}) |
 | — (kiosk + print stations) | Event day › Devices | F18 | ⬜ |
 | ID cards | Event day › ID cards | F11 | ⬜ |
 | Live | Event day › Live room | F6 | ⬜ |
@@ -194,6 +194,8 @@ current page keeps working at its old route.
 | G88 | **WhatsApp on automatic emails** (F10.1 "Email + WhatsApp", "Doors are open" on WhatsApp only) | Journey and review emails go by email; there's no WhatsApp channel per automatic email | building F10 |
 | G89 | **Schedule a send-again and its breakdown** (F10.3 "Now / Schedule", "Confirmed 3–3 Dec while it was off 8 · Added by import 4 · Already have it 219") | A send-again goes now, to one eligible count (+ people with no email); no schedule, no breakdown by why | building F10 |
 | G90 | **WhatsApp credits warning** (F10.6) | No WhatsApp sending, so no credits | building F10 |
+| G91 | **Test the scanner, and leaving test scans out of the figures** (F5.1 "Test the scanner", F5.4 "2 test scans … were left out") | Every scan is a real check-in; there's no test mode | building F5 |
+| G92 | **A logged "let in again"** (F5.2 "Already in — let in again" row, F5.3 "Let in again (logged)") | The gate says "Already checked in" and stops; a re-entry isn't recorded | building F5 |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
@@ -212,6 +214,8 @@ current page keeps working at its old route.
 | D10 | Decisions per day (F3.5 chart) | Analytics has registrations received per day, not decisions per day | The chart shows registrations per day |
 | D12 | The provider's fee on a refund (F26.2 "The provider keeps ₹18") | Payments carry amount, refunded and refundable, not the gateway fee | Not shown |
 | D13 | Sent / arrived figures per registration email (F10.1 "333 sent · 99% arrived" on Thanks for registering) | Review emails report only their last send-again; journey emails report their last send | Shows "Always on while you review registrations" or the last send-again |
+| D14 | A door opening time of its own (F5.1 "opens itself Sun 08:30") | "Around the event" opens a day before the start; only the shut time (N min after the end) is set | Shows the day-before opening |
+| D15 | When a volunteer was invited (F5.1 "Invited 2 days ago") | Volunteers carry approved or not, no invite date | Shows "Invited" |
 | D11 | "Approved, cancelled later" and "never reviewed" splits (F3.5 KPI sub-lines) | The counts are per final status only | Sub-lines show shares of received and the cancelled count |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 

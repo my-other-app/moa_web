@@ -90,7 +90,19 @@ export function eventNav(eventId: number | string): DcNavItem[] {
         { href: `${base}/messages/log`, label: "Delivery log", icon: MessagesSquareIcon },
       ],
     },
-    { href: `${base}/day`, label: "Event day", icon: DoorOpenIcon },
+    {
+      href: `${base}/day`,
+      label: "Event day",
+      icon: DoorOpenIcon,
+      children: [
+        { href: `${base}/day`, label: "Door", icon: DoorOpenIcon, exact: true },
+        { href: `${base}/day/devices`, label: "Devices", icon: DoorOpenIcon },
+        { href: `${base}/day/cards`, label: "ID cards", icon: DoorOpenIcon },
+        { href: `${base}/day/live`, label: "Live room", icon: DoorOpenIcon },
+        { href: `${base}/day/activities`, label: "Activities", icon: DoorOpenIcon },
+        { href: `${base}/day/swag`, label: "Swag & merch", icon: DoorOpenIcon },
+      ],
+    },
     { href: `${base}/closeout`, label: "Closeout", icon: ClipboardCheckIcon },
   ];
 }

@@ -47,7 +47,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -55,6 +55,8 @@ import { pushAudienceSchema } from "@/features/announcements";
 import { updatesPageSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
 import { DcEventAutomaticEmails } from "../pages/event-automatic-emails";
+import { DcEventDoor } from "../pages/event-door";
+import { checkInLogSchema, teamSchema as doorTeamSchema } from "@/features/doors";
 import { DcEventDeliveryLog } from "../pages/event-delivery-log";
 import { deliveryLogSchema } from "@/features/deliveries";
 
@@ -118,6 +120,9 @@ const PATHS: Record<string, string> = {
   "messages-live": "/v2/events/203/messages",
   "messages-after": "/v2/events/101/messages",
   "messages-empty": "/v2/events/201/messages",
+  door: "/v2/events/202/day",
+  "door-live": "/v2/events/203/day",
+  "door-report": "/v2/events/101/day",
   automatic: "/v2/events/202/messages/automatic",
   "automatic-paid": "/v2/events/205/messages/automatic",
   "automatic-live": "/v2/events/203/messages/automatic",
@@ -187,6 +192,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "messages-live": () => <DcEventMessages eventId={203} />,
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,
+  door: () => <DcEventDoor eventId={202} />,
+  "door-live": () => <DcEventDoor eventId={203} />,
+  "door-report": () => <DcEventDoor eventId={101} />,
   automatic: () => <DcEventAutomaticEmails eventId={202} />,
   "automatic-paid": () => <DcEventAutomaticEmails eventId={205} />,
   "automatic-live": () => <DcEventAutomaticEmails eventId={203} />,
@@ -297,6 +305,10 @@ export function DcPreview({ screen }: { screen: string }) {
       for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
       qc.setQueryData([...qk.notifications.all, "audience", o.id], pushAudienceSchema.parse({ event: { id: o.id, name: "Build with AI", starts_at: null }, registered: 182, checked_in: 0, reachable: 141, by_audience: { all: { people: 182, reachable: 141 }, attendees: { people: 0, reachable: 0 }, non_attendees: { people: 182, reachable: 141 } } }), forever);
       qc.setQueryData(["live", o.id, "updates"], updatesPageSchema.parse(liveUpdates), forever);
+      // Door (F5): the team, and the admissions as the live list and the report ask for them.
+      qc.setQueryData([...qk.events.detail(o.id), "team"], doorTeamSchema.parse(doorTeam(o.id === 203 || o.id === 101)), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "check-ins", { eventId: o.id, order: "newest", page: 1, pageSize: 20 }], checkInLogSchema.parse(checkInLog(false)), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "check-ins", { eventId: o.id, order: "newest", page: 1, pageSize: 1 }], checkInLogSchema.parse(checkInLog(true)), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
