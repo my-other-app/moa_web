@@ -431,3 +431,34 @@ export const clubPartners = [
   { id: 13, name: "Kochi Devs Collective", role: "Community partner", since: 2022, sort_order: 2, logo: logo("KD", "#ea580c") },
 ];
 export const sponsorMoney = { income_by_category: [{ category: "sponsorship", amount: 60000, count: 2 }] };
+
+/* ── Team & roles (F13) ───────────────────────────────────────────────── */
+
+export const accessList = {
+  owner_email: "Arjun N.",
+  can_manage: true,
+  roles: [
+    { key: "admin", label: "Admin", description: "Everything except who can sign in." },
+    { key: "editor", label: "Editor", description: "Events, guests and messages; no money or settings." },
+    { key: "door", label: "Door", description: "Check-ins on the day. Sees names and tickets; contacts stay hidden." },
+  ],
+  members: [
+    { id: 1, email: "meera@example.com", full_name: "Meera T.", role: "admin", role_label: "Admin", status: "active", invite_expired: false, invited_at: null, accepted_at: null, last_seen_at: new Date().toISOString(), whatsapp: false, mail: true },
+    { id: 2, email: "joel@example.com", full_name: "Joel M.", role: "editor", role_label: "Editor", status: "active", invite_expired: false, invited_at: null, accepted_at: null, last_seen_at: new Date(Date.now() - 2 * 86_400_000).toISOString(), whatsapp: false, mail: false },
+    { id: 3, email: "divya@example.com", full_name: "Divya K.", role: "editor", role_label: "Editor", status: "invited", invite_expired: false, invited_at: null, accepted_at: null, last_seen_at: null, whatsapp: false, mail: false },
+  ],
+};
+const club = (club_id: number, name: string, slug: string) => ({ club_id, name, slug, logo: null });
+export const cohostListing = {
+  event_id: 202,
+  host: club(1, "GDG Cloud Trivandrum", "gdg-cloud-trivandrum"),
+  viewer_role: "host",
+  can_manage: true,
+  limit: 5,
+  slots_left: 3,
+  items: [
+    { id: 71, event_id: 202, club: club(2, "GDG On Campus TKM", "gdgoc-tkm"), status: "accepted", note: null, invited_at: null, expires_at: null, responded_at: null, ended_at: null, invited_by: null },
+    { id: 72, event_id: 202, club: club(3, "IEEE SB CET", "ieee-cet"), status: "invited", note: null, invited_at: new Date().toISOString(), expires_at: new Date(Date.now() + 3 * 86_400_000).toISOString(), responded_at: null, ended_at: null, invited_by: null },
+  ],
+};
+export const volunteers = ["Kiran V.", "Neha S.", "Rahul P.", "Ann M.", "Vivek R.", "Sana F."].map((n, i) => ({ id: 400 + i, full_name: n, email_id: `${n.split(" ")[0]!.toLowerCase()}@example.com`, phone: null }));

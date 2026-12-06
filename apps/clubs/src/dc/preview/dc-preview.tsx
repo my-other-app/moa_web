@@ -11,10 +11,14 @@ import { DcEventSetupTickets } from "../pages/event-setup-tickets";
 import { DcEventSetupForm } from "../pages/event-setup-form";
 import { DcEventSetupAgenda } from "../pages/event-setup-agenda";
 import { DcEventSetupSponsors } from "../pages/event-setup-sponsors";
+import { DcEventSetupTeam } from "../pages/event-setup-team";
+import { cohostsKey } from "@/features/cohosts";
+import { cohostListingSchema } from "@moa/app-kit";
 import { eventPartnerSchema, eventPartnersKey } from "@/features/event-partners";
 import { agendaSchema } from "@/features/agenda";
 import { answersKey, answersSummarySchema } from "@/features/answers";
 import { GATEWAY_KEY } from "@/features/payments";
+import { accessListSchema } from "@/features/access/schemas";
 import { discountCodeSchema, salesSchema, ticketTypesSchema } from "@/features/ticketing";
 import { waitlistSchema } from "@/features/ticketing/schemas";
 import { offersKey } from "@/features/catalogue";
@@ -28,7 +32,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, PARTNERS, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -52,6 +56,10 @@ const PATHS: Record<string, string> = {
   "sponsors-empty": "/v2/events/201/setup/sponsors",
   sponsors: "/v2/events/202/setup/sponsors",
   "sponsors-add": "/v2/events/202/setup/sponsors",
+  team: "/v2/events/202/setup/team",
+  "team-empty": "/v2/events/201/setup/team",
+  "team-add": "/v2/events/202/setup/team",
+  "team-cohost": "/v2/events/202/setup/team",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -75,6 +83,10 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "sponsors-empty": () => <DcEventSetupSponsors eventId={201} />,
   sponsors: () => <DcEventSetupSponsors eventId={202} />,
   "sponsors-add": () => <DcEventSetupSponsors eventId={202} open="new" />,
+  team: () => <DcEventSetupTeam eventId={202} />,
+  "team-empty": () => <DcEventSetupTeam eventId={201} />,
+  "team-add": () => <DcEventSetupTeam eventId={202} open="volunteers" />,
+  "team-cohost": () => <DcEventSetupTeam eventId={202} open="cohost" />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -86,6 +98,7 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(["club-overview", 30], homeOverview, forever);
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
+    qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
     qc.setQueryData(GATEWAY_KEY, gatewayNotConnected, forever);
     qc.setQueryData(["event-categories"], [{ id: 1, name: "Workshop" }, { id: 2, name: "Talk" }, { id: 3, name: "Hackathon" }, { id: 4, name: "Meetup" }], forever);
     // Events: nothing upcoming (E1), one past event (E2), one invitation.
@@ -114,6 +127,8 @@ export function DcPreview({ screen }: { screen: string }) {
         qc.setQueryData([...TICKETING_KEY, "codes", o.id], t.codes ? t.codes.map((c) => discountCodeSchema.parse(c)) : null, forever);
         qc.setQueryData([...TICKETING_KEY, "waitlist", o.id, "all", "", ""], waitlistSchema.parse(t.waitlist), forever);
       }
+      qc.setQueryData(cohostsKey(o.id), cohostListingSchema.parse(o.id === 202 ? cohostListing : { ...cohostListing, event_id: o.id, slots_left: 5, items: [] }), forever);
+      qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);
