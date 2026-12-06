@@ -54,7 +54,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Current tab | New section › page | Design | Status |
 |---|---|---|---|
 | Overview | Overview | F1.1–F1.5 (F1.6 see G19) | ✅ draft · published · live · closed · cancelled; header ⋯ keeps edit/duplicate/public link/cancel/delete |
-| Settings (`/edit`) | Setup › Details & sign-up form | F12 | 🟡 Details ✅ (F12.1: poster, name, kind, about + AI write, day/start/end, sign-up window, in person/online, venue + map pin, speakers/sponsors/interests/contact opening in place, readiness rail, card preview; same load + save as `/edit`, incl. ticket types and the questions-impact flow). Sign-up form ⬜ |
+| Settings (`/edit`) | Setup › Details & sign-up form | F12 | 🟡 Details ✅ (F12.1: poster, name, kind, about + AI write, day/start/end, sign-up window, in person/online, venue + map pin, speakers/sponsors/interests/contact opening in place, readiness rail, card preview; same load + save as `/edit`, incl. ticket types and the questions-impact flow). Sign-up form ✅ (F12.2–F12.3: starters, own questions, every answer type, choices as chips, required, conditions on earlier choice questions to any depth, move/delete with the branch rules, answered-by counts, the "people answered this" note with Undo / Save change, removed choices struck through, live guest preview; saving still shows the impact dialog and offers to ask for missing answers). F12.4/F12.5 (Details on the day / locked) ⬜ |
 | Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ✅ Tickets (F8.1–F8.6): types table + edit panel (name, price, places, description, sale window, per-person limit, hidden + its link, move, hide, remove), one-type ↔ several, total places, who gets a ticket, discount codes (new/edit/on-off/delete), waiting list (on/off + the full list in a side sheet), sales so far, payments notice; live and final views. Types are saved with the event as before. Payments/Finance pages ⬜ (Closeout › Money) |
 | Agenda | Setup › Agenda & speakers | F17 | ⬜ |
 | Doors (`/team`), Co-hosts | Setup › Team & roles | F13 | ⬜ |
@@ -131,6 +131,7 @@ current page keeps working at its old route.
 | G24 | **"Ticket types are locked on the day / after the event"** (F8.4, F8.5) | The product lets an organiser edit types at any time (changes apply to new registrations). v2 keeps editing open on the day and shows the final numbers once closed; no lock is invented | building F8 |
 | G25 | **Plan downgrade warning** (F8.6 "The club moves to the Free plan on 30 Dec") | No frame source for when it shows; needs the plan's renewal date on the event page. Not built | building F8 |
 | G26 | **Per-person limit** on a ticket type | Exists in the product, missing from F8.3. Added under the sale window | building F8 |
+| G27 | **"Save change" on one question** (F12.3) | The form saves as a whole. The button saves the whole event, and on a live event the impact dialog (who it affects, ask them now) still comes first: kept from the current product | building F12.3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet

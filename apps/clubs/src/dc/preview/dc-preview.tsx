@@ -8,6 +8,8 @@ import type { SessionUser } from "@moa/auth";
 import { DcEventOverview } from "../pages/event-overview";
 import { DcEventSetupDetails } from "../pages/event-setup-details";
 import { DcEventSetupTickets } from "../pages/event-setup-tickets";
+import { DcEventSetupForm } from "../pages/event-setup-form";
+import { answersKey, answersSummarySchema } from "@/features/answers";
 import { GATEWAY_KEY } from "@/features/payments";
 import { discountCodeSchema, salesSchema, ticketTypesSchema } from "@/features/ticketing";
 import { waitlistSchema } from "@/features/ticketing/schemas";
@@ -22,7 +24,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { OVERVIEWS, TICKETS, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -31,6 +33,8 @@ const PATHS: Record<string, string> = {
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, `/v2/events/${v.id}`])),
   "setup-draft": "/v2/events/201/setup",
   "setup-published": "/v2/events/202/setup",
+  "form-draft": "/v2/events/201/setup/form",
+  "form-live": "/v2/events/202/setup/form",
   "tickets-free": "/v2/events/202/setup/tickets",
   "tickets-edit": "/v2/events/202/setup/tickets",
   "tickets-paid": "/v2/events/205/setup/tickets",
@@ -44,6 +48,8 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, () => <DcEventOverview eventId={v.id} />])),
   "setup-draft": () => <DcEventSetupDetails eventId={201} />,
   "setup-published": () => <DcEventSetupDetails eventId={202} />,
+  "form-draft": () => <DcEventSetupForm eventId={201} />,
+  "form-live": () => <DcEventSetupForm eventId={202} />,
   "tickets-free": () => <DcEventSetupTickets eventId={202} />,
   "tickets-edit": () => <DcEventSetupTickets eventId={202} edit={1} />,
   "tickets-paid": () => <DcEventSetupTickets eventId={205} />,
@@ -80,6 +86,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "analytics"], eventAnalyticsSchema.parse(overviewAnalytics), forever);
       qc.setQueryData(offersKey(o.id), { item_ids: [] }, forever);
       qc.setQueryData([...TICKETING_KEY, "types", o.id], null, forever);
+      qc.setQueryData([...answersKey(o.id), "summary"], o.id === 201 ? null : answersSummarySchema.parse(formAnswered), forever);
       const t = TICKETS[o.id];
       if (t) {
         qc.setQueryData([...TICKETING_KEY, "types", o.id], ticketTypesSchema.parse(t.types), forever);

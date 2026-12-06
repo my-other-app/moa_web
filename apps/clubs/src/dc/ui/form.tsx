@@ -105,7 +105,7 @@ export function DcSwitch({ on, onChange, label, disabled, className }: { on: boo
       onClick={() => onChange(!on)}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-info disabled:opacity-50",
-        on ? "border-dc-accent-line bg-dc-accent" : "border-dc-line bg-dc-sunken",
+        on ? "border-dc-accent-line bg-dc-accent" : "border-dc-line-hover bg-dc-line",
         className
       )}
     >

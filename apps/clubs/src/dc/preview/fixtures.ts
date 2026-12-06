@@ -156,8 +156,19 @@ export const pendingInvites = {
 const H = 3_600_000;
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
 
+/** F12.2's form: a choice question two others hang on. */
+const formQuestions = [
+  { key: "t_shirt_size", label: "T-shirt size", field_type: "radio", required: true, options: ["S", "M", "L", "XL", "XXL"] },
+  { key: "you_are", label: "You are…", field_type: "radio", required: true, options: ["Student", "Working", "Other"] },
+  { key: "college_and_year", label: "College and year", field_type: "text", required: false, required_when_shown: true, show_if: { key: "you_are", any_of: ["Student"] } },
+  { key: "company", label: "Company", field_type: "text", required: false, required_when_shown: false, show_if: { key: "you_are", any_of: ["Working"] } },
+  { key: "why_come", label: "Why do you want to come?", field_type: "textarea", required: true },
+];
+export const formAnswered = { people: { registrations: 268, requests: 0 }, people_missing: 0, questions: [{ key: "t_shirt_size", label: "T-shirt size", required: true, answered: 268 }, { key: "you_are", label: "You are…", required: true, answered: 142 }, { key: "college_and_year", label: "College and year", required: false, answered: 121 }, { key: "company", label: "Company", required: false, answered: 98 }, { key: "why_come", label: "Why do you want to come?", required: true, answered: 268 }], stray: [], open_asks: 0 };
+
 function detailOf(id: number, status: string, over: Record<string, unknown> = {}) {
   return {
+    additional_details: formQuestions,
     id,
     name: "Build with AI: Gemini Hackathon",
     slug: "build-with-ai-gemini-hackathon",
