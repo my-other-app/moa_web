@@ -1019,3 +1019,31 @@ export function activities(eventId: number, phase: "plan" | "live" | "after") {
   const games = { cards_on: false, hunt_on: false };
   return { competition, quest, questDash, games };
 }
+
+/* ── Swag & merch (F14) ───────────────────────────────────────────────── */
+
+/** Door swag (merch items) and the club's store items at an event, by phase. */
+export function swag(eventId: number, phase: "plan" | "live" | "after") {
+  const k = phase === "plan" ? 0 : phase === "live" ? 1 : 1.7;
+  const sizes: [string, number, number][] = [["S", 32, 18], ["M", 91, 82], ["L", 83, 29], ["XL", 46, 14], ["XXL", 16, 5]];
+  const tee = {
+    id: "m1", event_id: eventId, name: "Hackathon T-shirt", photo_key: null, photo_url: null, stock: null,
+    collected: 0, total: 268, eligibility_field: null, eligibility_value: null, variant_field: "tshirt_size",
+    variants: sizes.map(([label, stock, used], i) => ({ id: `v${i}`, label, stock, collected: Math.min(stock, Math.round(used * k)), reserved: 0 })),
+    sponsor: null, handout_rule: "door", manual_handed_out: 0, handed_out: Math.round(148 * k), reserved: 0,
+  };
+  const stickers = { id: "m2", event_id: eventId, name: "Sticker pack", photo_key: null, photo_url: null, stock: 300, collected: 0, total: 300, eligibility_field: null, eligibility_value: null, variant_field: null, variants: [], sponsor: null, handout_rule: "door", manual_handed_out: 0, handed_out: Math.round(164 * k), reserved: 0 };
+  const item = (id: string, name: string, price: number, sold: number, left: number, free: string[], available: string[] | null, variants: { label: string; stock: number; sold: number }[] = [], earned = 0) => ({
+    id, event_id: eventId, name, description: null, photo_key: null, photo_url: null, price, stock: variants.length ? null : sold + left,
+    sold, held: 0, total: sold + left, left, earned, available_roles: available, free_roles: free, on_sale: true, sort_order: 0,
+    variants: variants.map((v, i) => ({ id: `${id}v${i}`, label: v.label, stock: v.stock, sold: v.sold, held: 0, left: v.stock - v.sold })),
+  });
+  const hoodie = item("s1", "Club hoodie", 699, 42, 58, [], null, [{ label: "M", stock: 40, sold: 18 }, { label: "L", stock: 40, sold: 16 }, { label: "XL", stock: 20, sold: 8 }], 29358);
+  const kit = item("s2", "Speaker kit", 0, phase === "plan" ? 0 : phase === "live" ? 5 : 6, phase === "plan" ? 20 : phase === "live" ? 15 : 14, ["speaker"], ["speaker"]);
+  const summary = {
+    enabled: true, items_total: 2, items_on_sale: 2, sold_out: 0, units_sold: 48, orders_paid: 42, revenue: 29358, ticket_revenue: 0,
+    to_hand_over: phase === "plan" ? 42 : phase === "live" ? 11 : 4, oversold: 0,
+    sizes: phase === "plan" ? [{ label: "M", sold: 18 }, { label: "L", sold: 16 }, { label: "XL", sold: 8 }] : [], sizes_item: phase === "plan" ? "Club hoodie" : null, latest_orders: [],
+  };
+  return { merch: [tee, stickers], store: [hoodie, kit], summary };
+}

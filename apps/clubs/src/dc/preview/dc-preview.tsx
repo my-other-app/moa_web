@@ -47,7 +47,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -60,6 +60,9 @@ import { DcEventDevices } from "../pages/event-devices";
 import { DcEventIdCards } from "../pages/event-idcards";
 import { DcEventLive } from "../pages/event-live";
 import { DcEventActivities } from "../pages/event-activities";
+import { DcEventSwag } from "../pages/event-swag";
+import { merchItemSchema } from "@/features/merch";
+import { storeItemSchema, summarySchema as storeSummarySchema } from "@/features/store";
 import { competitionSchema } from "@/features/competition";
 import { questAdminSchema, questDashboardSchema } from "@/features/quests";
 import { gameSettingsSchema } from "@/features/games";
@@ -143,6 +146,9 @@ const PATHS: Record<string, string> = {
   "activities-live": "/v2/events/203/day/activities",
   "activities-judging": "/v2/events/203/day/activities",
   "activities-after": "/v2/events/101/day/activities",
+  swag: "/v2/events/202/day/swag",
+  "swag-live": "/v2/events/203/day/swag",
+  "swag-after": "/v2/events/101/day/swag",
   devices: "/v2/events/202/day/devices",
   "devices-live": "/v2/events/203/day/devices",
   "devices-after": "/v2/events/101/day/devices",
@@ -230,6 +236,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "activities-live": () => <DcEventActivities eventId={203} />,
   "activities-judging": () => <DcEventActivities eventId={203} view="judging" />,
   "activities-after": () => <DcEventActivities eventId={101} />,
+  swag: () => <DcEventSwag eventId={202} />,
+  "swag-live": () => <DcEventSwag eventId={203} />,
+  "swag-after": () => <DcEventSwag eventId={101} />,
   devices: () => <DcEventDevices eventId={202} />,
   "devices-live": () => <DcEventDevices eventId={203} />,
   "devices-after": () => <DcEventDevices eventId={101} />,
@@ -372,6 +381,11 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "quests", "admin"], questAdminSchema.parse(act.quest), forever);
       qc.setQueryData([...qk.events.detail(o.id), "quests", "dashboard"], questDashboardSchema.parse(act.questDash), forever);
       qc.setQueryData([...qk.events.detail(o.id), "games", "settings"], gameSettingsSchema.parse(act.games), forever);
+      // Swag & merch (F14).
+      const sw = swag(o.id, o.id === 203 ? "live" : o.id === 101 ? "after" : "plan");
+      qc.setQueryData([...qk.events.detail(o.id), "merch", "items"], sw.merch.map((x) => merchItemSchema.parse(x)), forever);
+      qc.setQueryData(["store", o.id, "items"], sw.store.map((x) => storeItemSchema.parse(x)), forever);
+      qc.setQueryData(["store", o.id, "summary"], storeSummarySchema.parse(sw.summary), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };

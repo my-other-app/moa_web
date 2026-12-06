@@ -4,3 +4,4 @@ export { merchItemSchema, attendeeMerchSchema, type MerchItem, type MerchStatus 
 export { useHandOutByHand } from "./queries";
 export { HANDOUT_RULES, whoGetsIt } from "./schemas";
 export { SwagTop } from "./components/swag-top";
+export { useMerchItems } from "./queries";
