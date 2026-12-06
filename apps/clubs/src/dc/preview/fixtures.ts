@@ -202,6 +202,8 @@ function detailOf(id: number, status: string, over: Record<string, unknown> = {}
     interests: [],
     speakers: agendaSpeakers,
     sponsors: [],
+    allow_self_cancel: true,
+    high_demand_label: false,
     ...over,
   };
 }

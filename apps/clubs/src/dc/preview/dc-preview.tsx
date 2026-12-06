@@ -13,6 +13,7 @@ import { DcEventSetupAgenda } from "../pages/event-setup-agenda";
 import { DcEventSetupSponsors } from "../pages/event-setup-sponsors";
 import { DcEventSetupTeam } from "../pages/event-setup-team";
 import { DcEventSetupDesigns } from "../pages/event-setup-designs";
+import { DcEventSetupFeatures } from "../pages/event-setup-features";
 import { cohostsKey } from "@/features/cohosts";
 import { cohostListingSchema } from "@moa/app-kit";
 import { eventPartnerSchema, eventPartnersKey } from "@/features/event-partners";
@@ -62,6 +63,8 @@ const PATHS: Record<string, string> = {
   "team-add": "/v2/events/202/setup/team",
   "team-cohost": "/v2/events/202/setup/team",
   designs: "/v2/events/202/setup/designs",
+  features: "/v2/events/202/setup/features",
+  "features-paid": "/v2/events/205/setup/features",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -90,6 +93,8 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "team-add": () => <DcEventSetupTeam eventId={202} open="volunteers" />,
   "team-cohost": () => <DcEventSetupTeam eventId={202} open="cohost" />,
   designs: () => <DcEventSetupDesigns eventId={202} />,
+  features: () => <DcEventSetupFeatures eventId={202} />,
+  "features-paid": () => <DcEventSetupFeatures eventId={205} />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -133,6 +138,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(cohostsKey(o.id), cohostListingSchema.parse(o.id === 202 ? cohostListing : { ...cohostListing, event_id: o.id, slots_left: 5, items: [] }), forever);
       qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
       for (const [kind, l] of Object.entries(LAYOUTS)) qc.setQueryData([...qk.eventDesigns.detail(o.id, kind, "event_default"), "layout"], l, forever);
+      qc.setQueryData(["registration-requests", o.id, "counts"], { counts: { pending: o.id === 202 ? 12 : 0 }, items: [], total: 0 }, forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);
