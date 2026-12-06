@@ -242,14 +242,15 @@ function MoneyRow({ eventId, rows, groups }: { eventId: number; rows: EventPartn
     <div className={cn("grid grid-cols-2 gap-4", can.money && "xl:grid-cols-3 [&>*:first-child]:max-xl:col-span-2")}>
       {can.money ? (
         <DcKpiCard
+          compact
           label="Sponsorship received"
           value={money.data ? rupees(sponsorship?.amount ?? 0) : "—"}
           caption={sponsorship?.count ? `${sponsorship.count} ${sponsorship.count === 1 ? "entry" : "entries"} in the event's money` : "Log it in Closeout › Money"}
           href={`${V2}/events/${eventId}/closeout`}
         />
       ) : null}
-      <DcKpiCard label="Sponsors" value={String(groups.sponsor.length)} caption={`${withLogo} of ${rows.length} with a logo`} />
-      <DcKpiCard label="Partners" value={String(groups.partner.length)} caption={`${MAX_EVENT_PARTNERS - rows.length} more can be added`} />
+      <DcKpiCard compact label="Sponsors" value={String(groups.sponsor.length)} caption={`${withLogo} of ${rows.length} with a logo`} />
+      <DcKpiCard compact label="Partners" value={String(groups.partner.length)} caption={`${MAX_EVENT_PARTNERS - rows.length} more can be added`} />
     </div>
   );
 }

@@ -475,3 +475,35 @@ export const LAYOUTS: Record<string, object> = {
   certificate: { ...layoutBase, version: 2, isOwn: true, fromStarter: false, active: "preset", preset: { id: "certificate/03-bold-geometric" }, catalogue: [design("certificate/03-bold-geometric", "Bold Geometric")] },
   agenda: { ...layoutBase, version: 1, isOwn: false, fromStarter: false, active: "custom", preset: null, hasLayout: true, catalogue: [] },
 };
+
+/* ── Links (F7) ───────────────────────────────────────────────────────── */
+
+const linkRow = (id: string, name: string, src: string, medium: string, code: string, clicks: number, conv: number) => ({
+  id, name, code, url: `https://myotherapp.in/l/${code}`, destination: "https://myotherapp.in/events/build-with-ai", utm_source: src, utm_medium: medium, utm_campaign: "build-with-ai", utm_content: null,
+  clicks, uniques: Math.round(clicks * 0.8), conversions: conv, rate: clicks ? Math.round((conv / clicks) * 100) : 0, second: 0, created_at: "2026-12-01T05:00:00Z", kind: "custom",
+  target: { kind: "event", id: 202, name: "Build with AI", starts_at: null }, conversion_noun: "registrations", second_noun: "check-ins", clicks_ever: clicks, last_click_at: new Date().toISOString(),
+});
+const linkRows = [
+  linkRow("l1", "WhatsApp community", "whatsapp", "messaging", "gh-wa", 486, 81),
+  linkRow("l2", "Instagram bio", "instagram", "social", "gh-ig", 312, 46),
+  linkRow("l3", "LinkedIn — speaker post", "linkedin", "social", "gh-li", 204, 38),
+  linkRow("l4", "College ambassadors — TKM", "other", "referral", "gh-tkm", 118, 29),
+  linkRow("l5", "Newsletter — December", "email", "email", "gh-news", 96, 14),
+  linkRow("l6", "Meetup.com listing", "website", "referral", "gh-meetup", 68, 4),
+];
+const linksOverviewOf = (rows: object[]) => ({
+  scope: "event", period_days: 30, grain: "day", links: rows,
+  series: [], by_source: [],
+  totals: { links: rows.length, clicks: rows.length ? 1284 : 0, uniques: 1000, conversions: rows.length ? 212 : 0, rate: rows.length ? 17 : 0, follows: 0, registrations: 212, second: 0, share_of_all: rows.length ? 79 : 0, best_source: null,
+    best_link: rows.length ? { id: "l1", name: "WhatsApp community", source: "whatsapp", conversions: 81, rate: 17 } : null, last_click_at: null },
+  deltas: { clicks: null, conversions: null, rate_pts: null },
+  untracked: { follows: { tracked: 0, total: 0 }, registrations: { tracked: 212, total: 268 }, conversions: 56, total: 268 },
+  attention: { never_opened: [] }, all_time: { links: rows.length, clicks: 1284 }, generated_at: new Date().toISOString(),
+});
+export const LINKS: Record<number, object> = { 202: linksOverviewOf(linkRows), 201: linksOverviewOf([]) };
+export const linkDetail = {
+  id: "l1", name: "WhatsApp community", code: "gh-wa", url: "https://myotherapp.in/l/gh-wa", destination: "", clicks: 486, uniques: 400, first_click_at: null, last_click_at: null,
+  series: [2, 4, 6, 8, 30, 22, 14, 12, 21, 18, 30, 64, 24, 26].map((c, i) => ({ date: new Date(Date.UTC(2026, 11, 1 + i)).toISOString(), clicks: c })),
+  devices: [{ device: "Android", clicks: 345 }, { device: "iPhone", clicks: 107 }, { device: "Computer", clicks: 34 }],
+  referrers: [], hours: [], created_at: "2026-12-01T05:00:00Z", generated_at: new Date().toISOString(),
+};

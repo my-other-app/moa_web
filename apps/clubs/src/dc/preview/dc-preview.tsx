@@ -14,6 +14,8 @@ import { DcEventSetupSponsors } from "../pages/event-setup-sponsors";
 import { DcEventSetupTeam } from "../pages/event-setup-team";
 import { DcEventSetupDesigns } from "../pages/event-setup-designs";
 import { DcEventSetupFeatures } from "../pages/event-setup-features";
+import { DcEventPromotionLinks } from "../pages/event-promotion-links";
+import { linkDetailSchema, linksOverviewSchema } from "@/features/links";
 import { cohostsKey } from "@/features/cohosts";
 import { cohostListingSchema } from "@moa/app-kit";
 import { eventPartnerSchema, eventPartnersKey } from "@/features/event-partners";
@@ -34,7 +36,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, LINKS, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -67,6 +69,10 @@ const PATHS: Record<string, string> = {
   designs: "/v2/events/202/setup/designs",
   features: "/v2/events/202/setup/features",
   "features-paid": "/v2/events/205/setup/features",
+  links: "/v2/events/202/promotion/links",
+  "links-empty": "/v2/events/201/promotion/links",
+  "links-detail": "/v2/events/202/promotion/links",
+  "links-new": "/v2/events/202/promotion/links",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -99,6 +105,10 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   designs: () => <DcEventSetupDesigns eventId={202} />,
   features: () => <DcEventSetupFeatures eventId={202} />,
   "features-paid": () => <DcEventSetupFeatures eventId={205} />,
+  links: () => <DcEventPromotionLinks eventId={202} />,
+  "links-empty": () => <DcEventPromotionLinks eventId={201} />,
+  "links-detail": () => <DcEventPromotionLinks eventId={202} open="l1" />,
+  "links-new": () => <DcEventPromotionLinks eventId={202} open="new" />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -143,6 +153,9 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
       for (const [kind, l] of Object.entries(LAYOUTS)) qc.setQueryData([...qk.eventDesigns.detail(o.id, kind, "event_default"), "layout"], l, forever);
       qc.setQueryData(["registration-requests", o.id, "counts"], { counts: { pending: o.id === 202 ? 12 : 0 }, items: [], total: 0 }, forever);
+      const lk = LINKS[o.id];
+      if (lk) qc.setQueryData(["links", "event", o.id, "overview", 30], linksOverviewSchema.parse(lk), forever);
+      if (o.id === 202) qc.setQueryData(["links", "event", 202, "detail", "l1", 30], linkDetailSchema.parse(linkDetail), forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

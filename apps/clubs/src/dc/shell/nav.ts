@@ -61,7 +61,16 @@ export function eventNav(eventId: number | string): DcNavItem[] {
         { href: `${base}/setup/features`, label: "Features", icon: SlidersHorizontalIcon },
       ],
     },
-    { href: `${base}/promotion`, label: "Promotion", icon: MegaphoneIcon },
+    {
+      href: `${base}/promotion`,
+      label: "Promotion",
+      icon: MegaphoneIcon,
+      children: [
+        { href: `${base}/promotion`, label: "Posts & share kit", icon: MegaphoneIcon, exact: true },
+        { href: `${base}/promotion/links`, label: "Links", icon: MegaphoneIcon },
+        { href: `${base}/promotion/posters`, label: "Guest posters", icon: MegaphoneIcon },
+      ],
+    },
     { href: `${base}/guests`, label: "Guests", icon: UsersIcon },
     { href: `${base}/messages`, label: "Messages", icon: MessagesSquareIcon },
     { href: `${base}/day`, label: "Event day", icon: DoorOpenIcon },

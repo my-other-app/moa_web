@@ -62,7 +62,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Event form switches (Entry, approval, self-cancel, high demand, merch, swag, outside payments) | Setup › Features | F27 | ✅ F27.1/F27.2: every real per-event switch in one list (review each sign-up with its on/off notes, waiting list, guests give a ticket back, High demand tag, registrations paid elsewhere when paid, merch at sign-up, swag at the door) saved with the event; paid tickets point to Tickets & pricing, or to connecting payments first; door mode, ID cards, live room, games, quests, certificates, feedback listed as always there with Open. F27.3 ⬜ (G53) |
 | Event sponsors & partners (in the event editor) | Setup › Sponsors & partners | F32 | ✅ F32.1–F32.3 on the real model: sponsors then partners in page order (move up/down, edit, open link, remove), logo status + "no logo yet" notice, sponsorship received from the event's money (owners with money access), where logos show, the club's partners added in one click, add/edit sheet (name, logo, sponsor/partner, label, link). F32.4–F32.6 ⬜ (G36–G42) |
 | Promote, Posters | Promotion › Posts & share kit, Guest posters | F15, F28 | ⬜ |
-| Links | Promotion › Links | F7 | ⬜ |
+| Links | Promotion › Links | F7 | ✅ F7.1–F7.4: period, CSV of the table, 4 figures (clicks, registered via links + share of all, top link, direct), every link with where / short link / clicks / registered / converts (weak ones flagged), copy / details / retire; side panel with copy + QR, three figures, clicks per day with the peak, devices, tracking tags, rename, retire; new link in the same panel (name, where, tags filled in, optional campaign/content), copied on creation. F7.5/F7.6 ⬜ (G56/G57) |
 | Attendees, Registrations, People/[ref] | Guests › Guest list (+ guest panel) | F2 | ⬜ |
 | Review (`/requests`) | Guests › Review queue | F3 | ⬜ |
 | — | Guests › Waitlist, refund, move, transfer | F26 | ⬜ |
@@ -159,6 +159,10 @@ current page keeps working at its old route.
 | G52 | **"The menu follows these switches"** (F27.1 notice) | The menu is fixed; pages for unused features stay. Needs G51 first | building F27 |
 | G53 | **Features locked while doors are open** (F27.3) | Nothing locks during the event. Not built | building F27 |
 | G54 | **Details locked on the day / after, "Reopen for 7 days"** (F12.4, F12.5) | The product locks nothing, and an update sends no email or push. v2 shows the stage notice instead: on the day "a new time or place reaches the page at once, but nobody is told — send an update"; after, "changes still save and the report and certificates use them". Needs a backend lock (+ who may reopen) to build as drawn | building F12.4 |
+| G55 | **Choosing the short code** (F7.4 "myo.app/e/gemini-hack/ig-story", "can't change once used") | The code is made by the server. v2 says so | building F7 |
+| G56 | **Pausing a link** (F7.3 "Pause link") and **links on the day** (F7.5) | A link can only be retired (it stops counting; still opens the page). No pause, no on-the-day view | building F7 |
+| G57 | **Who each link brought** (F7.6: the guests per link) | Registrations carry their source, but there's no per-link guest list API. Not built; Guests can filter by source later | building F7 |
+| G58 | **The short domain myo.app** (F7.2–F7.4) | Links are myotherapp.in/l/<code>. Shown as they are | building F7 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet

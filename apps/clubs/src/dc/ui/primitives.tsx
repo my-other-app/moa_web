@@ -228,7 +228,8 @@ export function DcPanelHeader({ eyebrow, meta, action, href }: { eyebrow: string
 
 /* ── KPI Card ─────────────────────────────────────────────────────────── */
 
-export function DcKpiCard({ label, value, caption, href }: { label: string; value: React.ReactNode; caption?: React.ReactNode; href?: string }) {
+export function DcKpiCard({ label, value, caption, href, compact }: { label: string; value: React.ReactNode; caption?: React.ReactNode; href?: string; compact?: boolean }) {
+  if (compact) return <DcStatCard label={label} value={value} caption={caption} href={href} />;
   const body = (
     <>
       {/* The label row stays 18px tall; the 28px link overhangs it, so cards with and without one line up. */}
@@ -247,6 +248,28 @@ export function DcKpiCard({ label, value, caption, href }: { label: string; valu
   const cls = "group flex min-w-0 flex-1 flex-col items-start gap-2 rounded-dc-xl border border-dc-line bg-dc-bg p-4 transition-colors sm:p-5";
   return href ? (
     <Link href={href} className={cn(cls, "hover:border-dc-line-hover")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+/**
+ * The smaller figure card the Setup and Promotion frames use (F7.2, F32.2):
+ * a mono caps label, a 24px value that may be a word, a caption under it.
+ */
+function DcStatCard({ label, value, caption, href }: { label: string; value: React.ReactNode; caption?: React.ReactNode; href?: string }) {
+  const body = (
+    <>
+      <span className="dc-eyebrow text-dc-muted">{label}</span>
+      <span className="dc-title-l w-full truncate text-dc-ink tabular-nums">{value}</span>
+      {caption ? <span className="dc-caption w-full text-dc-text">{caption}</span> : null}
+    </>
+  );
+  const cls = "flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-dc-xl border border-dc-line bg-dc-bg px-5 py-4";
+  return href ? (
+    <Link href={href} className={cn(cls, "transition-colors hover:border-dc-line-hover")}>
       {body}
     </Link>
   ) : (
