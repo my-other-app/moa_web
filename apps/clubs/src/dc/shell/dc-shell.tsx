@@ -313,16 +313,19 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [railPref, setRailPref] = React.useState<boolean | null>(null);
   const notVerified = useClubNotVerified();
+  const eventRef = React.useRef<string | null>(null);
   const ctx = React.useMemo(
     () => ({
       setCrumbs,
       setCounts,
-      // A different event (or none) starts with no counts.
-      setEvent: (id: string | null) =>
-        setEventState((prev) => {
-          if (prev !== id) setCounts({});
-          return id;
-        }),
+      // A different event (or none) starts with no counts. Checked here, not
+      // inside a state updater, so a page's counts set just after aren't wiped.
+      setEvent: (id: string | null) => {
+        if (eventRef.current === id) return;
+        eventRef.current = id;
+        setCounts({});
+        setEventState(id);
+      },
     }),
     []
   );

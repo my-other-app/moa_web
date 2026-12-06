@@ -17,6 +17,11 @@ import { DcEventSetupFeatures } from "../pages/event-setup-features";
 import { DcEventPromotionLinks } from "../pages/event-promotion-links";
 import { DcEventPromotionPosts } from "../pages/event-promotion-posts";
 import { DcEventPromotionPosters } from "../pages/event-promotion-posters";
+import { DcEventGuests } from "../pages/event-guests";
+import { registrationSchema } from "@/features/registrations";
+import { deliverySummarySchema } from "@/features/deliveries";
+import { guestProfileSchema } from "@/features/people";
+import { givenBackSchema } from "@/features/ticket-cancel";
 import { posterSettingsSchema, posterStatsSchema } from "@/features/posters";
 import { posterBoardSchema } from "@/features/designer";
 import { accountsSchema, eventPostsSchema, platformsSchema, settingsSchema, shareKitAllSchema } from "@/features/social";
@@ -41,7 +46,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -85,6 +90,12 @@ const PATHS: Record<string, string> = {
   posters: "/v2/events/202/promotion/posters",
   "posters-closed": "/v2/events/101/promotion/posters",
   "posters-off": "/v2/events/205/promotion/posters",
+  guests: "/v2/events/202/guests",
+  "guests-empty": "/v2/events/201/guests",
+  "guests-live": "/v2/events/203/guests",
+  "guests-nomatch": "/v2/events/203/guests",
+  "guests-bulk": "/v2/events/101/guests",
+  "guests-panel": "/v2/events/101/guests",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -128,7 +139,15 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   posters: () => <DcEventPromotionPosters eventId={202} />,
   "posters-closed": () => <DcEventPromotionPosters eventId={101} />,
   "posters-off": () => <DcEventPromotionPosters eventId={205} />,
+  guests: () => <DcEventGuests eventId={202} />,
+  "guests-empty": () => <DcEventGuests eventId={201} />,
+  "guests-live": () => <DcEventGuests eventId={203} />,
+  "guests-nomatch": () => <DcEventGuests eventId={203} />,
+  "guests-bulk": () => <DcEventGuests eventId={101} picked={["g1", "g2", "g3"]} />,
+  "guests-panel": () => <DcEventGuests eventId={101} open="g1" />,
 };
+
+const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 
 export function DcPreview({ screen }: { screen: string }) {
   const qc = useQueryClient();
@@ -189,6 +208,24 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "posters", "settings"], posterSettingsSchema.parse(off ? { ...posterSettings, enabled: false } : posterSettings), forever);
       qc.setQueryData([...qk.events.detail(o.id), "posters", "stats"], posterStatsSchema.parse(off ? { ...posterStats(false), posters_made: 0, top: [], link_clicks: 0, link_uniques: 0, registrations: 0, by_moment: {} } : posterStats(o.id === 101)), forever);
       for (const f of ["square", "portrait", "story"]) qc.setQueryData([...qk.eventDesigns.forEvent(o.id), "poster", "default", f, "v2"], posterBoardSchema.parse({ ...posterBoard, format: f }), forever);
+      // The guest list: the page's rows, and one-row reads for the chips' counts.
+      const totals: Record<number, { all: number; inside: number; nd: number }> = { 201: { all: 0, inside: 0, nd: 0 }, 202: { all: 182, inside: 0, nd: 3 }, 203: { all: 389, inside: 212, nd: 1 }, 101: { all: 389, inside: 288, nd: 1 } };
+      const t0 = totals[o.id] ?? { all: 0, inside: 0, nd: 0 };
+      const rowsFor = (pick: (g: (typeof GUESTS)[number]) => boolean, attended?: boolean) => GUESTS.filter(pick).map((g) => registrationSchema.parse({ ...g, event_id: o.id, is_attended: attended ?? (o.id === 202 ? false : g.is_attended) }));
+      const page = (items: unknown[], total: number, limit: number) => ({ items, total, offset: 0, limit, next: null, previous: null });
+      const reg = (q: object, data: object) => qc.setQueryData([...qk.events.registrations(o.id), { eventId: o.id, offset: 0, ...q }], data, forever);
+      const all = t0.all ? rowsFor(() => true) : [];
+      reg({ limit: 50 }, page(all, t0.all, 50));
+      reg({ limit: 50, isAttended: false }, page(rowsFor(() => true, false), t0.all - t0.inside, 50));
+      reg({ limit: 50, isAttended: true }, page(rowsFor(() => true, true), t0.inside, 50));
+      reg({ limit: 50, search: "ravi kumar" }, page([], 0, 50));
+      reg({ limit: 1 }, page(all.slice(0, 1), t0.all, 1));
+      reg({ limit: 1, isAttended: true }, page(all.slice(0, 1), t0.inside, 1));
+      reg({ limit: 1, delivery: "not_delivered" }, page(all.slice(0, 1), t0.nd, 1));
+      qc.setQueryData([...qk.events.registrations(o.id), "missing-count"], 0, forever);
+      qc.setQueryData([...qk.events.registrations(o.id), "given-back"], o.id === 101 ? [1, 2, 3].map((i) => givenBackSchema.parse({ registration_id: `b${i}`, full_name: ["Nikhil R", "Devika S", "Hari K"][i - 1], email: `guest${i}@example.com`, reason: i === 1 ? "Exam moved to that day" : "", cancelled_at: ago(300 + i), cancelled_by: "attendee" })) : [], forever);
+      qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all)), forever);
+      qc.setQueryData([...qk.events.registrations(o.id), "profile", "g1"], guestProfileSchema.parse(guestProfile), forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

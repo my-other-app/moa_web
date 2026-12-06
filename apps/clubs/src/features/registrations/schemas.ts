@@ -27,6 +27,8 @@ export const registrationSchema = z.object({
   email_bounce_reason: z.string().nullish(),
   /** The admission number the ticket prints beside the scan code. */
   admission_no: z.string().nullish(),
+  /** The ticket type it was bought as (docs/TICKETING.md); null on an event with one type. */
+  ticket_type_name: z.string().nullish().catch(null),
   institution: z.string().nullish(),
   // Left out for door staff.
   actual_amount: z.number().nullish().catch(null),

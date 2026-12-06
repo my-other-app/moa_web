@@ -27,3 +27,4 @@ export {
   type LibraryOverview,
   type LibraryTemplate,
 } from "./schemas";
+export { sendMessage } from "./api";

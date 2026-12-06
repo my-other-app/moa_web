@@ -24,4 +24,4 @@ export {
 } from "./queries";
 export { useSendBy, useDefaultChannel, SendByField, channelOptions, CHANNEL_HELP } from "./components/send-by";
 export { bundleUrl, type DocumentKind, type ChannelMode, type ChannelKind, type DeliveryChannels } from "./api";
-export { certificateSummarySchema, type CertificateSummary } from "./schemas";
+export { certificateSummarySchema, deliverySummarySchema, type CertificateSummary } from "./schemas";

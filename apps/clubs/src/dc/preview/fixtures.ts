@@ -612,3 +612,59 @@ export const posterBoard = {
   values: { name: "Anjali Menon", initials: "AM", moment_phrase: "I'm going to", event_name: "Build with AI: Gemini Hackathon" },
   context: { qr: "https://myotherapp.in/l/gh-tvm", colors: { primary: "#111827", secondary: "#F4F88A" } },
 };
+
+// ─── Guests › Guest list ─────────────────────────────────────────────────
+
+const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+const sent = (outcome: "delivered" | "read" | "bounced" | null) => [{ channel: "email", status: outcome === "bounced" ? "failed" : "sent", outcome, attempts: 1, sent_at: ago(30) }];
+const guest = (i: number, full_name: string, email: string, institution: string | null, role: "attendee" | "speaker" | "staff", type: string, code: string, outcome: "delivered" | "read" | "bounced" | null, hours: number, attended = false) => ({
+  id: `g${i}`,
+  ticket_id: code,
+  event_id: 0,
+  full_name,
+  email,
+  phone: "+91 98470 •••••",
+  institution,
+  role,
+  ticket_type_name: type,
+  is_paid: true,
+  is_attended: attended,
+  created_at: ago(hours),
+  ticket_deliveries: outcome === null ? [] : sent(outcome),
+  email_bounced_at: outcome === "bounced" ? ago(20) : null,
+  missing_answers: [],
+});
+export const GUESTS = [
+  guest(1, "Anjali Menon", "anjali.m@example.com", "College of Engineering Trivandrum", "attendee", "General", "MOA-Q7DVD-888N9", "delivered", 2, true),
+  guest(2, "Arun Nair", "rahul.n@example.com", null, "attendee", "App Track", "MOA-3FUA8-6QURN", "read", 3),
+  guest(3, "Fathima Rasheed", "fathima.r@example.com", "MES College of Engineering", "attendee", "General", "MOA-VD3PZ-2UREV", "delivered", 26),
+  guest(4, "Arjun Pillai", "arjun.p@example.com", null, "speaker", "Business Track", "MOA-J7NAF-62RC2", "read", 28, true),
+  guest(5, "Sneha Thomas", "sneha.t@example.com", "TKM College of Engineering", "attendee", "General", "MOA-5PYVA-MVRSE", "delivered", 120),
+  guest(6, "Varun Prasad", "varun.p@example.com", "Sree Chitra Thirunal College", "staff", "General", "MOA-R3Q8H-WCTCN", "read", 124, true),
+  guest(7, "Meera Krishnan", "meera.k@example.com", null, "attendee", "App Track", "MOA-UGU8T-QYB5B", "bounced", 150),
+  guest(8, "Joel Mathew", "joel.m@example.com", "LBS Institute of Technology", "attendee", "General", "MOA-P9H5P-26N8R", "delivered", 170),
+];
+export const deliverySummary = (n: number) => ({ kind: "ticket", registrations: n, revoked: 0, providers: [], channels: [{ channel: "email", sent: n - 3, failed: 1, skipped: 0, pending: 0, unsent: 2 }] });
+export const guestProfile = {
+  kind: "registration",
+  registration_id: "g1",
+  person: { full_name: "Anjali Menon", email: "anjali.m@example.com", phone: "+91 98470 ••151", institution: "College of Engineering Trivandrum", role: "attendee" },
+  status: { stage: "confirmed", checked_in: true, card_printed: true, certificate: "none", on_app: true },
+  answers: [
+    { key: "tshirt", label: "T-shirt size", value: "M" },
+    { key: "status", label: "Student or working?", value: "Student · B.Tech CSE, 3rd year" },
+    { key: "why", label: "Why this hackathon?", value: "To learn about Gemini and meet people building on Google Cloud." },
+  ],
+  ticket: { code: "MOA-Q7DVD-888N9", type_name: "General" },
+  check_in: { at: ago(400), door: "Registration", method: "QR scan", by: "Kiran V." },
+  timeline: [
+    { at: ago(380), kind: "feedback", title: "Asked for feedback", detail: "push · not answered yet" },
+    { at: ago(395), kind: "swag", title: "Collected Food", detail: "Swag desk" },
+    { at: ago(400), kind: "print", title: "ID card printed", detail: "Registration · print station 2" },
+    { at: ago(400.1), kind: "check_in", title: "Checked in", detail: "Registration · QR scan", by: "Kiran V.", tone: "success" },
+    { at: ago(500), kind: "delivery", title: "Ticket delivered", detail: "email + app · read" },
+    { at: ago(500.1), kind: "confirm", title: "Confirmed", by: "Rahul P." },
+    { at: ago(600), kind: "register", title: "Registered", detail: "via the Instagram link" },
+  ],
+  actions: { can_message: true, can_check_in: false },
+};
