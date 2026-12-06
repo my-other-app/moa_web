@@ -67,7 +67,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Review (`/requests`) | Guests › Review queue | F3 | ✅ |
 | — | Guests › Waitlist, refund, move, transfer | F26 | ✅ Waitlist chip + view (F26.1: auto-offer switch, line per ticket type, offer now / copy offer link / take off), Refunded chip, refund panel from a paid guest's row (F26.2: all back + ticket cancelled, or a part back and ticket kept; team-only reason; who on the waiting list is next) with an 8-second undo (F26.3, held in the dashboard). F26.4, F26.5 not built (G74–G78) |
 | Messages | Messages | F4 | ✅ Compose & sent (F4.1): journey emails still to come (turn one on), this event's figures, sent list with reach. New message (F4.2) docked at xl / sheet below: everyone, inside or not yet in (on the day), email + app push, subject, tokens, ticket PDF, review before send. On the day (F4.3/F4.7): Send an update (schedule / room / general, in the house or everyone, phone preview, today's updates). After (F4.4): the after-event journey. F4.5 → F29, F4.6 not built (G84) |
-| Emails, Emails/review/[stage] | Messages › Automatic emails | F10 | ⬜ |
+| Emails, Emails/review/[stage] | Messages › Automatic emails | F10 | ✅ In the order guests get them (F10.1): register / before / day / after; review emails always on with source tag + Edit + send-again (F10.3: count, confirm); journey emails switch on/off, timing, audience, sent stats; "Pay for your ticket" not needed on a free event; certificate row. Live (F10.4): what is going out now, done groups fold to one line, no source column. After (F10.5): locked note, what went out, Delivery log. F10.2 editing still opens the current editor; F10.6 not built (G90) |
 | Deliveries | Messages › Delivery log | F29 | ✅ Problems first (F29.1/F4.5): four figures, chips by kind + Problems, the why in words, search, CSV export; Fix and resend (F29.2: correct the email on the registration, send the ticket/certificate again); Sending right now (F29.3: progress, live list, refreshes every 3 s) |
 | Check-ins | Event day › Door | F5 | ⬜ |
 | — (kiosk + print stations) | Event day › Devices | F18 | ⬜ |
@@ -191,6 +191,9 @@ current page keeps working at its old route.
 | G85 | **Filter the log by channel** (F29.1 Email / WhatsApp / App chips) | The log filters by kind (ticket, certificate, message) and problems; channel is shown per row | building F29 |
 | G86 | **SMS when a number isn't on WhatsApp** (F29.1 "Sent as SMS", F29.3 "WhatsApp → SMS") | There is no SMS channel; a WhatsApp send that can't go falls back to email when the event allows | building F29 |
 | G87 | **A suggested fix for a typo and resending a message to one guest** (F29.2 "We suggested this", both messages resent) | The log gives the provider's reason; v2 lets the club correct the address. Tickets and certificates are resent; a broadcast message can't be resent to one person | building F29 |
+| G88 | **WhatsApp on automatic emails** (F10.1 "Email + WhatsApp", "Doors are open" on WhatsApp only) | Journey and review emails go by email; there's no WhatsApp channel per automatic email | building F10 |
+| G89 | **Schedule a send-again and its breakdown** (F10.3 "Now / Schedule", "Confirmed 3–3 Dec while it was off 8 · Added by import 4 · Already have it 219") | A send-again goes now, to one eligible count (+ people with no email); no schedule, no breakdown by why | building F10 |
+| G90 | **WhatsApp credits warning** (F10.6) | No WhatsApp sending, so no credits | building F10 |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
@@ -208,6 +211,7 @@ current page keeps working at its old route.
 | D9 | Check-in time on the guest list (F2.3 "In · 10:09") | The list says whether someone is in, not when; the time is on the guest panel (from their profile) | Shown as "In" |
 | D10 | Decisions per day (F3.5 chart) | Analytics has registrations received per day, not decisions per day | The chart shows registrations per day |
 | D12 | The provider's fee on a refund (F26.2 "The provider keeps ₹18") | Payments carry amount, refunded and refundable, not the gateway fee | Not shown |
+| D13 | Sent / arrived figures per registration email (F10.1 "333 sent · 99% arrived" on Thanks for registering) | Review emails report only their last send-again; journey emails report their last send | Shows "Always on while you review registrations" or the last send-again |
 | D11 | "Approved, cancelled later" and "never reviewed" splits (F3.5 KPI sub-lines) | The counts are per final status only | Sub-lines show shares of received and the cancelled count |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 

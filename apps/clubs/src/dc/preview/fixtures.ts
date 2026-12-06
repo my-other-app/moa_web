@@ -738,7 +738,18 @@ const tpl = (id: string, stage: string, subject: string, enabled: boolean, who =
   id, clubId: 1, eventId: 202, stage, version: 1, sourceId: null, createdAt: ago(400), updatedAt: ago(40), name: subject, subject,
   design: {}, attachments: { ticketPdf: stage === "INVITE", certificatePdf: false }, audience: { who, roles: [] }, trigger: { mode: "MANUAL" }, channels: ["email"], enabled,
 });
-export const journeyTemplates = (startIso: string) => ({
+const jm = (stage: string, status: "SENDING" | "SENT", recipients: number, sent: number, failed: number, h: number) =>
+  ({ ...msg(`j-${stage}`, stage, "TEMPLATE", "ALL", recipients, sent, failed, h, `t-${stage.slice(0, 3).toLowerCase()}`), status });
+export const journeyTemplates = (startIso: string, phase: "before" | "live" | "after" = "before") => {
+  const base = journeyBase(startIso);
+  if (phase === "before") return base;
+  const last: Record<string, ReturnType<typeof jm> | null> =
+    phase === "live"
+      ? { INVITE: jm("INVITE", "SENT", 389, 386, 3, 30), PRE_EVENT: jm("PRE_EVENT", "SENT", 389, 387, 2, 15), REMINDER: jm("REMINDER", "SENDING", 177, 112, 0, 0.1), POST_EVENT: null }
+      : { INVITE: jm("INVITE", "SENT", 312, 310, 2, 300), PRE_EVENT: jm("PRE_EVENT", "SENT", 312, 311, 1, 280), REMINDER: jm("REMINDER", "SENT", 96, 96, 0, 266), POST_EVENT: null };
+  return { ...base, journey: base.journey.map((j) => ({ ...j, lastMessage: last[j.stage] ?? null })) };
+};
+const journeyBase = (startIso: string) => ({
   journey: [
     { stage: "INVITE", label: "Invite", description: "", template: tpl("t-inv", "INVITE", "Your ticket for Build with AI", true), dueAt: null, lastMessage: null },
     { stage: "PRE_EVENT", label: "Pre-event", description: "", template: tpl("t-pre", "PRE_EVENT", "Reminder: see you tomorrow", true), dueAt: new Date(new Date(startIso).getTime() - 15 * 3_600_000).toISOString(), lastMessage: null },
@@ -759,6 +770,18 @@ export const sentMessages = {
   ],
   total: 4, page: 1, pageSize: 20,
 };
+/** Automatic emails (F10): the review emails and their send-again state. */
+export const reviewEmails = (eventId: number) =>
+  (["REQUEST_RECEIVED", "REQUEST_APPROVED", "REQUEST_APPROVED_PAY", "REQUEST_DECLINED", "REQUEST_LAPSED", "REQUEST_UNANSWERED"] as const).map((stage, i) => ({
+    stage,
+    label: null,
+    source: i === 1 ? "event" : "club",
+    template: { ...tpl(`r-${i}`, stage, ["Thanks for registering", "You're in: your ticket", "You're confirmed: pay to keep your seat", "About your registration", "Your registration expired", "Registration closed"][i]!, true), eventId: i === 1 ? eventId : null },
+    clubTemplateId: null,
+    resendable: stage !== "REQUEST_LAPSED" && stage !== "REQUEST_UNANSWERED",
+    eligible: [12, 141, 6, 9, 0, 0][i]!,
+    lastResend: i === 1 ? { id: "rs1", stage, createdAt: ago(26), createdBy: { id: 1, name: "Meera" }, recipients: 18, sent: 18, failed: 0, skipped: 0 } : null,
+  }));
 export const emailContext = { sampleValues: {}, brandPrimary: "#E8F56B", logoUrl: null, eventIconUrl: null, tokens: ["first_name", "event_name", "ticket_link", "event_date"].map((key) => ({ key, group: "Guest", label: key.replace(/_/g, " "), sample: key, note: null, stages: null })) };
 export const liveUpdates = {
   audience: { registered: 389, checked_in: 212 },

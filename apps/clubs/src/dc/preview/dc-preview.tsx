@@ -47,13 +47,14 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
-import { emailContextSchema, messagePageSchema, templatesSchema } from "@/features/emails";
+import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
 import { pushAudienceSchema } from "@/features/announcements";
 import { updatesPageSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
+import { DcEventAutomaticEmails } from "../pages/event-automatic-emails";
 import { DcEventDeliveryLog } from "../pages/event-delivery-log";
 import { deliveryLogSchema } from "@/features/deliveries";
 
@@ -117,6 +118,11 @@ const PATHS: Record<string, string> = {
   "messages-live": "/v2/events/203/messages",
   "messages-after": "/v2/events/101/messages",
   "messages-empty": "/v2/events/201/messages",
+  automatic: "/v2/events/202/messages/automatic",
+  "automatic-paid": "/v2/events/205/messages/automatic",
+  "automatic-live": "/v2/events/203/messages/automatic",
+  "automatic-after": "/v2/events/101/messages/automatic",
+  "automatic-resend": "/v2/events/202/messages/automatic",
   log: "/v2/events/101/messages/log",
   "log-fix": "/v2/events/101/messages/log",
   "log-sending": "/v2/events/203/messages/log",
@@ -181,6 +187,11 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "messages-live": () => <DcEventMessages eventId={203} />,
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,
+  automatic: () => <DcEventAutomaticEmails eventId={202} />,
+  "automatic-paid": () => <DcEventAutomaticEmails eventId={205} />,
+  "automatic-live": () => <DcEventAutomaticEmails eventId={203} />,
+  "automatic-after": () => <DcEventAutomaticEmails eventId={101} />,
+  "automatic-resend": () => <DcEventAutomaticEmails eventId={202} resend="REQUEST_APPROVED" />,
   log: () => <DcEventDeliveryLog eventId={101} />,
   "log-fix": () => <DcEventDeliveryLog eventId={101} fix="d1" />,
   "log-sending": () => <DcEventDeliveryLog eventId={203} />,
@@ -278,9 +289,11 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(["event-payments", o.id], o.id === 205 ? eventPaymentsSchema.parse(payments205) : eventPaymentsSchema.parse({ items: [], totals: { payments: 0, captured: 0, refunded: 0 } }), forever);
       // Messages (F4).
       const ek = [...qk.events.detail(o.id), "emails"];
-      qc.setQueryData([...ek, "list"], templatesSchema.parse(journeyTemplates(String((o.detail as { event_datetime?: string }).event_datetime ?? new Date().toISOString()))), forever);
+      qc.setQueryData([...ek, "list"], templatesSchema.parse(journeyTemplates(String((o.detail as { event_datetime?: string }).event_datetime ?? new Date().toISOString()), o.id === 203 ? "live" : o.id === 101 ? "after" : "before")), forever);
       qc.setQueryData([...qk.events.detail(o.id), "messages", "list", 1, 20], messagePageSchema.parse(o.id === 201 ? { items: [], total: 0, page: 1, pageSize: 20 } : sentMessages), forever);
       qc.setQueryData([...ek, "context"], emailContextSchema.parse(emailContext), forever);
+      qc.setQueryData([...ek, "review"], reviewEmailsSchema.parse(reviewEmails(o.id)), forever);
+      for (const [st, c] of [["REQUEST_RECEIVED", 12], ["REQUEST_APPROVED", 141], ["REQUEST_APPROVED_PAY", 6], ["REQUEST_DECLINED", 9]] as const) qc.setQueryData([...ek, "review", "count", st], { eligible: c, withoutEmail: 0 }, forever);
       for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
       qc.setQueryData([...qk.notifications.all, "audience", o.id], pushAudienceSchema.parse({ event: { id: o.id, name: "Build with AI", starts_at: null }, registered: 182, checked_in: 0, reachable: 141, by_audience: { all: { people: 182, reachable: 141 }, attendees: { people: 0, reachable: 0 }, non_attendees: { people: 182, reachable: 141 } } }), forever);
       qc.setQueryData(["live", o.id, "updates"], updatesPageSchema.parse(liveUpdates), forever);
