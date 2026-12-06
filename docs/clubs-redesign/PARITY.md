@@ -1,0 +1,138 @@
+# Club dashboard redesign — parity log
+
+The redesign is built under `/v2` beside the live dashboard (`apps/clubs/src/dc`,
+routes in `apps/clubs/src/app/v2`). This file is the running list of where every
+current page goes, what is built, and **what the design does not cover** — the list
+to send back to design.
+
+Status: ✅ built · 🟡 in progress · ⬜ not started · ⛔ no design (needs a frame)
+
+Figma: "Club Dashboard — Redesign" (`HWxdE3fIrxxKkVdZvjIqLF`, page `165:11891`).
+Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp).
+
+---
+
+## 1. Route map — every current route → its new home
+
+### Club level
+
+| Current route | New route | Design | Status |
+|---|---|---|---|
+| `/` | `/v2` | D1, D2 | ✅ |
+| `/events` | `/v2/events` | E1, E2 | ⬜ |
+| `/events/new` | `/v2/events/new` | F22.1–F22.3 | ⬜ |
+| `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ⬜ |
+| `/followers`, `/followers/[userId]` | `/v2/people/followers` | F33.1 | ⬜ |
+| `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ⬜ |
+| `/contacts` | `/v2/people/past-guests` | F33.5 | ⬜ |
+| — (partners) | `/v2/people/partners` | F33.4 | ⬜ |
+| `/mail`, `/mail/settings` | `/v2/inbox` | F34.1–F34.3 | ⬜ |
+| `/whatsapp` | `/v2/inbox` | F34.1, F34.2 | ⬜ |
+| `/whatsapp/broadcasts` | — | ⛔ | ⛔ |
+| `/whatsapp/templates`, `/whatsapp/settings` | — | ⛔ | ⛔ |
+| `/threads` | — | ⛔ | ⛔ |
+| `/announcements` | `/v2/posts`? | F35.1 posts are social posts — confirm | ⛔ |
+| `/emails`, `/emails/[templateId]` | `/v2/posts/templates` | F35.3 | ⬜ |
+| `/templates` | `/v2/grow/templates` | F36.7 | ⬜ |
+| `/merchandise` | `/v2/posts/merch` | F35.4, F35.5 | ⬜ |
+| `/links` | `/v2/grow/links` | F36.2 | ⬜ |
+| `/discount-codes` | `/v2/grow/discounts` | F36.3, F36.4 | ⬜ |
+| `/website` | `/v2/grow/website` | F36.5 | ⬜ |
+| `/settings/social` | `/v2/grow/social` | F36.6 | ⬜ |
+| `/profile`, `/profile/edit` | `/v2/settings/profile` | F37.1 | ⬜ |
+| `/access` | `/v2/settings/people` | F37.2 | ⬜ |
+| `/security` | `/v2/settings/account` | F37.3 (partial — see gaps) | ⬜ |
+| `/billing` | `/v2/settings/plan` | F37.4 | ⬜ |
+| `/payments` | `/v2/settings/payments` | F37.5 | ⬜ |
+| `/settings/integrations` | `/v2/settings/integrations` | F37.6 | ⬜ |
+| — (MCP / AI) | `/v2/settings/ai` | F37.7 | ⬜ |
+| `/help`, `/help/requests/[id]` | `/v2/settings/help` | F37.8 | ⬜ |
+| `/finance` | — | ⛔ club-wide money has no frame | ⛔ |
+
+### Event level (`/events/[id]/…` → `/v2/events/[id]/…`)
+
+| Current tab | New section › page | Design | Status |
+|---|---|---|---|
+| Overview | Overview | F1.1–F1.6 | ⬜ |
+| Settings (`/edit`) | Setup › Details & sign-up form | F12 | ⬜ |
+| Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ⬜ |
+| Agenda | Setup › Agenda & speakers | F17 | ⬜ |
+| Doors (`/team`), Co-hosts | Setup › Team & roles | F13 | ⬜ |
+| Design (`/design`) | Setup › Designs & look | F16 | ⬜ |
+| — | Setup › Features | F27 | ⬜ |
+| — | Setup › Sponsors & partners | F32 | ⬜ |
+| Promote, Posters | Promotion › Posts & share kit, Guest posters | F15, F28 | ⬜ |
+| Links | Promotion › Links | F7 | ⬜ |
+| Attendees, Registrations, People/[ref] | Guests › Guest list (+ guest panel) | F2 | ⬜ |
+| Review (`/requests`) | Guests › Review queue | F3 | ⬜ |
+| — | Guests › Waitlist, refund, move, transfer | F26 | ⬜ |
+| Messages | Messages | F4 | ⬜ |
+| Emails, Emails/review/[stage] | Messages › Automatic emails | F10 | ⬜ |
+| Deliveries | Messages › Delivery log | F29 | ⬜ |
+| Check-ins | Event day › Door | F5 | ⬜ |
+| — (kiosk + print stations) | Event day › Devices | F18 | ⬜ |
+| ID cards | Event day › ID cards | F11 | ⬜ |
+| Live | Event day › Live room | F6 | ⬜ |
+| Competition | Event day › Activities | F19 | ⬜ |
+| Swag (`/merch`) | Event day › Swag & merch | F14 | ⬜ |
+| Store (paid merch) | — | ⛔ | ⛔ |
+| Quests | — | ⛔ | ⛔ |
+| Games | — | ⛔ | ⛔ |
+| Closeout | Closeout › Checklist & report | F21 | ⬜ |
+| Certificates | Closeout › Certificates | F9 | ⬜ |
+| Results | Closeout › Results | F20 | ⬜ |
+
+### Full-screen pages (outside the shell)
+
+| Route | Design | Status |
+|---|---|---|
+| `/gate/[eventId]` (door console) | F5.3, F24 | ⬜ |
+| `/kiosk` | ⛔ | ⛔ |
+| `/print-station` | in F18 (panel only) | ⬜ |
+| `/screen/[eventId]` (programme screen) | F18.3 | ⬜ |
+| `/present/[eventId]` | ⛔ | ⛔ |
+| `/s/[token]` (guest share link) | ⛔ | ⛔ |
+| `/login`, `/forgot-password` | F38.1–F38.9 | ⬜ |
+| `/signup` | F39.1–F39.7 | ⬜ |
+| `/join` (invite accept) | F39.8, F39.9 | ⬜ |
+| `/confirm/[token]`, `/impersonate`, `/integrations/connect` | ⛔ (functional pages) | ⛔ |
+
+---
+
+## 2. Gaps — features in production with no frame in the design
+
+Found while building. Each needs a design before it can be rebuilt; until then the
+current page keeps working at its old route.
+
+| # | Feature | Why it matters | Found in |
+|---|---|---|---|
+| G1 | **Quests** — tasks → milestones → rewards | Food and swag at DevFest were unlocked through it | design-wide search |
+| G2 | **Games** — Hero Cards, Scavenger Hunt | Live add-on clubs pay for | design-wide search |
+| G3 | **Kiosk / self check-in** — tablet, guest's own phone, staff PIN | A whole check-in mode | design-wide search |
+| G4 | **Paid merch store** — selling at registration, orders, hand-over | Revenue | design-wide search |
+| G5 | **Door links** — per-door link, walk-up switch, new link, expiry | How volunteers without accounts run doors | design-wide search |
+| G6 | **Auto-print on check-in** switch, reprint policy, pre-printed stock | Was off on DevFest morning; no place to turn it on | design-wide search |
+| G7 | **Threads** (community posts) | Live feature | design-wide search |
+| G8 | **Announcements** (club → followers, with push) | Live feature; F35 posts look like social posts | design-wide search |
+| G9 | **WhatsApp broadcasts and templates** (club's own number) | Enterprise feature | design-wide search |
+| G10 | **Present mode** | Live feature | design-wide search |
+| G11 | **Club mail address setup** (`club@myotherapp.in`, handle) | Inbox reads mail but nothing sets the address | design-wide search |
+| G12 | **Asking guests for missing answers** after a form edit | F12.3 warns, but no "ask them" flow | design-wide search |
+| G13 | **Club-wide Finance** (money and payouts across events) | No home; Settings › Payments is gateway set-up | design-wide search |
+| G14 | **2FA / sessions management** | Only at sign-in + a "Signed in on" panel | design-wide search |
+| G15 | **Guest share link page** (`/s/[token]`) | Guests' phone check-in | route audit |
+| G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
+
+## 3. Data the design shows that the API does not have yet
+
+| # | Where | What | Built as |
+|---|---|---|---|
+| D1 | Home KPI "Average rating" | A club-level average feedback rating | KPI shows **Page views** until the API returns it |
+| D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
+
+## 4. Behaviour kept from the current dashboard
+
+- Club-role gate, "awaiting approval" screen, plan-lock upgrade dialog.
+- Notifications: same alerts, new bell (F30.1 full panel still to build).
+- Role gating per route — **to do:** the current `RouteGate` rules match old paths;
+  `/v2` needs its own rules before any role-restricted section ships.
