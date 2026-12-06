@@ -166,6 +166,13 @@ const formQuestions = [
 ];
 export const formAnswered = { people: { registrations: 268, requests: 0 }, people_missing: 0, questions: [{ key: "t_shirt_size", label: "T-shirt size", required: true, answered: 268 }, { key: "you_are", label: "You are…", required: true, answered: 142 }, { key: "college_and_year", label: "College and year", required: false, answered: 121 }, { key: "company", label: "Company", required: false, answered: 98 }, { key: "why_come", label: "Why do you want to come?", required: true, answered: 268 }], stray: [], open_asks: 0 };
 
+/** The F17.1 speakers, as the event detail carries them. */
+export const agendaSpeakers = [
+  { id: 31, name: "Dr. Lakshmi N.", designation: "Keynote", bio: "Leads developer relations for Gemini in India.", speaker_profile_id: 4, talk_title: "Keynote — what’s new in Gemini" },
+  { id: 32, name: "Rohan P.", designation: "Workshop", bio: "Android GDE; spoke here twice before.", speaker_profile_id: 7, talk_title: "Gemma on Android" },
+  { id: 33, name: "Sara J.", designation: "Workshop", bio: null, speaker_profile_id: null, talk_title: "AI agents for teams" },
+  { id: 34, name: "Imran K.", designation: "Demos and prizes", bio: "Organiser, GDG Cloud Trivandrum.", speaker_profile_id: 9, talk_title: null },
+];
 function detailOf(id: number, status: string, over: Record<string, unknown> = {}) {
   return {
     additional_details: formQuestions,
@@ -193,6 +200,7 @@ function detailOf(id: number, status: string, over: Record<string, unknown> = {}
     reg_fee: null,
     requires_approval: true,
     interests: [],
+    speakers: agendaSpeakers,
     ...over,
   };
 }
@@ -349,3 +357,54 @@ export const TICKETS: Record<number, { types: object; sales: object; codes: obje
 };
 
 export const gatewayNotConnected = { available: true, connected: false, status: null, mode: null, key_id: null, webhook_url: null, webhook_secret: null, webhook_events: [], verified_at: null, last_webhook_at: null, last_error: null, can_manage: false };
+
+/* ── Agenda (F17) ─────────────────────────────────────────────────────── */
+
+const M = 60_000;
+type Slot = [from: string, to: string, title: string, room: string, speaker?: number];
+const DAY: Slot[] = [
+  ["09:00", "09:30", "Doors, coffee and badges", "Foyer"],
+  ["09:30", "10:15", "Keynote — what’s new in Gemini", "Main hall", 31],
+  ["10:30", "11:30", "Workshop — Gemma on Android", "Room A", 32],
+  ["10:30", "11:30", "Workshop — AI agents for teams", "Room B", 33],
+  ["12:00", "13:00", "Lunch", "Terrace"],
+  ["13:00", "17:00", "Hacking", "Main hall"],
+  ["17:00", "18:00", "Demos and prizes", "Main hall", 34],
+];
+function sessions(eventId: number, startOf: (hhmm: string) => string) {
+  return DAY.map(([from, to, title, room, sp], i) => {
+    const s = agendaSpeakers.find((x) => x.id === sp);
+    return {
+      id: `a${eventId}-${i}`,
+      event_id: eventId,
+      starts_at: startOf(from),
+      ends_at: startOf(to),
+      title,
+      description: null,
+      speaker: null,
+      speaker_photo_key: null,
+      speaker_photo_url: null,
+      location: room,
+      sort_order: i,
+      parallel: from === "10:30",
+      event_speaker_ids: s ? [s.id] : [],
+      speakers: s ? [{ event_speaker_id: s.id, name: s.name, photo_thumbnail: null }] : [],
+    };
+  });
+}
+/** "09:00" on the IST day of `iso`. */
+const istOn = (iso: string) => (hhmm: string) => {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+  return new Date(`${day}T${hhmm}:00+05:30`).toISOString();
+};
+/** The same day, slid so the hacking block is the one running now. */
+const runningNow = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return new Date(Date.now() + ((h! * 60 + m!) - (14 * 60 + 20)) * M).toISOString();
+};
+export const AGENDAS: Record<number, { items: object[]; timezone: string; has_programme: boolean }> = {
+  201: { items: [], timezone: "Asia/Kolkata", has_programme: false },
+  202: { items: sessions(202, istOn(at(6 * 24 * H))), timezone: "Asia/Kolkata", has_programme: true },
+  205: { items: sessions(205, istOn(at(40 * 24 * H))).slice(0, 3), timezone: "Asia/Kolkata", has_programme: false },
+  203: { items: sessions(203, runningNow), timezone: "Asia/Kolkata", has_programme: true },
+};

@@ -56,7 +56,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Overview | Overview | F1.1–F1.5 (F1.6 see G19) | ✅ draft · published · live · closed · cancelled; header ⋯ keeps edit/duplicate/public link/cancel/delete |
 | Settings (`/edit`) | Setup › Details & sign-up form | F12 | 🟡 Details ✅ (F12.1: poster, name, kind, about + AI write, day/start/end, sign-up window, in person/online, venue + map pin, speakers/sponsors/interests/contact opening in place, readiness rail, card preview; same load + save as `/edit`, incl. ticket types and the questions-impact flow). Sign-up form ✅ (F12.2–F12.3: starters, own questions, every answer type, choices as chips, required, conditions on earlier choice questions to any depth, move/delete with the branch rules, answered-by counts, the "people answered this" note with Undo / Save change, removed choices struck through, live guest preview; saving still shows the impact dialog and offers to ask for missing answers). F12.4/F12.5 (Details on the day / locked) ⬜ |
 | Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ✅ Tickets (F8.1–F8.6): types table + edit panel (name, price, places, description, sale window, per-person limit, hidden + its link, move, hide, remove), one-type ↔ several, total places, who gets a ticket, discount codes (new/edit/on-off/delete), waiting list (on/off + the full list in a side sheet), sales so far, payments notice; live and final views. Types are saved with the event as before. Payments/Finance pages ⬜ (Closeout › Money) |
-| Agenda | Setup › Agenda & speakers | F17 | ⬜ |
+| Agenda | Setup › Agenda & speakers | F17 | ✅ F17.1/F17.2/F17.3/F17.7: running order per day (time, session + speakers, room, menu: edit/remove), free-room band, programme preview (the A4 PDF) + design link when none, speakers panel (Ready / No bio yet) editing the event's speakers in a side sheet, add/edit session sheet with room-clash warning and a free-room suggestion, live view with On now and "Shift later sessions" (moves every later session by 5/10/15/30 min, with Undo). F17.4–F17.6, F17.8 ⬜ (no product feature: G30–G33) |
 | Doors (`/team`), Co-hosts | Setup › Team & roles | F13 | ⬜ |
 | Design (`/design`) | Setup › Designs & look | F16 | ⬜ |
 | — | Setup › Features | F27 | ⬜ |
@@ -132,6 +132,14 @@ current page keeps working at its old route.
 | G25 | **Plan downgrade warning** (F8.6 "The club moves to the Free plan on 30 Dec") | No frame source for when it shows; needs the plan's renewal date on the event page. Not built | building F8 |
 | G26 | **Per-person limit** on a ticket type | Exists in the product, missing from F8.3. Added under the sale window | building F8 |
 | G27 | **"Save change" on one question** (F12.3) | The form saves as a whole. The button saves the whole event, and on a live event the impact dialog (who it affects, ask them now) still comes first: kept from the current product | building F12.3 |
+| G28 | **Session kind** (F17.3 Talk / Workshop / Break with default lengths) | Sessions have no kind. v2 leaves it out; the times are typed | building F17 |
+| G29 | **"Show on the programme screens" per session** (F17.3) | Every session shows everywhere; no hidden sessions. Not built | building F17 |
+| G30 | **Call for talks** (F17.4, and "from call for talks" on speakers) | No submissions feature. Not built | building F17 |
+| G31 | **Speaker's own link + "Waiting for details" / Resend** (F17.1, F17.5, F17.6) | Speakers can't fill in their own details; the organiser does. v2 shows Ready / "No bio yet" from what's saved and opens the speakers editor instead of Resend | building F17 |
+| G32 | **Tell guests about a delay** (F17.7) | "Shift later sessions" is built (each later session moved through the agenda API, with Undo), but nothing notifies guests; screens and the event page just follow | building F17 |
+| G33 | **Slides and recordings per session** (F17.8) | No upload or link per session. Not built | building F17 |
+| G34 | **"Speakers get an email with their time and room"** (F17.3 footer) | No such email exists. Line left out | building F17 |
+| G35 | **A day picker for sessions** | The frame has only Starts/Ends; the product allows multi-day agendas, so v2 adds a Day field | building F17 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet
