@@ -23,7 +23,7 @@ import { PinPreview, VenuePicker, pinAt, pinFieldsOf, pinOf, type PinState } fro
 import { IMAGE_ACCEPT } from "@/lib/images";
 
 import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
-import { DcEventHeader, stageOf, useDcEvent, dayLabel, clock } from "../event/event-frame";
+import { DcEventHeader, stageOf, useDcEvent, dayLabel, clock, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
 import { DcChoiceCard, DcField, DcFormSection, DcLabelNote, dcInput } from "../ui/form";
@@ -42,14 +42,41 @@ export function DcEventSetupDetails({ eventId }: { eventId: number }) {
   });
   if (detail.isError) return <DcErrorState onRetry={() => detail.refetch()} />;
   if (!d || !client) return <DcSkeletonPage />;
+  const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stageOf(d, summary.data)} now={now} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
       <DcEventFormHost eventId={eventId}>
+        <StageNotice stage={stage} registered={summary.data?.registered ?? 0} />
         <DetailsBody />
       </DcEventFormHost>
     </div>
   );
+}
+
+/**
+ * F12.4 / F12.5. The frames lock the details on the day and once it's over;
+ * the product locks nothing (PARITY G54), so this says what a save does now
+ * instead: on the day it reaches people at once, after it changes the record.
+ */
+function StageNotice({ stage, registered }: { stage: StageKey; registered: number }) {
+  if (stage === "live")
+    return (
+      <div className="flex flex-col gap-0.5 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5">
+        <p className="dc-small-medium text-dc-ink">It&apos;s the day — change only what people need now</p>
+        <p className="dc-caption text-dc-text">
+          {registered ? `${registered.toLocaleString("en-IN")} people have tickets for these details. ` : ""}A new time or place reaches the event page and the app at once, but nobody is told — send an update from Messages.
+        </p>
+      </div>
+    );
+  if (stage === "closed")
+    return (
+      <div className="flex flex-col gap-0.5 rounded-dc-lg bg-dc-sunken px-4 py-3.5">
+        <p className="dc-small-medium text-dc-ink">The event is over</p>
+        <p className="dc-caption text-dc-text">Changes still save, and the closeout report and certificates use what&apos;s here — so keep the name, date and place as they were.</p>
+      </div>
+    );
+  return null;
 }
 
 function DetailsBody() {

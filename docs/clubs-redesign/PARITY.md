@@ -158,6 +158,7 @@ current page keeps working at its old route.
 | G51 | **Switching off door mode, ID cards, live room, activities, certificates, feedback per event** (F27.1) | These are always available; there's no per-event switch. v2 lists them as "Always there" with a link | building F27 |
 | G52 | **"The menu follows these switches"** (F27.1 notice) | The menu is fixed; pages for unused features stay. Needs G51 first | building F27 |
 | G53 | **Features locked while doors are open** (F27.3) | Nothing locks during the event. Not built | building F27 |
+| G54 | **Details locked on the day / after, "Reopen for 7 days"** (F12.4, F12.5) | The product locks nothing, and an update sends no email or push. v2 shows the stage notice instead: on the day "a new time or place reaches the page at once, but nobody is told — send an update"; after, "changes still save and the report and certificates use them". Needs a backend lock (+ who may reopen) to build as drawn | building F12.4 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet
