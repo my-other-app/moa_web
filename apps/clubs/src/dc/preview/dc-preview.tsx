@@ -12,6 +12,7 @@ import { DcEventSetupForm } from "../pages/event-setup-form";
 import { DcEventSetupAgenda } from "../pages/event-setup-agenda";
 import { DcEventSetupSponsors } from "../pages/event-setup-sponsors";
 import { DcEventSetupTeam } from "../pages/event-setup-team";
+import { DcEventSetupDesigns } from "../pages/event-setup-designs";
 import { cohostsKey } from "@/features/cohosts";
 import { cohostListingSchema } from "@moa/app-kit";
 import { eventPartnerSchema, eventPartnersKey } from "@/features/event-partners";
@@ -32,7 +33,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -60,6 +61,7 @@ const PATHS: Record<string, string> = {
   "team-empty": "/v2/events/201/setup/team",
   "team-add": "/v2/events/202/setup/team",
   "team-cohost": "/v2/events/202/setup/team",
+  designs: "/v2/events/202/setup/designs",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -87,6 +89,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "team-empty": () => <DcEventSetupTeam eventId={201} />,
   "team-add": () => <DcEventSetupTeam eventId={202} open="volunteers" />,
   "team-cohost": () => <DcEventSetupTeam eventId={202} open="cohost" />,
+  designs: () => <DcEventSetupDesigns eventId={202} />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -129,6 +132,7 @@ export function DcPreview({ screen }: { screen: string }) {
       }
       qc.setQueryData(cohostsKey(o.id), cohostListingSchema.parse(o.id === 202 ? cohostListing : { ...cohostListing, event_id: o.id, slots_left: 5, items: [] }), forever);
       qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
+      for (const [kind, l] of Object.entries(LAYOUTS)) qc.setQueryData([...qk.eventDesigns.detail(o.id, kind, "event_default"), "layout"], l, forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

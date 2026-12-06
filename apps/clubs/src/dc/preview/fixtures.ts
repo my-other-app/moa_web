@@ -462,3 +462,14 @@ export const cohostListing = {
   ],
 };
 export const volunteers = ["Kiran V.", "Neha S.", "Rahul P.", "Ann M.", "Vivek R.", "Sana F."].map((n, i) => ({ id: 400 + i, full_name: n, email_id: `${n.split(" ")[0]!.toLowerCase()}@example.com`, phone: null }));
+
+/* ── Designs & look (F16) ─────────────────────────────────────────────── */
+
+const design = (id: string, name: string) => ({ id, name, kind: id.split("/")[0], page: { widthPx: 1080, heightPx: 1350 }, hasPhoto: false, tokens: [], options: [] });
+const layoutBase = { brand: { orgName: "GDG Cloud Trivandrum", primary: "#0f766e", secondary: "#111827" }, starters: {}, hasLayout: false };
+export const LAYOUTS: Record<string, object> = {
+  ticket: { ...layoutBase, version: 1, isOwn: false, fromStarter: false, active: "preset", preset: { id: "ticket/03-daylight-boarding-pass" }, catalogue: [design("ticket/03-daylight-boarding-pass", "Daylight Boarding Pass")] },
+  badge: { ...layoutBase, version: 0, isOwn: false, fromStarter: true, active: "custom", preset: null, catalogue: [] },
+  certificate: { ...layoutBase, version: 2, isOwn: true, fromStarter: false, active: "preset", preset: { id: "certificate/03-bold-geometric" }, catalogue: [design("certificate/03-bold-geometric", "Bold Geometric")] },
+  agenda: { ...layoutBase, version: 1, isOwn: false, fromStarter: false, active: "custom", preset: null, hasLayout: true, catalogue: [] },
+};
