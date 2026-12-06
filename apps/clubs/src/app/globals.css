@@ -3,6 +3,8 @@
 /* Meridian overrides the preset: one palette in light and dark, switched by
    the `.dark` class next-themes sets from the OS or the toggle. */
 @import "@moa/ui/meridian.css";
+/* The redesigned dashboard (src/dc), scoped to .dc. */
+@import "../dc/dc.css";
 
 /*
  * Scan the shared packages for class names.

@@ -1,0 +1,138 @@
+/*
+ * The redesigned club dashboard's tokens, taken from the Figma file
+ * "Club Dashboard — Redesign" (Light and Dark modes of its variable
+ * collection). Scoped to `.dc` so the current dashboard is untouched until
+ * the switch-over; dark follows the `.dark` class next-themes sets.
+ */
+
+.dc {
+  --dc-bg: #ffffff;
+  --dc-subtle: #f9fafb;
+  --dc-sunken: #f3f4f6;
+  --dc-line: #e5e7eb;
+  --dc-line-hover: #d1d5db;
+  --dc-ink: #111827;
+  --dc-text: #4b5563;
+  --dc-muted: #636b78;
+  --dc-link-text: #0c7360;
+  --dc-accent: #f9ffa1;
+  --dc-on-accent: #111827;
+  --dc-on-primary: #ffffff;
+  --border-primary: #c5cf3a;
+  --bg-primary-soft: #fdffd6;
+  --indicator-selected: #111827;
+  --dc-live: #dc2626;
+  --text-on-secondary: #ffffff;
+  --text-on-secondary-muted: #d1d5db;
+  /* The "plan next" hero: near-black in light, a raised grey in dark (sampled from D1 · Dark). */
+  --dc-hero: #111827;
+  --chart-data: #0f8a73;
+  --chart-data-muted: #c3e4d9;
+  --vf-good: #16a34a;
+  --vf-good-ink: #166534;
+  --vf-good-bg: #f0fdf4;
+  --vf-good-line: #bbf7d0;
+
+  --dc-radius-sm: 4px;
+  --dc-radius-xs: 6px;
+  --dc-radius: 8px;
+  --dc-radius-img: 10px;
+  --dc-radius-lg: 12px;
+  --dc-radius-modal: 14px;
+  --dc-radius-xl: 16px;
+  --dc-radius-2xl: 18px;
+  --dc-radius-3xl: 20px;
+  --dc-radius-4xl: 24px;
+
+  background-color: var(--dc-subtle);
+  color: var(--dc-ink);
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+.dark .dc,
+.dc.dark {
+  --dc-bg: #151918;
+  --dc-subtle: #0b0e0d;
+  --dc-sunken: #1b201e;
+  --dc-line: #2a302d;
+  --dc-line-hover: #3d454f;
+  --dc-ink: #eef1ee;
+  --dc-text: #a4aba6;
+  --dc-muted: #8a918d;
+  --dc-link-text: #4fcdb0;
+  --dc-on-primary: #06201c;
+  --border-primary: #6d7236;
+  --bg-primary-soft: #262a1b;
+  --indicator-selected: #f9ffa1;
+  --dc-live: #f08b7d;
+  --text-on-secondary: #eef1ee;
+  --text-on-secondary-muted: #a4aba6;
+  --dc-hero: #242a28;
+  --chart-data: #4fcdb0;
+  --chart-data-muted: #245a4b;
+  --vf-good: #5fcf90;
+  --vf-good-ink: #5fcf90;
+  --vf-good-bg: #122a1c;
+  --vf-good-line: #255a3a;
+}
+
+@theme inline {
+  --color-dc-bg: var(--dc-bg);
+  --color-dc-subtle: var(--dc-subtle);
+  --color-dc-sunken: var(--dc-sunken);
+  --color-dc-line: var(--dc-line);
+  --color-dc-line-hover: var(--dc-line-hover);
+  --color-dc-ink: var(--dc-ink);
+  --color-dc-text: var(--dc-text);
+  --color-dc-muted: var(--dc-muted);
+  --color-dc-link: var(--dc-link-text);
+  --color-dc-accent: var(--dc-accent);
+  --color-dc-on-accent: var(--dc-on-accent);
+  --color-dc-accent-line: var(--border-primary);
+  --color-dc-accent-soft: var(--bg-primary-soft);
+  --color-dc-indicator: var(--indicator-selected);
+  --color-dc-live: var(--dc-live);
+  --color-dc-on-dark: var(--text-on-secondary);
+  --color-dc-on-dark-muted: var(--text-on-secondary-muted);
+  --color-dc-hero: var(--dc-hero);
+  --color-dc-chart: var(--chart-data);
+  --color-dc-chart-muted: var(--chart-data-muted);
+  --color-dc-good: var(--vf-good);
+  --color-dc-good-ink: var(--vf-good-ink);
+  --color-dc-good-bg: var(--vf-good-bg);
+  --color-dc-good-line: var(--vf-good-line);
+
+  --radius-dc-sm: var(--dc-radius-sm);
+  --radius-dc-xs: var(--dc-radius-xs);
+  --radius-dc: var(--dc-radius);
+  --radius-dc-img: var(--dc-radius-img);
+  --radius-dc-lg: var(--dc-radius-lg);
+  --radius-dc-modal: var(--dc-radius-modal);
+  --radius-dc-xl: var(--dc-radius-xl);
+  --radius-dc-2xl: var(--dc-radius-2xl);
+  --radius-dc-3xl: var(--dc-radius-3xl);
+  --radius-dc-4xl: var(--dc-radius-4xl);
+}
+
+/* The design's text styles (App/*). Mono figures never shift a neighbour. */
+@layer components {
+  .dc-title-xl { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.3px; }
+  .dc-title-l { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.11px; }
+  .dc-title-m { font-size: 16px; line-height: 22px; font-weight: 600; }
+  .dc-body { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .dc-body-medium { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .dc-small { font-size: 13px; line-height: 18px; font-weight: 400; }
+  .dc-small-medium { font-size: 13px; line-height: 18px; font-weight: 500; }
+  .dc-caption { font-size: 12px; line-height: 16px; font-weight: 400; }
+  .dc-eyebrow {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 11px; line-height: 14px; font-weight: 500;
+    letter-spacing: 0.88px; text-transform: uppercase;
+  }
+  .dc-mono { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+  .dc-mono-medium { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 13px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .dc-metric-m { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 18px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .dc-metric-l { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 28px; line-height: 32px; font-weight: 400; letter-spacing: -0.28px; font-variant-numeric: tabular-nums; }
+  .dc-metric-xl { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+}

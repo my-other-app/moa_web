@@ -26,7 +26,8 @@ export const config = {
    * renew or redirect a session), the door pages (the gate console, the kiosk, the print station and a guest's
    * phone check-in authenticate with the key or token in their link, never a
    * session: a volunteer or guest has no account here), Next internals and
-   * static files.
+   * static files. Also the redesign's dev-only screen preview (/dc-preview),
+   * which renders sample data and answers 404 in a production build.
    */
-  matcher: ["/((?!login|forgot-password|signup|join|impersonate|api/gateway|api/csp-report|gate/|kiosk|print-station|s/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
+  matcher: ["/((?!dc-preview|login|forgot-password|signup|join|impersonate|api/gateway|api/csp-report|gate/|kiosk|print-station|s/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
 };
