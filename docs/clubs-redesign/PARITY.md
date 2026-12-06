@@ -19,9 +19,9 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Current route | New route | Design | Status |
 |---|---|---|---|
 | `/` | `/v2` | D1, D2 | ✅ |
-| `/events` | `/v2/events` | E1, E2 | ⬜ |
+| `/events` | `/v2/events` | E1, E2 | ✅ |
 | `/events/new` | `/v2/events/new` | F22.1–F22.3 | ⬜ |
-| `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ⬜ |
+| `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ✅ pending invites answered on the list; past invites (declined/expired history) have no frame — see G17 |
 | `/followers`, `/followers/[userId]` | `/v2/people/followers` | F33.1 | ⬜ |
 | `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ⬜ |
 | `/contacts` | `/v2/people/past-guests` | F33.5 | ⬜ |
@@ -121,6 +121,8 @@ current page keeps working at its old route.
 | G13 | **Club-wide Finance** (money and payouts across events) | No home; Settings › Payments is gateway set-up | design-wide search |
 | G14 | **2FA / sessions management** | Only at sign-in + a "Signed in on" panel | design-wide search |
 | G15 | **Guest share link page** (`/s/[token]`) | Guests' phone check-in | route audit |
+| G17 | **Invitation history** (declined / expired / ended co-host invites) | The old Invitations page listed them; E1 shows only pending ones | building E1 |
+| G18 | **Events season strip + attention list** (next event countdown, money collected/outstanding, "closing soon", "attendance not marked", stale drafts) | The current Events page leads with these; E1/E2 have only a one-line summary. Signal line on each row kept | building E1 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet
@@ -128,6 +130,7 @@ current page keeps working at its old route.
 | # | Where | What | Built as |
 |---|---|---|---|
 | D1 | Home KPI "Average rating" | A club-level average feedback rating | KPI shows **Page views** until the API returns it |
+| D3 | Events subtitle "389 confirmed all-time" | All-time confirmed count; `/clubs/events/figures` has only upcoming registrations | Subtitle leaves it out |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 
 ## 4. Behaviour kept from the current dashboard

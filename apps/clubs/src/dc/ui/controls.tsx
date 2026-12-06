@@ -1,0 +1,214 @@
+"use client";
+
+/**
+ * Figma components for lists and filters: App Tab (underline tabs), App
+ * Segmented, App Search Field, App Empty State, Date Tile, and the paging
+ * footer. Same rules as primitives.tsx: component sizes from the frames,
+ * colour only from dc-* tokens.
+ */
+
+import * as React from "react";
+import Link from "next/link";
+import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, type LucideIcon } from "lucide-react";
+import { cn } from "@moa/ui";
+
+/* ── App Tab ──────────────────────────────────────────────────────────── */
+
+/** `count`: shown when it is above zero, or always when `showZero` (Figma: "Upcoming 0", but no count on an empty "Drafts"). */
+export type DcTabItem<T extends string> = { value: T; label: string; count?: number | null; showZero?: boolean; href?: string };
+
+/** Underline tabs: 14/20 medium, a mono count, a 2px indicator under the active one. Scrolls sideways on a phone. */
+export function DcTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+  className,
+}: {
+  items: readonly DcTabItem<T>[];
+  value: T;
+  onChange?: (v: T) => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className={cn("-mb-px flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none]", className)}>
+      {items.map((t) => {
+        const on = t.value === value;
+        const inner = (
+          <>
+            <span className="flex items-center gap-1.5 px-1 py-2.5 whitespace-nowrap">
+              <span className={cn("dc-body-medium", on ? "text-dc-ink" : "text-dc-text group-hover:text-dc-ink")}>{t.label}</span>
+              {t.count || (t.showZero && t.count === 0) ? <span className={cn("dc-mono", on ? "text-dc-text" : "text-dc-muted")}>{(t.count ?? 0).toLocaleString("en-IN")}</span> : null}
+            </span>
+            <span aria-hidden="true" className={cn("h-0.5 w-full rounded-dc-sm", on ? "bg-dc-indicator" : "bg-transparent")} />
+          </>
+        );
+        const cls = "group flex shrink-0 flex-col items-start rounded-dc-xs outline-none focus-visible:outline-2 focus-visible:outline-dc-link";
+        return t.href ? (
+          <Link key={t.value} href={t.href} role="tab" aria-selected={on} className={cls}>
+            {inner}
+          </Link>
+        ) : (
+          <button key={t.value} type="button" role="tab" aria-selected={on} className={cls} onClick={() => onChange?.(t.value)}>
+            {inner}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── App Segmented ────────────────────────────────────────────────────── */
+
+export function DcSegmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  className,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center gap-0.5 rounded-dc-img bg-dc-sunken p-1", className)}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "dc-small-medium flex h-7 items-center justify-center rounded-dc border px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dc-link",
+              on ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-transparent text-dc-text hover:text-dc-ink"
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── App Search Field ─────────────────────────────────────────────────── */
+
+export function DcSearchField({
+  value,
+  onChange,
+  placeholder = "Search",
+  label,
+  className,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <label className={cn("flex h-9 w-[280px] shrink-0 items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 focus-within:border-dc-line-hover", className)}>
+      <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label ?? placeholder}
+        className="dc-body min-w-0 flex-1 bg-transparent text-dc-ink outline-none placeholder:text-dc-muted [&::-webkit-search-cancel-button]:hidden"
+      />
+    </label>
+  );
+}
+
+/* ── App Empty State ──────────────────────────────────────────────────── */
+
+export function DcEmptyState({
+  icon: Icon,
+  title,
+  body,
+  actions,
+  className,
+}: {
+  icon: LucideIcon;
+  title: string;
+  body?: React.ReactNode;
+  actions?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex w-full flex-col items-center gap-3 rounded-dc-xl border border-dashed border-dc-line bg-dc-bg px-5 py-10 text-center sm:p-12", className)}>
+      <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-ink">
+        <Icon className="size-6" strokeWidth={1.5} aria-hidden="true" />
+      </span>
+      <p className="dc-title-m text-dc-ink">{title}</p>
+      {body ? <p className="dc-body max-w-[420px] text-dc-text">{body}</p> : null}
+      {actions ? <div className="flex flex-wrap items-center justify-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+/* ── Date Tile ────────────────────────────────────────────────────────── */
+
+export function DcDateTile({ day, month, className }: { day: string; month: string; className?: string }) {
+  return (
+    <span className={cn("flex h-16 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-dc-lg bg-dc-sunken", className)}>
+      <span className="dc-metric-m text-dc-ink">{day}</span>
+      <span className="dc-eyebrow text-dc-muted">{month}</span>
+    </span>
+  );
+}
+
+/* ── Paging footer ────────────────────────────────────────────────────── */
+
+export function DcPager({
+  page,
+  pages,
+  total,
+  noun,
+  onPage,
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  noun: [string, string];
+  onPage: (p: number) => void;
+}) {
+  return (
+    <div className="flex w-full items-center gap-3">
+      <p className="dc-mono flex-1 text-dc-muted">
+        {total.toLocaleString("en-IN")} {total === 1 ? noun[0] : noun[1]}
+        {pages > 1 ? ` · page ${page} of ${pages}` : ""}
+      </p>
+      {pages > 1 ? (
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={page <= 1}
+            onClick={() => onPage(page - 1)}
+            className="grid size-8 place-items-center rounded-dc-img border border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover disabled:opacity-40"
+          >
+            <ChevronLeftIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={page >= pages}
+            onClick={() => onPage(page + 1)}
+            className="grid size-8 place-items-center rounded-dc-img border border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover disabled:opacity-40"
+          >
+            <ChevronRightIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

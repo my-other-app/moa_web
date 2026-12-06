@@ -1,5 +1,6 @@
 export { useClubEvents, useEventDetail, useEventsFigures } from "./queries";
-export { ClubEventsList } from "./components/events-list";
+export { ClubEventsList, signalOf } from "./components/events-list";
+export { DuplicateDialog } from "./components/duplicate-dialog";
 export { EventRowMenu, publicUrl } from "./components/event-row-menu";
 export { EventStatusBadge } from "./components/event-status-badge";
 export {

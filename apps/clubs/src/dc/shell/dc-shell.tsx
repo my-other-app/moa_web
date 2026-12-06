@@ -31,6 +31,13 @@ import { CLUB_GROUP, CLUB_SETTINGS, CLUB_TOP, V2, eventNav, isActive, type DcNav
 
 /* ── Nav Item ─────────────────────────────────────────────────────────── */
 
+/** The dev preview renders screens at /dc-preview/…; it names the /v2 path the screen stands for. */
+export const DcPreviewPath = React.createContext<string | null>(null);
+function useDcPath(): string {
+  const real = usePathname();
+  return React.useContext(DcPreviewPath) ?? real;
+}
+
 function NavItem({ item, pathname, rail, count, onNavigate }: { item: DcNavItem; pathname: string; rail?: boolean; count?: number; onNavigate?: () => void }) {
   const active = isActive(pathname, item);
   const Icon = item.icon;
@@ -64,7 +71,7 @@ function NavItem({ item, pathname, rail, count, onNavigate }: { item: DcNavItem;
 /* ── Club Sidebar ─────────────────────────────────────────────────────── */
 
 function ClubSidebar({ user, clubName, rail, onToggle, onNavigate }: { user: SessionUser; clubName: string; rail: boolean; onToggle?: () => void; onNavigate?: () => void }) {
-  const pathname = usePathname();
+  const pathname = useDcPath();
   const router = useRouter();
   const logout = useLogout();
   const access = useAccess();
@@ -133,7 +140,7 @@ function ClubSidebar({ user, clubName, rail, onToggle, onNavigate }: { user: Ses
 /* ── Event Menu ───────────────────────────────────────────────────────── */
 
 function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Record<string, number>> }) {
-  const pathname = usePathname();
+  const pathname = useDcPath();
   return (
     <nav aria-label="Event" className="flex flex-col gap-1">
       <Link href={`${V2}/events`} className="dc-small-medium mb-3 inline-flex items-center gap-1 px-1 text-dc-link hover:underline">
@@ -148,7 +155,7 @@ function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Reco
 
 /** The event menu folded into a horizontal switcher, for tablets and phones (F25.2). */
 function EventSwitcher({ eventId }: { eventId: string }) {
-  const pathname = usePathname();
+  const pathname = useDcPath();
   return (
     <nav aria-label="Event" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
       {eventNav(eventId).map((i) => {
@@ -247,7 +254,7 @@ export function useDcPage({ crumbs, eventId }: { crumbs: Crumb[]; eventId?: stri
 }
 
 export function DcShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useDcPath();
   const clubName = user.full_name || user.username || "My Other App";
   const [crumbs, setCrumbs] = React.useState<Crumb[]>([{ label: "Home" }]);
   const [eventId, setEvent] = React.useState<string | null>(null);

@@ -5,12 +5,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@moa/api";
 import type { SessionUser } from "@moa/auth";
 
+import { DcEvents } from "../pages/events";
 import { DcHome } from "../pages/home";
-import { DcShell } from "../shell/dc-shell";
-import { clubPulse, homeOverview, myClub, previewUser } from "./fixtures";
+import { DcPreviewPath, DcShell } from "../shell/dc-shell";
+import { clubEventPageSchema } from "@/features/events/schemas";
+import { INVITATIONS_KEY } from "@/features/cohosts/queries";
+
+import { clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+
+/** The /v2 path each preview screen stands for (drives the active nav item). */
+const PATHS: Record<string, string> = { home: "/v2", events: "/v2/events" };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
+  events: () => <DcEvents />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -22,6 +30,17 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(["club-overview", 30], homeOverview, forever);
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
+    // Events: nothing upcoming (E1), one past event (E2), one invitation.
+    const list = (scope: string, items: unknown[], extra: object = {}) =>
+      qc.setQueryData(qk.events.list({ search: undefined, scope, sort: undefined, role: undefined, offset: 0, limit: 20, ...extra }), clubEventPageSchema.parse({ items, total: items.length, offset: 0, limit: 20 }), forever);
+    list("upcoming", []);
+    list("past", [geminiRow]);
+    list("all", [geminiRow]);
+    list("now", []);
+    list("draft", []);
+    qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 1 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 1 }), forever);
+    qc.setQueryData([...qk.events.all, "figures"], eventsFigures, forever);
+    qc.setQueryData([...INVITATIONS_KEY, "pending"], pendingInvites, forever);
     return true;
   });
   // ?probe=1: list what sticks out past the window's right edge (layout debugging).
@@ -39,5 +58,9 @@ export function DcPreview({ screen }: { screen: string }) {
   }, []);
   const Screen = SCREENS[screen];
   if (!Screen) return <p style={{ padding: 24 }}>Unknown screen. Try: {Object.keys(SCREENS).join(", ")}</p>;
-  return <DcShell user={previewUser as unknown as SessionUser}>{Screen()}</DcShell>;
+  return (
+    <DcPreviewPath.Provider value={PATHS[screen] ?? "/v2"}>
+      <DcShell user={previewUser as unknown as SessionUser}>{Screen()}</DcShell>
+    </DcPreviewPath.Provider>
+  );
 }

@@ -25,9 +25,12 @@ const toLocalInput = (d: Date) => {
 export function DuplicateDialog({
   event,
   onClose,
+  openPath = (id) => `/events/${id}`,
 }: {
   event: { id: number; name: string };
   onClose: () => void;
+  /** Where the new copy opens (the redesign passes its /v2 route). */
+  openPath?: (id: number) => string;
 }) {
   const router = useRouter();
   const duplicate = useDuplicateEvent(event.id);
@@ -56,7 +59,7 @@ export function DuplicateDialog({
       {
         onSuccess: (made) => {
           onClose();
-          router.push(`/events/${made.id}`);
+          router.push(openPath(made.id));
         },
       },
     );
