@@ -12,6 +12,7 @@ export {
 } from "./csv";
 // Not "./xlsx": the writer is imported on the click, inside these.
 export { downloadXlsx, toXlsxBytes } from "./table-export";
+export { saveZip, type ZipEntry } from "./zip-files";
 export {
   EXPORT_CHOICE_LABEL,
   EXPORT_FORMATS,

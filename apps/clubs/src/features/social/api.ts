@@ -12,6 +12,7 @@ import {
   previewSchema,
   rewriteSchema,
   settingsSchema,
+  shareKitAllSchema,
   shareKitSchema,
   variantSchema,
   variantsSchema,
@@ -170,4 +171,9 @@ export async function uploadPoster(eventId: number, size: PosterSize, file: File
 /** Ready-to-post text and poster per platform, on every plan. */
 export async function fetchShareKit(eventId: number) {
   return shareKitSchema.parse(await api.get<unknown>(`/api/v1/social/share-kit/${eventId}`));
+}
+
+/** The share kit with every row, WhatsApp included. */
+export async function fetchShareKitAll(eventId: number) {
+  return shareKitAllSchema.parse(await api.get<unknown>(`/api/v1/social/share-kit/${eventId}`));
 }

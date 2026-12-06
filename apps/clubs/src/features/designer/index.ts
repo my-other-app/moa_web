@@ -8,3 +8,4 @@ export { useDeletePosterVariant, usePosterVariants } from "./queries";
 export { useLayout } from "./queries";
 export { thumbnailOf } from "./presets";
 export type { DesignInfo } from "./schemas";
+export { posterBoardSchema } from "./schemas";

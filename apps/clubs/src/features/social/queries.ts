@@ -21,6 +21,7 @@ import {
   fetchPosters,
   fetchSettings,
   fetchShareKit,
+  fetchShareKitAll,
   pickPendingChoice,
   previewPost,
   retryTarget,
@@ -212,6 +213,11 @@ export function useDrafts(eventId: number, platforms: Platform[], enabled = true
 
 export function usePosters(eventId: number, enabled = true) {
   return useQuery({ queryKey: postersKey(eventId), queryFn: () => fetchPosters(eventId), enabled: enabled && eventId > 0, staleTime: 60_000, retry: false });
+}
+
+/** Every row of the share kit (WhatsApp too), for the /v2 Promotion page. */
+export function useShareKitAll(eventId: number, enabled = true) {
+  return useQuery({ queryKey: [...shareKitKey(eventId), "all"], queryFn: () => fetchShareKitAll(eventId), enabled: enabled && eventId > 0, staleTime: 60_000, retry: false });
 }
 
 export function useShareKit(eventId: number, enabled = true) {

@@ -304,6 +304,24 @@ export const shareKitSchema = z.object({
 });
 export type ShareKit = z.infer<typeof shareKitSchema>;
 
+/**
+ * The share kit with every row the server sends, WhatsApp included (it isn't
+ * a posting platform, so `shareKitSchema` drops it). The /v2 Promotion page reads this.
+ */
+export const shareKitAllSchema = z.object({
+  platforms: z
+    .array(
+      z.object({
+        platform: z.string(),
+        text: z.string().catch(""),
+        image_url: z.string().nullish().catch(null),
+        link: z.string().nullish().catch(null),
+      }),
+    )
+    .catch([]),
+});
+export type ShareKitRow = z.infer<typeof shareKitAllSchema>["platforms"][number];
+
 // ─── Text: fill-in words, counters, warnings ─────────────────────────────
 
 export const FILL_INS = ["event_name", "date", "time", "venue", "fee", "seats_left", "speakers", "link"] as const;

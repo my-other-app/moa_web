@@ -15,6 +15,11 @@ import { DcEventSetupTeam } from "../pages/event-setup-team";
 import { DcEventSetupDesigns } from "../pages/event-setup-designs";
 import { DcEventSetupFeatures } from "../pages/event-setup-features";
 import { DcEventPromotionLinks } from "../pages/event-promotion-links";
+import { DcEventPromotionPosts } from "../pages/event-promotion-posts";
+import { DcEventPromotionPosters } from "../pages/event-promotion-posters";
+import { posterSettingsSchema, posterStatsSchema } from "@/features/posters";
+import { posterBoardSchema } from "@/features/designer";
+import { accountsSchema, eventPostsSchema, platformsSchema, settingsSchema, shareKitAllSchema } from "@/features/social";
 import { linkDetailSchema, linksOverviewSchema } from "@/features/links";
 import { cohostsKey } from "@/features/cohosts";
 import { cohostListingSchema } from "@moa/app-kit";
@@ -36,7 +41,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, LINKS, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -73,6 +78,13 @@ const PATHS: Record<string, string> = {
   "links-empty": "/v2/events/201/promotion/links",
   "links-detail": "/v2/events/202/promotion/links",
   "links-new": "/v2/events/202/promotion/links",
+  posts: "/v2/events/202/promotion",
+  "posts-draft": "/v2/events/201/promotion",
+  "posts-approval": "/v2/events/202/promotion",
+  "posts-live": "/v2/events/203/promotion",
+  posters: "/v2/events/202/promotion/posters",
+  "posters-closed": "/v2/events/101/promotion/posters",
+  "posters-off": "/v2/events/205/promotion/posters",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -109,6 +121,13 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "links-empty": () => <DcEventPromotionLinks eventId={201} />,
   "links-detail": () => <DcEventPromotionLinks eventId={202} open="l1" />,
   "links-new": () => <DcEventPromotionLinks eventId={202} open="new" />,
+  posts: () => <DcEventPromotionPosts eventId={202} />,
+  "posts-draft": () => <DcEventPromotionPosts eventId={201} />,
+  "posts-approval": () => <DcEventPromotionPosts eventId={202} />,
+  "posts-live": () => <DcEventPromotionPosts eventId={203} />,
+  posters: () => <DcEventPromotionPosters eventId={202} />,
+  "posters-closed": () => <DcEventPromotionPosters eventId={101} />,
+  "posters-off": () => <DcEventPromotionPosters eventId={205} />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -134,6 +153,14 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 1 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 1 }), forever);
     qc.setQueryData([...qk.events.all, "figures"], eventsFigures, forever);
     qc.setQueryData([...INVITATIONS_KEY, "pending"], pendingInvites, forever);
+    // Social posting: off on this server, except the approval screen (F15.2).
+    const social = screen === "posts-approval";
+    qc.setQueryData(["social", "platforms"], social ? platformsSchema.parse(socialPlatformsOn) : null, forever);
+    if (social) {
+      qc.setQueryData(["social", "accounts"], accountsSchema.parse(socialAccounts), forever);
+      qc.setQueryData(["social", "settings"], settingsSchema.parse({ approval_required: true }), forever);
+      qc.setQueryData(["social", "event", 202, "posts"], eventPostsSchema.parse(socialPosts), forever);
+    }
     // Event overview, one event per stage.
     for (const o of Object.values(OVERVIEWS)) {
       qc.setQueryData(qk.events.detail(o.id), o.detail, forever);
@@ -156,6 +183,12 @@ export function DcPreview({ screen }: { screen: string }) {
       const lk = LINKS[o.id];
       if (lk) qc.setQueryData(["links", "event", o.id, "overview", 30], linksOverviewSchema.parse(lk), forever);
       if (o.id === 202) qc.setQueryData(["links", "event", 202, "detail", "l1", 30], linkDetailSchema.parse(linkDetail), forever);
+      const kit = SHARE_KITS[o.id];
+      if (kit) qc.setQueryData(["social", "event", o.id, "share-kit", "all"], shareKitAllSchema.parse(kit), forever);
+      const off = o.id === 205;
+      qc.setQueryData([...qk.events.detail(o.id), "posters", "settings"], posterSettingsSchema.parse(off ? { ...posterSettings, enabled: false } : posterSettings), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "posters", "stats"], posterStatsSchema.parse(off ? { ...posterStats(false), posters_made: 0, top: [], link_clicks: 0, link_uniques: 0, registrations: 0, by_moment: {} } : posterStats(o.id === 101)), forever);
+      for (const f of ["square", "portrait", "story"]) qc.setQueryData([...qk.eventDesigns.forEvent(o.id), "poster", "default", f, "v2"], posterBoardSchema.parse({ ...posterBoard, format: f }), forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

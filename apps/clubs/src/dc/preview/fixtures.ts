@@ -507,3 +507,108 @@ export const linkDetail = {
   devices: [{ device: "Android", clicks: 345 }, { device: "iPhone", clicks: 107 }, { device: "Computer", clicks: 34 }],
   referrers: [], hours: [], created_at: "2026-12-01T05:00:00Z", generated_at: new Date().toISOString(),
 };
+
+// ─── Promotion › Posts & share kit ───────────────────────────────────────
+
+const posterSvg = (w: number, h: number) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#111827"/><circle cx="${w * 0.18}" cy="${h * 0.16}" r="${Math.min(w, h) * 0.07}" fill="#f4f88a"/><text x="${w * 0.08}" y="${h * 0.42}" fill="#fff" font-family="Arial" font-weight="700" font-size="${w * 0.075}">Build with AI</text><text x="${w * 0.08}" y="${h * 0.42 + w * 0.09}" fill="#fff" font-family="Arial" font-weight="700" font-size="${w * 0.075}">Gemini Hackathon</text><text x="${w * 0.08}" y="${h * 0.88}" fill="#f4f88a" font-family="monospace" font-size="${w * 0.035}">SUN 20 DEC · TECHNOPARK</text></svg>`,
+  )}`;
+
+const kitRows = [
+  { platform: "instagram", link: "https://myotherapp.in/l/gh-ig", image_url: posterSvg(1080, 1350), text: "Build with AI is back. One day with Gemini and Gemma — build something real by 5 pm. Free, seats are limited. Link in bio." },
+  { platform: "facebook", link: "https://myotherapp.in/l/gh-fb", image_url: posterSvg(1200, 630), text: "Build with AI: Gemini Hackathon — Sun 20 Dec, Technopark Phase 3. Talks in the morning, hacking all afternoon. Register: myotherapp.in/l/gh-fb" },
+  { platform: "linkedin", link: "https://myotherapp.in/l/gh-li", image_url: posterSvg(1200, 627), text: "Our community is hosting a day of building with Gemini and Gemma: talks in the morning, hacking all afternoon, demos at 5. Students and professionals welcome." },
+  { platform: "x", link: "https://myotherapp.in/l/gh-x", image_url: posterSvg(1600, 900), text: "Build with AI: Gemini Hackathon · Sun 20 Dec · Technopark. Free, seats limited → myotherapp.in/l/gh-x" },
+  { platform: "whatsapp", link: "https://myotherapp.in/l/gh-wa", image_url: posterSvg(1080, 1080), text: "*Build with AI: Gemini Hackathon*\n📅 Sun 20 Dec, 09:00\n📍 Technopark Phase 3\n🎟️ Free\n\nRegister: myotherapp.in/l/gh-wa" },
+];
+export const SHARE_KITS: Record<number, object> = { 202: { platforms: kitRows }, 203: { platforms: kitRows }, 204: { platforms: kitRows } };
+
+export const socialPlatformsOn = [
+  { platform: "instagram", available: true },
+  { platform: "linkedin", available: true },
+];
+export const socialAccounts = [
+  { id: "a1", platform: "instagram", name: "GDG Trivandrum", handle: "gdgtvm", status: "connected" },
+  { id: "a2", platform: "linkedin", name: "GDG Trivandrum", handle: null, status: "connected" },
+];
+export const socialPosts = {
+  attribution: { instagram: 18, linkedin: 7 },
+  posts: [
+    {
+      id: "p1",
+      name: "Last call",
+      trigger: { mode: "on_publish" },
+      status: "needs_approval",
+      created_by: { id: 9, name: "Joel M." },
+      approved_by: null,
+      targets: [{ id: "t1", platform: "instagram", account_id: "a1", text: "Last call! 40 seats left for Build with AI this Sunday. Bring a laptop, leave with a project.", status: "scheduled" }],
+    },
+    { id: "p2", name: "Announcement", trigger: { mode: "on_publish" }, status: "done", created_by: { id: 1, name: "Riya P." }, approved_by: null, targets: [] },
+    { id: "p3", name: "Reminder", trigger: { mode: "on_publish" }, status: "scheduled", created_by: { id: 1, name: "Riya P." }, approved_by: null, targets: [] },
+  ],
+};
+
+// ─── Promotion › Guest posters ───────────────────────────────────────────
+
+export const posterSettings = {
+  enabled: true,
+  formats: ["square", "portrait", "story"],
+  moments: {
+    before: { enabled: true, phrase: "I'm going to", caption: "{{moment_phrase}} {{event_name}}! Join me: {{share_url}}" },
+    during: { enabled: true, phrase: "I'm here at", caption: "{{moment_phrase}} {{event_name}}! Join me: {{share_url}}" },
+    after: { enabled: true, phrase: "I was there", caption: "{{moment_phrase}} {{event_name}}! {{share_url}}" },
+  },
+  available_formats: [],
+  poster_url_token: "{{poster_url}}",
+  updated_at: null,
+};
+const top = (name: string, registrations: number, clicks: number, role: string | null = null) => ({ name, role, clicks, registrations, requests: 0 });
+export const posterStats = (closed: boolean) => ({
+  enabled: true,
+  guests_eligible: 330,
+  posters_made: closed ? 173 : 112,
+  with_photo: closed ? 150 : 96,
+  renders: 400,
+  downloads: 60,
+  shares: 140,
+  copies: 30,
+  link_clicks: closed ? 3460 : 2340,
+  link_uniques: closed ? 2210 : 1480,
+  registrations: 64,
+  requests: 0,
+  checked_in: 0,
+  by_moment: closed ? { before: 112, during: 0, after: 61 } : { before: 112 },
+  by_format: { square: 70, portrait: 30, story: 12 },
+  top: [top("Anjali Menon", 14, 220), top("Arun Nair", 9, 160, "speaker"), top("Meera Iyer", 6, 98), top("Joel Mathew", 4, 71)],
+  tracking_link_id: null,
+});
+/** The poster board for "portrait", as GET …/designs/poster/layout answers it: dark, like the Figma card. */
+export const posterBoard = {
+  variant: "default",
+  format: "portrait",
+  from: "saved",
+  revision: 1,
+  layout: {
+    version: 2,
+    page: { widthMm: 90, heightMm: 112.5 },
+    canvas: { width: 1080, height: 1350, background: { type: "solid", color: "#111827" } },
+    vars: { accent: "#F4F88A" },
+    layers: [
+      { kind: "text", id: "phrase", name: "Phrase", x: 86, y: 96, width: 900, height: 60, text: "{{moment_phrase}}", font: { family: "Inter", weight: 600, style: "normal" }, size: 40, color: "#F4F88A", letterSpacing: 0.12, transform: "upper" },
+      { kind: "text", id: "event", name: "Event", x: 86, y: 170, width: 900, height: 140, maxLines: 2, text: "{{event_name}}", font: { family: "Inter", weight: 700, style: "normal" }, size: 58, color: "#FFFFFF" },
+      { kind: "image", id: "photo", name: "Guest photo", source: "guest_photo", x: 86, y: 320, width: 230, height: 230, fit: "cover", radius: 115, placeholder: "initials" },
+      { kind: "text", id: "name", name: "Name", x: 356, y: 380, width: 640, height: 60, text: "{{name}}", font: { family: "Inter", weight: 600, style: "normal" }, size: 46, color: "#FFFFFF" },
+      { kind: "text", id: "role", name: "Line", x: 356, y: 450, width: 640, height: 50, text: "Flutter dev · Kochi", font: { family: "Inter", weight: 400, style: "normal" }, size: 34, color: "#C9CED6" },
+      { kind: "text", id: "when", name: "When", x: 86, y: 1130, width: 700, height: 50, text: "Sun 20 Dec · Technopark", font: { family: "Inter", weight: 400, style: "normal" }, size: 34, color: "#FFFFFF" },
+      { kind: "text", id: "link", name: "Link", x: 86, y: 1190, width: 700, height: 50, text: "myotherapp.in/l/gh-tvm", font: { family: "JetBrains Mono", weight: 400, style: "normal" }, size: 30, color: "#C9CED6" },
+      { kind: "qr", id: "qr", name: "QR code", x: 800, y: 1070, width: 190, height: 190, quietZone: 2 },
+    ],
+  },
+  starters: [],
+  fonts: [{ family: "Inter", weights: [400, 500, 600, 700], styles: ["normal"] }],
+  tokens: [],
+  images: { org_logo: null, event_icon: null, guest_photo: null, uploads: {} },
+  values: { name: "Anjali Menon", initials: "AM", moment_phrase: "I'm going to", event_name: "Build with AI: Gemini Hackathon" },
+  context: { qr: "https://myotherapp.in/l/gh-tvm", colors: { primary: "#111827", secondary: "#F4F88A" } },
+};
