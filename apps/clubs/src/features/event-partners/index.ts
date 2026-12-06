@@ -7,6 +7,7 @@ export {
   useDeleteEventPartner,
   useOrderEventPartners,
   useAddFromClubPartners,
+  useOrdering,
   eventPartnersKey,
 } from "./queries";
 export {
@@ -18,6 +19,10 @@ export {
   byKind,
   moved,
   MAX_EVENT_PARTNERS,
+  KIND_WORDS,
+  NAME_MAX,
+  LABEL_MAX,
+  LINK_MAX,
   PARTNER_KINDS,
   type EventPartner,
   type PartnerKind,

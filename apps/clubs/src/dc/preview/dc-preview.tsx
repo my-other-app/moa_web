@@ -10,6 +10,8 @@ import { DcEventSetupDetails } from "../pages/event-setup-details";
 import { DcEventSetupTickets } from "../pages/event-setup-tickets";
 import { DcEventSetupForm } from "../pages/event-setup-form";
 import { DcEventSetupAgenda } from "../pages/event-setup-agenda";
+import { DcEventSetupSponsors } from "../pages/event-setup-sponsors";
+import { eventPartnerSchema, eventPartnersKey } from "@/features/event-partners";
 import { agendaSchema } from "@/features/agenda";
 import { answersKey, answersSummarySchema } from "@/features/answers";
 import { GATEWAY_KEY } from "@/features/payments";
@@ -26,7 +28,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, PARTNERS, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -47,6 +49,9 @@ const PATHS: Record<string, string> = {
   "agenda-add": "/v2/events/202/setup/agenda",
   "agenda-few": "/v2/events/205/setup/agenda",
   "agenda-live": "/v2/events/203/setup/agenda",
+  "sponsors-empty": "/v2/events/201/setup/sponsors",
+  sponsors: "/v2/events/202/setup/sponsors",
+  "sponsors-add": "/v2/events/202/setup/sponsors",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -67,6 +72,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "agenda-add": () => <DcEventSetupAgenda eventId={202} open="session" />,
   "agenda-few": () => <DcEventSetupAgenda eventId={205} />,
   "agenda-live": () => <DcEventSetupAgenda eventId={203} />,
+  "sponsors-empty": () => <DcEventSetupSponsors eventId={201} />,
+  sponsors: () => <DcEventSetupSponsors eventId={202} />,
+  "sponsors-add": () => <DcEventSetupSponsors eventId={202} open="new" />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -106,6 +114,9 @@ export function DcPreview({ screen }: { screen: string }) {
         qc.setQueryData([...TICKETING_KEY, "codes", o.id], t.codes ? t.codes.map((c) => discountCodeSchema.parse(c)) : null, forever);
         qc.setQueryData([...TICKETING_KEY, "waitlist", o.id, "all", "", ""], waitlistSchema.parse(t.waitlist), forever);
       }
+      const ps = PARTNERS[o.id];
+      if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
+      qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);
       const ag = AGENDAS[o.id];
       if (ag) qc.setQueryData([...qk.events.detail(o.id), "agenda"], agendaSchema.parse(ag), forever);
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);

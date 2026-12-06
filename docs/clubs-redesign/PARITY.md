@@ -60,7 +60,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Doors (`/team`), Co-hosts | Setup › Team & roles | F13 | ⬜ |
 | Design (`/design`) | Setup › Designs & look | F16 | ⬜ |
 | — | Setup › Features | F27 | ⬜ |
-| — | Setup › Sponsors & partners | F32 | ⬜ |
+| Event sponsors & partners (in the event editor) | Setup › Sponsors & partners | F32 | ✅ F32.1–F32.3 on the real model: sponsors then partners in page order (move up/down, edit, open link, remove), logo status + "no logo yet" notice, sponsorship received from the event's money (owners with money access), where logos show, the club's partners added in one click, add/edit sheet (name, logo, sponsor/partner, label, link). F32.4–F32.6 ⬜ (G36–G42) |
 | Promote, Posters | Promotion › Posts & share kit, Guest posters | F15, F28 | ⬜ |
 | Links | Promotion › Links | F7 | ⬜ |
 | Attendees, Registrations, People/[ref] | Guests › Guest list (+ guest panel) | F2 | ⬜ |
@@ -140,6 +140,13 @@ current page keeps working at its old route.
 | G33 | **Slides and recordings per session** (F17.8) | No upload or link per session. Not built | building F17 |
 | G34 | **"Speakers get an email with their time and room"** (F17.3 footer) | No such email exists. Line left out | building F17 |
 | G35 | **A day picker for sessions** | The frame has only Starts/Ends; the product allows multi-day agendas, so v2 adds a Day field | building F17 |
+| G36 | **Sponsorship money per sponsor** (F32.2 "Cash promised", "Paid up", "₹30,000 due 18 Dec", invoices) | Sponsors carry no money. Only sponsorship income logged in the event's money is known, as one total. v2 shows that total ("Sponsorship received") | building F32 |
+| G37 | **Tiers with a cap and benefits** (F32.3/F32.4 Title 1 of 1, Gold 1 of 3; "They get": logo, booth, talk slot, guest list) | A sponsor is a sponsor or a partner with a free-text label. v2 offers Sponsor/Partner and the label ("Gold") | building F32 |
+| G38 | **Two logos (on light / on dark), and asking a sponsor for their logo by link** (F32.3, "Ask again") | One logo, uploaded by the club. v2 has "Add logo" instead of "Ask again" | building F32 |
+| G39 | **Where logos show — switches** (tickets and emails, programme screens, certificates, ID cards) | Logos show on the event page and in the app, always; designs don't pick them up. v2 shows this read-only and points to Designs & look | building F32 |
+| G40 | **Sponsor contact** ("only your team sees it") and **sharing the guest list with sponsors** (F32.3 "112 of 389 ticked Share my details") | No contact field; no consent-to-share question or export to sponsors. Not built | building F32 |
+| G41 | **On the day: deliverables checklist and booth scans** (F32.5) | Nothing tracks what a sponsor was promised or booth visits. Not built; the page stays the same list on the day | building F32 |
+| G42 | **After the event: sponsor report** (F32.6) | No per-sponsor reach report. Not built | building F32 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet

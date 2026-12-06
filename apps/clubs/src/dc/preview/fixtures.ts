@@ -55,7 +55,7 @@ export const homeOverview = {
 
 export const clubPulse = { stats: {}, attention: [], live: [], generated_at: new Date().toISOString() };
 
-export const myClub = { id: 1, name: "GDG Cloud Trivandrum" };
+export const myClub = { id: 1, name: "GDG Cloud Trivandrum", get partners() { return clubPartners; } };
 
 export const previewUser = {
   id: 1,
@@ -201,6 +201,7 @@ function detailOf(id: number, status: string, over: Record<string, unknown> = {}
     requires_approval: true,
     interests: [],
     speakers: agendaSpeakers,
+    sponsors: [],
     ...over,
   };
 }
@@ -408,3 +409,25 @@ export const AGENDAS: Record<number, { items: object[]; timezone: string; has_pr
   205: { items: sessions(205, istOn(at(40 * 24 * H))).slice(0, 3), timezone: "Asia/Kolkata", has_programme: false },
   203: { items: sessions(203, runningNow), timezone: "Asia/Kolkata", has_programme: true },
 };
+
+/* ── Sponsors (F32) ───────────────────────────────────────────────────── */
+
+const mark = (text: string, bg: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="${bg}"/><text x="60" y="74" font-family="Arial" font-weight="700" font-size="40" fill="#fff" text-anchor="middle">${text}</text></svg>`)}`;
+const logo = (text: string, bg: string) => ({ original: mark(text, bg), thumbnail: mark(text, bg) });
+export const PARTNERS: Record<number, object[]> = {
+  201: [],
+  202: [
+    { id: 1, kind: "sponsor", name: "Nimbus Cloud", label: "Title sponsor", link: "https://nimbuscloud.in", position: 0, logo: logo("N", "#2563eb"), club_partner_id: 11 },
+    { id: 2, kind: "sponsor", name: "Kayal Labs", label: "Gold", link: "https://kayallabs.com", position: 1, logo: logo("K", "#0f766e"), club_partner_id: null },
+    { id: 3, kind: "sponsor", name: "Byteforge", label: "Gold", link: null, position: 2, logo: null, club_partner_id: null },
+    { id: 4, kind: "partner", name: "PixelPress Media", label: "Photos and video", link: "https://pixelpress.media", position: 0, logo: logo("P", "#9333ea"), club_partner_id: 12 },
+    { id: 5, kind: "partner", name: "Kochi Devs Collective", label: "Mentors for hacking", link: null, position: 1, logo: logo("KD", "#ea580c"), club_partner_id: null },
+  ],
+};
+export const clubPartners = [
+  { id: 11, name: "Nimbus Cloud", role: "Title sponsor", since: 2023, sort_order: 0, logo: logo("N", "#2563eb") },
+  { id: 12, name: "PixelPress Media", role: "Photos and video", since: 2024, sort_order: 1, logo: logo("P", "#9333ea") },
+  { id: 13, name: "Kochi Devs Collective", role: "Community partner", since: 2022, sort_order: 2, logo: logo("KD", "#ea580c") },
+];
+export const sponsorMoney = { income_by_category: [{ category: "sponsorship", amount: 60000, count: 2 }] };
