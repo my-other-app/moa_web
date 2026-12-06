@@ -147,7 +147,29 @@ function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Reco
         <ArrowLeftIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" /> All events
       </Link>
       {eventNav(eventId).map((i) => (
-        <NavItem key={i.href} item={i} pathname={pathname} count={counts?.[i.label]} />
+        <React.Fragment key={i.href}>
+          <NavItem item={i} pathname={pathname} count={counts?.[i.label]} />
+          {i.children && isActive(pathname, i)
+            ? i.children.map((c) => {
+                const on = isActive(pathname, c);
+                return (
+                  <Link
+                    key={c.href}
+                    href={c.href}
+                    aria-current={on ? "page" : undefined}
+                    className={cn(
+                      "relative flex h-[34px] items-center gap-2 rounded-dc-img pr-3 pl-12 transition-colors",
+                      on ? "dc-small-medium bg-dc-accent-soft text-dc-ink" : "dc-small text-dc-text hover:bg-dc-sunken hover:text-dc-ink"
+                    )}
+                  >
+                    {on ? <span aria-hidden="true" className="absolute top-[9px] left-[30px] h-4 w-0.5 rounded-dc-sm bg-dc-indicator" /> : null}
+                    <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                    {counts?.[c.label] ? <span className="dc-mono text-dc-muted">{counts[c.label]}</span> : null}
+                  </Link>
+                );
+              })
+            : null}
+        </React.Fragment>
       ))}
     </nav>
   );

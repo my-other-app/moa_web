@@ -54,7 +54,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Current tab | New section › page | Design | Status |
 |---|---|---|---|
 | Overview | Overview | F1.1–F1.5 (F1.6 see G19) | ✅ draft · published · live · closed · cancelled; header ⋯ keeps edit/duplicate/public link/cancel/delete |
-| Settings (`/edit`) | Setup › Details & sign-up form | F12 | ⬜ |
+| Settings (`/edit`) | Setup › Details & sign-up form | F12 | 🟡 Details ✅ (F12.1: poster, name, kind, about + AI write, day/start/end, sign-up window, in person/online, venue + map pin, speakers/sponsors/interests/contact opening in place, readiness rail, card preview; same load + save as `/edit`, incl. ticket types and the questions-impact flow). Sign-up form ⬜ |
 | Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ⬜ |
 | Agenda | Setup › Agenda & speakers | F17 | ⬜ |
 | Doors (`/team`), Co-hosts | Setup › Team & roles | F13 | ⬜ |
@@ -124,6 +124,9 @@ current page keeps working at its old route.
 | G17 | **Invitation history** (declined / expired / ended co-host invites) | The old Invitations page listed them; E1 shows only pending ones | building E1 |
 | G18 | **Events season strip + attention list** (next event countdown, money collected/outstanding, "closing soon", "attendance not marked", stale drafts) | The current Events page leads with these; E1/E2 have only a one-line summary. Signal line on each row kept | building E1 |
 | G19 | **Test events** (F1.6: "made by College ERP with a test key") | The product has no test-event flag; the frame needs a backend feature first | building F1 |
+| G20 | **Autosave** ("Saved 2 min ago") | The design autosaves each field; the current form saves on a button. v2 keeps an explicit Save in a bar that appears once something changed, so nothing half-typed goes live. Designer: confirm or draw the save bar | building F12.1 |
+| G21 | **Inner editors still in the old style** | Speakers, sponsors, interests and contact open in place on Details, but use the current editors (not yet redrawn). Frames F12.4/F12.5 cover some of them; the rest need frames | building F12.1 |
+| G22 | **Readiness item "Interests, so followers find it"** | The rail has 9 items in the frame; the product checks a 10th (interests). Kept | building F12.1 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet
@@ -135,6 +138,7 @@ current page keeps working at its old route.
 | D4 | Live overview "Q&A to review" KPI | Pending questions count beside the door figures | 4th card shows the last check-in; the live room is one click away |
 | D5 | Closed overview "Recommend score" and "What to change next time" themes | NPS-style score and grouped feedback themes | Shows No-shows and Rating instead; themes left out |
 | D6 | Closeout checklist states for Certificates, Money, The report | Whether each step is done | Shown as "Check" with a link until the closeout endpoints are wired |
+| D7 | "How to find it" (e.g. "Gate 2, Yamuna building, 3rd floor") | No directions field on an event. v2 shows the map pin and map link there instead; a free-text directions field needs the backend | Shown as the pin editor |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 
 ## 4. Behaviour kept from the current dashboard

@@ -6,6 +6,9 @@ import { qk } from "@moa/api";
 import type { SessionUser } from "@moa/auth";
 
 import { DcEventOverview } from "../pages/event-overview";
+import { DcEventSetupDetails } from "../pages/event-setup-details";
+import { offersKey } from "@/features/catalogue";
+import { TICKETING_KEY } from "@/features/ticketing";
 import { DcEvents } from "../pages/events";
 import { DcHome } from "../pages/home";
 import { DcPreviewPath, DcShell } from "../shell/dc-shell";
@@ -22,12 +25,16 @@ const PATHS: Record<string, string> = {
   home: "/v2",
   events: "/v2/events",
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, `/v2/events/${v.id}`])),
+  "setup-draft": "/v2/events/201/setup",
+  "setup-published": "/v2/events/202/setup",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
   events: () => <DcEvents />,
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, () => <DcEventOverview eventId={v.id} />])),
+  "setup-draft": () => <DcEventSetupDetails eventId={201} />,
+  "setup-published": () => <DcEventSetupDetails eventId={202} />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -39,6 +46,7 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(["club-overview", 30], homeOverview, forever);
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
+    qc.setQueryData(["event-categories"], [{ id: 1, name: "Workshop" }, { id: 2, name: "Talk" }, { id: 3, name: "Hackathon" }, { id: 4, name: "Meetup" }], forever);
     // Events: nothing upcoming (E1), one past event (E2), one invitation.
     const list = (scope: string, items: unknown[], extra: object = {}) =>
       qc.setQueryData(qk.events.list({ search: undefined, scope, sort: undefined, role: undefined, offset: 0, limit: 20, ...extra }), clubEventPageSchema.parse({ items, total: items.length, offset: 0, limit: 20 }), forever);
@@ -55,6 +63,8 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(qk.events.detail(o.id), o.detail, forever);
       qc.setQueryData([...qk.events.detail(o.id), "summary"], eventSummarySchema.parse(o.summary), forever);
       qc.setQueryData([...qk.events.detail(o.id), "analytics"], eventAnalyticsSchema.parse(overviewAnalytics), forever);
+      qc.setQueryData(offersKey(o.id), { item_ids: [] }, forever);
+      qc.setQueryData([...TICKETING_KEY, "types", o.id], null, forever);
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
     }
     return true;

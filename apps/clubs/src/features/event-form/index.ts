@@ -22,3 +22,10 @@ export { toEventFormData } from "./api";
 export { STEPS } from "./steps";
 export { eventDetailToFormValues } from "./mapper";
 export { EditEventForm } from "./components/edit-event-form";
+// The redesign (/v2) lays the same sections out page by page.
+export { PeopleStep } from "./components/steps/people-step";
+export { ReachStep } from "./components/steps/reach-step";
+export { EntryStep } from "./components/steps/entry-step";
+export { QuestionsStep } from "./components/steps/questions-step";
+export { AgendaField } from "./components/steps/agenda-field";
+export { WhereStep } from "./components/steps/where-step";

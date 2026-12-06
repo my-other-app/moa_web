@@ -22,6 +22,8 @@ export interface DcNavItem {
   icon: LucideIcon;
   /** Match the path exactly rather than as a prefix. */
   exact?: boolean;
+  /** Sub-pages (Figma "Sub Nav Item"), shown under the section while it is open. */
+  children?: DcNavItem[];
 }
 
 /** The club sidebar (Figma "Club Sidebar"): Home · Events, then the club's own pages. */
@@ -44,7 +46,21 @@ export function eventNav(eventId: number | string): DcNavItem[] {
   const base = `${V2}/events/${eventId}`;
   return [
     { href: base, label: "Overview", icon: LayoutDashboardIcon, exact: true },
-    { href: `${base}/setup`, label: "Setup", icon: SlidersHorizontalIcon },
+    {
+      href: `${base}/setup`,
+      label: "Setup",
+      icon: SlidersHorizontalIcon,
+      children: [
+        { href: `${base}/setup`, label: "Details", icon: SlidersHorizontalIcon, exact: true },
+        { href: `${base}/setup/tickets`, label: "Tickets & pricing", icon: SlidersHorizontalIcon },
+        { href: `${base}/setup/form`, label: "Sign-up form", icon: SlidersHorizontalIcon },
+        { href: `${base}/setup/agenda`, label: "Agenda", icon: SlidersHorizontalIcon },
+        { href: `${base}/setup/sponsors`, label: "Sponsors", icon: SlidersHorizontalIcon },
+        { href: `${base}/setup/team`, label: "Team & roles", icon: SlidersHorizontalIcon },
+        { href: `${base}/setup/designs`, label: "Designs & look", icon: SlidersHorizontalIcon },
+        { href: `${base}/setup/features`, label: "Features", icon: SlidersHorizontalIcon },
+      ],
+    },
     { href: `${base}/promotion`, label: "Promotion", icon: MegaphoneIcon },
     { href: `${base}/guests`, label: "Guests", icon: UsersIcon },
     { href: `${base}/messages`, label: "Messages", icon: MessagesSquareIcon },
