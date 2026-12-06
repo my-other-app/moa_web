@@ -946,3 +946,76 @@ export function liveRoom(phase: "plan" | "live" | "after") {
   const winners = after ? names.map((name, i) => ({ rank: i + 1, name, score: 4850 - i * 380 - (i % 3) * 45, correct: i < 2 ? 5 : i < 5 ? 4 : 3, registration: i < 3 ? { id: `w${i}`, position: i + 1 } : null })) : [];
   return { quiz, rounds, qa, polls, feedback, host, winners };
 }
+
+/* ── Activities (F19) ─────────────────────────────────────────────────── */
+
+/** The hackathon, quest and games on an event, by phase. */
+export function activities(eventId: number, phase: "plan" | "live" | "after") {
+  const at = (h: number, m = 0) => {
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  };
+  const close = phase === "live" ? new Date(Date.now() + 72 * 60_000).toISOString() : at(17);
+  const tracks = [
+    { id: 1, name: "Agents", description: null, sponsor: null, prize: "₹25,000", sort_order: 0, teams: 18 },
+    { id: 2, name: "Gemma on device", description: null, sponsor: null, prize: "₹15,000", sort_order: 1, teams: 12 },
+    { id: 3, name: "AI for good", description: null, sponsor: null, prize: "₹10,000", sort_order: 2, teams: 11 },
+  ];
+  const req = [
+    { key: "project_name", label: "Name", required: true },
+    { key: "repo", label: "Repo", required: true },
+    { key: "video", label: "Video", required: true },
+    { key: "slides", label: "Slides", required: false },
+    { key: "pitch", label: "Pitch", required: false },
+  ];
+  const T = (id: number, name: string, track: number, people: number, status: "nothing" | "in_progress" | "complete", fields: Record<string, string>, done: string | null, score: number | null, scored: number) => ({
+    id, name, track_id: track, track: tracks[track - 1]!.name, stage: "entered" as const,
+    members: Array.from({ length: people }, (_, i) => ({ registration_id: `${id}-${i}`, name: `Member ${i + 1}` })),
+    open_spots: 4 - people,
+    submission: { fields, status, missing: status === "in_progress" ? req.filter((r) => r.required && !fields[r.key]).map((r) => r.label) : [], completed_at: done, updated_at: done },
+    score, judges_scored: scored, created_at: at(9),
+  });
+  const after = phase === "after";
+  const full = (p: string, pitch: string) => ({ project_name: p, repo: `https://github.com/example/${p.toLowerCase()}`, video: "https://youtu.be/x", slides: "https://slides", pitch });
+  const teams = [
+    T(1, "Byte Bandits", 1, 4, after ? "complete" : "in_progress", after ? full("ReceiptAgent", "files expenses from a photo") : { repo: "https://github.com/x" }, after ? at(16, 52) : null, after ? 81.5 : 81.3, 3),
+    T(2, "Null Pointers", 3, 3, "nothing", {}, null, null, 0),
+    T(3, "Prompt Pirates", 2, 2, "complete", full("PocketTutor", "a Gemma tutor that works offline"), at(16, 41), 86.5, 4),
+    T(4, "Team Kappa", 1, 4, after ? "complete" : "in_progress", after ? full("StandupBot", "runs your team stand-up") : { repo: "https://github.com/y", video: "" }, after ? at(16, 38) : null, after ? 82 : 81.3, 3),
+    T(5, "Lambda Lions", 3, 3, "complete", full("FloodWatch", "flood alerts in Malayalam"), at(16, 20), 84, 4),
+    T(6, "Graph Goblins", 1, 3, "complete", full("GraphRAG", "answers from your notes"), at(16, 5), 78, 2),
+  ];
+  const board = [
+    [3, 1, 86.5, 4], [5, 2, 84, 4], [4, 3, 81.3, 3], [1, 3, 81.3, 3], [6, 5, 78, 2],
+  ].map(([id, rank, score, scored]) => { const t = teams.find((x) => x.id === id)!; return { rank, team_id: id, name: t.name, track: t.track, stage: "entered", score: phase === "plan" ? null : score, judges_scored: phase === "plan" ? 0 : scored, judges_total: 4 }; });
+  const competition = {
+    event_id: eventId,
+    settings: { enabled: true, team_min: 2, team_max: 4, teams_locked: phase !== "plan", submissions_close_at: close, submissions_closed_at: after ? at(17) : null, submissions_open: phase === "live", requirements: req, rubric: [{ key: "impact", label: "Impact", weight: 30 }, { key: "gemini", label: "Use of Gemini", weight: 30 }, { key: "execution", label: "Execution", weight: 25 }, { key: "demo", label: "Demo", weight: 15 }], leaderboard_public: false, shortlist_size: 10, final_size: 5, slot_minutes: 15, score_method: "mean" },
+    figures: { teams: phase === "plan" ? 41 : 41, people: 132, seekers: phase === "plan" ? 23 : 4, submitted: phase === "plan" ? 0 : 28, judges: 4, scored_pairs: phase === "plan" ? 0 : 80 },
+    tracks,
+    teams: phase === "plan" ? teams.map((t) => ({ ...t, submission: { fields: {}, status: "nothing", missing: [], completed_at: null, updated_at: null }, score: null, judges_scored: 0 })) : teams,
+    seekers: [],
+    judges: [
+      { id: 1, name: "Dr. Lakshmi N.", email: null, sort_order: 0, scored: phase === "plan" ? 0 : 28 },
+      { id: 2, name: "Imran K.", email: null, sort_order: 1, scored: phase === "plan" ? 0 : 26 },
+      { id: 3, name: "Priya R.", email: null, sort_order: 2, scored: phase === "plan" ? 0 : 21 },
+      { id: 4, name: "Sara J.", email: null, sort_order: 3, scored: phase === "plan" ? 0 : 5 },
+    ],
+    scores: [],
+    board,
+    rounds: { entered: [], shortlisted: [], finalists: [] },
+    mentors: [{ id: 1, name: "Anand", topic: "Gemini API", sort_order: 0, slots: Array.from({ length: 8 }, (_, i) => ({ id: i + 1, starts_at: at(13, i * 15), minutes: 15, team_id: i < 5 ? i + 1 : null, team: null })) }],
+    generated_at: new Date().toISOString(),
+  };
+  const quest = {
+    enabled: true, title: "Booth quest", intro: "", mode: "checkmarks", starts_at: null, ends_at: null, leaderboard: false,
+    tasks: Array.from({ length: 5 }, (_, i) => ({ id: `t${i}`, kind: "scan_station", title: `Booth ${i + 1}`, points: 1, sort_order: i, done_count: 0 })),
+    milestones: [{ id: "m1", title: "All five", threshold: 5, sort_order: 0, rewards: [{ id: "rw1", merch_item_id: "s1", name: "Swag pack", stock: { total: 100, reserved: 0, collected: 0, free: 100 }, claims: {} }] }],
+    stations: Array.from({ length: 7 }, (_, i) => ({ id: `d${i}`, name: `Partner booth ${i + 1}`, purpose: "quest", active: true, link: phase === "plan" && i >= 5 ? null : { prefix: "abc", can_walkup: false, expires_at: null, expired: false }, visits: 0 })),
+    swag_items: [],
+  };
+  const questDash = { enabled: true, participants: 146, checked_in: 212, tasks: [], milestones: [{ id: "m1", title: "All five", threshold: 5, unlocked: after ? 62 : 62 }], rewards: [{ id: "rw1", name: "Swag pack", reserved: 4, needs_size: 0, waitlisted: 0, sold_out: 0, collected: 58, stock: { total: 100, reserved: 4, collected: 58, free: 38 } }], stations: [], recent: [] };
+  const games = { cards_on: false, hunt_on: false };
+  return { competition, quest, questDash, games };
+}

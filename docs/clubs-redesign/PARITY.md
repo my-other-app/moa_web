@@ -73,11 +73,11 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | — (kiosk + print stations) | Event day › Devices | F18 | ✅ partial. Before (F18.1): door phones (gate links ready, who can scan) and every paired kiosk / print station with kind, what it does, door, Tested / Not connected; Pair a device (kiosk or print station, door) with the link shown once; new link / unpair per device. Live (F18.2): online of all, kiosk check-ins, cards printed; every device problems first. After (F18.4): unpair what's still paired, what the print stations printed. Screens (F18.1 rows, F18.3) not built (G93) |
 | ID cards | Event day › ID cards | F11 | ✅ Before (F11.1): with a ticket, printed ahead, print at check-in; print ahead per role (marked as printed / preview only) and everyone not printed; print stations; card set-up (design version, print at first check-in switch, who may print a second card, what's on the blank). Live (F11.2): each station's state and queue, print one guest's card by search, the live queue (waiting / printing / printed / didn't print, try again). F11.3 Print another card (override, station). After (F11.4): card holders, second cards, all printed, every print by source, what the log says, CSV. Number format stays in Designs (D-gap in MISSING_PAGES #10) |
 | Live | Event day › Live room | F6 | ✅ Three views, opened on the one the event is at. Prepare (F6.1): the quiz's questions with their kind, Add question / Rules (open the current quiz editor), polls & survey with Draft / On air / Closed / Ready, how the big screen looks. Run (F6.2): what's on air (poll: votes, big screen, close; quiz: players, host it on the presenter), Q&A to review (approve / reject), on the board (mark answered), up next (go live). F6.3 nothing on air: open presenter / big screen, ready to launch, how guests join (QR + address, copy link), the push rule. Results (F6.4): in the house, quiz players, poll votes, questions; the last round's top ten with right answers and marked winners, Download CSV; a poll's results; Q&A still open; Closeout for feedback. Writing questions, polls and the look stays in the current editor (/events/{id}/live) |
-| Competition | Event day › Activities | F19 | ⬜ |
+| Competition | Event day › Activities | F19 | ✅ Activities filtered by kind (competition, quest, quiz, games add-on). Before (F19.1): each with what it is, when, prize, ready / draft / stations without a link; hackathon set-up (tracks, teams formed and people looking, judges, rubric weights). Live (F19.2): submitted of all with the last time, office hours booked, quest players; teams not submitted first with what they've added and the submission state. Judging (F19.3): leaderboard with judges scored and average, ties highlighted with a note; each judge's progress. After (F19.4): one figure per activity, Results when scores are in, projects by score with their link. Editing stays in the current competition / quests / games pages |
 | Swag (`/merch`) | Event day › Swag & merch | F14 | ⬜ |
 | Store (paid merch) | — | ⛔ | ⛔ |
-| Quests | — | ⛔ | ⛔ |
-| Games | — | ⛔ | ⛔ |
+| Quests | Event day › Activities (listed; edits in the current page) | F19 | ✅ listed |
+| Games | Event day › Activities (listed when on; edits in the current page) | F19 | ✅ listed |
 | Closeout | Closeout › Checklist & report | F21 | ⬜ |
 | Certificates | Closeout › Certificates | F9 | ⬜ |
 | Results | Closeout › Results | F20 | ⬜ |
@@ -204,6 +204,10 @@ current page keeps working at its old route.
 | G98 | **Phone pings left today** (F6.2 "4 pushes left today", F6.3 "Phone pings today 0 of 4 used") | The server enforces one push every 3 minutes, 10 a day, but doesn't report how many are used; the page states the rule | building F6 |
 | G99 | **Spam flags on questions** (F6.2 "Looks like spam", "Reject 2 flagged") | Questions are approved or rejected by hand; nothing scores them | building F6 |
 | G100 | **Start / stop Q&A** and **Email answers** (F6.3 "Start Q&A", F6.4 "Email answers") | Q&A is always open while the room is; there's no switch and no email of answers. The empty state opens the presenter and big screen instead | building F6 |
+| G101 | **Match solo people into teams** (F19.1 "Match 23 solo people") | People looking for a team are listed; there's no matcher. The row opens the teams view | building F19 |
+| G102 | **Reminders from Activities** (F19.1 "Remind Sara", F19.2 "Remind 13 teams" via app + WhatsApp, F19.3 "Nudge", "Message all teams") | No judge or team reminder; the banner opens Messages | building F19 |
+| G103 | **A judge's own scoring link** (F19.3 "Copy judge link", F19.1 "Judges get their own link — no account needed") and **scores lock at a time** | Judges are scored for in the console; there's no judge link or lock time | building F19 |
+| G104 | **Extend the deadline** in one tap (F19.2) and a time / prize on a quiz (F19.1 "12:30", "Google swag") | The close time is edited in the competition settings; quizzes have no time or prize | building F19 |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
@@ -224,6 +228,8 @@ current page keeps working at its old route.
 | D13 | Sent / arrived figures per registration email (F10.1 "333 sent · 99% arrived" on Thanks for registering) | Review emails report only their last send-again; journey emails report their last send | Shows "Always on while you review registrations" or the last send-again |
 | D14 | A door opening time of its own (F5.1 "opens itself Sun 08:30") | "Around the event" opens a day before the start; only the shut time (N min after the end) is set | Shows the day-before opening |
 | D15 | When a volunteer was invited (F5.1 "Invited 2 days ago") | Volunteers carry approved or not, no invite date | Shows "Invited" |
+| D16 | Mentor requests waiting and the oldest (F19.2 "3 waiting · Oldest 6 min · Room B") | Office hours are booked slots, not requests | Shows slots booked |
+| D17 | Who last saw / when a judge was last active (F19.3 "last seen 16:10") | Judges carry a scored count only | Shows scored of all |
 | D11 | "Approved, cancelled later" and "never reviewed" splits (F3.5 KPI sub-lines) | The counts are per final status only | Sub-lines show shares of received and the cancelled count |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 
