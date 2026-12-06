@@ -47,8 +47,9 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
+import { eventPaymentsSchema } from "@/features/event-payments";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -102,6 +103,9 @@ const PATHS: Record<string, string> = {
   "review-one": "/v2/events/202/guests/review",
   "review-closed": "/v2/events/203/guests/review",
   "review-done": "/v2/events/101/guests/review",
+  waitlist: "/v2/events/205/guests",
+  refund: "/v2/events/205/guests",
+  refunded: "/v2/events/205/guests",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -155,6 +159,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "review-one": () => <DcEventReview eventId={202} mode="one" />,
   "review-closed": () => <DcEventReview eventId={203} />,
   "review-done": () => <DcEventReview eventId={101} />,
+  waitlist: () => <DcEventGuests eventId={205} />,
+  refund: () => <DcEventGuests eventId={205} refund="g1" />,
+  refunded: () => <DcEventGuests eventId={205} />,
 };
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -229,7 +236,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "posters", "stats"], posterStatsSchema.parse(off ? { ...posterStats(false), posters_made: 0, top: [], link_clicks: 0, link_uniques: 0, registrations: 0, by_moment: {} } : posterStats(o.id === 101)), forever);
       for (const f of ["square", "portrait", "story"]) qc.setQueryData([...qk.eventDesigns.forEvent(o.id), "poster", "default", f, "v2"], posterBoardSchema.parse({ ...posterBoard, format: f }), forever);
       // The guest list: the page's rows, and one-row reads for the chips' counts.
-      const totals: Record<number, { all: number; inside: number; nd: number }> = { 201: { all: 0, inside: 0, nd: 0 }, 202: { all: 182, inside: 0, nd: 3 }, 203: { all: 389, inside: 212, nd: 1 }, 101: { all: 389, inside: 288, nd: 1 } };
+      const totals: Record<number, { all: number; inside: number; nd: number }> = { 205: { all: 214, inside: 0, nd: 0 }, 201: { all: 0, inside: 0, nd: 0 }, 202: { all: 182, inside: 0, nd: 3 }, 203: { all: 389, inside: 212, nd: 1 }, 101: { all: 389, inside: 288, nd: 1 } };
       const t0 = totals[o.id] ?? { all: 0, inside: 0, nd: 0 };
       const rowsFor = (pick: (g: (typeof GUESTS)[number]) => boolean, attended?: boolean) => GUESTS.filter(pick).map((g) => registrationSchema.parse({ ...g, event_id: o.id, is_attended: attended ?? (o.id === 202 ? false : g.is_attended) }));
       const page = (items: unknown[], total: number, limit: number) => ({ items, total, offset: 0, limit, next: null, previous: null });
@@ -246,6 +253,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.registrations(o.id), "given-back"], o.id === 101 ? [1, 2, 3].map((i) => givenBackSchema.parse({ registration_id: `b${i}`, full_name: ["Nikhil R", "Devika S", "Hari K"][i - 1], email: `guest${i}@example.com`, reason: i === 1 ? "Exam moved to that day" : "", cancelled_at: ago(300 + i), cancelled_by: "attendee" })) : [], forever);
       qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all)), forever);
       qc.setQueryData([...qk.events.registrations(o.id), "profile", "g1"], guestProfileSchema.parse(guestProfile), forever);
+      qc.setQueryData(["event-payments", o.id], o.id === 205 ? eventPaymentsSchema.parse(payments205) : eventPaymentsSchema.parse({ items: [], totals: { payments: 0, captured: 0, refunded: 0 } }), forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

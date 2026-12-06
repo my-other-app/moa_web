@@ -347,6 +347,20 @@ const code = (id: number, c: string, kind: "percent" | "amount", value: number, 
   id, code: c, kind, value, event_id: 205, event_name: "Flutter Forward Kochi", ticket_type_ids: null, starts_at: null, ends_at: null, max_uses: max, per_person_limit: null, is_active: true, uses, discount_total: 0, status: "active", created_at: null, ...over,
 });
 
+const WAITING = [
+  ["Divya R.", "divya.r@example.com", 200, "offered"],
+  ["Kevin J.", "kevin.j@example.com", 187, "waiting"],
+  ["Nisha P.", "nisha.p@example.com", 181, "waiting"],
+  ["Tom Varghese", "tom.v@example.com", 150, "waiting"],
+  ["Rizwan A.", "rizwan.a@example.com", 104, "waiting"],
+].map(([full_name, email, h, status], i) => ({
+  id: `w${i + 1}`, ticket_type_id: 22, ticket_type_name: "Professional", full_name, email, phone: null, user_id: null, whatsapp_opt_in: false, status, position: i + 1,
+  offered_at: status === "offered" ? new Date(Date.now() - 3 * 3_600_000).toISOString() : null,
+  offer_expires_at: status === "offered" ? new Date(Date.now() + 9 * 3_600_000 + 60_000).toISOString() : null,
+  offers_made: status === "offered" ? 1 : 0, registration_id: null, created_at: new Date(Date.now() - Number(h) * 3_600_000).toISOString(), closed_at: null,
+  offer_url: status === "offered" ? "https://myotherapp.in/claim/abc123" : null,
+}));
+
 export const TICKETS: Record<number, { types: object; sales: object; codes: object[] | null; waitlist: object }> = {
   202: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   203: { types: types(freeTypes.map((t) => ({ ...t, sold: t.id === 11 ? 266 : t.id === 12 ? 63 : 60 }))), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
@@ -355,7 +369,7 @@ export const TICKETS: Record<number, { types: object; sales: object; codes: obje
     types: types(paidTypes),
     sales: sales(paidTypes),
     codes: [code(1, "FLUTTER20", "percent", 20, 31, 50), code(2, "CLUBMEMBER", "amount", 100, 12, null, { event_id: null, event_name: null }), code(3, "EARLY10", "percent", 10, 40, 40, { status: "used_up" })],
-    waitlist: { settings: { enabled: true, offer_hours: 12, allowed: true }, counts: { waiting: 14, offered: 1, claimed: 1 }, entries: [], total: 16 },
+    waitlist: { settings: { enabled: true, offer_hours: 12, allowed: true }, counts: { waiting: 22, offered: 1, claimed: 1 }, entries: WAITING, total: 24 },
   },
 };
 
@@ -703,3 +717,18 @@ export const requestPage = (status: string, n: number, counts: Record<string, nu
   counts: { ...counts, total: Object.values(counts).reduce((a, b) => a + b, 0) },
   places_left: placesLeft,
 });
+
+/** Payments on the paid event (205): guests g1–g4 paid; g4 had a part back. */
+export const payments205 = {
+  items: [
+    ["g1", "Professional", 799, 0, "upi", 98],
+    ["g2", "Student", 299, 0, "card", 80],
+    ["g3", "Early bird", 199, 0, "upi", 300],
+    ["g4", "Professional", 799, 799, "upi", 260],
+  ].map(([rid, , amount, refunded, method, h], i) => ({
+    id: `pay${i + 1}`, registration_id: rid, ticket_id: `FFK-01${42 + i}`, guest_name: GUESTS.find((g) => g.id === rid)?.full_name ?? null, guest_email: GUESTS.find((g) => g.id === rid)?.email ?? null,
+    amount, refunded, refundable: Number(amount) - Number(refunded), method, status: refunded ? "refunded" : "captured", paid_at: ago(Number(h)), gateway: "platform",
+    refunds: refunded ? [{ id: "rf1", amount: refunded, reason: "They asked — can’t make it", status: "succeeded", source: "club", error: null, created_at: ago(30), by: "Anjali" }] : [],
+  })),
+  totals: { payments: 4, captured: 2096, refunded: 799 },
+};

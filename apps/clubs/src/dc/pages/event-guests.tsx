@@ -16,6 +16,9 @@
  *
  * Not in the product (PARITY G67–G69): a walk-up mark on a guest, the
  * check-in time on the list, issuing one guest's certificate from here.
+ *
+ * A paid or full event adds Waitlist and Refunded views and a refund from a
+ * guest's row (F26, event-guests-money.tsx).
  */
 
 import * as React from "react";
@@ -75,6 +78,7 @@ import { DcField, dcInput } from "../ui/form";
 import { DcAvatar, DcButton, DcPanel, DcSelect, DcTag, type TagTone } from "../ui/primitives";
 import { DcErrorState, DcSkeletonPage } from "../ui/states";
 import { useIsClient } from "../ui/use-client";
+import { RefundSheet, RefundedView, UndoToast, WaitlistView, addPlacesHref, useGuestPayments, useUndoableRefund, useWaitlistCount } from "./event-guests-money";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const ROLE: Record<RegistrationRole, string> = { attendee: "Attendee", speaker: "Speaker", staff: "Staff" };
@@ -115,7 +119,7 @@ function ticketTag(r: Registration): { label: string; tone: TagTone } {
 
 const EMPTY: Set<string> = new Set();
 
-type Filter = "all" | "nd" | "speakers" | "in" | "out" | "missing" | "given";
+type Filter = "all" | "nd" | "speakers" | "in" | "out" | "missing" | "given" | "waitlist" | "refunded";
 const FILTER_KEYS = ["f", "role", "q", "sort", "page"];
 
 function queryOf(f: Filter): Partial<RegistrationQuery> {
@@ -135,7 +139,7 @@ function queryOf(f: Filter): Partial<RegistrationQuery> {
   }
 }
 
-export function DcEventGuests({ eventId, open, picked }: { eventId: number; open?: string; picked?: string[] }) {
+export function DcEventGuests({ eventId, open, picked, refund }: { eventId: number; open?: string; picked?: string[]; refund?: string }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
   const [now] = React.useState(() => Date.now());
@@ -153,12 +157,12 @@ export function DcEventGuests({ eventId, open, picked }: { eventId: number; open
   return (
     <div className="flex flex-col gap-5">
       <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
-      <Body detail={d} summary={summary.data} stage={stage} now={now} pending={pending} initialOpen={open ?? null} initialPicked={picked} />
+      <Body detail={d} summary={summary.data} stage={stage} now={now} pending={pending} initialOpen={open ?? null} initialPicked={picked} initialRefund={refund ?? null} />
     </div>
   );
 }
 
-function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPicked }: { detail: EventDetail; summary?: EventSummary; stage: StageKey; now: number; pending: number; initialOpen: string | null; initialPicked?: string[] }) {
+function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPicked, initialRefund }: { detail: EventDetail; summary?: EventSummary; stage: StageKey; now: number; pending: number; initialOpen: string | null; initialPicked?: string[]; initialRefund: string | null }) {
   const eventId = d.id;
   const params = useListParams({ pageSize: 50 });
   const { can } = useAccess();
@@ -186,6 +190,11 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
         ];
   const missingN = useMissingCount(eventId, true).data ?? 0;
   if (missingN > 0 || params.param("f") === "missing") chips.push({ key: "missing", label: "Missing answers" });
+  const waitN = useWaitlistCount(eventId, !after);
+  if (waitN != null) chips.splice(1, 0, { key: "waitlist", label: "Waitlist" });
+  const money = useGuestPayments(eventId, Boolean(can.money));
+  if (money.refunded.length || params.param("f") === "refunded") chips.push({ key: "refunded", label: "Refunded" });
+  const refund = useUndoableRefund(eventId, d.slug ?? "");
   const raw = (params.param("f") ?? "all") as Filter;
   const filter: Filter = chips.some((c) => c.key === raw) ? raw : "all";
   const roleParam = params.param("role") as RegistrationRole | undefined;
@@ -195,7 +204,8 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
 
   const base: RegistrationQuery = { eventId, offset: params.offset, limit: params.pageSize, search: params.search || undefined, role, sort };
   const list = useRegistrations({ ...base, ...queryOf(filter), ...(filter === "speakers" && role ? { role } : {}) });
-  const rows = filter === "given" ? [] : (list.data?.items ?? []);
+  const other = filter === "given" || filter === "waitlist" || filter === "refunded";
+  const rows = other ? [] : (list.data?.items ?? []);
   const total = list.data?.total ?? 0;
   const everyone = useCount(eventId, {});
   const inHouse = useCount(eventId, { isAttended: true }, day || after);
@@ -209,6 +219,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
   const selected = picks.view === view ? picks.ids : EMPTY;
   const setSelected = (next: Set<string> | ((s: Set<string>) => Set<string>)) => setPicks((p) => ({ view, ids: typeof next === "function" ? next(p.view === view ? p.ids : EMPTY) : next }));
   const [openId, setOpenId] = React.useState<string | null>(initialOpen);
+  const [refundId, setRefundId] = React.useState<string | null>(initialRefund);
   const [dialog, setDialog] = React.useState<null | { kind: "edit"; id: string } | { kind: "message"; ids: string[] } | { kind: "remove"; ids: string[] } | { kind: "walkup"; name: string } | { kind: "add" }>(null);
   // The search applies as they type, a beat after the last key.
   const { searchInput, commitSearch } = params;
@@ -223,7 +234,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
   }, [d]);
 
   const countOf = (k: Filter): number | null =>
-    k === "all" ? everyone : k === "in" ? inHouse : k === "out" ? (everyone != null && inHouse != null ? everyone - inHouse : null) : k === "nd" ? notDelivered : k === "missing" ? missingN : k === "given" ? (given.data?.length ?? null) : k === "speakers" ? (filter === "speakers" ? total : null) : null;
+    k === "all" ? everyone : k === "in" ? inHouse : k === "out" ? (everyone != null && inHouse != null ? everyone - inHouse : null) : k === "nd" ? notDelivered : k === "missing" ? missingN : k === "given" ? (given.data?.length ?? null) : k === "waitlist" ? waitN : k === "refunded" ? money.refunded.length : k === "speakers" ? (filter === "speakers" ? total : null) : null;
 
   const registered = everyone ?? 0;
   const subtitle = (() => {
@@ -243,6 +254,8 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
       return next;
     });
   const picked = rows.filter((r) => selected.has(r.id));
+  const refundRow = refundId ? rows.find((r) => r.id === refundId) : undefined;
+  const refundPay = refundId ? money.byGuest?.get(refundId) : undefined;
   const panel = openId !== null;
   const pages = Math.max(1, Math.ceil(total / params.pageSize));
   const empty = registered === 0 && !params.search && filter === "all" && !role && list.isSuccess;
@@ -256,6 +269,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
             <p className="dc-small text-dc-text">{subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
+            {filter === "waitlist" && can.edit_events ? <DcButton href={addPlacesHref(eventId)}>Add places</DcButton> : null}
             {can.exports ? (
               <DcButton icon={DownloadIcon} href={exportUrl(eventId, filter === "in" ? { isAttended: true } : filter === "out" ? { isAttended: false } : {})}>
                 Export
@@ -314,11 +328,15 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                 </a>
               ) : null}
               <span className="flex-1" />
-              <DcSelect label="Role" value={role ?? ""} options={ROLE_OPTIONS} onChange={(v) => params.setParam("role", v || undefined)} className="w-[150px]" />
+              {other ? null : (
+                <>
+                  <DcSelect label="Role" value={role ?? ""} options={ROLE_OPTIONS} onChange={(v) => params.setParam("role", v || undefined)} className="w-[150px]" />
               <DcSelect label="Order" value={sort ?? ""} options={SORT_OPTIONS} onChange={(v) => params.setParam("sort", v || undefined)} className="w-[180px]" />
+                </>
+              )}
             </div>
 
-            <label className={cn(dcInput, "flex h-9 w-full max-w-[320px] items-center gap-2 rounded-full px-3")}>
+            <label className={cn(dcInput, "flex h-9 w-full max-w-[320px] items-center gap-2 rounded-full px-3", other && "hidden")}>
               <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
               <span className="sr-only">Search guests</span>
               <input
@@ -341,6 +359,10 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
 
             {filter === "given" ? (
               <GivenBack eventId={eventId} />
+            ) : filter === "waitlist" ? (
+              <WaitlistView eventId={eventId} canEdit={Boolean(can.edit_events)} />
+            ) : filter === "refunded" ? (
+              <RefundedView rows={money.refunded} pending={refund.pending} />
             ) : list.isError ? (
               <DcErrorState onRetry={() => list.refetch()} />
             ) : (
@@ -400,6 +422,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                             onEdit={() => setDialog({ kind: "edit", id: r.id })}
                             onMessage={() => setDialog({ kind: "message", ids: [r.id] })}
                             onRemove={() => setDialog({ kind: "remove", ids: [r.id] })}
+                            onRefund={money.byGuest?.has(r.id) && can.money ? () => setRefundId(r.id) : undefined}
                           />
                         ))}
                   </tbody>
@@ -445,6 +468,20 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
       <AttendeeFormDialog eventId={eventId} fields={fields} existing={null} open={dialog?.kind === "add"} onOpenChange={(o) => !o && setDialog(null)} />
       {dialog?.kind === "message" ? <MessageDialog eventId={eventId} ids={dialog.ids} rows={rows} onClose={() => setDialog(null)} onSent={() => setSelected(new Set())} /> : null}
       {dialog?.kind === "remove" ? <RemoveDialog eventId={eventId} slug={d.slug ?? ""} rows={rows.filter((r) => dialog.ids.includes(r.id))} onClose={() => setDialog(null)} onDone={() => setSelected(new Set())} /> : null}
+      {refundRow && refundPay ? (
+        <RefundSheet
+          eventId={eventId}
+          payment={refundPay}
+          ticketType={refundRow.ticket_type_name ?? null}
+          ticketCode={refundRow.ticket_id ?? null}
+          onClose={() => setRefundId(null)}
+          onStart={(o) => {
+            refund.start(refundPay, o);
+            setRefundId(null);
+          }}
+        />
+      ) : null}
+      {refund.pending ? <UndoToast pending={refund.pending} secondsLeft={refund.secondsLeft} onUndo={refund.undo} /> : null}
       {dialog?.kind === "walkup" ? <WalkUpDialog eventId={eventId} name={dialog.name} onClose={() => setDialog(null)} /> : null}
     </div>
   );
@@ -531,6 +568,7 @@ function GuestRow({
   onEdit,
   onMessage,
   onRemove,
+  onRefund,
 }: {
   eventId: number;
   row: Registration;
@@ -546,6 +584,7 @@ function GuestRow({
   onEdit: () => void;
   onMessage: () => void;
   onRemove: () => void;
+  onRefund?: () => void;
 }) {
   const name = nameOf(r);
   const tag = ticketTag(r);
@@ -612,6 +651,7 @@ function GuestRow({
             {canEdit ? (
               <>
                 <DropdownMenuItem onSelect={onEdit}>Edit details</DropdownMenuItem>
+                {onRefund ? <DropdownMenuItem onSelect={onRefund}>Refund…</DropdownMenuItem> : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="dc-eyebrow text-dc-muted">Attending as</DropdownMenuLabel>
                 {REGISTRATION_ROLES.map((x) => (
