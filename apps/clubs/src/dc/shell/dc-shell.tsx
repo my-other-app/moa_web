@@ -39,7 +39,8 @@ function useDcPath(): string {
 }
 
 function NavItem({ item, pathname, rail, count, onNavigate }: { item: DcNavItem; pathname: string; rail?: boolean; count?: number; onNavigate?: () => void }) {
-  const active = isActive(pathname, item);
+  // A section whose sub-page is open stays plain: the sub-item carries the marker (Figma F8/F12).
+  const active = isActive(pathname, item) && !(item.children && !rail && item.children.some((c) => isActive(pathname, c)));
   const Icon = item.icon;
   return (
     <Link
@@ -190,6 +191,25 @@ function EventSwitcher({ eventId }: { eventId: string }) {
             className={cn("dc-small-medium shrink-0 rounded-dc-img border px-3 py-1.5 whitespace-nowrap", active ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-text")}
           >
             {i.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Under the switcher on tablets and phones: the open section's sub-pages (Setup › Details, Tickets…), as underline links. */
+function EventSubSwitcher({ eventId }: { eventId: string }) {
+  const pathname = useDcPath();
+  const section = eventNav(eventId).find((i) => i.children && isActive(pathname, i));
+  if (!section?.children) return null;
+  return (
+    <nav aria-label={section.label} className="-mx-1 flex gap-4 overflow-x-auto border-b border-dc-line px-1 [scrollbar-width:none]">
+      {section.children.map((c) => {
+        const on = isActive(pathname, c);
+        return (
+          <Link key={c.href} href={c.href} aria-current={on ? "page" : undefined} className={cn("dc-small-medium -mb-px shrink-0 border-b-2 py-2 whitespace-nowrap", on ? "border-dc-indicator text-dc-ink" : "border-transparent text-dc-text")}>
+            {c.label}
           </Link>
         );
       })}
@@ -349,8 +369,9 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
             <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
               <div className={cn("mx-auto w-full max-w-[1200px]", inEvent ? "px-4 pt-5 pb-8 sm:px-7" : "px-4 pt-5 pb-12 sm:px-8 sm:pt-7")}>
                 {inEvent ? (
-                  <div className="mb-5 lg:hidden">
+                  <div className="mb-5 flex flex-col gap-3 lg:hidden">
                     <EventSwitcher eventId={eventId} />
+                    <EventSubSwitcher eventId={eventId} />
                   </div>
                 ) : null}
                 <main>{children}</main>

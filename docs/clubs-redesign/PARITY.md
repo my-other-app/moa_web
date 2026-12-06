@@ -55,7 +55,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 |---|---|---|---|
 | Overview | Overview | F1.1–F1.5 (F1.6 see G19) | ✅ draft · published · live · closed · cancelled; header ⋯ keeps edit/duplicate/public link/cancel/delete |
 | Settings (`/edit`) | Setup › Details & sign-up form | F12 | 🟡 Details ✅ (F12.1: poster, name, kind, about + AI write, day/start/end, sign-up window, in person/online, venue + map pin, speakers/sponsors/interests/contact opening in place, readiness rail, card preview; same load + save as `/edit`, incl. ticket types and the questions-impact flow). Sign-up form ⬜ |
-| Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ⬜ |
+| Tickets, Payments, Finance | Setup › Tickets & pricing | F8 | ✅ Tickets (F8.1–F8.6): types table + edit panel (name, price, places, description, sale window, per-person limit, hidden + its link, move, hide, remove), one-type ↔ several, total places, who gets a ticket, discount codes (new/edit/on-off/delete), waiting list (on/off + the full list in a side sheet), sales so far, payments notice; live and final views. Types are saved with the event as before. Payments/Finance pages ⬜ (Closeout › Money) |
 | Agenda | Setup › Agenda & speakers | F17 | ⬜ |
 | Doors (`/team`), Co-hosts | Setup › Team & roles | F13 | ⬜ |
 | Design (`/design`) | Setup › Designs & look | F16 | ⬜ |
@@ -127,6 +127,10 @@ current page keeps working at its old route.
 | G20 | **Autosave** ("Saved 2 min ago") | The design autosaves each field; the current form saves on a button. v2 keeps an explicit Save in a bar that appears once something changed, so nothing half-typed goes live. Designer: confirm or draw the save bar | building F12.1 |
 | G21 | **Inner editors still in the old style** | Speakers, sponsors, interests and contact open in place on Details, but use the current editors (not yet redrawn). Frames F12.4/F12.5 cover some of them; the rest need frames | building F12.1 |
 | G22 | **Readiness item "Interests, so followers find it"** | The rail has 9 items in the frame; the product checks a 10th (interests). Kept | building F12.1 |
+| G23 | **Selling at the door per ticket type** (F8.4 "Sell at the door" switches) | The product has no per-type door sales; walk-ins are added from door mode. v2 shows each type's places left instead | building F8 |
+| G24 | **"Ticket types are locked on the day / after the event"** (F8.4, F8.5) | The product lets an organiser edit types at any time (changes apply to new registrations). v2 keeps editing open on the day and shows the final numbers once closed; no lock is invented | building F8 |
+| G25 | **Plan downgrade warning** (F8.6 "The club moves to the Free plan on 30 Dec") | No frame source for when it shows; needs the plan's renewal date on the event page. Not built | building F8 |
+| G26 | **Per-person limit** on a ticket type | Exists in the product, missing from F8.3. Added under the sale window | building F8 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
 ## 3. Data the design shows that the API does not have yet
@@ -139,6 +143,7 @@ current page keeps working at its old route.
 | D5 | Closed overview "Recommend score" and "What to change next time" themes | NPS-style score and grouped feedback themes | Shows No-shows and Rating instead; themes left out |
 | D6 | Closeout checklist states for Certificates, Money, The report | Whether each step is done | Shown as "Check" with a link until the closeout endpoints are wired |
 | D7 | "How to find it" (e.g. "Gate 2, Yamuna building, 3rd floor") | No directions field on an event. v2 shows the map pin and map link there instead; a free-text directions field needs the backend | Shown as the pin editor |
+| D8 | Turnout per ticket type (F8.5 "Came", "No-shows", "Show-up" per row) | Check-ins are counted per role, not per ticket type. v2 shows taken per type and came / no-shows only for all tickets | Shown as "—" per row |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 
 ## 4. Behaviour kept from the current dashboard

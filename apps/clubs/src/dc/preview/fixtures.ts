@@ -247,10 +247,15 @@ const arrivals = [3, 12, 28, 45, 52, 61, 11].map((admits, i, all) => ({ starts_a
 
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
   "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
-  "event-published": { id: 202, detail: detailOf(202, "published"), summary: summaryOf(202, "published") },
+  "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published") },
+  "event-paid": {
+    id: 205,
+    detail: detailOf(205, "published", { name: "Flutter Forward Kochi", slug: "flutter-forward-kochi", location_name: "Infopark Kochi", event_datetime: at(40 * 24 * H), has_fee: true, reg_fee: 199, max_participants: null }),
+    summary: summaryOf(205, "published", { registered: 214, starts_at: at(40 * 24 * H), ends_at: at(40 * 24 * H + 6 * H) }),
+  },
   "event-live": {
     id: 203,
-    detail: detailOf(203, "live", { event_datetime: at(-2 * H) }),
+    detail: detailOf(203, "live", { event_datetime: at(-2 * H), max_participants: null, reg_enddate: at(-3 * H) }),
     summary: summaryOf(203, "live", {
       door_open: true,
       starts_at: at(-2 * H),
@@ -271,7 +276,7 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
   },
   "event-closed": {
     id: 101,
-    detail: detailOf(101, "closed", { event_datetime: at(-16 * 24 * H), page_views: 3926, rating: 4.6, total_rating: 10, cohosts: [{ club_id: 2, name: "GDG Thiruvananthapuram", slug: null, logo: null }] }),
+    detail: detailOf(101, "closed", { max_participants: null, event_datetime: at(-16 * 24 * H), page_views: 3926, rating: 4.6, total_rating: 10, cohosts: [{ club_id: 2, name: "GDG Thiruvananthapuram", slug: null, logo: null }] }),
     summary: summaryOf(101, "closed", {
       starts_at: at(-16 * 24 * H),
       ends_at: at(-16 * 24 * H + 9 * H),
@@ -293,3 +298,43 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
     },
   },
 };
+
+
+/* ── Tickets & pricing (F8) ───────────────────────────────────────────── */
+
+const tt = (id: number, name: string, description: string | null, price: number, capacity: number | null, sold: number, over: Record<string, unknown> = {}) => ({
+  id, name, description, price, capacity, sold, available: capacity === null ? null : Math.max(0, capacity - sold), waiting: 0, offered: 0,
+  sales_start: null, sales_end: null, is_hidden: false, per_person_limit: null, sort_order: id, is_default: id % 10 === 1, has_registrations: sold > 0, link: null, ...over,
+});
+const sale = (t: ReturnType<typeof tt>) => ({ id: t.id, name: t.name, price: t.price, capacity: t.capacity, is_hidden: t.is_hidden, sold: t.sold, paid: t.price ? t.sold : 0, revenue: t.price * t.sold, pending: 0, discount_total: 0, available: t.available, waiting: t.waiting, offered: 0, held: null });
+
+const freeTypes = [
+  tt(11, "General", "Talks, lunch and the hackathon floor", 0, 300, 221),
+  tt(12, "App Track", "Gemma on Android workshop · Room A", 0, 80, 52, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k12" }),
+  tt(13, "Business Track", "AI agents for teams · Room B", 0, 60, 60, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k13" }),
+];
+const paidTypes = [
+  tt(21, "Early bird", null, 199, 50, 50, { sales_end: at(-2 * 24 * H) }),
+  tt(22, "Student", "College ID at the door", 299, 120, 84, { sales_end: at(35 * 24 * H) }),
+  tt(23, "Professional", "Includes lunch and swag", 799, 80, 80, { waiting: 14 }),
+];
+const types = (list: ReturnType<typeof tt>[], cap: number | null = null) => ({ types: list, follows_event: list.length === 1, event_capacity: cap, event_available: null, max_types: null });
+const sales = (list: ReturnType<typeof tt>[]) => ({ types: list.map(sale), totals: {}, codes: [], event_capacity: null, event_available: null, waitlist_enabled: true });
+
+const code = (id: number, c: string, kind: "percent" | "amount", value: number, uses: number, max: number | null, over: Record<string, unknown> = {}) => ({
+  id, code: c, kind, value, event_id: 205, event_name: "Flutter Forward Kochi", ticket_type_ids: null, starts_at: null, ends_at: null, max_uses: max, per_person_limit: null, is_active: true, uses, discount_total: 0, status: "active", created_at: null, ...over,
+});
+
+export const TICKETS: Record<number, { types: object; sales: object; codes: object[] | null; waitlist: object }> = {
+  202: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
+  203: { types: types(freeTypes.map((t) => ({ ...t, sold: t.id === 11 ? 266 : t.id === 12 ? 63 : 60 }))), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
+  101: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
+  205: {
+    types: types(paidTypes),
+    sales: sales(paidTypes),
+    codes: [code(1, "FLUTTER20", "percent", 20, 31, 50), code(2, "CLUBMEMBER", "amount", 100, 12, null, { event_id: null, event_name: null }), code(3, "EARLY10", "percent", 10, 40, 40, { status: "used_up" })],
+    waitlist: { settings: { enabled: true, offer_hours: 12, allowed: true }, counts: { waiting: 14, offered: 1, claimed: 1 }, entries: [], total: 16 },
+  },
+};
+
+export const gatewayNotConnected = { available: true, connected: false, status: null, mode: null, key_id: null, webhook_url: null, webhook_secret: null, webhook_events: [], verified_at: null, last_webhook_at: null, last_error: null, can_manage: false };

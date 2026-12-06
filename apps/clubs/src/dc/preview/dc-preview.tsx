@@ -7,6 +7,10 @@ import type { SessionUser } from "@moa/auth";
 
 import { DcEventOverview } from "../pages/event-overview";
 import { DcEventSetupDetails } from "../pages/event-setup-details";
+import { DcEventSetupTickets } from "../pages/event-setup-tickets";
+import { GATEWAY_KEY } from "@/features/payments";
+import { discountCodeSchema, salesSchema, ticketTypesSchema } from "@/features/ticketing";
+import { waitlistSchema } from "@/features/ticketing/schemas";
 import { offersKey } from "@/features/catalogue";
 import { TICKETING_KEY } from "@/features/ticketing";
 import { DcEvents } from "../pages/events";
@@ -18,7 +22,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { OVERVIEWS, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { OVERVIEWS, TICKETS, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -27,6 +31,11 @@ const PATHS: Record<string, string> = {
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, `/v2/events/${v.id}`])),
   "setup-draft": "/v2/events/201/setup",
   "setup-published": "/v2/events/202/setup",
+  "tickets-free": "/v2/events/202/setup/tickets",
+  "tickets-edit": "/v2/events/202/setup/tickets",
+  "tickets-paid": "/v2/events/205/setup/tickets",
+  "tickets-live": "/v2/events/203/setup/tickets",
+  "tickets-closed": "/v2/events/101/setup/tickets",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -35,6 +44,11 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, () => <DcEventOverview eventId={v.id} />])),
   "setup-draft": () => <DcEventSetupDetails eventId={201} />,
   "setup-published": () => <DcEventSetupDetails eventId={202} />,
+  "tickets-free": () => <DcEventSetupTickets eventId={202} />,
+  "tickets-edit": () => <DcEventSetupTickets eventId={202} edit={1} />,
+  "tickets-paid": () => <DcEventSetupTickets eventId={205} />,
+  "tickets-live": () => <DcEventSetupTickets eventId={203} />,
+  "tickets-closed": () => <DcEventSetupTickets eventId={101} />,
 };
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -46,6 +60,7 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(["club-overview", 30], homeOverview, forever);
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
+    qc.setQueryData(GATEWAY_KEY, gatewayNotConnected, forever);
     qc.setQueryData(["event-categories"], [{ id: 1, name: "Workshop" }, { id: 2, name: "Talk" }, { id: 3, name: "Hackathon" }, { id: 4, name: "Meetup" }], forever);
     // Events: nothing upcoming (E1), one past event (E2), one invitation.
     const list = (scope: string, items: unknown[], extra: object = {}) =>
@@ -65,6 +80,13 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "analytics"], eventAnalyticsSchema.parse(overviewAnalytics), forever);
       qc.setQueryData(offersKey(o.id), { item_ids: [] }, forever);
       qc.setQueryData([...TICKETING_KEY, "types", o.id], null, forever);
+      const t = TICKETS[o.id];
+      if (t) {
+        qc.setQueryData([...TICKETING_KEY, "types", o.id], ticketTypesSchema.parse(t.types), forever);
+        qc.setQueryData([...TICKETING_KEY, "sales", o.id], salesSchema.parse(t.sales), forever);
+        qc.setQueryData([...TICKETING_KEY, "codes", o.id], t.codes ? t.codes.map((c) => discountCodeSchema.parse(c)) : null, forever);
+        qc.setQueryData([...TICKETING_KEY, "waitlist", o.id, "all", "", ""], waitlistSchema.parse(t.waitlist), forever);
+      }
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
     }
     return true;

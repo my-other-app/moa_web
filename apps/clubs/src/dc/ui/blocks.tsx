@@ -42,7 +42,7 @@ export function DcAxis({ items }: { items: React.ReactNode[] }) {
 }
 
 /** Label + figure on one line, a bar under it, a caption under that. */
-export function DcBarRow({ label, value, share, caption, tone = "data", muted }: { label: string; value: React.ReactNode; share: number; caption?: React.ReactNode; tone?: "data" | "good" | "info" | "bad"; muted?: boolean }) {
+export function DcBarRow({ label, value, share, caption, tone = "data", muted }: { label: string; value: React.ReactNode; share: number; caption?: React.ReactNode; tone?: "data" | "good" | "info" | "warn" | "bad"; muted?: boolean }) {
   return (
     <div className="flex w-full flex-col gap-1.5">
       <div className="dc-small flex w-full items-start gap-2 text-dc-ink">

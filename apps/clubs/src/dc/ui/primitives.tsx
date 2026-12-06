@@ -256,7 +256,7 @@ export function DcKpiCard({ label, value, caption, href }: { label: string; valu
 
 /* ── Data Bar + Funnel Step ───────────────────────────────────────────── */
 
-const BAR = { data: "bg-dc-chart", good: "bg-dc-good", info: "bg-dc-info", bad: "bg-dc-live" } as const;
+const BAR = { data: "bg-dc-chart", good: "bg-dc-good", info: "bg-dc-info", warn: "bg-dc-warn", bad: "bg-dc-live" } as const;
 
 export function DcDataBar({ share, tone = "data", className }: { share: number; tone?: keyof typeof BAR; className?: string }) {
   const pct = Math.max(0, Math.min(1, share)) * 100;

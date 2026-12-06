@@ -46,3 +46,6 @@ export {
   type Waitlist,
   type WaitlistEntry,
 } from "./schemas";
+// The redesign (/v2) draws its own rows over the same hooks.
+export { useToggleDiscountCode, useDeleteDiscountCode, useWaitlistSettings } from "./queries";
+export { hiddenTypeLink, priceText, rupees, blankType, CODE_STATUS_LABEL, type CodeStatus } from "./schemas";

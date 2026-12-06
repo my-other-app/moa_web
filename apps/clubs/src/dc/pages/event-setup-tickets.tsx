@@ -1,0 +1,1008 @@
+"use client";
+
+/**
+ * Setup › Tickets & pricing (Figma F8.1–F8.6).
+ *
+ * The ticket types are the event form's own (saved with it, ticket types
+ * first), so this page edits them through the same form host as Details:
+ * a table of types, and an edit panel beside it (F8.3). With one kind of
+ * ticket the type follows the event — its price is the event's fee and its
+ * places the event's places — exactly as the current form treats it.
+ *
+ * Around the table: total places and who gets a ticket (free, F8.1);
+ * discount codes, the waiting list and sales so far (paid, F8.2); the
+ * payments notice when the club has no gateway of its own (F8.6); what's
+ * left on the day (F8.4) and the final numbers (F8.5).
+ */
+
+import * as React from "react";
+import { useWatch } from "react-hook-form";
+import { CopyIcon, EyeIcon, EyeOffIcon, ArrowDownIcon, ArrowUpIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon, LockIcon } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  cn,
+  toast,
+} from "@moa/ui";
+
+import { useAccess } from "@/features/access";
+import type { EventSummary } from "@/features/console";
+import type { EventDetail } from "@/features/events";
+import { useGateway } from "@/features/payments";
+import { useEventPlan, useFeatureGate, useLimitGate } from "@/features/plan";
+import {
+  CODE_STATUS_LABEL,
+  DEFAULT_TYPE_NAME,
+  DiscountCodeDialog,
+  WaitlistPanel,
+  blankType,
+  codeValueText,
+  hiddenTypeLink,
+  priceText,
+  rupees,
+  useDeleteDiscountCode,
+  useDiscountCodes,
+  useTicketSales,
+  useToggleDiscountCode,
+  useWaitlist,
+  useWaitlistSettings,
+  type CodeStatus,
+  type DiscountCode,
+  type TicketTypeDraft,
+} from "@/features/ticketing";
+
+import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
+import { DcEventHeader, DcNoticeBand, stageOf, useDcEvent, clock, dayLabel, type StageKey } from "../event/event-frame";
+import { V2 } from "../shell/nav";
+import { useDcPage } from "../shell/dc-shell";
+import { DcField, DcLabelNote, DcSwitch, dcInput } from "../ui/form";
+import { DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from "../ui/primitives";
+import { DcErrorState, DcSkeletonPage } from "../ui/states";
+import { useIsClient } from "../ui/use-client";
+
+const n = (v: number) => v.toLocaleString("en-IN");
+const asNum = (v: unknown): number | null => (v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
+const dirty = { shouldDirty: true } as const;
+
+/* ── Page ─────────────────────────────────────────────────────────────── */
+
+/** `edit`: open with that type's panel (the preview uses it for F8.3). */
+export function DcEventSetupTickets({ eventId, edit }: { eventId: number; edit?: number }) {
+  const { detail, summary } = useDcEvent(eventId);
+  const client = useIsClient();
+  const [now] = React.useState(() => Date.now());
+  const d = detail.data;
+  useDcPage({
+    crumbs: [{ label: "Events", href: `${V2}/events` }, { label: d?.name ?? "Event", href: `${V2}/events/${eventId}` }, { label: "Tickets & pricing" }],
+    eventId,
+  });
+  if (detail.isError) return <DcErrorState onRetry={() => detail.refetch()} />;
+  if (!d || !client) return <DcSkeletonPage />;
+  const stage = stageOf(d, summary.data);
+  return (
+    <div className="flex flex-col gap-5">
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
+      <DcEventFormHost eventId={eventId}>
+        <TicketsBody stage={stage} detail={d} summary={summary.data} now={now} edit={edit} />
+      </DcEventFormHost>
+    </div>
+  );
+}
+
+/* ── The rows, as the form holds them, with what each has sold ───────── */
+
+interface Row {
+  index: number;
+  id?: number;
+  name: string;
+  description: string;
+  price: number;
+  capacity: number | null;
+  sold: number;
+  waiting: number;
+  revenue: number;
+  hidden: boolean;
+  start: string;
+  end: string;
+  link: string | null;
+  held: boolean;
+}
+
+function useRows(): { rows: Row[]; several: boolean; available: boolean } {
+  const { form, eventId } = useDcEventForm();
+  const [drafts, several, hasFee, regFee, places] = useWatch({ control: form.control, name: ["ticket_types", "several_types", "has_fee", "reg_fee", "max_participants"] }) as [TicketTypeDraft[] | undefined, boolean | undefined, boolean | undefined, unknown, unknown];
+  const sales = useTicketSales(eventId);
+  const byId = new Map((sales.data?.types ?? []).map((t) => [t.id, t]));
+  if (drafts === undefined) return { rows: [], several: false, available: false };
+  const list = several ? drafts : drafts.slice(0, 1);
+  const rows = (list.length ? list : [{ name: DEFAULT_TYPE_NAME, price: 0 } as TicketTypeDraft]).map((t, index): Row => {
+    const s = t.id !== undefined ? byId.get(t.id) : undefined;
+    return {
+      index,
+      id: t.id,
+      name: (t.name ?? "").trim() || (index === 0 ? DEFAULT_TYPE_NAME : `Type ${index + 1}`),
+      description: t.description ?? "",
+      price: several ? (asNum(t.price) ?? 0) : hasFee ? (asNum(regFee) ?? 0) : 0,
+      capacity: several ? asNum(t.capacity) : asNum(places),
+      sold: s?.sold ?? t.sold ?? 0,
+      waiting: s?.waiting ?? 0,
+      revenue: s?.revenue ?? 0,
+      hidden: Boolean(t.is_hidden),
+      start: t.sales_start ?? "",
+      end: t.sales_end ?? "",
+      link: hiddenTypeLink({ is_hidden: t.is_hidden, link: t.link }),
+      held: Boolean(t.has_registrations),
+    };
+  });
+  return { rows, several: Boolean(several), available: true };
+}
+
+function statusOf(r: Row, now: number): { tone: TagTone; word: string; dot: boolean } {
+  if (r.end && new Date(r.end).getTime() < now) return { tone: "neutral", word: "Ended", dot: false };
+  if (r.capacity !== null && r.sold >= r.capacity) return { tone: "warn", word: "Full", dot: true };
+  if (r.start && new Date(r.start).getTime() > now) return { tone: "info", word: `Opens ${dayLabel(new Date(r.start).toISOString())}`, dot: false };
+  if (r.hidden) return { tone: "neutral", word: "Hidden · own link", dot: false };
+  return { tone: "good", word: "On sale", dot: true };
+}
+
+function subOf(r: Row, now: number): string {
+  const parts = [r.description];
+  if (r.end) {
+    const t = new Date(r.end).getTime();
+    parts.push(t < now ? `Ended ${dayLabel(new Date(r.end).toISOString())}` : `on sale until ${dayLabel(new Date(r.end).toISOString())}`);
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
+/* ── Body by stage ────────────────────────────────────────────────────── */
+
+function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; detail: EventDetail; summary: EventSummary | undefined; now: number; edit?: number }) {
+  const { rows, several, available } = useRows();
+  const { values } = useDcEventForm();
+  const [editing, setEditing] = React.useState<number | null>(edit ?? null);
+  if (!available) {
+    return (
+      <DcNoticeBand
+        tone="warn"
+        title="Ticket types aren't available yet"
+        body="They arrive with the next update of MyOtherApp. The event sells its tickets as before: its fee and places are on Details."
+      />
+    );
+  }
+  const paid = rows.some((r) => r.price > 0);
+  const taken = rows.reduce((a, r) => a + r.sold, 0);
+  const capSum = rows.every((r) => r.capacity !== null) ? rows.reduce((a, r) => a + (r.capacity ?? 0), 0) : null;
+  const total = several ? (asNum(values.max_participants) ?? capSum) : rows[0]?.capacity ?? null;
+  const revenue = rows.reduce((a, r) => a + r.revenue, 0);
+  const sub = [
+    rows.length === 1 ? "One kind of ticket" : `${rows.length} ticket types`,
+    total !== null ? `${n(taken)} of ${n(total)} places ${paid ? "sold" : "taken"}` : `${n(taken)} ${paid ? "sold" : "taken"}`,
+    paid ? `${rupees(revenue)} so far` : "free",
+  ].join(" · ");
+
+  if (stage === "live") return <OnTheDay rows={rows} summary={summary} detail={detail} total={total} taken={taken} onEdit={setEditing} editing={editing} />;
+  if (stage === "closed") return <FinalNumbers rows={rows} summary={summary} />;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <TitleRow title="Tickets & pricing" sub={sub} action={<AddType onAdded={setEditing} accent={editing === null} />} />
+      {paid ? <GatewayNotice /> : null}
+      {editing !== null && rows[editing] ? (
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_460px]">
+          <CompactTypes rows={rows} active={editing} onPick={setEditing} />
+          <TypeEditor key={editing} row={rows[editing]!} several={several} onClose={() => setEditing(null)} />
+        </div>
+      ) : (
+        <TypesTable rows={rows} several={several} paid={paid} now={now} onEdit={setEditing} />
+      )}
+      {paid ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <CodesPanel />
+          <div className="flex flex-col gap-4">
+            <WaitlistCard />
+            <SalesCard revenue={revenue} sold={taken} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {several ? <TotalPlaces rows={rows} /> : <WaitlistCard />}
+            <WhoGets />
+          </div>
+          {several ? <WaitlistCard /> : null}
+          <div className="flex flex-col gap-0.5 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5">
+            <p className="dc-small-medium text-dc-ink">Discount codes and payouts aren&apos;t shown</p>
+            <p className="dc-caption text-dc-text">They appear as soon as a ticket has a price. Free events don&apos;t need them.</p>
+          </div>
+        </>
+      )}
+      {paid && several ? (
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          <TotalPlaces rows={rows} />
+          <WhoGets />
+        </div>
+      ) : paid ? (
+        <WhoGets />
+      ) : null}
+    </div>
+  );
+}
+
+function TitleRow({ title, sub, action }: { title: string; sub: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="dc-title-l text-dc-ink">{title}</h2>
+        <p className="dc-small text-dc-text">{sub}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/* ── Add a type ───────────────────────────────────────────────────────── */
+
+/** "Add ticket type": the second one turns one kind of ticket into a list (the first keeps the event's fee and places). */
+function AddType({ onAdded, accent }: { onAdded: (index: number) => void; accent: boolean }) {
+  const { form, eventId } = useDcEventForm();
+  const { can } = useAccess();
+  const several = Boolean(useWatch({ control: form.control, name: "several_types" }));
+  const drafts = (useWatch({ control: form.control, name: "ticket_types" }) as TicketTypeDraft[] | undefined) ?? [];
+  const gate = useLimitGate("ticket_types_per_event", several ? drafts.length : 1, { eventId });
+  if (!can.edit_events) return null;
+  const add = () => {
+    if (gate.locked) return gate.prompt();
+    const v = form.getValues();
+    if (!several) {
+      const first: TicketTypeDraft = {
+        ...(drafts[0] ?? blankType()),
+        name: drafts[0]?.name || DEFAULT_TYPE_NAME,
+        price: v.has_fee ? Number(v.reg_fee) || 0 : 0,
+        capacity: asNum(v.max_participants) ?? undefined,
+      };
+      form.setValue("ticket_types", [first, ...drafts.slice(1), blankType()], dirty);
+      form.setValue("several_types", true, dirty);
+      form.setValue("max_participants", "" as never, dirty);
+      form.setValue("has_fee", false, dirty);
+      form.setValue("reg_fee", undefined, dirty);
+      onAdded(Math.max(1, drafts.length));
+      return;
+    }
+    form.setValue("ticket_types", [...drafts, blankType()], dirty);
+    onAdded(drafts.length);
+  };
+  return (
+    <DcButton tone={accent ? "accent" : "secondary"} icon={gate.locked ? LockIcon : PlusIcon} onClick={add}>
+      Add ticket type
+    </DcButton>
+  );
+}
+
+/* ── The table ────────────────────────────────────────────────────────── */
+
+const TH = "dc-caption px-3 py-2.5 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
+
+function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several: boolean; paid: boolean; now: number; onEdit: (i: number) => void }) {
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Ticket types" meta={paid ? "Prices include GST" : "People pick one when they register"} />
+      <table className="w-full border-collapse max-md:block">
+        <thead className="border-b border-dc-line bg-dc-subtle max-md:hidden">
+          <tr>
+            <th className={TH}>Ticket</th>
+            <th className={cn(TH, "w-20 text-right")}>Price</th>
+            <th className={cn(TH, "w-[140px]")}>Places</th>
+            <th className={cn(TH, "w-[190px]")}>Status</th>
+            <th className={cn(TH, "w-14")}>
+              <span className="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-dc-line max-md:block">
+          {rows.map((r) => {
+            const st = statusOf(r, now);
+            const share = r.capacity ? r.sold / r.capacity : 0;
+            return (
+              <tr key={r.index} className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3.5">
+                <td className="px-3 py-3 pl-5 max-md:p-0">
+                  <button type="button" onClick={() => onEdit(r.index)} className="flex flex-col gap-0.5 text-left">
+                    <span className="dc-small-medium text-dc-ink hover:underline">{r.name}</span>
+                    {subOf(r, now) ? <span className="dc-caption text-dc-text">{subOf(r, now)}</span> : null}
+                  </button>
+                </td>
+                <td className="dc-small px-3 py-3 text-right text-dc-ink max-md:row-start-1 max-md:col-start-2 max-md:p-0">{priceText(r.price)}</td>
+                <td className="px-3 py-3 max-md:col-span-2 max-md:p-0">
+                  <span className="dc-small text-dc-ink tabular-nums">
+                    {n(r.sold)}
+                    {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
+                  </span>
+                  {r.capacity !== null ? <DcDataBar share={share} tone={st.word === "Ended" ? "good" : share >= 1 ? "warn" : "good"} className={cn("mt-1.5", st.word === "Ended" && "opacity-40")} /> : null}
+                </td>
+                <td className="px-3 py-3 max-md:p-0">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <DcTag tone={st.tone} dot={st.dot} size="sm">
+                      {st.word}
+                    </DcTag>
+                    {r.hidden && st.word !== "Hidden · own link" ? (
+                      <DcTag tone="neutral" dot={false} size="sm">
+                        Hidden
+                      </DcTag>
+                    ) : null}
+                    {r.waiting > 0 ? (
+                      <DcTag tone="neutral" dot={false} size="sm">
+                        {n(r.waiting)} waiting
+                      </DcTag>
+                    ) : null}
+                  </span>
+                </td>
+                <td className="px-3 py-3 pr-5 text-right max-md:row-start-3 max-md:col-start-2 max-md:p-0">
+                  <TypeMenu row={r} count={rows.length} several={several} onEdit={() => onEdit(r.index)} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </DcPanel>
+  );
+}
+
+const ITEM = "dc-body gap-2.5 rounded-dc px-2.5 py-2 text-dc-ink focus:bg-dc-sunken focus:text-dc-ink [&_svg]:text-dc-muted";
+
+function TypeMenu({ row, count, several, onEdit }: { row: Row; count: number; several: boolean; onEdit: () => void }) {
+  const { form } = useDcEventForm();
+  const { can } = useAccess();
+  const [confirm, setConfirm] = React.useState(false);
+  if (!can.edit_events) return null;
+  const drafts = () => (form.getValues("ticket_types") ?? []) as TicketTypeDraft[];
+  const move = (to: number) => {
+    const list = [...drafts()];
+    const [it] = list.splice(row.index, 1);
+    list.splice(to, 0, it!);
+    form.setValue("ticket_types", list, dirty);
+  };
+  const copy = async () => {
+    if (!row.link) return;
+    try {
+      await navigator.clipboard.writeText(row.link);
+      toast.success(`Link for ${row.name} copied`);
+    } catch {
+      window.prompt("Copy this link", row.link);
+    }
+  };
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" aria-label={`More for ${row.name}`} className="inline-grid size-8 place-items-center rounded-dc-img text-dc-muted hover:bg-dc-sunken hover:text-dc-ink data-[state=open]:bg-dc-sunken">
+            <MoreHorizontalIcon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="dc w-56 rounded-dc-lg border border-dc-line bg-dc-bg p-1 shadow-[0_8px_24px_rgba(17,24,39,0.08)]">
+          <DropdownMenuItem className={ITEM} onClick={onEdit}>
+            <PencilIcon className="size-4" strokeWidth={1.75} /> Edit
+          </DropdownMenuItem>
+          {row.link ? (
+            <DropdownMenuItem className={ITEM} onClick={() => void copy()}>
+              <CopyIcon className="size-4" strokeWidth={1.75} /> Copy its link
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem className={ITEM} onClick={() => form.setValue(`ticket_types.${row.index}.is_hidden`, !row.hidden, dirty)}>
+            {row.hidden ? <EyeIcon className="size-4" strokeWidth={1.75} /> : <EyeOffIcon className="size-4" strokeWidth={1.75} />} {row.hidden ? "Show on the event page" : "Hide: sell by link only"}
+          </DropdownMenuItem>
+          {several && count > 1 ? (
+            <>
+              <DropdownMenuSeparator className="bg-dc-line" />
+              <DropdownMenuItem className={ITEM} disabled={row.index === 0} onClick={() => move(row.index - 1)}>
+                <ArrowUpIcon className="size-4" strokeWidth={1.75} /> Move up
+              </DropdownMenuItem>
+              <DropdownMenuItem className={ITEM} disabled={row.index === count - 1} onClick={() => move(row.index + 1)}>
+                <ArrowDownIcon className="size-4" strokeWidth={1.75} /> Move down
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-dc-line" />
+              <DropdownMenuItem className={cn(ITEM, "text-dc-live focus:text-dc-live [&_svg]:text-dc-live")} disabled={row.held} onClick={() => setConfirm(true)}>
+                <Trash2Icon className="size-4" strokeWidth={1.75} /> {row.held ? "People hold it: hide instead" : "Remove"}
+              </DropdownMenuItem>
+            </>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={confirm} onOpenChange={setConfirm}>
+        <AlertDialogContent className="dc rounded-dc-modal border-dc-line bg-dc-bg">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="dc-title-m text-dc-ink">Remove “{row.name}”?</AlertDialogTitle>
+            <AlertDialogDescription className="dc-body text-dc-text">Nobody holds it yet. It goes when you save.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="dc-body-medium h-9 rounded-dc-img border-dc-line bg-dc-bg text-dc-ink">Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              className="dc-body-medium h-9 rounded-dc-img bg-dc-live text-white hover:opacity-90"
+              onClick={() =>
+                form.setValue(
+                  "ticket_types",
+                  drafts().filter((_, i) => i !== row.index),
+                  dirty
+                )
+              }
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+/** The list beside the edit panel: names and places, the one being edited marked. */
+function CompactTypes({ rows, active, onPick }: { rows: Row[]; active: number; onPick: (i: number) => void }) {
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Ticket types" />
+      <ul className="flex flex-col divide-y divide-dc-line">
+        {rows.map((r) => (
+          <li key={r.index}>
+            <button type="button" onClick={() => onPick(r.index)} aria-current={r.index === active ? "true" : undefined} className={cn("flex w-full items-center gap-3 px-5 py-3 text-left transition-colors", r.index === active ? "bg-dc-accent-soft" : "hover:bg-dc-subtle")}>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className={cn("dc-small", r.index === active ? "text-dc-ink" : "text-dc-text")}>{r.name}</span>
+                {r.description ? <span className="dc-caption truncate text-dc-muted">{r.description}</span> : null}
+              </span>
+              <span className="dc-small shrink-0 text-dc-muted tabular-nums">
+                {n(r.sold)}
+                {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </DcPanel>
+  );
+}
+
+/* ── Edit ticket type (F8.3) ──────────────────────────────────────────── */
+
+function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onClose: () => void }) {
+  const { form, eventId, save, saving, savedAt } = useDcEventForm();
+  const plan = useEventPlan(eventId);
+  const priceLock = plan.featureLock("tickets");
+  const i = row.index;
+  // What the fields held when the panel opened: Cancel puts them back.
+  const [snapshot] = React.useState(() => {
+    const v = form.getValues();
+    return { ticket_types: v.ticket_types, several_types: v.several_types, has_fee: v.has_fee, reg_fee: v.reg_fee, max_participants: v.max_participants };
+  });
+  const opened = React.useRef(savedAt);
+  React.useEffect(() => {
+    if (savedAt !== opened.current) onClose();
+  }, [savedAt, onClose]);
+  const cancel = () => {
+    for (const [k, v] of Object.entries(snapshot)) form.setValue(k as never, v as never, dirty);
+    onClose();
+  };
+  const draft = useWatch({ control: form.control, name: `ticket_types.${i}` }) as TicketTypeDraft | undefined;
+  const hidden = Boolean(draft?.is_hidden);
+  const link = hiddenTypeLink({ is_hidden: hidden, link: draft?.link });
+  const errs = (form.formState.errors.ticket_types as unknown as Record<string, Record<string, { message?: string }>> | undefined)?.[i] ?? {};
+
+  const priceValue = several ? (draft?.price ?? "") : row.price || 0;
+  const setPrice = (raw: string) => {
+    if (several) return form.setValue(`ticket_types.${i}.price`, raw as never, dirty);
+    const v = Number(raw) || 0;
+    form.setValue("has_fee", v > 0, dirty);
+    form.setValue("reg_fee", (v > 0 ? v : undefined) as never, dirty);
+  };
+  const placesValue = several ? (draft?.capacity ?? "") : (form.getValues("max_participants") ?? "");
+  const setPlaces = (raw: string) => (several ? form.setValue(`ticket_types.${i}.capacity`, raw as never, dirty) : form.setValue("max_participants", raw as never, dirty));
+  const priceDisabled = priceLock !== null && !(Number(priceValue) > 0);
+
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Edit ticket type" meta={row.name} />
+      <div className="flex flex-col gap-4 px-5 py-5">
+        <DcField label="Name" htmlFor="tt-name" error={errs.name?.message}>
+          <input id="tt-name" className={dcInput} maxLength={80} {...form.register(`ticket_types.${i}.name`)} placeholder={i === 0 ? DEFAULT_TYPE_NAME : "Student, VIP, Early bird…"} />
+        </DcField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <DcField label="Price" htmlFor="tt-price" error={errs.price?.message} hint={priceDisabled ? "Paid tickets need a plan with tickets." : "0 = free"}>
+            <span className="relative flex items-center">
+              <span aria-hidden="true" className="dc-small pointer-events-none absolute left-3 text-dc-muted">
+                ₹
+              </span>
+              <input id="tt-price" type="number" min="0" step="any" inputMode="decimal" className={cn(dcInput, "pl-7")} value={String(priceValue)} disabled={priceDisabled} onChange={(e) => setPrice(e.target.value)} />
+            </span>
+          </DcField>
+          <DcField label="Places" htmlFor="tt-places" error={errs.capacity?.message} hint={row.sold > 0 ? `Can go up, not below ${n(row.sold)}` : "Blank: no cap"}>
+            <input id="tt-places" type="number" min={row.sold || 0} step="1" inputMode="numeric" className={dcInput} value={String(placesValue ?? "")} onChange={(e) => setPlaces(e.target.value)} placeholder="No cap" />
+          </DcField>
+        </div>
+        <DcField label={<>Description<DcLabelNote>optional</DcLabelNote></>} htmlFor="tt-desc" error={errs.description?.message}>
+          <input id="tt-desc" className={dcInput} maxLength={500} {...form.register(`ticket_types.${i}.description`)} placeholder="Who it is for, what it includes" />
+        </DcField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <DcField label="On sale from" htmlFor="tt-start" error={errs.sales_start?.message} hint="Blank: now">
+            <input id="tt-start" type="datetime-local" className={dcInput} {...form.register(`ticket_types.${i}.sales_start`)} />
+          </DcField>
+          <DcField label="Until" htmlFor="tt-end" error={errs.sales_end?.message} hint="Blank: until sign-up closes">
+            <input id="tt-end" type="datetime-local" className={dcInput} {...form.register(`ticket_types.${i}.sales_end`)} />
+          </DcField>
+        </div>
+        <DcField label={<>Per person<DcLabelNote>optional</DcLabelNote></>} htmlFor="tt-pp" error={errs.per_person_limit?.message} hint="Blank: no limit" className="sm:max-w-[50%] sm:pr-1.5">
+          <input
+            id="tt-pp"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            inputMode="numeric"
+            className={dcInput}
+            // Controlled, not registered: a registered empty box would turn "not set" into "" and read as a change.
+            value={draft?.per_person_limit === undefined || draft?.per_person_limit === null ? "" : String(draft.per_person_limit)}
+            onChange={(e) => form.setValue(`ticket_types.${i}.per_person_limit`, (e.target.value === "" ? undefined : e.target.value) as never, dirty)}
+            placeholder="No limit"
+          />
+        </DcField>
+        <div className="flex flex-col gap-3 rounded-dc-lg border border-dc-line px-4 py-3.5">
+          <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="dc-small-medium text-dc-ink">Hidden — sold only through its own link</span>
+              <span className="dc-caption text-dc-text">It won&apos;t show on the event page.</span>
+            </div>
+            <DcSwitch on={hidden} label="Hidden" onChange={(v) => form.setValue(`ticket_types.${i}.is_hidden`, v, dirty)} />
+          </div>
+          {hidden ? (
+            link ? (
+              <div className="flex items-center gap-3 rounded-dc-img bg-dc-sunken py-1.5 pr-1.5 pl-3">
+                <span className="dc-mono min-w-0 flex-1 truncate text-dc-ink">{link.replace(/^https?:\/\//, "")}</span>
+                <DcButton
+                  size="sm"
+                  onClick={() =>
+                    void navigator.clipboard.writeText(link).then(
+                      () => toast.success("Link copied"),
+                      () => window.prompt("Copy this link", link)
+                    )
+                  }
+                >
+                  Copy
+                </DcButton>
+              </div>
+            ) : (
+              <p className="dc-caption text-dc-muted">Once saved, its link shows here.</p>
+            )
+          ) : null}
+        </div>
+        {row.held ? (
+          <div className="flex flex-col gap-0.5 rounded-dc-lg bg-dc-warn-bg px-4 py-3">
+            <p className="dc-small-medium text-dc-ink">
+              {n(row.sold)} {row.sold === 1 ? "person already holds" : "people already hold"} this ticket
+            </p>
+            <p className="dc-caption text-dc-text">Changes apply to new registrations. It can be hidden, but not deleted.</p>
+          </div>
+        ) : null}
+        <div className="flex items-center gap-2">
+          <DcButton tone="accent" disabled={saving} onClick={save}>
+            {saving ? "Saving…" : "Save changes"}
+          </DcButton>
+          <DcButton tone="ghost" disabled={saving} onClick={cancel}>
+            Cancel
+          </DcButton>
+        </div>
+      </div>
+    </DcPanel>
+  );
+}
+
+/* ── Side panels ──────────────────────────────────────────────────────── */
+
+function TotalPlaces({ rows }: { rows: Row[] }) {
+  const { form } = useDcEventForm();
+  const value = useWatch({ control: form.control, name: "max_participants" });
+  const total = asNum(value);
+  const [open, setOpen] = React.useState(false);
+  const sum = rows.every((r) => r.capacity !== null) ? rows.reduce((a, r) => a + (r.capacity ?? 0), 0) : null;
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Total places" meta="Optional" />
+      <div className="flex flex-col gap-3 px-5 py-4">
+        {open || total !== null ? (
+          <DcField label="Across every ticket type" htmlFor="f-max_participants" hint="Sign-up stops at this number, even with places left on a type. Blank: no total.">
+            <input id="f-max_participants" type="number" min="0" inputMode="numeric" className={cn(dcInput, "max-w-[200px]")} value={value === undefined || value === null ? "" : String(value)} onChange={(e) => form.setValue("max_participants", e.target.value as never, dirty)} />
+          </DcField>
+        ) : (
+          <>
+            <p className="dc-small text-dc-text">No total cap — each ticket type has its own places{sum !== null ? ` (${n(sum)} in all)` : ""}.</p>
+            <DcButton size="sm" className="self-start" onClick={() => setOpen(true)}>
+              Set a total
+            </DcButton>
+          </>
+        )}
+      </div>
+    </DcPanel>
+  );
+}
+
+function WhoGets() {
+  const { values, eventId } = useDcEventForm();
+  const review = Boolean(values.requires_approval);
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Who gets a ticket" meta="From Features" />
+      <div className="flex items-center gap-3 px-5 py-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="dc-small-medium text-dc-ink">{review ? "You review registrations first" : "Everyone who signs up"}</p>
+          <p className="dc-caption text-dc-text">{review ? "People get their ticket after you confirm them in Review queue." : "People get their ticket the moment they register."}</p>
+        </div>
+        <DcButton size="sm" href={`${V2}/events/${eventId}/setup/features`}>
+          Change
+        </DcButton>
+      </div>
+    </DcPanel>
+  );
+}
+
+const CODE_TONE: Record<CodeStatus, TagTone> = { active: "good", scheduled: "info", expired: "neutral", used_up: "neutral", inactive: "neutral" };
+
+function CodesPanel() {
+  const { eventId } = useDcEventForm();
+  const { can } = useAccess();
+  const codes = useDiscountCodes({ eventId });
+  const gate = useFeatureGate("coupons", { eventId });
+  const [editing, setEditing] = React.useState<DiscountCode | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const [opened, setOpened] = React.useState(0);
+  if (codes.data === null || !can.edit_events) return null;
+  const start = (c: DiscountCode | null) => {
+    setEditing(c);
+    setOpened((x) => x + 1);
+    setOpen(true);
+  };
+  const list = codes.data ?? [];
+  return (
+    <DcPanel>
+      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4">
+        <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">Discount codes</h2>
+        {list.length ? <span className="dc-small text-dc-muted">{list.length === 1 ? "1 code" : `${list.length} codes`}</span> : null}
+        <button type="button" onClick={gate.locked ? gate.prompt : () => start(null)} className="dc-small-medium inline-flex items-center gap-1 text-dc-link hover:underline">
+          {gate.locked ? <LockIcon className="size-3.5" aria-hidden="true" /> : null}New code
+        </button>
+      </header>
+      {codes.isPending ? (
+        <p className="dc-small px-5 py-4 text-dc-muted">Loading codes…</p>
+      ) : codes.isError ? (
+        <p className="dc-small px-5 py-4 text-dc-muted">The codes could not load. Try again in a moment.</p>
+      ) : list.length === 0 ? (
+        <p className="dc-small px-5 py-5 text-dc-text">No codes yet. Make one for early birds, members or a partner: people type it when they register and the price drops for them.</p>
+      ) : (
+        <table className="w-full border-collapse">
+          <thead className="border-b border-dc-line bg-dc-subtle max-sm:hidden">
+            <tr>
+              <th className={TH}>Code</th>
+              <th className={cn(TH, "w-20")}>Off</th>
+              <th className={cn(TH, "w-20 text-right")}>Used</th>
+              <th className={cn(TH, "w-[150px]")}>
+                <span className="sr-only">Status</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-dc-line">
+            {list.map((c) => (
+              <CodeRow key={c.id} c={c} onEdit={() => start(c)} />
+            ))}
+          </tbody>
+        </table>
+      )}
+      <DiscountCodeDialog key={opened} open={open} onOpenChange={setOpen} code={editing} eventId={eventId} />
+    </DcPanel>
+  );
+}
+
+function CodeRow({ c, onEdit }: { c: DiscountCode; onEdit: () => void }) {
+  const toggle = useToggleDiscountCode();
+  const remove = useDeleteDiscountCode();
+  const [confirm, setConfirm] = React.useState(false);
+  return (
+    <tr className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-1 max-sm:px-4 max-sm:py-3">
+      <td className="px-3 py-3.5 pl-5 max-sm:p-0">
+        <span className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onEdit} className="dc-mono-medium text-dc-ink hover:underline">
+            {c.code}
+          </button>
+          {!c.event_id ? (
+            <DcTag tone="neutral" dot={false} size="sm">
+              Club-wide
+            </DcTag>
+          ) : null}
+        </span>
+      </td>
+      <td className="dc-small px-3 py-3.5 text-dc-ink max-sm:p-0 max-sm:text-dc-text">{codeValueText(c).replace(" off", "")}</td>
+      <td className="dc-mono px-3 py-3.5 text-right text-dc-text max-sm:p-0 max-sm:text-left">
+        {n(c.uses)}
+        {c.max_uses ? ` / ${n(c.max_uses)}` : ""}
+      </td>
+      <td className="px-3 py-3.5 pr-5 max-sm:row-start-1 max-sm:col-start-2 max-sm:p-0">
+        <span className="flex items-center justify-end gap-1">
+          <DcTag tone={CODE_TONE[c.status]} dot={c.status === "active"} size="sm">
+            {CODE_STATUS_LABEL[c.status]}
+          </DcTag>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" aria-label={`More for ${c.code}`} className="inline-grid size-7 place-items-center rounded-dc-img text-dc-muted hover:bg-dc-sunken hover:text-dc-ink">
+                <MoreHorizontalIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="dc w-48 rounded-dc-lg border border-dc-line bg-dc-bg p-1">
+              <DropdownMenuItem className={ITEM} onClick={onEdit}>
+                <PencilIcon className="size-4" strokeWidth={1.75} /> Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem className={ITEM} disabled={toggle.isPending} onClick={() => toggle.mutate({ id: c.id, active: !c.is_active })}>
+                {c.is_active ? <EyeOffIcon className="size-4" strokeWidth={1.75} /> : <EyeIcon className="size-4" strokeWidth={1.75} />} {c.is_active ? "Turn off" : "Turn on"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-dc-line" />
+              <DropdownMenuItem className={cn(ITEM, "text-dc-live focus:text-dc-live [&_svg]:text-dc-live")} onClick={() => setConfirm(true)}>
+                <Trash2Icon className="size-4" strokeWidth={1.75} /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </span>
+        <AlertDialog open={confirm} onOpenChange={setConfirm}>
+          <AlertDialogContent className="dc rounded-dc-modal border-dc-line bg-dc-bg">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="dc-title-m text-dc-ink">Delete {c.code}?</AlertDialogTitle>
+              <AlertDialogDescription className="dc-body text-dc-text">Nobody can use it after this. Tickets already bought with it keep their price.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="dc-body-medium h-9 rounded-dc-img border-dc-line bg-dc-bg text-dc-ink">Keep it</AlertDialogCancel>
+              <AlertDialogAction className="dc-body-medium h-9 rounded-dc-img bg-dc-live text-white hover:opacity-90" onClick={() => remove.mutate({ id: c.id, code: c.code })}>
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </td>
+    </tr>
+  );
+}
+
+function WaitlistCard() {
+  const { eventId } = useDcEventForm();
+  const { can } = useAccess();
+  const list = useWaitlist(eventId);
+  const settings = useWaitlistSettings(eventId);
+  const gate = useFeatureGate("waitlist", { eventId });
+  const [open, setOpen] = React.useState(false);
+  if (list.data === null || list.isError) return null;
+  const s = list.data?.settings;
+  const counts = list.data?.counts ?? {};
+  const waiting = counts.waiting ?? 0;
+  const allowed = s?.allowed !== false && !gate.locked;
+  const line = [counts.offered ? `${n(counts.offered)} offered now` : null, counts.claimed ? `${n(counts.claimed)} took their place` : null, waiting ? `${n(waiting)} waiting` : null].filter(Boolean).join(" · ");
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Waiting list" meta={waiting ? `${n(waiting)} waiting` : undefined} />
+      <div className="flex flex-col gap-3 px-5 py-4">
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <p className="dc-small-medium text-dc-ink">Offer a seat when one frees up</p>
+            <p className="dc-caption text-dc-text">
+              {allowed ? `When a type is full people can join the list. The next person gets ${s?.offer_hours ?? 24} hours to take the place before it moves on.` : "Your plan doesn't have the waiting list."}
+            </p>
+          </div>
+          {can.edit_events ? (
+            <DcSwitch on={Boolean(s?.enabled)} label="Waiting list" disabled={!s || settings.isPending} onChange={(v) => (allowed ? settings.mutate({ enabled: v }) : gate.prompt())} />
+          ) : null}
+        </div>
+        {line ? <p className="dc-caption text-dc-muted">{line}</p> : null}
+        {s?.enabled || (list.data?.total ?? 0) > 0 ? (
+          <DcButton size="sm" className="self-start" onClick={() => setOpen(true)}>
+            Manage the list
+          </DcButton>
+        ) : null}
+      </div>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-[720px]">
+          <SheetHeader>
+            <SheetTitle>Waiting list</SheetTitle>
+          </SheetHeader>
+          <div className="px-4 pb-6">
+            <WaitlistPanel eventId={eventId} />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </DcPanel>
+  );
+}
+
+function SalesCard({ revenue, sold }: { revenue: number; sold: number }) {
+  const { eventId } = useDcEventForm();
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="Sales so far" action="Money →" href={`${V2}/events/${eventId}/closeout`} />
+      <div className="flex flex-col gap-2 px-5 py-4">
+        <p className="dc-metric-l text-dc-ink">{rupees(revenue)}</p>
+        <p className="dc-caption text-dc-text">
+          {n(sold)} {sold === 1 ? "ticket" : "tickets"} · before discounts and fees. The full ledger lives in Closeout › Money.
+        </p>
+      </div>
+    </DcPanel>
+  );
+}
+
+/** F8.6: the club takes money through MyOtherApp until it connects its own Razorpay. */
+function GatewayNotice() {
+  const gw = useGateway();
+  const g = gw.data;
+  if (!g || !g.available || g.connected) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="dc-small-medium text-dc-ink">Payments go through MyOtherApp</p>
+        <p className="dc-caption text-dc-text">
+          The club hasn&apos;t connected its own Razorpay, so MyOtherApp collects ticket money and pays the club after the event, minus fees.{g.can_manage ? "" : " Only the owner can connect one."}
+        </p>
+      </div>
+      <DcButton size="sm" href="/payments">
+        {g.can_manage ? "Connect Razorpay" : "How payouts work"}
+      </DcButton>
+    </div>
+  );
+}
+
+/* ── On the day (F8.4) ────────────────────────────────────────────────── */
+
+function OnTheDay({ rows, summary, detail, total, taken, onEdit, editing }: { rows: Row[]; summary: EventSummary | undefined; detail: EventDetail; total: number | null; taken: number; onEdit: (i: number | null) => void; editing: number | null }) {
+  const { values } = useDcEventForm();
+  const [now] = React.useState(() => Date.now());
+  const walkIns = summary?.analytics?.via?.find((v) => v.via === "walkup")?.admits ?? 0;
+  const regEnd = values.reg_enddate || summary?.starts_at || detail.event_datetime;
+  const closed = regEnd ? new Date(regEnd).getTime() < now : false;
+  const left = total !== null ? Math.max(0, total - taken) : null;
+  const several = rows.length > 1;
+  if (editing !== null && rows[editing]) {
+    return (
+      <div className="flex flex-col gap-5">
+        <TitleRow title="Tickets & pricing" sub="Editing on the day: changes apply to new registrations" />
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_460px]">
+          <CompactTypes rows={rows} active={editing} onPick={onEdit} />
+          <TypeEditor key={editing} row={rows[editing]!} several={several} onClose={() => onEdit(null)} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      <TitleRow title="Tickets & pricing" sub={closed ? `Online sign-up closed${regEnd ? ` at ${clock(new Date(regEnd).toISOString())}` : ""}` : "Online sign-up still open"} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <DcKpiCard label="Taken" value={total !== null ? `${n(taken)} / ${n(total)}` : n(taken)} caption={walkIns ? `Includes ${n(walkIns)} walk-ins` : "Across every ticket type"} />
+        <DcKpiCard label="Left" value={left !== null ? n(left) : "No cap"} caption={left !== null ? "Places nobody holds yet" : "No total set"} />
+        <DcKpiCard label="Came so far" value={n(summary?.checked_in ?? 0)} caption="Checked in at the door" />
+      </div>
+      <DcPanel>
+        <DcPanelHeader eyebrow="Ticket types today" />
+        <ul className="flex flex-col divide-y divide-dc-line">
+          {rows.map((r) => {
+            const free = r.capacity !== null ? Math.max(0, r.capacity - r.sold) : null;
+            return (
+              <li key={r.index} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+                <button type="button" onClick={() => onEdit(r.index)} className="flex min-w-0 flex-1 basis-[200px] flex-col gap-0.5 text-left">
+                  <span className="dc-small-medium text-dc-ink hover:underline">{r.name}</span>
+                  {r.description ? <span className="dc-caption text-dc-text">{r.description}</span> : null}
+                </button>
+                <span className="w-[140px]">
+                  <span className="dc-mono text-dc-ink">
+                    {n(r.sold)}
+                    {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
+                  </span>
+                  {r.capacity !== null ? <DcDataBar share={r.sold / r.capacity} tone={free === 0 ? "warn" : "good"} className="mt-1.5" /> : null}
+                </span>
+                <span className="w-[110px]">
+                  {free === 0 ? (
+                    <DcTag tone="warn" size="sm">
+                      Full
+                    </DcTag>
+                  ) : (
+                    <DcTag tone="good" size="sm">
+                      {free === null ? "No cap" : `${n(free)} left`}
+                    </DcTag>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </DcPanel>
+      <div className="flex flex-col gap-0.5 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5">
+        <p className="dc-small-medium text-dc-ink">Walk-ins are let in at the door</p>
+        <p className="dc-caption text-dc-text">Door staff add them from door mode. You can still add places here: open a ticket type to change it.</p>
+      </div>
+    </div>
+  );
+}
+
+/* ── Final numbers (F8.5) ─────────────────────────────────────────────── */
+
+function FinalNumbers({ rows, summary }: { rows: Row[]; summary: EventSummary | undefined }) {
+  const registered = summary?.registered ?? rows.reduce((a, r) => a + r.sold, 0);
+  const came = summary?.checked_in ?? 0;
+  const walkIns = summary?.analytics?.via?.find((v) => v.via === "walkup")?.admits ?? 0;
+  const notes: { title: string; body: string }[] = [];
+  for (const r of rows) {
+    if (r.capacity !== null && r.sold >= r.capacity) notes.push({ title: `${r.name} filled up`, body: `All ${n(r.capacity)} places taken. Next time: more places, or a waiting list.` });
+    else if (r.capacity !== null && r.capacity - r.sold > 0) notes.push({ title: `${r.name} had room to spare`, body: `${n(r.capacity - r.sold)} of ${n(r.capacity)} places stayed empty.` });
+  }
+  if (walkIns) notes.push({ title: "Walk-ins", body: `${n(walkIns)} people registered at the door.` });
+  return (
+    <div className="flex flex-col gap-5">
+      <TitleRow title="Tickets & pricing" sub="Final numbers" />
+      <div className="flex flex-col gap-0.5 rounded-dc-lg bg-dc-sunken px-4 py-3.5">
+        <p className="dc-small-medium text-dc-ink">The event is over</p>
+        <p className="dc-caption text-dc-text">These are the final numbers. Turnout by ticket type isn&apos;t counted yet: the totals are below.</p>
+      </div>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <DcPanel>
+          <DcPanelHeader eyebrow="Taken → came" meta={rows.length === 1 ? "1 ticket type" : `${rows.length} ticket types`} />
+          <table className="w-full border-collapse">
+            <thead className="border-b border-dc-line bg-dc-subtle">
+              <tr>
+                <th className={TH}>Ticket</th>
+                <th className={cn(TH, "w-20 text-right")}>Taken</th>
+                <th className={cn(TH, "w-20 text-right")}>Came</th>
+                <th className={cn(TH, "w-28 text-right whitespace-nowrap max-sm:hidden")}>No-shows</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-dc-line">
+              {rows.map((r) => (
+                <tr key={r.index}>
+                  <td className="px-3 py-3 pl-5">
+                    <span className="dc-small-medium block text-dc-ink">{r.name}</span>
+                    <span className="dc-caption text-dc-text">
+                      {priceText(r.price)}
+                      {r.hidden ? " · hidden link" : ""}
+                    </span>
+                  </td>
+                  <td className="dc-mono px-3 py-3 text-right text-dc-ink">{n(r.sold)}</td>
+                  <td className="dc-mono px-3 py-3 text-right text-dc-muted">—</td>
+                  <td className="dc-mono px-3 py-3 pr-5 text-right text-dc-muted max-sm:hidden">—</td>
+                </tr>
+              ))}
+              <tr className="bg-dc-subtle">
+                <td className="dc-small-medium px-3 py-3 pl-5 text-dc-ink">All tickets</td>
+                <td className="dc-mono-medium px-3 py-3 text-right text-dc-ink">{n(registered)}</td>
+                <td className="dc-mono-medium px-3 py-3 text-right text-dc-ink">{n(came)}</td>
+                <td className="dc-mono-medium px-3 py-3 pr-5 text-right text-dc-ink max-sm:hidden">{n(Math.max(0, registered - came))}</td>
+              </tr>
+            </tbody>
+          </table>
+        </DcPanel>
+        <DcPanel>
+          <DcPanelHeader eyebrow="What the numbers say" />
+          <ul className="flex flex-col gap-4 px-5 py-4">
+            {notes.length ? (
+              notes.slice(0, 4).map((x) => (
+                <li key={x.title} className="flex flex-col gap-0.5">
+                  <span className="dc-small-medium text-dc-ink">{x.title}</span>
+                  <span className="dc-caption text-dc-text">{x.body}</span>
+                </li>
+              ))
+            ) : (
+              <li className="dc-small text-dc-text">Nothing stood out.</li>
+            )}
+          </ul>
+        </DcPanel>
+      </div>
+    </div>
+  );
+}
