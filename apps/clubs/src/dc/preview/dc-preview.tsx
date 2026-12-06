@@ -47,17 +47,18 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
 import { pushAudienceSchema } from "@/features/announcements";
-import { updatesPageSchema } from "@/features/live";
+import { updatesPageSchema, quizSchema, roundSummarySchema, hostStateSchema, qaBoardSchema, pollSchema, feedbackSchema, winnerSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
 import { DcEventAutomaticEmails } from "../pages/event-automatic-emails";
 import { DcEventDoor } from "../pages/event-door";
 import { DcEventDevices } from "../pages/event-devices";
 import { DcEventIdCards } from "../pages/event-idcards";
+import { DcEventLive } from "../pages/event-live";
 import { cardSummarySchema, printJobSchema } from "@/features/idcards";
 import { printQueueSchema, printerSchema } from "@/features/printing";
 import { kioskDeviceSchema } from "@/features/kiosk";
@@ -130,6 +131,10 @@ const PATHS: Record<string, string> = {
   "cards-live": "/v2/events/203/day/cards",
   "cards-again": "/v2/events/203/day/cards",
   "cards-after": "/v2/events/101/day/cards",
+  "live-prepare": "/v2/events/202/day/live",
+  "live-run": "/v2/events/203/day/live",
+  "live-empty": "/v2/events/205/day/live",
+  "live-results": "/v2/events/101/day/live",
   devices: "/v2/events/202/day/devices",
   "devices-live": "/v2/events/203/day/devices",
   "devices-after": "/v2/events/101/day/devices",
@@ -209,6 +214,10 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "cards-live": () => <DcEventIdCards eventId={203} />,
   "cards-again": () => <DcEventIdCards eventId={203} reprint={{ id: "r3", name: "Kiran V." }} />,
   "cards-after": () => <DcEventIdCards eventId={101} />,
+  "live-prepare": () => <DcEventLive eventId={202} />,
+  "live-run": () => <DcEventLive eventId={203} />,
+  "live-empty": () => <DcEventLive eventId={205} view="run" />,
+  "live-results": () => <DcEventLive eventId={101} />,
   devices: () => <DcEventDevices eventId={202} />,
   "devices-live": () => <DcEventDevices eventId={203} />,
   "devices-after": () => <DcEventDevices eventId={101} />,
@@ -336,6 +345,15 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...idk, "print-stations", "printers"], (o.id === 203 ? PRINTERS.live : PRINTERS.plan).map((x) => printerSchema.parse(x)), forever);
       qc.setQueryData([...idk, "print-stations", "queue", "all"], printQueueSchema.parse(printQueue), forever);
       qc.setQueryData([...idk, "jobs"], printJobs.map((x) => printJobSchema.parse(x)), forever);
+      // Live room (F6).
+      const room = liveRoom(o.id === 203 ? "live" : o.id === 101 ? "after" : "plan");
+      qc.setQueryData(["live", o.id, "quiz"], quizSchema.parse(room.quiz), forever);
+      qc.setQueryData(["live", o.id, "quiz", "rounds"], room.rounds.map((x) => roundSummarySchema.parse(x)), forever);
+      qc.setQueryData(["live", o.id, "quiz", "host", "current"], hostStateSchema.parse(room.host), forever);
+      qc.setQueryData(["live", o.id, "questions"], qaBoardSchema.parse(room.qa), forever);
+      qc.setQueryData(["live", o.id, "polls"], room.polls.map((x) => pollSchema.parse(x)), forever);
+      qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(room.feedback), forever);
+      qc.setQueryData(["live", o.id, "quiz", "winners", "r1", 10], room.winners.map((x) => winnerSchema.parse(x)), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };

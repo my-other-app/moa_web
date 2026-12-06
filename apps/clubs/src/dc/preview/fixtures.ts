@@ -908,3 +908,41 @@ export const printJobs = [
   job(4, "Meera T.", "checkin", 1, 16 * 24 - 2), job(5, "Fathima R.", "kiosk", 1, 16 * 24 - 2), job(6, "Kiran V.", "checkin", 1, 16 * 24 - 2.1), job(7, "Divya K.", "checkin", 1, 16 * 24 - 2.2, false, "Out of cards"),
   job(8, null, "batch", 24, 19 * 24),
 ];
+
+/* ── Live room (F6) ───────────────────────────────────────────────────── */
+
+const quizQ = (i: number, prompt: string, kind: string) => ({ id: `qq${i}`, prompt, options: [{ key: "a", label: "A" }, { key: "b", label: "B" }], correct_key: "a", seconds: 20, sort_order: i, kind });
+/** The round, the rounds list, Q&A, polls, survey and the host's board, by phase. */
+export function liveRoom(phase: "plan" | "live" | "after") {
+  const live = phase === "live";
+  const after = phase === "after";
+  const questions = [quizQ(1, "Which company first released the Gemini model family?", "single"), quizQ(2, "Pick every open-weights model on this list", "multi"), quizQ(3, "Flutter compiles to native ARM code", "true_false"), quizQ(4, "Put these Android versions in release order", "order"), quizQ(5, "Name the Firebase product for feature flags", "type")];
+  const quiz = { id: "r1", title: "Opening quiz", status: after ? "ended" : "draft", join_code: "4821", current_index: 0, players: after ? 312 : 0, questions, sort_order: 0 };
+  const rounds = [
+    { id: "r1", title: "Opening quiz", status: after ? "ended" : "draft", sort_order: 0, questions: 5, players: after ? 312 : 0 },
+    ...(after ? [] : [{ id: "r2", title: "Closing lightning round", status: "draft", sort_order: 1, questions: 6, players: 0 }]),
+  ];
+  const at = new Date(Date.now() - 600_000).toISOString();
+  const q = (id: string, text: string, status: string, votes: number, author: string | null = null) => ({ id, text, author_name: author, status, pinned: false, votes, created_at: at });
+  const qa = {
+    approve_first: true,
+    to_review: live ? [q("a1", "Will the slides be shared after the keynote?", "pending", 14, "Anjali S."), q("a2", "How do we get access to the Gemini API credits?", "pending", 9), q("a3", "Is there a recording for people who couldn't come?", "pending", 3, "Varun M.")] : [],
+    board: live || after ? [q("b1", "What's the roadmap for on-device models?", "approved", 41), q("b2", "Can we use Firebase Studio for production apps?", "approved", 22), q("b3", "Best way to evaluate prompts at scale?", "approved", 11)] : [],
+    answered: after ? [q("c1", "When is the next DevFest?", "answered", 30), q("c2", "Where are the workshop repos?", "answered", 18), q("c3", "Is lunch vegetarian?", "answered", 7)] : live ? [q("c1", "When is the next DevFest?", "answered", 30)] : [],
+    rejected: after ? 4 : 0,
+  };
+  const choices = (rows: [string, number][]) => {
+    const total = rows.reduce((t, [, c]) => t + c, 0);
+    return rows.map(([label, count]) => ({ label, count, pct: total ? (count / total) * 100 : 0 }));
+  };
+  const polls = [
+    { id: "p1", kind: "choice", prompt: "Which track are you most excited about?", options: ["AI & ML", "Mobile", "Cloud", "Web"], status: after ? "closed" : live ? "live" : "draft", sort_order: 0, results: { responses: after ? 486 : live ? 214 : 0, choices: choices(after ? [["AI & ML", 238], ["Mobile", 121], ["Cloud", 83], ["Web", 44]] : live ? [["AI & ML", 101], ["Mobile", 58], ["Cloud", 33], ["Web", 22]] : [["AI & ML", 0], ["Mobile", 0], ["Cloud", 0], ["Web", 0]]) } },
+    { id: "p2", kind: "words", prompt: "One word for today", options: [], status: after ? "closed" : "draft", sort_order: 1, results: { responses: after ? 291 : 0, words: after ? [{ word: "inspiring", count: 44 }, { word: "fun", count: 31 }, { word: "crowded", count: 12 }] : [] } },
+    { id: "p3", kind: "rating", prompt: "How was the keynote?", options: [], status: "draft", sort_order: 2, results: { responses: 0 } },
+  ];
+  const feedback = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }, { key: "nps", kind: "nps", label: "Recommend" }], sent_count: after ? 612 : 0, results: { responses: 0, invited: 0, nps: null, averages: [], texts: [] }, checked_in: after ? 651 : 0 };
+  const names = ["Arjun N.", "Sneha P.", "Rohit K.", "Aisha M.", "Nikhil R.", "Gayathri S.", "Farhan A.", "Lekha J."];
+  const host = { status: after ? "ended" : "draft", title: "Opening quiz", players: after ? 312 : 0, current_index: 0, total: 5, leaderboard: after ? names.map((name, i) => ({ rank: i + 1, name, score: 4850 - i * 380 - (i % 3) * 45 })) : [] };
+  const winners = after ? names.map((name, i) => ({ rank: i + 1, name, score: 4850 - i * 380 - (i % 3) * 45, correct: i < 2 ? 5 : i < 5 ? 4 : 3, registration: i < 3 ? { id: `w${i}`, position: i + 1 } : null })) : [];
+  return { quiz, rounds, qa, polls, feedback, host, winners };
+}
