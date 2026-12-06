@@ -28,3 +28,7 @@ export {
   type LibraryTemplate,
 } from "./schemas";
 export { sendMessage } from "./api";
+// The redesign (/v2) draws its own Messages page over the same hooks.
+export { newClientRef, type MessageBody } from "./api";
+export { useAudienceCount, useEmailContext, useMessages, useMessage, useSaveTemplate, useSendMessage, useTemplates, emailsKey } from "./queries";
+export { emailTemplateFieldsSchema, messagePageSchema, templatesSchema, emailContextSchema, audienceCountSchema, type JourneyStage } from "./schemas";

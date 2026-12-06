@@ -80,7 +80,16 @@ export function eventNav(eventId: number | string): DcNavItem[] {
         { href: `${base}/guests/review`, label: "Review queue", icon: UsersIcon },
       ],
     },
-    { href: `${base}/messages`, label: "Messages", icon: MessagesSquareIcon },
+    {
+      href: `${base}/messages`,
+      label: "Messages",
+      icon: MessagesSquareIcon,
+      children: [
+        { href: `${base}/messages`, label: "Compose & sent", icon: MessagesSquareIcon, exact: true },
+        { href: `${base}/messages/automatic`, label: "Automatic emails", icon: MessagesSquareIcon },
+        { href: `${base}/messages/log`, label: "Delivery log", icon: MessagesSquareIcon },
+      ],
+    },
     { href: `${base}/day`, label: "Event day", icon: DoorOpenIcon },
     { href: `${base}/closeout`, label: "Closeout", icon: ClipboardCheckIcon },
   ];

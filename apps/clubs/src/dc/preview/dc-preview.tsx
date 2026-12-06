@@ -47,9 +47,13 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, emailContext, journeyTemplates, liveUpdates, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
+import { emailContextSchema, messagePageSchema, templatesSchema } from "@/features/emails";
+import { pushAudienceSchema } from "@/features/announcements";
+import { updatesPageSchema } from "@/features/live";
+import { DcEventMessages } from "../pages/event-messages";
 
 /** The /v2 path each preview screen stands for (drives the active nav item). */
 const PATHS: Record<string, string> = {
@@ -106,6 +110,11 @@ const PATHS: Record<string, string> = {
   waitlist: "/v2/events/205/guests",
   refund: "/v2/events/205/guests",
   refunded: "/v2/events/205/guests",
+  messages: "/v2/events/202/messages",
+  "messages-compose": "/v2/events/202/messages",
+  "messages-live": "/v2/events/203/messages",
+  "messages-after": "/v2/events/101/messages",
+  "messages-empty": "/v2/events/201/messages",
 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
@@ -162,6 +171,11 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   waitlist: () => <DcEventGuests eventId={205} />,
   refund: () => <DcEventGuests eventId={205} refund="g1" />,
   refunded: () => <DcEventGuests eventId={205} />,
+  messages: () => <DcEventMessages eventId={202} />,
+  "messages-compose": () => <DcEventMessages eventId={202} compose />,
+  "messages-live": () => <DcEventMessages eventId={203} />,
+  "messages-after": () => <DcEventMessages eventId={101} />,
+  "messages-empty": () => <DcEventMessages eventId={201} />,
 };
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -254,6 +268,14 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all)), forever);
       qc.setQueryData([...qk.events.registrations(o.id), "profile", "g1"], guestProfileSchema.parse(guestProfile), forever);
       qc.setQueryData(["event-payments", o.id], o.id === 205 ? eventPaymentsSchema.parse(payments205) : eventPaymentsSchema.parse({ items: [], totals: { payments: 0, captured: 0, refunded: 0 } }), forever);
+      // Messages (F4).
+      const ek = [...qk.events.detail(o.id), "emails"];
+      qc.setQueryData([...ek, "list"], templatesSchema.parse(journeyTemplates(String((o.detail as { event_datetime?: string }).event_datetime ?? new Date().toISOString()))), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "messages", "list", 1, 20], messagePageSchema.parse(o.id === 201 ? { items: [], total: 0, page: 1, pageSize: 20 } : sentMessages), forever);
+      qc.setQueryData([...ek, "context"], emailContextSchema.parse(emailContext), forever);
+      for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
+      qc.setQueryData([...qk.notifications.all, "audience", o.id], pushAudienceSchema.parse({ event: { id: o.id, name: "Build with AI", starts_at: null }, registered: 182, checked_in: 0, reachable: 141, by_audience: { all: { people: 182, reachable: 141 }, attendees: { people: 0, reachable: 0 }, non_attendees: { people: 182, reachable: 141 } } }), forever);
+      qc.setQueryData(["live", o.id, "updates"], updatesPageSchema.parse(liveUpdates), forever);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);
       qc.setQueryData(["finance", "event", o.id, "", ""], o.id === 202 ? sponsorMoney : { income_by_category: [] }, forever);

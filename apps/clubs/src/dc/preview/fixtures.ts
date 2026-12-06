@@ -732,3 +732,38 @@ export const payments205 = {
   })),
   totals: { payments: 4, captured: 2096, refunded: 799 },
 };
+
+/** Messages (F4): the event's journey, what it sent, the update feed. */
+const tpl = (id: string, stage: string, subject: string, enabled: boolean, who = "ALL") => ({
+  id, clubId: 1, eventId: 202, stage, version: 1, sourceId: null, createdAt: ago(400), updatedAt: ago(40), name: subject, subject,
+  design: {}, attachments: { ticketPdf: stage === "INVITE", certificatePdf: false }, audience: { who, roles: [] }, trigger: { mode: "MANUAL" }, channels: ["email"], enabled,
+});
+export const journeyTemplates = (startIso: string) => ({
+  journey: [
+    { stage: "INVITE", label: "Invite", description: "", template: tpl("t-inv", "INVITE", "Your ticket for Build with AI", true), dueAt: null, lastMessage: null },
+    { stage: "PRE_EVENT", label: "Pre-event", description: "", template: tpl("t-pre", "PRE_EVENT", "Reminder: see you tomorrow", true), dueAt: new Date(new Date(startIso).getTime() - 15 * 3_600_000).toISOString(), lastMessage: null },
+    { stage: "REMINDER", label: "Reminder", description: "", template: tpl("t-rem", "REMINDER", "Last call: doors open at 09:00", true, "NOT_CHECKED_IN"), dueAt: new Date(new Date(startIso).getTime() - 2 * 3_600_000).toISOString(), lastMessage: null },
+    { stage: "POST_EVENT", label: "Post-event", description: "", template: tpl("t-post", "POST_EVENT", "Thank you + your certificate", false, "CHECKED_IN"), dueAt: new Date(new Date(startIso).getTime() + 34 * 3_600_000).toISOString(), lastMessage: null },
+  ],
+  custom: [],
+});
+const msg = (id: string, subject: string, kind: string, audience: string, recipients: number, sentCount: number, failed: number, h: number, templateId: string | null = null) => ({
+  id, kind, templateId, scheduled: kind === "TEMPLATE", subject, body: "", audience, roles: [], channels: ["email"], status: "SENT", recipients, sentCount, failedCount: failed, skippedCount: 0, createdAt: ago(h), createdByName: kind === "BROADCAST" ? "Meera" : null,
+});
+export const sentMessages = {
+  items: [
+    msg("m1", "Workshop seats are limited: choose your track", "BROADCAST", "ALL", 182, 179, 3, 1),
+    msg("m2", "Your ticket for Build with AI", "TEMPLATE", "ALL", 141, 140, 1, 30, "t-inv"),
+    msg("m3", "Action needed: add your GitHub", "BROADCAST", "PICKED", 12, 12, 0, 150),
+    msg("m4", "Make your “I’m attending” poster", "BROADCAST", "ALL", 118, 116, 2, 180),
+  ],
+  total: 4, page: 1, pageSize: 20,
+};
+export const emailContext = { sampleValues: {}, brandPrimary: "#E8F56B", logoUrl: null, eventIconUrl: null, tokens: ["first_name", "event_name", "ticket_link", "event_date"].map((key) => ({ key, group: "Guest", label: key.replace(/_/g, " "), sample: key, note: null, stages: null })) };
+export const liveUpdates = {
+  audience: { registered: 389, checked_in: 212 },
+  items: [
+    { id: "u1", kind: "room", text: "Gemma workshop moved to Hall B", audience: "checked_in", recipients: 186, pushed: 168, sent_at: ago(1.5) },
+    { id: "u2", kind: "general", text: "Doors are open — bring your ticket QR", audience: "registered", recipients: 389, pushed: 301, sent_at: ago(3) },
+  ],
+};
