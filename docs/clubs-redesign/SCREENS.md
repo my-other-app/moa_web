@@ -274,6 +274,9 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 |---|---|---|---|
 | O1 | F42.1 | Event rows in the frame show a neutral "Live" and a "Selling" badge (the Event Row instance kept its default Status Badge variant). Everywhere else Live is red and an on-sale event is "Published". Which? | Status Badge stages as elsewhere (Live red, Published); the title row keeps Figma's 26px height so row geometry matches |
 | O2 | F42.1 | The per-row signal line of the old list ("Doors open", "Full", "Registration closes…") isn't in F42.1; the Waiting-on-you panel carries those now. Drop it for good? | Dropped on /v2 (PARITY E1 note "signal line kept" is superseded) |
+| O4 | F1.2 | "Where sign-ups come from" says "30 days"; the product's sources are counted over all time. Add a 30-day window (backend) or keep "all time"? | "all time" (the label stays true to the numbers) |
+| O5 | F1.2 | Needs attention draws "2 of 4 door volunteers confirmed · Short" and "Reminder email scheduled · Scheduled". The product has no "volunteers needed" number and no scheduled-reminder task. Build them or drop from the frame? | Not shown; the panel lists the product's own items |
+| O6 | F1.2 | The Confirmed tile says "of 120 places · no cap" (contradicts itself) and the chart "on pace for ~210 · no cap" on a capped event. | "of 120 places"; chart "on pace for ~N · 120 places", or "· no cap" when uncapped |
 | O3 | F42.1 | The pager footer ("4 events") isn't drawn when everything fits on one page. | Pager shown only when there is more than one page |
 
 ## Log
@@ -287,4 +290,12 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 - Pixel: preview `events-season` at 1440×1499; every box within 1px of the frame once the missing detail lines are accounted for; text widths within 1px; dark surfaces identical. Light mean diff 2.48 / dark 2.27 on the top 560px (rasterisation + the items below). Baselines `e2e/__screenshots__/F42-1-events-season-{light,dark}.png`.
 - **Waits on backend:** the attention refs carry only id/name/at, so the second line of "Doors are open" (door + checked in so far), "Closing" (N of M places taken) and "Draft" (what's missing) can't be drawn — each row is 4px short (61 vs 57). Needs a `detail` (or the counts) on each attention item in `/clubs/events/figures`. Also the past tab's totals (confirmed, checked in, turnout across every past event) need fields on the same endpoint. Not in CLUBS_V2_SCALE.md yet.
 - Fixture dates follow the frozen clock (Sat 12 Dec 2026), so weekdays/dates differ from the frame's sample data (not counted as drift).
+
+### F1.2 Overview — Published (8 Dec)
+
+- Needs-attention rows are Figma's Closeout Task (410:95197): bordered rows 71 tall, 14px gaps, tag in a 110 slot and action in a 130 slot; the review row says "Oldest has waited N days".
+- "Waiting for review" KPI has no ↗ (card 138 as in the frame); the chart's label is "on pace for ~N" (last week's daily average carried to the day).
+- Shared: Panel Header is 50 with a two-line eyebrow too (py 10; was 53 on "Where sign-ups come from"); event menu Closeout icon = check in a circle.
+- Pixel: every panel within 1px (needs attention 436/487, sources 262, chart 718 vs 721 only because the fixture has 1 task, not 3); light mean 1.91, dark 1.88. Remaining: fixture data (dates, counts, club-login account row) and O4–O6.
+- Working: every action is /v2 (review queue, delivery log, guests, setup); no old links. Scale: the summary endpoint, no lists.
 

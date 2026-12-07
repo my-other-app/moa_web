@@ -215,10 +215,10 @@ export function DcPanel({ className, children, ...rest }: React.HTMLAttributes<H
   );
 }
 
-/** Figma Panel Header (159:11980): 50 tall with its stroke inside, so 12 + an 18px meta line + 12 + 1 (16/16 made 51 with a meta). */
+/** Figma Panel Header (159:11980): 50 tall with its stroke inside, whatever it holds: one 18px line or a two-line eyebrow (28) both come out 50 (16/16 made 51 and 61). */
 export function DcPanelHeader({ eyebrow, meta, action, href, onAction }: { eyebrow: string; meta?: React.ReactNode; action?: string; href?: string; onAction?: () => void }) {
   return (
-    <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-3">
+    <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-2.5">
       <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">{eyebrow}</h2>
       {meta ? <span className="dc-small hidden whitespace-nowrap text-dc-muted sm:inline">{meta}</span> : null}
       {action && href ? (

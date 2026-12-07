@@ -29,6 +29,7 @@ export const PILOT: DcFrame[] = [
  */
 export const SCREENS: DcFrame[] = [
   { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, light: "620:100259", dark: "620:100958" },
+  { name: "F1.2-overview-published", preview: "event-published", width: 1440, height: 1002, light: "218:6445", dark: "252:39252" },
 ];
 
 /**

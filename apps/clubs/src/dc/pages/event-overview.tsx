@@ -129,6 +129,8 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
   const sources = [...s.by_source].sort((a, b) => b.registered - a.registered).slice(0, 5);
   // Figma F1.2: each bar is the source's share of all sign-ups (Instagram 64 of 182 fills 35%), not of the top source.
   const allSources = Math.max(1, sources.reduce((t, x) => t + x.registered, 0));
+  // F1.2 "on pace for ~210": the last week's daily average carried to the day, rounded to 10.
+  const pace = days !== null && days > 0 && byDay.length >= 7 ? Math.round((applied + (week / 7) * days) / 10) * 10 : null;
   const closes = d.reg_enddate ? `${dayLabel(d.reg_enddate, tz)}, ${clock(d.reg_enddate, tz)}` : null;
 
   return (
@@ -143,7 +145,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
         <DcKpiCard label="Registrations" value={n(applied)} caption={byDay.length ? `+${n(week)} this week` : "everyone who signed up"} />
         <DcKpiCard label="Confirmed" value={n(s.registered)} caption={cap ? `of ${n(cap)} places` : "no cap"} />
         {review ? (
-          <DcKpiCard label="Waiting for review" value={n(r!.pending)} caption={oldest !== null && r!.pending > 0 ? `oldest ${oldest} ${oldest === 1 ? "day" : "days"}` : "nobody waiting"} href={`${base}/guests/review`} />
+          <DcKpiCard label="Waiting for review" value={n(r!.pending)} caption={oldest !== null && r!.pending > 0 ? `oldest ${oldest} ${oldest === 1 ? "day" : "days"}` : "nobody waiting"} />
         ) : (
           <DcKpiCard label="Places left" value={cap ? n(s.places?.left ?? Math.max(0, cap - s.registered)) : "—"} caption={cap ? `${pct(s.registered, cap)}% full` : "no cap set"} />
         )}
@@ -153,22 +155,25 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
         <DcPanel>
           <DcPanelHeader eyebrow="Needs attention" meta={attention.length ? String(attention.length) : undefined} />
           {attention.length ? (
-            <DcList>
+            <ul>
               {attention.map((a) => (
-                <li key={a.kind} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5">
-                  <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-0.5">
+                // Figma Closeout Task (410:95197): 14/20 sides, the tag right-aligned in a 110 slot, the action in a 130 slot.
+                <li key={a.kind} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-dc-line px-5 py-3.5">
+                  <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1">
                     <span className="dc-body-medium text-dc-ink">{a.title}</span>
-                    <span className="dc-small text-dc-text">{a.body}</span>
+                    <span className="dc-small text-dc-text">{a.kind === "REQUESTS_PENDING" && oldest !== null ? `Oldest has waited ${oldest} ${oldest === 1 ? "day" : "days"}` : a.body}</span>
                   </div>
-                  <DcTag tone={a.tone === "red" ? "bad" : "warn"} size="sm">
-                    {a.tone === "red" ? "Failed" : "Waiting"}
-                  </DcTag>
-                  <DcButton size="sm" href={v2Path(base, a.path)}>
-                    {a.kind === "REQUESTS_PENDING" ? "Review" : "Open"}
-                  </DcButton>
+                  <span className="flex h-6 shrink-0 items-start justify-end sm:w-[110px]">
+                    <DcTag tone={a.tone === "red" ? "bad" : "warn"}>{a.tone === "red" ? "Failed" : "Waiting"}</DcTag>
+                  </span>
+                  <span className="flex shrink-0 justify-end sm:w-[130px]">
+                    <DcButton size="sm" href={v2Path(base, a.path)}>
+                      {a.kind === "REQUESTS_PENDING" ? "Review" : "Open"}
+                    </DcButton>
+                  </span>
                 </li>
               ))}
-            </DcList>
+            </ul>
           ) : (
             <div className="p-4">
               <DcAllClear body="Nothing on this event is waiting on you." />
@@ -188,7 +193,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
       </div>
       {byDay.length > 1 ? (
         <DcPanel>
-          <DcPanelHeader eyebrow="Registrations per day" meta={cap ? `${pct(applied, cap)}% of ${n(cap)} places` : "no cap"} />
+          <DcPanelHeader eyebrow="Registrations per day" meta={[pace !== null ? `on pace for ~${n(pace)}` : cap ? `${pct(applied, cap)}% of ${n(cap)} places` : null, cap ? (pace !== null ? `${n(cap)} places` : null) : "no cap"].filter(Boolean).join(" · ")} />
           <div className="flex flex-col gap-3.5 p-5">
             <DcBars values={byDay.slice(-14).map((x) => x.count)} highlight={Math.min(13, byDay.length - 1)} label="Registrations per day, last two weeks" />
             <DcAxis items={[dayLabel(byDay.slice(-14)[0]!.date).split(" ").slice(1).join(" "), `today · ${n(byDay.at(-1)!.count)}`]} />

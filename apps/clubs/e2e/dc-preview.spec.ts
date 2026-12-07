@@ -10,8 +10,8 @@ async function open(page: Page, f: DcFrame, theme: "light" | "dark") {
   await page.setViewportSize({ width: f.width, height: f.height });
   await page.goto(`/dc-preview/${f.preview}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  // Next's dev indicator is not part of the design.
-  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  // Next's dev indicator and the React Query devtools button are not part of the design.
+  await page.addStyleTag({ content: "nextjs-portal,.tsqd-parent-container{display:none!important}" });
 }
 
 test.describe("dc pilot screens", () => {

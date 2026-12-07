@@ -1,4 +1,5 @@
 import {
+  CircleCheckIcon,
   CalendarDaysIcon,
   ClipboardCheckIcon,
   DoorOpenIcon,
@@ -105,7 +106,8 @@ export function eventNav(eventId: number | string): DcNavItem[] {
     {
       href: `${base}/closeout`,
       label: "Closeout",
-      icon: ClipboardCheckIcon,
+      // Figma event menu (F1.2): a check in a circle.
+      icon: CircleCheckIcon,
       children: [
         { href: `${base}/closeout`, label: "Checklist & report", icon: ClipboardCheckIcon, exact: true },
         { href: `${base}/closeout/feedback`, label: "Feedback", icon: ClipboardCheckIcon },
