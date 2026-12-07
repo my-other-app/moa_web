@@ -24,31 +24,31 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Publish / Duplicate / Reopen (header, event menu, Closeout) | dialogs | F22.4, F22.6, F22.7 | ✅ Publish: date and venue, tickets, sign-up form, poster (optional) with Ready / Missing + Fix or Add, Publish now (blocked while date or place is missing). Duplicate: name, date, start; always-copied settings; door rules, merch, team, agenda switches; guests locked; opens the new draft. Reopen closeout: guests aren't told, it stays Live until closed, when personal details still clear. Cancel (F22.5) keeps the current dialog — G130 |
 | Page states | everywhere | F23.1–F23.6 | ✅ Loading skeleton (F23.1). Couldn't save (F23.2): red banner with the server's reason + Try again; the save bar is the dark one with "N changes not saved · N need fixing". Offline (F23.3): banner in the shell while the browser is offline, Retry now refetches. Something broke (F23.4): centred card, Try again, error code + time. No access (F23.5): "Only owners can see Money". Co-host (F23.6): banner on every event page naming the host and what stays with them. Gaps G131–G134 |
 | `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ✅ pending invites answered on the list; past invites (declined/expired history) have no frame — see G17 |
-| `/followers`, `/followers/[userId]` | `/v2/people/followers` | F33.1 | ⬜ |
-| `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ⬜ |
-| `/contacts` | `/v2/people/past-guests` | F33.5 | ⬜ |
-| — (partners) | `/v2/people/partners` | F33.4 | ⬜ |
-| `/mail`, `/mail/settings` | `/v2/inbox` | F34.1–F34.3 | ⬜ |
-| `/whatsapp` | `/v2/inbox` | F34.1, F34.2 | ⬜ |
+| `/followers`, `/followers/[userId]` | `/v2/people` | F33.1 | ✅ |
+| `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ✅ |
+| `/contacts` | `/v2/people/past` | F33.5 | ✅ |
+| — (partners) | `/v2/people/partners` | F33.4 | ✅ |
+| `/mail`, `/mail/settings` | `/v2/inbox` | F34.1–F34.3 | ✅ |
+| `/whatsapp` | `/v2/inbox` | F34.1, F34.2 | ✅ |
 | `/whatsapp/broadcasts` | — | ⛔ | ⛔ |
 | `/whatsapp/templates`, `/whatsapp/settings` | — | ⛔ | ⛔ |
 | `/threads` | — | ⛔ | ⛔ |
 | `/announcements` | `/v2/posts`? | F35.1 posts are social posts — confirm | ⛔ |
-| `/emails`, `/emails/[templateId]` | `/v2/posts/templates` | F35.3 | ⬜ |
-| `/templates` | `/v2/grow/templates` | F36.7 | ⬜ |
-| `/merchandise` | `/v2/posts/merch` | F35.4, F35.5 | ⬜ |
-| `/links` | `/v2/grow/links` | F36.2 | ⬜ |
-| `/discount-codes` | `/v2/grow/discounts` | F36.3, F36.4 | ⬜ |
-| `/website` | `/v2/grow/website` | F36.5 | ⬜ |
-| `/settings/social` | `/v2/grow/social` | F36.6 | ⬜ |
-| `/profile`, `/profile/edit` | `/v2/settings/profile` | F37.1 | ⬜ |
-| `/access` | `/v2/settings/people` | F37.2 | ⬜ |
-| `/security` | `/v2/settings/account` | F37.3 (partial — see gaps) | ⬜ |
-| `/billing` | `/v2/settings/plan` | F37.4 | ⬜ |
-| `/payments` | `/v2/settings/payments` | F37.5 | ⬜ |
-| `/settings/integrations` | `/v2/settings/integrations` | F37.6 | ⬜ |
-| — (MCP / AI) | `/v2/settings/ai` | F37.7 | ⬜ |
-| `/help`, `/help/requests/[id]` | `/v2/settings/help` | F37.8 | ⬜ |
+| `/emails`, `/emails/[templateId]` | `/v2/posts/emails` | F35.3 | ✅ |
+| `/templates` | `/v2/grow/templates` | F36.7 | ✅ (old page linked for the deep flows) |
+| `/merchandise` | `/v2/posts/merch` | F35.4, F35.5 | ✅ |
+| `/links` | `/v2/grow/links` | F36.2 | ✅ (old page linked for the deep flows) |
+| `/discount-codes` | `/v2/grow/codes` | F36.3, F36.4 | ✅ (old page linked for the deep flows) |
+| `/website` | `/v2/grow/website` | F36.5 | ✅ (old page linked for the deep flows) |
+| `/settings/social` | `/v2/grow/social` | F36.6 | ✅ (old page linked for the deep flows) |
+| `/profile`, `/profile/edit` | `/v2/settings` | F37.1 | ✅ (old page linked for the deep flows — G161–G172) |
+| `/access` | `/v2/settings/people` | F37.2 | ✅ (old page linked for the deep flows — G161–G172) |
+| `/security` | `/v2/settings/account` | F37.3 (partial — see gaps) | ✅ (old page linked for the deep flows — G161–G172) |
+| `/billing` | `/v2/settings/plan` | F37.4 | ✅ (old page linked for the deep flows — G161–G172) |
+| `/payments` | `/v2/settings/payments` | F37.5 | ✅ (old page linked for the deep flows — G161–G172) |
+| `/settings/integrations` | `/v2/settings/integrations` | F37.6 | ✅ (old page linked for the deep flows — G161–G172) |
+| — (MCP / AI) | `/v2/settings/ai` | F37.7 | ✅ (old page linked for the deep flows — G161–G172) |
+| `/help`, `/help/requests/[id]` | `/v2/settings/help` | F37.8 | ✅ (old page linked for the deep flows — G161–G172) |
 | `/finance` | — | ⛔ club-wide money has no frame | ⛔ |
 
 ### Event level (`/events/[id]/…` → `/v2/events/[id]/…`)
@@ -269,6 +269,18 @@ current page keeps working at its old route.
 | G158 | **Website sections, live preview and "Rewrite" advice in Grow** (F36.5) | The website editor (/website) has the templates, movable sections and photos; nothing judges the top line | Grow shows the site's address, template, short link and 30-day figures; Edit website opens the editor |
 | G159 | **X and WhatsApp community on the club; per-account Shown switch** (F36.6) | The club keeps Instagram, YouTube, LinkedIn and a website; a link shows when it's filled | four rows, Add opens the club profile |
 | G160 | **Design card usage** (F36.7 "6 events · edited 2 Dec", preview with a real guest's details) | Club layouts carry a version, not which events use them | name, Starter / Club design · vN, Edit |
+| G161 | **"Who can see the club" switches** (F37.1: listed in club search, show past events, show follower count) | Club pages are always public with their past events and follower count; there is no club-level visibility setting | left out |
+| G162 | **Edit the club name and handle in Settings** (F37.1) | PUT /clubs/update ignores the name; handles change through MyOtherApp's admin (with aliases) | both shown read-only, "Names change through support" |
+| G163 | **Two named owners and "Hand over"** (F37.2 "Two owners, no shared login") | The owner is the club's own login; team members are admin, editor or door. No second owner, no hand-over | owner row = Club account; note says everyone else signs in as themselves |
+| G164 | **"Only for one event" access** (F37.2 door volunteers / co-organiser, "ends by itself") | Volunteers and co-host clubs are managed per event (Team, Co-hosts); there is no club-level list of time-boxed access | left out; each event's Setup › Team keeps them |
+| G165 | **Turn on two-factor inside Settings** (F37.3 switch) | 2FA setup needs the QR code, a code check and recovery codes — that flow is on /security; members have no 2FA | "Set up" / "Manage" open /security |
+| G166 | **A member's name and email are editable** (F37.3) | The member's name and email come from the invite; there is no endpoint to change them | read-only |
+| G167 | **App notifications row in message counts** (F37.4 "No limit") | Message usage counts email and WhatsApp only | two rows |
+| G168 | **"Ask an owner to buy" request to the owners' notifications** (F37.4 footnote) | Nothing sends that request | a line telling non-owners to ask the owner |
+| G169 | **Recent payouts** (F37.5: per-event settlements, refunds with dates) | Money goes straight to the club's own Razorpay; the dashboard has no settlement feed. Each event's Money page has its payments and refunds | "Payouts and refunds" card opens Money |
+| G170 | **"Sign-ups from a key are labelled"** (F37.6 notice) and making/rotating keys inline | The API key's secret shows once, with scope and IP choices: that flow stays on /settings/integrations | New key and Manage open /settings/integrations |
+| G171 | **Club-wide assistant permissions** (F37.7 "What assistants can do" switches) | Each connection carries the scopes ticked when it was connected; there is no club-wide switch | each assistant shows its scopes as tags |
+| G172 | **"Top questions this week" and per-club MCP address** (F37.8; F37.7 mcp.myotherapp.in/c/{handle}) | Help answers are one list (no weekly ranking); the MCP address is one for every club (api.myotherapp.in/mcp), the club is picked at sign-in | "Common questions" (search filters them); the one address with Copy |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

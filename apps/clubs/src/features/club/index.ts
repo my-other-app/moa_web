@@ -36,7 +36,7 @@ export {
   type ChangePasswordForm,
   type Organization,
 } from "./schemas";
-export { ClubProfilePage } from "./components/club-profile-page";
+export { ClubProfilePage, valuesOf as clubProfileValues } from "./components/club-profile-page";
 /** Pick an image, fitted for the gateway, previewed while it uploads (club logo, partner logos, event sponsors). */
 export { usePick } from "./components/use-pick";
 export { NextEventCard } from "./components/next-event-card";

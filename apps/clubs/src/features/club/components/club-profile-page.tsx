@@ -478,7 +478,7 @@ const LINKS: ReadonlyArray<{
   },
 ];
 
-function valuesOf(club: ClubSelf): Values {
+export function valuesOf(club: ClubSelf): Values {
   return {
     name: club.name ?? "",
     about: club.about ?? "",

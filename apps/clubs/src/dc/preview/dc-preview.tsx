@@ -25,6 +25,8 @@ import { DcPeople } from "../pages/people";
 import { DcInbox } from "../pages/inbox";
 import { DcPosts } from "../pages/posts";
 import { DcGrow, type GrowTab } from "../pages/grow";
+import { DcSettings } from "../pages/settings";
+import { settingsSeeds } from "./settings-fixtures";
 import { CATALOGUE_KEY } from "@/features/catalogue";
 import { accountSchema, conversationListSchema } from "@/features/whatsapp";
 import { mailboxSchema } from "@/features/mailbox";
@@ -101,6 +103,14 @@ const PATHS: Record<string, string> = {
   events: "/v2/events",
   people: "/v2/people",
   inbox: "/v2/inbox",
+  "settings-profile": "/v2/settings",
+  "settings-people": "/v2/settings/people",
+  "settings-account": "/v2/settings/account",
+  "settings-plan": "/v2/settings/plan",
+  "settings-payments": "/v2/settings/payments",
+  "settings-integrations": "/v2/settings/integrations",
+  "settings-ai": "/v2/settings/ai",
+  "settings-help": "/v2/settings/help",
   "grow-overview": "/v2/grow",
   "grow-links": "/v2/grow/links",
   "grow-codes": "/v2/grow/codes",
@@ -242,6 +252,14 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "people-speakers": () => <DcPeople tab="speakers" />,
   "people-speaker": () => <DcPeople tab="speakers" />,
   "people-partners": () => <DcPeople tab="partners" />,
+  "settings-profile": () => <DcSettings tab="profile" />,
+  "settings-people": () => <DcSettings tab="people" />,
+  "settings-account": () => <DcSettings tab="account" />,
+  "settings-plan": () => <DcSettings tab="plan" />,
+  "settings-payments": () => <DcSettings tab="payments" />,
+  "settings-integrations": () => <DcSettings tab="integrations" />,
+  "settings-ai": () => <DcSettings tab="ai" />,
+  "settings-help": () => <DcSettings tab="help" />,
   "people-past": () => <DcPeople tab="past" />,
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, () => <DcEventOverview eventId={v.id} />])),
   "setup-draft": () => <DcEventSetupDetails eventId={201} />,
@@ -436,6 +454,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(["club-site"], { template: "meridian", headline: null, subline: null, default_headline: "GDG Cloud Trivandrum", default_subline: "Cloud, AI and community meetups in Thiruvananthapuram", published_at: "2026-11-13T10:00:00Z", stale: false, url: "https://gdgcloudtvm.myotherapp.in", slug: "gdgcloudtvm", templates: [{ key: "meridian", name: "Meridian" }], tracking: { link_id: "w1", code: "site", short_url: "https://myotherapp.in/l/site" } }, forever);
       qc.setQueryData(["club-site", "analytics", 30], { published: true, days: 30, link: null, visits: 9340, visitors: 6120, signups: 212, came: 160, follows: 86 }, forever);
     }
+    if (screen.startsWith("settings-")) for (const [key, data] of settingsSeeds()) qc.setQueryData(key, data, forever);
     // Help panel (F30.4).
     qc.setQueryData([...HELP_KEY, "answers"], [
       { id: 1, topic: "dashboard", question: "Who can see the guest data I keep?", answer: "Kept contacts sit in Club › People › Contacts. Only teammates who can see guests’ contacts see them." },
