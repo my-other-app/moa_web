@@ -27,6 +27,9 @@ import { useClubNotVerified, AwaitingApproval } from "@/components/awaiting-appr
 import { DcAvatar, DcIconButton } from "../ui/primitives";
 import { DcBell } from "./dc-bell";
 import { DcOfflineBanner } from "./offline-banner";
+import { DcSearch } from "./dc-search";
+import { DcEventJump } from "./event-jump";
+import { DcHelp } from "./dc-help";
 import { useIsClient, useMedia } from "../ui/use-client";
 import { CLUB_GROUP, CLUB_SETTINGS, CLUB_TOP, V2, eventNav, isActive, type DcNavItem } from "./nav";
 
@@ -240,7 +243,7 @@ export interface Crumb {
   href?: string;
 }
 
-function TopBar({ crumbs, onMenu, onSearch }: { crumbs: Crumb[]; onMenu: () => void; onSearch: () => void }) {
+function TopBar({ crumbs, eventId, onMenu, onSearch }: { crumbs: Crumb[]; eventId: string | null; onMenu: () => void; onSearch: () => void }) {
   return (
     <div className="flex h-14 shrink-0 items-center gap-2.5 rounded-dc-xl bg-dc-sunken py-2.5 pr-2.5 pl-3 sm:pl-5">
       <DcIconButton icon={MenuIcon} label="Open menu" tone="plain" onClick={onMenu} className="lg:hidden" />
@@ -248,7 +251,9 @@ function TopBar({ crumbs, onMenu, onSearch }: { crumbs: Crumb[]; onMenu: () => v
         {crumbs.map((c, i) => (
           <li key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-2">
             {i > 0 ? <span className="dc-body text-dc-muted" aria-hidden="true">/</span> : null}
-            {c.href && i < crumbs.length - 1 ? (
+            {eventId && i === 1 && crumbs.length > 2 ? (
+              <DcEventJump label={c.label} eventId={eventId} />
+            ) : c.href && i < crumbs.length - 1 ? (
               <Link href={c.href} className="dc-body truncate text-dc-text hover:text-dc-ink">
                 {c.label}
               </Link>
@@ -362,7 +367,7 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
         <div className="flex min-w-0 flex-1 flex-col overflow-clip rounded-dc-4xl border border-dc-line bg-dc-bg">
           {/* Inside an event the bar sits flush on the card's top edge (F1.x); elsewhere it is inset (D1, E1). */}
           <div className={cn("shrink-0", inEvent ? "p-0" : "p-2 sm:p-4 sm:pb-0")}>
-            <TopBar crumbs={crumbs} onMenu={() => setMobileOpen(true)} onSearch={() => document.dispatchEvent(new CustomEvent("dc:search"))} />
+            <TopBar crumbs={crumbs} eventId={eventId} onMenu={() => setMobileOpen(true)} onSearch={() => document.dispatchEvent(new CustomEvent("dc:search"))} />
           </div>
           <div className="flex min-h-0 flex-1">
             {inEvent ? (
@@ -385,6 +390,8 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
           </div>
         </div>
         <PlanLockHost />
+        <DcSearch eventId={eventId} />
+        <DcHelp page={crumbs[crumbs.length - 1]?.label ?? "Dashboard"} />
       </div>
     </ShellCtx.Provider>
   );

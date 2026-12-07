@@ -20,6 +20,7 @@ import { DcEventPromotionPosters } from "../pages/event-promotion-posters";
 import { DcEventGuests } from "../pages/event-guests";
 import { DcEventReview } from "../pages/event-review";
 import { registrationSchema } from "@/features/registrations";
+import { HELP_KEY } from "@/features/help";
 import { deliverySummarySchema } from "@/features/deliveries";
 import { guestProfileSchema } from "@/features/people";
 import { givenBackSchema } from "@/features/ticket-cancel";
@@ -286,6 +287,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   money: () => <DcEventMoney eventId={205} />,
   "money-merch": () => <DcEventMoney eventId={101} />,
   "guest-data": () => <DcEventGuestData eventId={101} />,
+  bell: () => <DcHome />,
   "state-error": () => <DcErrorState code={503} onRetry={() => undefined} />,
   "state-no-access": () => <DcNoAccess what="Money" who="owners" owner="an owner" />,
   "new-event": () => (
@@ -323,6 +325,18 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(qk.clubs.self(), myClub, forever);
     qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
     qc.setQueryData(GATEWAY_KEY, gatewayNotConnected, forever);
+    if (screen === "bell") {
+      const at = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+      qc.setQueryData(["club-alerts"], {
+        unread: 3,
+        items: [
+          { id: 1, kind: "requests_pending", title: "2 sign-ups to review", body: "Students waiting since 08:50", link: "/v2/events/203/guests/review", data: { event_name: "Gemini Hackathon · today" }, created_at: at(12), read: false },
+          { id: 2, kind: "device_offline", title: "Gate 2 phone went offline", body: "4 check-ins waiting to send", link: null, data: { event_name: "Gemini Hackathon · today" }, created_at: at(8), read: false },
+          { id: 3, kind: "cohost_invite", title: "Women Techmakers Kochi invited you to co-host", body: "IWD Kochi 2027 · Sat 6 Mar", link: null, data: {}, created_at: at(60 * 26), read: false },
+          { id: 4, kind: "plan_usage", title: "80% of this month’s messages used", body: "Plan & messages · resets 1 Jan", link: null, data: {}, created_at: at(60 * 24 * 3), read: true },
+        ],
+      }, forever);
+    }
     qc.setQueryData(["event-categories"], [{ id: 1, name: "Workshop" }, { id: 2, name: "Talk" }, { id: 3, name: "Hackathon" }, { id: 4, name: "Meetup" }], forever);
     // Events: nothing upcoming (E1), one past event (E2), one invitation.
     const list = (scope: string, items: unknown[], extra: object = {}) =>
@@ -334,6 +348,21 @@ export function DcPreview({ screen }: { screen: string }) {
     list("draft", []);
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 1 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 1 }), forever);
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 6 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 6 }), forever);
+    // Help panel (F30.4).
+    qc.setQueryData([...HELP_KEY, "answers"], [
+      { id: 1, topic: "dashboard", question: "Who can see the guest data I keep?", answer: "Kept contacts sit in Club › People › Contacts. Only teammates who can see guests’ contacts see them." },
+      { id: 2, topic: "dashboard", question: "Can I undo clearing a guest list?", answer: "No. Cleared details are gone for good; names, emails and check-ins stay." },
+      { id: 3, topic: "tickets", question: "Why did a guest not get their ticket?", answer: "Open them in Guests and press Resend ticket." },
+    ], forever);
+    qc.setQueryData([...HELP_KEY, "topics"], [{ key: "dashboard", label: "Club dashboard" }, { key: "tickets", label: "Tickets and registration" }], forever);
+    // Breadcrumb event switcher (F30.2).
+    const jump = [
+      { ...geminiRow, id: 203, name: "Gemini Hackathon", status: "live" },
+      { ...geminiRow, id: 202, name: "Build with AI · Kochi", status: "published" },
+      { ...geminiRow, id: 201, name: "Flutter Study Jam", status: "draft", event_datetime: null },
+      { ...geminiRow, id: 101 },
+    ];
+    qc.setQueryData(qk.events.list({ scope: "all", sort: "latest", offset: 0, limit: 8 }), clubEventPageSchema.parse({ items: jump, total: jump.length, offset: 0, limit: 8 }), forever);
     qc.setQueryData([...qk.events.all, "figures"], eventsFigures, forever);
     qc.setQueryData([...INVITATIONS_KEY, "pending"], pendingInvites, forever);
     // Social posting: off on this server, except the approval screen (F15.2).

@@ -243,6 +243,9 @@ current page keeps working at its old route.
 | G132 | **Ask Rahul P. for access** (F23.5) and the owners' names | No access-request flow | the page says to ask an owner |
 | G133 | **Edits kept on this device; retried on their own** (F23.2) and per-field "Not saved" tags | Unsaved edits live only in the open page; nothing retries by itself | banner says the edits are still here |
 | G134 | **Co-host: contacts masked, exports and messages off** (F23.6) | Co-hosts can do everything but refunds, cancel, delete, duplicate, clearing data now and co-host management; nothing is masked | banner lists what really stays with the host |
+| G135 | **Actions from search** (F30.3: check in, resend ticket from a result) and **message search** | Search finds guests, events, past guests and pages; acting on a guest happens on their row | results open the guest's drawer |
+| G136 | **A Help button** (F30.4 draws the panel, not what opens it) | — | panel opens from search ("Help for this page") and the ? key |
+| G137 | **Help "for this page"** (F30.4 per-page articles with read times) and **chat replies "in about 5 minutes"** | Answers carry only a topic, no page and no read time; a question becomes a help request answered by email and in Help | answers that mention the page come first; the panel says replies come by email |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
