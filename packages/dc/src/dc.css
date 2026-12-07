@@ -3,6 +3,12 @@
  * "Club Dashboard — Redesign" (Light and Dark modes of its variable
  * collection). Scoped to `.dc` so the current dashboard is untouched until
  * the switch-over; dark follows the `.dark` class next-themes sets.
+ *
+ * Shared by clubs and admin (@moa/dc): values checked with get_variable_defs
+ * on club frames D1 165:11892 / 184:4078, F2.1 220:7836 / 221:10209 and admin
+ * H1 701:4843, which agree except for --dc-muted (see below).
+ * --vf-* names are the older code names; where Figma has a --dc-* variable
+ * for the same thing (--dc-warn), the --vf-* one points at it.
  */
 
 .dc {
@@ -13,7 +19,19 @@
   --dc-line-hover: #d1d5db;
   --dc-ink: #111827;
   --dc-text: #4b5563;
+  /*
+   * OWNER DECISION PENDING: Figma disagrees with itself here: D1 Home
+   * (165:11892) binds #636b78, F2.1 Guest list (220:7836) binds #6b7280.
+   * The code keeps #636b78 until the owner picks; flip this one line.
+   * Dark is #8a918d in every frame.
+   */
   --dc-muted: #636b78;
+  /* Input, select and search borders (Figma --dc-field-line): darker than --dc-line. */
+  --dc-field-line: #878e99;
+  /* Figma --dc-link: the blue of info links and the "next" step ring. --dc-link-text is the teal text link. */
+  --dc-link: #0284c7;
+  --dc-save-ink: #075985;
+  --dc-warn: #d97706;
   --dc-link-text: #0c7360;
   --dc-link-soft: #e5f5fd;
   --dc-accent: #f9ffa1;
@@ -33,7 +51,7 @@
   --vf-good-ink: #166534;
   --vf-good-bg: #f0fdf4;
   --vf-good-line: #bbf7d0;
-  --vf-warn: #d97706;
+  --vf-warn: var(--dc-warn);
   --vf-warn-ink: #92400e;
   --vf-warn-bg: #fffbeb;
   --vf-warn-line: #fde68a;
@@ -54,6 +72,22 @@
   --dc-radius-2xl: 18px;
   --dc-radius-3xl: 20px;
   --dc-radius-4xl: 24px;
+  --dc-radius-full: 999px;
+
+  /* Figma's spacing scale (--dc-space-*). Tailwind's 4px steps cover it; these name the same values. */
+  --dc-space-2: 2px;
+  --dc-space-4: 4px;
+  --dc-space-6: 6px;
+  --dc-space-8: 8px;
+  --dc-space-10: 10px;
+  --dc-space-12: 12px;
+  --dc-space-14: 14px;
+  --dc-space-16: 16px;
+  --dc-space-20: 20px;
+  --dc-space-24: 24px;
+  --dc-space-28: 28px;
+  --dc-space-32: 32px;
+  --dc-space-48: 48px;
 
   background-color: var(--dc-subtle);
   color: var(--dc-ink);
@@ -71,8 +105,12 @@
   --dc-ink: #eef1ee;
   --dc-text: #a4aba6;
   --dc-muted: #8a918d;
+  --dc-field-line: #565d65;
+  --dc-link: #7fbbe8;
+  --dc-save-ink: #7fbbe8;
+  --dc-warn: #e3b86a;
   --dc-link-text: #4fcdb0;
-  --dc-link-soft: #12262e;
+  --dc-link-soft: #11253a;
   --dc-on-primary: #06201c;
   --border-primary: #6d7236;
   --bg-primary-soft: #262a1b;
@@ -87,16 +125,15 @@
   --vf-good-ink: #5fcf90;
   --vf-good-bg: #122a1c;
   --vf-good-line: #255a3a;
-  --vf-warn: #e3a33b;
-  --vf-warn-ink: #e8b45a;
-  --vf-warn-bg: #2a2212;
-  --vf-warn-line: #5a4a1f;
+  --vf-warn-ink: #e3b86a;
+  --vf-warn-bg: #2b2112;
+  --vf-warn-line: #574521;
   --vf-info: #5fb4e8;
   --vf-info-ink: #8cc8ee;
   --vf-info-line: #1f4a66;
   --vf-bad-ink: #f08b7d;
-  --vf-bad-bg: #2c1614;
-  --vf-bad-line: #5a2620;
+  --vf-bad-bg: #2d1613;
+  --vf-bad-line: #5b2b25;
 }
 
 @theme inline {
@@ -105,6 +142,9 @@
   --color-dc-sunken: var(--dc-sunken);
   --color-dc-line: var(--dc-line);
   --color-dc-line-hover: var(--dc-line-hover);
+  --color-dc-field-line: var(--dc-field-line);
+  --color-dc-link-blue: var(--dc-link);
+  --color-dc-save-ink: var(--dc-save-ink);
   --color-dc-ink: var(--dc-ink);
   --color-dc-text: var(--dc-text);
   --color-dc-muted: var(--dc-muted);
@@ -125,7 +165,7 @@
   --color-dc-good-ink: var(--vf-good-ink);
   --color-dc-good-bg: var(--vf-good-bg);
   --color-dc-good-line: var(--vf-good-line);
-  --color-dc-warn: var(--vf-warn);
+  --color-dc-warn: var(--dc-warn);
   --color-dc-warn-ink: var(--vf-warn-ink);
   --color-dc-warn-bg: var(--vf-warn-bg);
   --color-dc-warn-line: var(--vf-warn-line);
@@ -146,6 +186,7 @@
   --radius-dc-2xl: var(--dc-radius-2xl);
   --radius-dc-3xl: var(--dc-radius-3xl);
   --radius-dc-4xl: var(--dc-radius-4xl);
+  --radius-dc-full: var(--dc-radius-full);
 }
 
 /* The design's text styles (App/*). Mono figures never shift a neighbour. */
