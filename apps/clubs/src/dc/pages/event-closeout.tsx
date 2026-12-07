@@ -43,9 +43,9 @@ const INR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR",
 const rupees = (v: number) => INR.format(v);
 const plural = (k: number, one: string, many = `${one}s`) => (k === 1 ? one : many);
 
-type State = "done" | "todo" | "attention" | "waiting" | "scheduled";
-type Step = { key: string; title: string; state: State; detail: string; action?: { label: string; href?: string; onClick?: () => void; busy?: boolean } };
-const TAG: Partial<Record<State, { tone: TagTone; word: string }>> = {
+export type CloseoutState = "done" | "todo" | "attention" | "waiting" | "scheduled";
+export type CloseoutStep = { key: string; title: string; state: CloseoutState; detail: string; action?: { label: string; href?: string; onClick?: () => void; busy?: boolean } };
+const TAG: Partial<Record<CloseoutState, { tone: TagTone; word: string }>> = {
   done: { tone: "good", word: "Done" },
   waiting: { tone: "warn", word: "Waiting" },
   scheduled: { tone: "neutral", word: "Scheduled" },
@@ -96,7 +96,7 @@ function Title({ title, subtitle, actions }: { title: string; subtitle: string; 
   );
 }
 
-function ActionButton({ a }: { a: NonNullable<Step["action"]> }) {
+function ActionButton({ a }: { a: NonNullable<CloseoutStep["action"]> }) {
   return a.href ? (
     <DcButton size="sm" href={a.href} className="shrink-0">
       {a.label}
@@ -120,7 +120,7 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
   const live = (polls.data ?? []).filter((p) => p.status === "live").length;
   const merch = f?.merch.filter((m) => m.total > 0) ?? [];
   const fb = feedback.data;
-  const steps: Step[] = [
+  const steps: CloseoutStep[] = [
     {
       key: "door",
       title: `Door — ${n(s?.checked_in ?? 0)} checked in`,
@@ -131,7 +131,7 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
     ...merch.slice(0, 1).map((m) => ({
       key: "swag",
       title: "Swag handed out",
-      state: (m.collected > 0 ? "done" : "todo") as State,
+      state: (m.collected > 0 ? "done" : "todo") as CloseoutState,
       detail: `${n(m.collected)} of ${n(m.total)} got the ${m.name}.`,
       action: m.collected > 0 ? undefined : { label: "Swag", href: `${V2}/events/${eventId}/day/swag` },
     })),
@@ -202,14 +202,14 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
   );
 }
 
-function Dot({ state, first }: { state: State; first: boolean }) {
+function Dot({ state, first }: { state: CloseoutState; first: boolean }) {
   if (state === "done") return <span className="size-3.5 shrink-0 rounded-full bg-dc-good" aria-hidden="true" />;
   return <span className={cn("size-3.5 shrink-0 rounded-full border-[1.5px]", first ? "border-dc-link" : "border-dc-line-hover")} aria-hidden="true" />;
 }
 
 /* ── The checklist (F21.1) and all done (F21.4) ───────────────────────── */
 
-function useSteps(eventId: number, closed: boolean, ended: boolean) {
+export function useCloseoutSteps(eventId: number, closed: boolean, ended: boolean) {
   const v = `${V2}/events/${eventId}/closeout`;
   const figures = useFigures(eventId);
   const finance = useFinance({ kind: "event", eventId }, {});
@@ -221,7 +221,7 @@ function useSteps(eventId: number, closed: boolean, ended: boolean) {
   const comp = useCompetition(eventId);
   const update = useUpdateCloseoutSettings(eventId);
   const generate = useGenerateReport(eventId);
-  const steps: Step[] = [];
+  const steps: CloseoutStep[] = [];
   const f = figures.data;
   if (f) {
     steps.push(
@@ -294,15 +294,15 @@ function useSteps(eventId: number, closed: boolean, ended: boolean) {
 }
 
 function After({ eventId, closed, ended, onReport }: { eventId: number; closed: boolean; ended: boolean; onReport: () => void }) {
-  const { steps, loading, latest, fin, c, r } = useSteps(eventId, closed, ended);
-  const order: Record<State, number> = { attention: 0, waiting: 1, todo: 2, scheduled: 3, done: 4 };
+  const { steps, loading, latest, fin, c, r } = useCloseoutSteps(eventId, closed, ended);
+  const order: Record<CloseoutState, number> = { attention: 0, waiting: 1, todo: 2, scheduled: 3, done: 4 };
   const sorted = [...steps].sort((a, b) => order[a.state] - order[b.state]);
   const done = steps.filter((x) => x.state === "done" || x.state === "scheduled").length;
   const update = useUpdateCloseoutSettings(eventId);
   const [reopen, setReopen] = React.useState(false);
   if (loading && !steps.length) return <DcSkeletonPage />;
   if (steps.length && done === steps.length) {
-    const kept: { title: string; detail: string; action: NonNullable<Step["action"]> }[] = [];
+    const kept: { title: string; detail: string; action: NonNullable<CloseoutStep["action"]> }[] = [];
     if (latest) kept.push({ title: "Event report", detail: `Made ${dayLabel(latest.generated_at)}`, action: { label: "Download", onClick: () => openPdf(reportPdfUrl(eventId, latest.id)) } });
     if (c?.issued) kept.push({ title: "Certificates", detail: `${n(c.issued)} issued`, action: { label: "Open", href: `${V2}/events/${eventId}/closeout/certificates` } });
     kept.push({ title: "Guest list", detail: r?.state === "deleted" ? "Personal details removed · counts stay" : r?.mode === "delete" ? `Personal details remove on ${dayLabel(r.run_at)} · counts stay` : "Kept", action: { label: "Open", href: `${V2}/events/${eventId}/guests` } });

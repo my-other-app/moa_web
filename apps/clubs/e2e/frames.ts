@@ -29,7 +29,16 @@ export const PILOT: DcFrame[] = [
  */
 export const SCREENS: DcFrame[] = [
   { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, light: "620:100259", dark: "620:100958" },
+];
+
+/** Event › Overview, one page drawn per stage (F1.1–F1.6); e2e/overview.spec.ts. */
+export const OVERVIEW: DcFrame[] = [
+  { name: "F1.1-overview-draft", preview: "event-draft", width: 1440, height: 963, light: "218:5794", dark: "252:39163" },
   { name: "F1.2-overview-published", preview: "event-published", width: 1440, height: 1002, light: "218:6445", dark: "252:39252" },
+  { name: "F1.3-overview-live", preview: "event-live", width: 1440, height: 963, light: "219:6029", dark: "252:39464" },
+  { name: "F1.4-overview-closed", preview: "event-closed", width: 1440, height: 1175, light: "215:4208", dark: "252:39533" },
+  { name: "F1.5-overview-cancelled", preview: "event-cancelled", width: 1440, height: 963, light: "219:6667", dark: "252:39652" },
+  { name: "F1.6-overview-test", preview: "event-test", width: 1440, height: 1086, light: "252:37749", dark: "252:39354" },
 ];
 
 /**

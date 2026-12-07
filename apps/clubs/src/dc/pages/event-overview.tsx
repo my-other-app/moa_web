@@ -9,17 +9,24 @@
  */
 
 import * as React from "react";
-import { EyeIcon, MicIcon, RefreshCwIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { EyeIcon, MicIcon } from "lucide-react";
 
 import { clockNotices, overviewAttention, type EventSummary } from "@/features/console";
 import { useCancelState, useRetryCancelRefunds } from "@/features/event-cancel";
+import { useDeleteEvent } from "@/features/event-form";
 import { publicUrl, type EventDetail } from "@/features/events";
+import { useAgenda } from "@/features/agenda";
+import { useFeedback } from "@/features/live";
 import { useEventAnalytics } from "@/features/registrations";
+import { useTicketTypes } from "@/features/ticketing";
+import { useVolunteers } from "@/features/volunteers";
 
 import { DcEventHeader, DcNoticeBand, DcStageStrip, clock, dayLabel, daysTo, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcAxis, DcBarRow, DcBars, DcCheckRow, DcList, type CheckState, DcAllClear, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { useCloseoutSteps, type CloseoutState } from "./event-closeout";
+import { DcAxis, DcBarRow, DcBars, DcTaskRow, type CheckState, type TagTone, DcAllClear, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString("en-IN"));
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
@@ -46,20 +53,42 @@ function v2Path(base: string, path: string): string {
 
 /* ── Draft (F1.1) ─────────────────────────────────────────────────────── */
 
+type Task = { title: string; body: string; state: CheckState; action?: string; href?: string };
+
 function DraftBody({ d, s, base }: { d: EventDetail; s: EventSummary | undefined; base: string }) {
+  // Each step reads what the event already holds: its ticket types, questions, volunteers and agenda.
+  const types = useTicketTypes(d.id).data?.types ?? null;
+  const volunteers = useVolunteers(d.id).data ?? null;
+  const agenda = useAgenda(d.id).data?.items ?? null;
+  const asked = (d as { additional_details?: unknown }).additional_details;
+  const questions = Array.isArray(asked) ? asked.length : 0;
   const detailsDone = Boolean(d.name && d.event_datetime && (d.is_online || d.location_name) && d.poster);
   const designed = (s?.tickets.design_version ?? 0) > 0;
-  const steps: { title: string; body: string; state: CheckState; action?: string; href?: string }[] = [
+  const paid = types ? types.some((t) => t.price > 0) : Boolean(d.has_fee && d.reg_fee);
+  const steps: Task[] = [
     { title: "Details", body: "Title, date, venue, cover image", state: detailsDone ? "done" : "doing", action: detailsDone ? undefined : "Continue", href: `${base}/setup` },
     {
       title: "Tickets & pricing",
-      body: [d.has_fee && d.reg_fee ? `paid · ${inr(d.reg_fee)}` : "free", d.max_participants ? `${n(d.max_participants)} places` : "no cap"].join(" · ").replace(/^./, (c) => c.toUpperCase()),
+      body: [types && types.length > 1 ? `${types.length} types` : null, paid ? (d.reg_fee ? `paid · ${inr(d.reg_fee)}` : "paid") : "free", d.max_participants ? `${n(d.max_participants)} places` : "no cap"]
+        .filter(Boolean)
+        .join(" · ")
+        .replace(/^./, (c) => c.toUpperCase()),
       state: "done",
     },
-    { title: "Registration form", body: d.requires_approval ? "Review registrations is on" : "Everyone who signs up gets a ticket", state: "unknown", action: "Open", href: `${base}/setup/form` },
-    { title: "Designs", body: designed ? "Ticket designed" : "Ticket, certificate and badge designs", state: designed ? "done" : "todo", action: designed ? undefined : "Design", href: `${base}/setup/designs` },
-    { title: "Team & roles", body: "Volunteers and door staff — add them before the day", state: "unknown", action: "Add people", href: `${base}/setup/team` },
-    { title: "Agenda", body: "Optional — guests see it on the page and the app", state: "optional", action: "Add blocks", href: `${base}/setup/agenda` },
+    {
+      title: "Registration form",
+      body: [questions ? `${questions} ${questions === 1 ? "question" : "questions"}` : "No questions", d.requires_approval ? "review registrations is on" : "everyone who signs up gets a ticket"].join(" · "),
+      state: questions ? "doing" : "todo",
+      action: questions ? "Continue" : "Add questions",
+      href: `${base}/setup/form`,
+    },
+    { title: "Designs", body: designed ? "Ticket and poster designed" : "Ticket, certificate and badge designs", state: designed ? "done" : "todo", action: designed ? undefined : "Design", href: `${base}/setup/designs` },
+    volunteers && volunteers.length
+      ? { title: "Team & roles", body: `${n(volunteers.length)} ${volunteers.length === 1 ? "volunteer" : "volunteers"} added`, state: "done" }
+      : { title: "Team & roles", body: "No volunteers yet — add them before the day", state: "todo", action: "Add people", href: `${base}/setup/team` },
+    agenda && agenda.length
+      ? { title: "Agenda", body: `${n(agenda.length)} ${agenda.length === 1 ? "block" : "blocks"} · guests see it on the page and the app`, state: "done" }
+      : { title: "Agenda", body: "Optional — guests see it on the page and the app", state: "todo", action: "Add blocks", href: `${base}/setup/agenda` },
     { title: "Promotion plan", body: "Announce · reminder · last call — unlocks when published", state: "blocked" },
   ];
   const done = steps.filter((x) => x.state === "done").length;
@@ -72,35 +101,36 @@ function DraftBody({ d, s, base }: { d: EventDetail; s: EventSummary | undefined
       <div className={SPLIT}>
         <DcPanel>
           <DcPanelHeader eyebrow="Get it ready to publish" meta={`${done} of ${steps.length} done`} />
-          <DcList>
+          <ul>
             {steps.map((x) => (
-              <DcCheckRow key={x.title} {...x} />
+              <DcTaskRow key={x.title} title={x.title} body={x.body} state={x.state} action={x.action && x.href ? <DcButton size="sm" href={x.href}>{x.action}</DcButton> : undefined} />
             ))}
-          </DcList>
+          </ul>
         </DcPanel>
         <DcPanel>
           <DcPanelHeader eyebrow="Preview" />
-          <div className="flex flex-col gap-3 p-4">
+          {/* Figma F1.1 preview body: 20 padding, a 150-tall art strip, 14 between the blocks. */}
+          <div className="flex flex-col gap-3.5 p-5">
             <div className="overflow-hidden rounded-dc-lg border border-dc-line">
-              <div className="relative aspect-[2/1] bg-dc-hero">
+              <div className="relative h-[150px] bg-dc-hero">
                 {poster ? (
                   // eslint-disable-next-line @next/next/no-img-element -- remote poster from the API
                   <img src={poster} alt="" className="size-full object-cover" />
                 ) : (
-                  <span aria-hidden="true" className="absolute top-1/2 right-[8%] aspect-square h-[44%] -translate-y-1/2 rounded-full bg-dc-accent" />
+                  <span aria-hidden="true" className="absolute top-[30px] right-[22px] size-16 rounded-full bg-dc-accent" />
                 )}
               </div>
-              <div className="flex flex-col gap-1 p-2.5">
+              <div className="flex flex-col gap-1 px-3.5 pt-2.5 pb-3.5">
                 <span className="dc-eyebrow text-dc-muted">
                   {dayLabel(d.event_datetime, tz)} · {clock(d.event_datetime, tz)}
                 </span>
                 <span className="dc-small-medium text-dc-ink">{d.name}</span>
                 <span className="dc-caption text-dc-text">
-                  {d.is_online ? "Online" : d.location_name} · {d.has_fee && d.reg_fee ? inr(d.reg_fee) : "Free"}
+                  {d.is_online ? "Online" : d.location_name} · {paid && d.reg_fee ? inr(d.reg_fee) : "Free"}
                 </span>
               </div>
             </div>
-            <p className="dc-caption break-all text-dc-text">The public page will live at {url.replace(/^https?:\/\//, "")} once you publish.</p>
+            <p className="dc-small break-words text-dc-text">The public page will live at {url.replace(/^https?:\/\//, "")} once you publish.</p>
             <DcButton size="sm" icon={EyeIcon} className="self-start" onClick={() => window.open(url, "_blank", "noopener,noreferrer")}>
               Preview the page
             </DcButton>
@@ -125,7 +155,22 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
   const cap = s.places?.capacity ?? s.capacity;
   const oldest = r?.oldest_pending_at ? Math.max(0, Math.floor((now - new Date(r.oldest_pending_at).getTime()) / 86_400_000)) : null;
   const views = d.page_views ?? 0;
-  const attention = overviewAttention(s);
+  // The shared list, worded as F1.2's rows, plus the two to-dos the owner asked for (O5) once the API sends them.
+  const attention: { kind: string; title: string; body: string; tag: string; tone: TagTone; href: string; action: string }[] = overviewAttention(s).map((a) => ({
+    kind: a.kind,
+    title: a.title,
+    body: a.kind === "REQUESTS_PENDING" && oldest !== null ? `Oldest has waited ${oldest} ${oldest === 1 ? "day" : "days"}` : a.body,
+    tag: a.tone === "red" ? "Failed" : "Waiting",
+    tone: a.tone === "red" ? "bad" : "warn",
+    href: v2Path(base, a.path),
+    action: a.kind === "REQUESTS_PENDING" ? "Review" : "Open",
+  }));
+  if (s.volunteers && s.volunteers.needed > 0 && s.volunteers.confirmed < s.volunteers.needed) {
+    attention.push({ kind: "VOLUNTEERS_SHORT", title: `${n(s.volunteers.confirmed)} of ${n(s.volunteers.needed)} door volunteers confirmed`, body: "Ask the rest before the day", tag: "Short", tone: "warn", href: `${base}/setup/team`, action: "Team" });
+  }
+  if (s.reminder?.scheduled_at) {
+    attention.push({ kind: "REMINDER_SCHEDULED", title: "Reminder email scheduled", body: `Goes out ${dayLabel(s.reminder.scheduled_at, tz)}, ${clock(s.reminder.scheduled_at, tz)}`, tag: "Scheduled", tone: "neutral", href: `${base}/messages`, action: "Open" });
+  }
   const sources = [...s.by_source].sort((a, b) => b.registered - a.registered).slice(0, 5);
   // Figma F1.2: each bar is the source's share of all sign-ups (Instagram 64 of 182 fills 35%), not of the top source.
   const allSources = Math.max(1, sources.reduce((t, x) => t + x.registered, 0));
@@ -157,21 +202,18 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
           {attention.length ? (
             <ul>
               {attention.map((a) => (
-                // Figma Closeout Task (410:95197): 14/20 sides, the tag right-aligned in a 110 slot, the action in a 130 slot.
-                <li key={a.kind} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-dc-line px-5 py-3.5">
-                  <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1">
-                    <span className="dc-body-medium text-dc-ink">{a.title}</span>
-                    <span className="dc-small text-dc-text">{a.kind === "REQUESTS_PENDING" && oldest !== null ? `Oldest has waited ${oldest} ${oldest === 1 ? "day" : "days"}` : a.body}</span>
-                  </div>
-                  <span className="flex h-6 shrink-0 items-start justify-end sm:w-[110px]">
-                    <DcTag tone={a.tone === "red" ? "bad" : "warn"}>{a.tone === "red" ? "Failed" : "Waiting"}</DcTag>
-                  </span>
-                  <span className="flex shrink-0 justify-end sm:w-[130px]">
-                    <DcButton size="sm" href={v2Path(base, a.path)}>
-                      {a.kind === "REQUESTS_PENDING" ? "Review" : "Open"}
+                <DcTaskRow
+                  key={a.kind}
+                  title={a.title}
+                  body={a.body}
+                  tag={a.tag}
+                  tone={a.tone}
+                  action={
+                    <DcButton size="sm" href={a.href}>
+                      {a.action}
                     </DcButton>
-                  </span>
-                </li>
+                  }
+                />
               ))}
             </ul>
           ) : (
@@ -181,7 +223,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
           )}
         </DcPanel>
         <DcPanel>
-          <DcPanelHeader eyebrow="Where sign-ups come from" meta="all time" action="Links →" href={`${base}/promotion/links`} />
+          <DcPanelHeader eyebrow="Where sign-ups come from" meta="All time" action="Links →" href={`${base}/promotion/links`} />
           <div className="flex flex-col gap-3.5 p-5">
             {sources.length ? (
               sources.map((x) => <DcBarRow key={x.source} label={x.label} value={n(x.registered)} share={x.registered / allSources} />)
@@ -206,7 +248,9 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
 
 /* ── Live (F1.3) ──────────────────────────────────────────────────────── */
 
-function LiveBody({ s, base, now }: { s: EventSummary; base: string; now: number }) {
+function LiveBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base: string; now: number }) {
+  const agenda = useAgenda(d.id).data?.items ?? [];
+  const next = agenda.filter((x) => new Date(x.starts_at).getTime() > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
   const a = s.analytics;
   const tz = s.timezone || "Asia/Kolkata";
   const buckets = a.arrivals;
@@ -230,7 +274,7 @@ function LiveBody({ s, base, now }: { s: EventSummary; base: string; now: number
       <div className={GRID4}>
         <DcKpiCard label="In the house" value={n(s.checked_in)} caption={`${pct(s.checked_in, s.registered)}% of ${n(s.registered)} confirmed`} />
         <DcKpiCard label="Last 15 minutes" value={n(last?.admits ?? 0)} caption={last && peak > 0 && last.admits >= peak ? "busiest so far" : `busiest was ${n(peak)}`} />
-        <DcKpiCard label="Not in yet" value={n(notIn)} caption="still expected" href={`${base}/guests?status=not_in`} />
+        <DcKpiCard label="Not in yet" value={n(notIn)} caption="still expected" />
         <DcKpiCard label="Last check-in" value={recent ? clock(recent.checked_in_at, tz) : "—"} caption={recent ? `${recent.name} · ${recent.door}` : "nobody yet"} />
       </div>
       <div className={SPLIT}>
@@ -239,8 +283,8 @@ function LiveBody({ s, base, now }: { s: EventSummary; base: string; now: number
           <div className="flex flex-col gap-3.5 p-5">
             {buckets.length ? (
               <>
-                <DcBars values={buckets.map((b) => b.admits)} label="Arrivals per 15 minutes" />
-                <DcAxis items={[clock(buckets[0]!.starts_at, tz), busiestAt ? `busiest ${clock(busiestAt, tz)} · ${n(peak)}` : "", clock(last!.starts_at, tz)]} />
+                <DcBars values={buckets.map((b) => b.admits)} height={120} label="Arrivals per 15 minutes" />
+                <DcAxis items={[clock(buckets[0]!.starts_at, tz), busiestAt ? `busiest ${clock(busiestAt, tz)} · ${n(peak)}` : "", clock(new Date(now).toISOString(), tz)]} />
               </>
             ) : (
               <p className="dc-small text-dc-muted">The first check-in starts the chart.</p>
@@ -270,7 +314,9 @@ function LiveBody({ s, base, now }: { s: EventSummary; base: string; now: number
       <DcPanel>
         <DcPanelHeader eyebrow="Live room" />
         <div className="flex flex-wrap items-center gap-3 p-5">
-          <p className="dc-small min-w-0 flex-1 basis-[260px] text-dc-text">Questions, polls, the quiz and the programme screen run from the live room.</p>
+          <p className="dc-small min-w-0 flex-1 basis-[260px] text-dc-text">
+            {next ? `Next on the agenda: ${next.title} at ${clock(next.starts_at, tz)}${next.location ? `, ${next.location}` : ""}` : "Questions, polls, the quiz and the programme screen run from the live room."}
+          </p>
           <DcButton size="sm" icon={MicIcon} href={`${base}/day/live`}>
             Open live room
           </DcButton>
@@ -282,36 +328,46 @@ function LiveBody({ s, base, now }: { s: EventSummary; base: string; now: number
 
 /* ── Closed (F1.4 / V1) ───────────────────────────────────────────────── */
 
-function ClosedBody({ d, s, base }: { d: EventDetail; s: EventSummary; base: string }) {
-  const analytics = useEventAnalytics(d.id);
+/** F1.4's six closeout rows, in its order, from the closeout page's own steps. */
+const CLOSEOUT_ROWS: { key: string; title: string }[] = [
+  { key: "attendance", title: "Attendance" },
+  { key: "feedback", title: "Feedback" },
+  { key: "certificates", title: "Certificates" },
+  { key: "money", title: "Money" },
+  { key: "report", title: "The report" },
+  { key: "data", title: "Guest data" },
+];
+const CLOSEOUT_TAG: Record<CloseoutState, { tone: TagTone; word: string }> = {
+  done: { tone: "good", word: "Done" },
+  todo: { tone: "neutral", word: "Not started" },
+  waiting: { tone: "warn", word: "Waiting" },
+  scheduled: { tone: "neutral", word: "Scheduled" },
+  attention: { tone: "bad", word: "Needs a look" },
+};
+/** F1.4's rows are one line each: the two closeout details that run long get the overview's shorter wording. */
+function shortDetail(step: { key: string; state: CloseoutState; detail: string }, runAt: string | null | undefined): string {
+  if (step.key === "report" && step.state === "todo") return "None yet — the numbers and a note for sponsors";
+  if (step.key === "data" && step.state === "scheduled" && runAt) return `Scrubbed ${dayLabel(runAt)} unless you keep it`;
+  return step.detail;
+}
+const signed = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)}`;
+
+function ClosedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base: string; now: number }) {
+  const { steps: all, r: retention } = useCloseoutSteps(d.id, true, new Date(s.ends_at).getTime() <= now);
+  const survey = useFeedback(d.id).data?.results ?? null;
   const tz = s.timezone || "Asia/Kolkata";
   const came = s.checked_in;
   const noShows = Math.max(0, s.registered - came);
   const reviews = d.total_rating ?? 0;
   const views = d.page_views ?? 0;
   const applied = s.requests?.enabled ? s.requests.total : null;
-  const scrubbed = s.retention.state === "deleted";
-  const steps: { title: string; body: string; state: CheckState; action?: string; href?: string }[] = [
-    { title: "Attendance", body: came > 0 ? `${n(came)} came · ${n(noShows)} no-shows` : "Nobody is marked as came yet", state: came > 0 ? "done" : "todo", action: came > 0 ? undefined : "Mark attendance", href: `${base}/guests` },
-    { title: "Feedback", body: reviews > 0 ? `${n(reviews)} reviews in the app${d.rating ? ` · ${d.rating.toFixed(1)} average` : ""}` : "No reviews yet — ask guests from Messages", state: reviews > 0 ? "done" : "todo", action: reviews > 0 ? undefined : "Ask", href: `${base}/messages` },
-    { title: "Certificates", body: `${n(came)} guests who came can get one`, state: "unknown", action: "Open", href: `${base}/closeout/certificates` },
-    {
-      title: "Money",
-      body: d.has_fee ? `${inr(analytics.data?.total_revenue ?? 0)} collected — log what you spent` : "Free event — log what you spent (venue, food, swag)",
-      state: "unknown",
-      action: "Log expenses",
-      href: `${base}/closeout`,
-    },
-    { title: "The report", body: "Numbers, highlights and a note for sponsors and co-hosts", state: "unknown", action: "Open report", href: `${base}/closeout` },
-    {
-      title: "Guest data",
-      body: scrubbed ? "Guest list scrubbed; the report keeps the numbers" : s.retention.mode === "keep" ? "Keeping the guest list" : "Scrub it after the event",
-      state: scrubbed || s.retention.mode !== "keep" ? "done" : "unknown",
-      action: "Choose",
-      href: `${base}/closeout`,
-    },
-  ];
-  const done = steps.filter((x) => x.state === "done").length;
+  const rows = CLOSEOUT_ROWS.flatMap((row) => {
+    const st = all.find((x) => x.key === row.key);
+    return st ? [{ ...row, step: st }] : [];
+  });
+  const done = rows.filter((x) => x.step.state === "done").length;
+  const nps = survey?.nps && survey.nps.count > 0 ? survey.nps : null;
+  const said = (survey?.texts ?? []).slice(0, 3);
   const funnel = [
     { label: "Opened the page", value: views, caption: "everyone who looked" },
     ...(applied !== null ? [{ label: "Applied", value: applied, caption: `${pct(applied, views)}% of page views` }] : []),
@@ -325,16 +381,36 @@ function ClosedBody({ d, s, base }: { d: EventDetail; s: EventSummary; base: str
         tone="neutral"
         tag="Closed"
         text={`Ended ${dayLabel(s.ends_at, tz)}, ${clock(s.ends_at, tz)} · settings locked · the door is shut`}
-        right={`${done} of ${steps.length} closeout steps done`}
+        right={rows.length ? `${done} of ${rows.length} closeout steps done` : undefined}
       />
-      <div className={SPLIT}>
+      {/* F1.4: the checklist 642 wide, the funnel 340. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <DcPanel>
-          <DcPanelHeader eyebrow="Close out the event" meta={`${done} of ${steps.length} done`} />
-          <DcList>
-            {steps.map((x) => (
-              <DcCheckRow key={x.title} {...x} />
+          <DcPanelHeader eyebrow="Close out the event" meta={rows.length ? `${done} of ${rows.length} done` : undefined} />
+          <ul>
+            {rows.map(({ key, title, step }) => (
+              <DcTaskRow
+                key={key}
+                title={title}
+                body={shortDetail(step, retention?.run_at)}
+                tag={CLOSEOUT_TAG[step.state].word}
+                tone={CLOSEOUT_TAG[step.state].tone}
+                action={
+                  step.action ? (
+                    step.action.href ? (
+                      <DcButton size="sm" href={step.action.href}>
+                        {step.action.label}
+                      </DcButton>
+                    ) : (
+                      <DcButton size="sm" onClick={step.action.onClick} disabled={step.action.busy}>
+                        {step.action.label}
+                      </DcButton>
+                    )
+                  ) : undefined
+                }
+              />
             ))}
-          </DcList>
+          </ul>
         </DcPanel>
         <DcPanel>
           <DcPanelHeader eyebrow="From page view to door" />
@@ -347,10 +423,26 @@ function ClosedBody({ d, s, base }: { d: EventDetail; s: EventSummary; base: str
       </div>
       <div className={GRID4}>
         <DcKpiCard label="Came" value={n(came)} caption={`${pct(came, s.registered)}% of ${n(s.registered)} confirmed`} />
-        <DcKpiCard label="No-shows" value={n(noShows)} caption="confirmed, never checked in" />
+        {nps ? (
+          <DcKpiCard label="Recommend score" value={signed(nps.score)} caption={`${n(nps.count)} survey ${nps.count === 1 ? "reply" : "replies"}`} />
+        ) : (
+          <DcKpiCard label="No-shows" value={n(noShows)} caption="confirmed, never checked in" />
+        )}
         <DcKpiCard label="Rating" value={d.rating ? d.rating.toFixed(1) : "—"} caption={reviews ? `${n(reviews)} reviews in the app` : "no reviews yet"} />
         <DcKpiCard label="Page views" value={n(views)} caption={applied !== null ? `${pct(applied, views)}% applied` : `${pct(s.registered, views)}% registered`} />
       </div>
+      {said.length ? (
+        <DcPanel>
+          <DcPanelHeader eyebrow="What to change next time" meta={`from ${n(survey!.responses)} ${survey!.responses === 1 ? "reply" : "replies"}`} action="All feedback →" href={`${base}/closeout/feedback`} />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-5 md:grid-cols-[repeat(3,minmax(0,1fr))]">
+            {said.map((t, i) => (
+              <p key={i} className="dc-small rounded-dc-lg bg-dc-sunken p-4 text-dc-ink">
+                “{t}”
+              </p>
+            ))}
+          </div>
+        </DcPanel>
+      ) : null}
     </>
   );
 }
@@ -365,6 +457,8 @@ function CancelledBody({ d, base }: { d: EventDetail; base: string }) {
   const paid = c?.paid_online ?? 0;
   const when = c?.cancelled_at ? dayLabel(c.cancelled_at) : null;
   const told = c?.notice;
+  const failure = c?.failures.find((x) => x.error)?.error ?? null;
+  const guests = c?.registrations ?? 0;
   return (
     <>
       <DcStageStrip
@@ -374,16 +468,15 @@ function CancelledBody({ d, base }: { d: EventDetail; base: string }) {
         right="Locked"
       />
       {paid > 0 && r ? (
-        <>
-          <div className={GRID4}>
-            <DcKpiCard label="Paid" value={n(paid)} caption={`${inr(c!.refund_total)} to give back`} />
-            <DcKpiCard label="Refunded" value={n(r.succeeded)} caption={`${inr(r.refunded_amount)} back with guests`} />
-            <DcKpiCard label="Processing" value={n(r.pending)} caption="banks take 3–5 days" />
-            <DcKpiCard label="Failed" value={n(r.failed)} caption={r.failed ? "needs a retry" : "none"} />
-          </div>
-        </>
+        <div className={GRID4}>
+          <DcKpiCard label="Paid" value={n(paid)} caption={[d.has_fee && d.reg_fee ? `${inr(d.reg_fee)} each` : null, inr(c!.refund_total)].filter(Boolean).join(" · ")} />
+          <DcKpiCard label="Refunded" value={n(r.succeeded)} caption={`${inr(r.refunded_amount)} back with guests`} />
+          <DcKpiCard label="Processing" value={n(r.pending)} caption="banks take 3–5 days" />
+          <DcKpiCard label="Failed" value={n(r.failed)} caption={r.failed ? (failure ? `${failure} — needs a retry` : "needs a retry") : "none"} />
+        </div>
       ) : null}
-      <div className={paid > 0 ? "grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)]" : "grid grid-cols-[minmax(0,1fr)] gap-4"}>
+      {/* F1.5: refunds 622 wide, who was told 360. */}
+      <div className={paid > 0 ? "grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_360px]" : "grid grid-cols-[minmax(0,1fr)] gap-4"}>
         {paid > 0 && r ? (
           <DcPanel id="refunds">
             <DcPanelHeader eyebrow="Refunds" meta={`${n(r.succeeded)} of ${n(r.total)} done`} />
@@ -392,7 +485,7 @@ function CancelledBody({ d, base }: { d: EventDetail; base: string }) {
               <DcBarRow label="Processing" value={n(r.pending)} share={r.total ? r.pending / r.total : 0} tone="info" />
               <DcBarRow label="Failed" value={n(r.failed)} share={r.total ? r.failed / r.total : 0} tone="bad" caption={r.failed ? "Try again, or refund by bank transfer and mark it done" : undefined} />
               {r.failed > 0 ? (
-                <DcButton size="sm" icon={RefreshCwIcon} className="self-start" disabled={retry.isPending} onClick={() => retry.mutate()}>
+                <DcButton size="sm" className="self-start" disabled={retry.isPending} onClick={() => retry.mutate()}>
                   Retry {n(r.failed)} failed
                 </DcButton>
               ) : null}
@@ -400,43 +493,29 @@ function CancelledBody({ d, base }: { d: EventDetail; base: string }) {
           </DcPanel>
         ) : null}
         <DcPanel>
-          <DcPanelHeader eyebrow="Who was told" meta={c ? `${n(c.registrations)} guests` : undefined} />
-          <DcList>
-            <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <div className="flex min-w-0 flex-1 basis-[180px] flex-col gap-0.5">
-                <span className="dc-body-medium text-dc-ink">Cancellation email</span>
-                <span className="dc-small text-dc-text">{told?.email_message_id ? "Sent to every guest" : "Not sent"}</span>
-              </div>
-              <DcTag tone={told?.email_message_id ? "good" : "warn"} size="sm">
-                {told?.email_message_id ? "Done" : "Check"}
-              </DcTag>
-              <DcButton size="sm" href={`${base}/messages/log`}>
-                Delivery log
-              </DcButton>
-            </li>
-            <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <div className="flex min-w-0 flex-1 basis-[180px] flex-col gap-0.5">
-                <span className="dc-body-medium text-dc-ink">App notification</span>
-                <span className="dc-small text-dc-text">{told?.push_sent != null ? `${n(told.push_sent)} delivered` : "No app notification recorded"}</span>
-              </div>
-              <DcTag tone={told?.push_sent ? "good" : "neutral"} size="sm">
-                {told?.push_sent ? "Done" : "None"}
-              </DcTag>
-            </li>
+          <DcPanelHeader eyebrow="Who was told" meta={c ? `${n(guests)} guests` : undefined} />
+          <ul>
+            <DcTaskRow
+              title="Cancellation email"
+              body={told?.email_message_id ? "Sent to every guest" : "Not sent"}
+              tag={told?.email_message_id ? "Done" : "Check"}
+              tone={told?.email_message_id ? "good" : "warn"}
+              action={
+                <DcButton size="sm" href={`${base}/messages/log`}>
+                  Delivery log
+                </DcButton>
+              }
+            />
+            <DcTaskRow
+              title="App notification"
+              body={told?.push_sent != null ? [`${n(told.push_sent)} delivered`, guests > told.push_sent ? `${n(guests - told.push_sent)} without the app` : null].filter(Boolean).join(" · ") : "No app notification recorded"}
+              tag={told?.push_sent ? "Done" : "None"}
+              tone={told?.push_sent ? "good" : "neutral"}
+            />
             {told && told.whatsapp_sent + told.whatsapp_skipped > 0 ? (
-              <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                <div className="flex min-w-0 flex-1 basis-[180px] flex-col gap-0.5">
-                  <span className="dc-body-medium text-dc-ink">WhatsApp</span>
-                  <span className="dc-small text-dc-text">
-                    {n(told.whatsapp_sent)} sent · {n(told.whatsapp_skipped)} without WhatsApp
-                  </span>
-                </div>
-                <DcTag tone="good" size="sm">
-                  Done
-                </DcTag>
-              </li>
+              <DcTaskRow title="WhatsApp" body={`${n(told.whatsapp_sent)} sent · ${n(told.whatsapp_skipped)} without WhatsApp`} tag="Done" tone="good" />
             ) : null}
-          </DcList>
+          </ul>
         </DcPanel>
       </div>
     </>
@@ -452,6 +531,10 @@ export function DcEventOverview({ eventId }: { eventId: number }) {
   const d = detail.data;
   const s = summary.data;
   const stage: StageKey | null = d ? stageOf(d, s) : null;
+  const router = useRouter();
+  const remove = useDeleteEvent();
+  const flags = d as (EventDetail & { is_test?: boolean | null; test_source?: string | null }) | undefined;
+  const test = flags?.is_test ? { source: flags.test_source ?? null } : null;
   const pending = s?.requests?.enabled ? s.requests.pending : (s?.requests_pending ?? 0);
   useDcPage({
     crumbs: [{ label: "Events", href: `${V2}/events` }, { label: d?.name ?? "Event" }],
@@ -467,6 +550,25 @@ export function DcEventOverview({ eventId }: { eventId: number }) {
   return (
     <div className="flex flex-col gap-5">
       <DcEventHeader detail={d} summary={s} stage={stage} now={now} />
+      {test ? (
+        // F1.6: an event an integration made with a test key. Waits on the API sending `is_test` (and `test_source`).
+        <DcNoticeBand
+          className="py-[13px]"
+          title="This is a test event"
+          body={`Made by ${test.source ?? "an app"} with a test key. Only your team sees it, no emails or WhatsApp go out, and it never counts in club numbers.`}
+          action={
+            <DcButton
+              size="sm"
+              disabled={remove.isPending}
+              onClick={() => {
+                if (window.confirm(`Delete the test event “${d.name}”?`)) void remove.mutateAsync(d.id).then(() => router.push(`${V2}/events`), () => undefined);
+              }}
+            >
+              Delete test event
+            </DcButton>
+          }
+        />
+      ) : null}
       {notices.map((x) => (
         <DcNoticeBand
           key={x.tag}
@@ -485,9 +587,9 @@ export function DcEventOverview({ eventId }: { eventId: number }) {
       ) : stage === "published" ? (
         <PublishedBody d={d} s={s!} base={base} now={now} />
       ) : stage === "live" ? (
-        <LiveBody s={s!} base={base} now={now} />
+        <LiveBody d={d} s={s!} base={base} now={now} />
       ) : stage === "closed" ? (
-        <ClosedBody d={d} s={s!} base={base} />
+        <ClosedBody d={d} s={s!} base={base} now={now} />
       ) : (
         <CancelledBody d={d} base={base} />
       )}

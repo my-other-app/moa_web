@@ -204,9 +204,9 @@ export function DcStageStrip({ tone, tag, text, right, className }: { tone: TagT
 }
 
 /** A warning band (clock notices, the test-event band): amber, title + body + one action. */
-export function DcNoticeBand({ title, body, action, tone = "warn" }: { title: string; body: React.ReactNode; action?: React.ReactNode; tone?: "warn" | "bad" }) {
+export function DcNoticeBand({ title, body, action, tone = "warn", className }: { title: string; body: React.ReactNode; action?: React.ReactNode; tone?: "warn" | "bad"; className?: string }) {
   return (
-    <div className={cn("flex w-full flex-col gap-3 rounded-dc-lg border px-4 py-3.5 sm:flex-row sm:items-center", tone === "bad" ? "border-dc-bad-line bg-dc-bad-bg" : "border-dc-warn-line bg-dc-warn-bg")}>
+    <div className={cn("flex w-full flex-col gap-3 rounded-dc-lg border px-4 py-3.5 sm:flex-row sm:items-center", tone === "bad" ? "border-dc-bad-line bg-dc-bad-bg" : "border-dc-warn-line bg-dc-warn-bg", className)}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="dc-small-medium text-dc-ink">{title}</p>
         <p className="dc-caption text-dc-text">{body}</p>

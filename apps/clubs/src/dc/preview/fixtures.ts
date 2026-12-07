@@ -273,6 +273,12 @@ const dayArrivals = [3, 9, 32, 99, 77, 36, 19, 9, 6, 4, 3, 2, 2, 3, 2, 2, 1, 2, 
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
   "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published") },
+  // F1.6: made by an integration with a test key; the API's volunteers/reminder fields (O5) filled in.
+  "event-test": {
+    id: 206,
+    detail: detailOf(206, "published", { max_participants: null, is_test: true, test_source: "College ERP" }),
+    summary: summaryOf(206, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H) } }),
+  },
   "event-paid": {
     id: 205,
     detail: detailOf(205, "published", { name: "Flutter Forward Kochi", slug: "flutter-forward-kochi", location_name: "Infopark Kochi", event_datetime: at(40 * 24 * H), has_fee: true, reg_fee: 199, max_participants: null }),

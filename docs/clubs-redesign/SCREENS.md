@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 136 · Working yes: 2 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 2 · rows waiting on backend: 1.
+**Done 0 / 252.** Built yes: 136 · Working yes: 6 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 7 · rows waiting on backend: 6.
 
 ## Screens
 
@@ -19,13 +19,13 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | D2 | Home — event upcoming (state preview · sample event) | 166:12166 / 184:4202 | 1440x1336 | `/v2` | — | no | — | no | no | — | — | no |
 | E1 | Events — upcoming (empty) | 166:12646 / 184:4360 | 1440x1024 | `/v2/events` | events | yes | — | no | no | — | — | no |
 | E2 | Events — past | 166:12956 / 184:4382 | 1440x1024 | `/v2/events` | — | no | — | no | no | — | — | no |
-| V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | yes | — | no | no | — | — | no |
-| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | — | no | no | — | — | no |
-| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | partial | partial | yes | — | no |
-| F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | — | no | no | — | — | no |
-| F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | — | no | no | — | — | no |
-| F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | — | no | no | — | — | no |
-| F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `—` | — | no | — | no | no | — | — | no |
+| V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | partial | — | no | no | — | — | no |
+| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | partial | partial | yes | — | no |
+| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | partial | partial | yes | yes (O5 fields) | no |
+| F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | yes | partial | partial | yes | yes (door volunteers, Q&A count) | no |
+| F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | partial | partial | yes | yes (feedback themes) | no |
+| F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | partial | partial | yes | yes (notice delivery counts) | no |
+| F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | partial | partial | yes | yes (`is_test`, `test_source`) | no |
 | F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | — | no | no | — | — | no |
 | F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | — | no | no | — | — | no |
 | F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | — | no | no | — | — | no |
@@ -270,14 +270,18 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Owner decisions needed
 
+Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) · O2 KEEP the one-line status hint under each event row (needs per-row data) · O3 pager only when there is more than one page (stands) · O4 all-time sources, labelled "All time" (a deliberate difference from Figma) · O5 build the "volunteers confirmed" and "reminder scheduled" to-dos (backend fields below; the frontend is ready) · O6 "of 120 places" (stands).
+
 | # | Screen | Question | Default taken meanwhile |
 |---|---|---|---|
-| O1 | F42.1 | Event rows in the frame show a neutral "Live" and a "Selling" badge (the Event Row instance kept its default Status Badge variant). Everywhere else Live is red and an on-sale event is "Published". Which? | Status Badge stages as elsewhere (Live red, Published); the title row keeps Figma's 26px height so row geometry matches |
-| O2 | F42.1 | The per-row signal line of the old list ("Doors open", "Full", "Registration closes…") isn't in F42.1; the Waiting-on-you panel carries those now. Drop it for good? | Dropped on /v2 (PARITY E1 note "signal line kept" is superseded) |
-| O4 | F1.2 | "Where sign-ups come from" says "30 days"; the product's sources are counted over all time. Add a 30-day window (backend) or keep "all time"? | "all time" (the label stays true to the numbers) |
-| O5 | F1.2 | Needs attention draws "2 of 4 door volunteers confirmed · Short" and "Reminder email scheduled · Scheduled". The product has no "volunteers needed" number and no scheduled-reminder task. Build them or drop from the frame? | Not shown; the panel lists the product's own items |
-| O6 | F1.2 | The Confirmed tile says "of 120 places · no cap" (contradicts itself) and the chart "on pace for ~210 · no cap" on a capped event. | "of 120 places"; chart "on pace for ~N · 120 places", or "· no cap" when uncapped |
-| O3 | F42.1 | The pager footer ("4 events") isn't drawn when everything fits on one page. | Pager shown only when there is more than one page |
+| O1 | F42.1 | ~~Neutral "Live" / "Selling" badges or the stages used elsewhere?~~ **Decided: follow Figma.** | To do on F42.1 |
+| O2 | F42.1 | ~~Drop the per-row signal line?~~ **Decided: keep it.** Needs per-row data (see Waits on backend) | To do on F42.1 |
+| O3 | F42.1 | ~~Pager footer when everything fits?~~ **Decided: only with more than one page.** | Done |
+| O4 | F1.2 | ~~30 days or all time?~~ **Decided: all time, labelled "All time".** | Done |
+| O5 | F1.2 | ~~Build volunteers / reminder to-dos?~~ **Decided: yes.** Frontend reads `summary.volunteers {needed, confirmed}` and `summary.reminder {scheduled_at}` (optional; rows appear when the API sends them) | Waits on backend |
+| O6 | F1.2 | ~~"of 120 places · no cap"?~~ **Decided: "of 120 places".** | Done |
+| O7 | F1.5 | "Who was told" rows in the frame squeeze the text to ~40px ("120 of 120 sent · 2 boun ced", rows 143/89 tall): an auto-layout slip? | Rows laid out like every other task row (text full width, tag + action after it); rows 111/71 |
+| O8 | V1 vs F1.4 | V1 (3678 tall, the older closed overview with Networking etc.) and F1.4 draw the same route and state differently. Is V1 superseded by F1.4? | F1.4 is built; V1's extra panels (networking, arrivals) live on Closeout › Report |
 
 ## Log
 
@@ -299,6 +303,18 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 - Pixel: every panel within 1px (needs attention 436/487, sources 262, chart 718 vs 721 only because the fixture has 1 task, not 3); light mean 1.91, dark 1.88. Remaining: fixture data (dates, counts, club-login account row) and O4–O6.
 - Working: every action is /v2 (review queue, delivery log, guests, setup); no old links. Scale: the summary endpoint, no lists.
 
+
+### F1.x Event › Overview, every stage (8 Dec)
+
+- Shared (packages/dc): `DcTaskRow`, Figma's Closeout Task (71 tall, tag in a 110 slot, action in 130) for every checklist and Needs attention; additive, `DcCheckRow` unchanged. App-kit summary schema: optional `volunteers` and `reminder` (O5).
+- F1.1 Draft: each step reads the event: ticket types ("2 types · free · 120 places"), questions ("3 questions · review registrations is on", In progress + Continue), volunteers ("No volunteers yet", Not started + Add people), agenda blocks; preview card 150 art strip, 20/14 rhythm.
+- F1.2 Published: Needs attention through DcTaskRow; sources "All time" (O4); volunteers/reminder rows (O5) when the API sends them.
+- F1.3 Live: plot 120 tall, axis ends at now, "Not in yet" without the link (cards 138), live room says the next agenda block. Every box equals the frame.
+- F1.4 Closed: the six closeout rows come from the Closeout page's own steps (`useCloseoutSteps`, exported); panels 642/340 stretched; "Recommend score" from the survey's NPS when there is one; "What to change next time" quotes the survey's text answers.
+- F1.5 Cancelled: panels 622/360 stretched, KPI captions per frame (₹ each · total, the failure reason), app notification "N delivered · M without the app", Retry without icon.
+- F1.6 Test event: banner (64) + Delete test event when the detail says `is_test`; preview `event-test`.
+- Pixel (light, frame px, vs the 1024 exports): means 2.5 / 2.2 / 2.1 / 3.0 / 2.6 / 3.1 (F1.1–F1.6); remaining bands are fixture copy. Dark: tokens only (no dark exports on disk) — partial. Baselines `e2e/__screenshots__/F1-{1..6}-overview-*-{light,dark}.png`, spec `e2e/overview.spec.ts` (shared `e2e/shoot.ts`).
+- **Waits on backend:** F1.2 `summary.volunteers {needed, confirmed}`, `summary.reminder {scheduled_at}`; F1.3 per-door volunteer counts ("Kiran V. 156 · …") and the live room's Q&A waiting count on the summary; F1.4 a theme label per survey text answer (the tags "Schedule", "Queues"); F1.5 the cancel notice's email delivered/bounced counts (`notice.email_delivered`, `notice.email_bounced`); F1.6 `is_test` + `test_source` on the event detail (and tests kept out of club numbers). None of these are in CLUBS_V2_SCALE.md.
 
 ### Next (handover, 8 Dec)
 
