@@ -1,0 +1,31 @@
+/**
+ * Figma frame → /dc-preview state → capture size. One row per frame; the
+ * dark twin shares the preview. Admin can keep its own table in this shape.
+ * File HWxdE3fIrxxKkVdZvjIqLF, page "Club Dashboard — Redesign" (165:11891).
+ */
+export interface DcFrame {
+  /** Short name used for the baseline file. */
+  name: string;
+  preview: string;
+  width: number;
+  height: number;
+  light: string;
+  dark?: string;
+}
+
+export const PILOT: DcFrame[] = [
+  { name: "home", preview: "home", width: 1440, height: 1161, light: "165:11892", dark: "184:4078" },
+  { name: "event-published", preview: "event-published", width: 1440, height: 1002, light: "218:6445", dark: "252:39252" },
+  { name: "guests", preview: "guests", width: 1440, height: 1078, light: "220:7836", dark: "221:10209" },
+  { name: "tickets-paid", preview: "tickets-paid", width: 1440, height: 969, light: "234:23139", dark: "253:41181" },
+  { name: "door-live", preview: "door-live", width: 1440, height: 1034, light: "227:16143", dark: "228:16907" },
+  { name: "closeout-live", preview: "closeout-live", width: 1440, height: 963, light: "237:24935", dark: "253:41818" },
+  { name: "phone-event-live", preview: "event-live", width: 372, height: 800, light: "287:62512" },
+];
+
+/**
+ * The instant every preview is drawn at: the fixtures' "now"-relative dates
+ * (2 days ago, today 09:12) come out the same on every run. A Saturday
+ * morning in India, while an event's doors are open.
+ */
+export const FROZEN_NOW = new Date("2026-12-12T10:15:00+05:30");
