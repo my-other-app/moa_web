@@ -66,6 +66,7 @@ import { DcEventCertificates } from "../pages/event-certificates";
 import { DcEventResults } from "../pages/event-results";
 import { DcEventMoney } from "../pages/event-money";
 import { DcEventGuestData } from "../pages/event-guest-data";
+import { DcEventNew } from "../pages/event-new";
 import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
@@ -176,6 +177,7 @@ const PATHS: Record<string, string> = {
   money: "/v2/events/205/closeout/money",
   "money-merch": "/v2/events/101/closeout/money",
   "guest-data": "/v2/events/101/closeout/guest-data",
+  "new-event": "/v2/events/new",
   "guest-data-plan": "/v2/events/202/closeout/guest-data",
   "guest-data-cleared": "/v2/events/205/closeout/guest-data",
   devices: "/v2/events/202/day/devices",
@@ -283,6 +285,11 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   money: () => <DcEventMoney eventId={205} />,
   "money-merch": () => <DcEventMoney eventId={101} />,
   "guest-data": () => <DcEventGuestData eventId={101} />,
+  "new-event": () => (
+    <React.Suspense>
+      <DcEventNew />
+    </React.Suspense>
+  ),
   "guest-data-plan": () => <DcEventGuestData eventId={202} />,
   "guest-data-cleared": () => <DcEventGuestData eventId={205} />,
   devices: () => <DcEventDevices eventId={202} />,
@@ -323,6 +330,7 @@ export function DcPreview({ screen }: { screen: string }) {
     list("now", []);
     list("draft", []);
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 1 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 1 }), forever);
+    qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 6 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 6 }), forever);
     qc.setQueryData([...qk.events.all, "figures"], eventsFigures, forever);
     qc.setQueryData([...INVITATIONS_KEY, "pending"], pendingInvites, forever);
     // Social posting: off on this server, except the approval screen (F15.2).

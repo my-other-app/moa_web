@@ -20,7 +20,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 |---|---|---|---|
 | `/` | `/v2` | D1, D2 | ✅ |
 | `/events` | `/v2/events` | E1, E2 | ✅ |
-| `/events/new` | `/v2/events/new` | F22.1–F22.3 | ⬜ |
+| `/events/new` | `/v2/events/new` | F22.1–F22.3 | ✅ Full-screen, 4 steps: copy a past event (duplicate: pick one of the last six, what else to copy) or start blank; basics (name, kind, day + hours, in person / online, venue or joining link); tickets (free/paid, price, places, several types with price + places); review with Edit per row, Create draft → the draft's Overview. `?from=ID` preselects the copy. The poster draft (AI) stays on the current form, linked from step 1. Gaps G122–G126 |
 | `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ✅ pending invites answered on the list; past invites (declined/expired history) have no frame — see G17 |
 | `/followers`, `/followers/[userId]` | `/v2/people/followers` | F33.1 | ⬜ |
 | `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ⬜ |
@@ -228,6 +228,11 @@ current page keeps working at its old route.
 | G119 | **Keep only guests who opted in** (F9.7 "Keep 189 of 389 guests — only people who ticked ‘Keep me posted by this club’") | There is no such tick on sign-up; keeping contacts copies every guest | building F9.7 — page says "Keep all N guests" |
 | G120 | **A time limit on kept contacts** (F9.7 "For 12 months — then removed by themselves" / "Until I remove them") | Kept contacts stay until removed; nothing expires them | building F9.7 — choice left out |
 | G121 | **Report recipients** for the clear-up email have no place in F9.7 | Live setting (the report is emailed before the list is cleared) | put in the Change date dialog |
+| G122 | **Event templates** (F22.1 "Start from a template — meetup, workshop, hackathon or study jam") | No templates exist; copy a past event or start blank | building F22.1 — option left out |
+| G123 | **Draft saved as you go** (F22 header "Saved as a draft as you go", "draft saved 10:42") | Nothing is saved until Create draft (a draft needs a kind, a date and a place) | header says "Saved when you create the draft" |
+| G124 | **Co-host club picked while creating** (F22.2) | A co-host invite needs the event to exist; Setup › Team sends it | a line points there |
+| G125 | **Choosing the event's link** (F22.2 "Event link … Use suggestion", taken-link error) | The server makes the slug; it can't be set on create | field left out |
+| G126 | **"Both" in person and online** (F22.2 Where) | An event is online or in person | two choices |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
