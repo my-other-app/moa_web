@@ -63,6 +63,7 @@ import { DcEventActivities } from "../pages/event-activities";
 import { DcEventSwag } from "../pages/event-swag";
 import { DcEventFeedback } from "../pages/event-feedback";
 import { DcEventCertificates } from "../pages/event-certificates";
+import { DcEventResults } from "../pages/event-results";
 import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
@@ -167,6 +168,9 @@ const PATHS: Record<string, string> = {
   certificates: "/v2/events/202/closeout/certificates",
   "certificates-issue": "/v2/events/101/closeout/certificates",
   "certificates-issued": "/v2/events/205/closeout/certificates",
+  results: "/v2/events/202/closeout/results",
+  "results-placed": "/v2/events/101/closeout/results",
+  "results-shown": "/v2/events/205/closeout/results",
   devices: "/v2/events/202/day/devices",
   "devices-live": "/v2/events/203/day/devices",
   "devices-after": "/v2/events/101/day/devices",
@@ -266,6 +270,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   certificates: () => <DcEventCertificates eventId={202} />,
   "certificates-issue": () => <DcEventCertificates eventId={101} />,
   "certificates-issued": () => <DcEventCertificates eventId={205} />,
+  results: () => <DcEventResults eventId={202} />,
+  "results-placed": () => <DcEventResults eventId={101} />,
+  "results-shown": () => <DcEventResults eventId={205} />,
   devices: () => <DcEventDevices eventId={202} />,
   "devices-live": () => <DcEventDevices eventId={203} />,
   "devices-after": () => <DcEventDevices eventId={101} />,
@@ -425,7 +432,15 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "issue-preview", { audience: "checked_in", roles: [] }], issuePreviewSchema.parse(co.issuePreview), forever);
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "list", { eventId: o.id, page: 1, pageSize: 25 }], certificatePageSchema.parse(co.certList), forever);
       qc.setQueryData([...qk.events.detail(o.id), "deliveries", "channels"], deliveryChannelsStateSchema.parse(co.channels), forever);
-      qc.setQueryData(["results", o.id], resultsSchema.parse(co.results), forever);
+      // Results (F20): tracks and places from the hackathon; 101 placed, 205 placed and shown.
+      const compR = o.id === 205 ? activities(205, "after").competition : act.competition;
+      if (o.id === 205) qc.setQueryData(["competition", o.id], competitionSchema.parse({ ...compR, settings: { ...compR.settings, leaderboard_public: true }, figures: { ...compR.figures, scored_pairs: compR.figures.submitted * compR.figures.judges } }), forever);
+      const placedR = o.id === 101 || o.id === 205;
+      const tracksR = compR.tracks.map((tr) => {
+        const ts = compR.teams.filter((t) => t.track_id === tr.id && t.score != null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+        return { id: tr.id, name: tr.name, teams: compR.teams.filter((t) => t.track_id === tr.id).map((t) => ({ id: t.id, name: t.name, position: placedR && ts.indexOf(t) >= 0 && ts.indexOf(t) < 2 ? ts.indexOf(t) + 1 : null, members: t.members.map((m) => ({ registration_id: m.registration_id, full_name: m.name })) })) };
+      });
+      qc.setQueryData(["results", o.id], resultsSchema.parse({ ...co.results, tracks: tracksR }), forever);
       qc.setQueryData(["club", "event", o.id, "reviews"], co.reviews, forever);
       if (o.id === 205 || o.id === 101) qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(co.feedbackSent), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
