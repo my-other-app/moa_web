@@ -24,6 +24,7 @@ import { HELP_KEY } from "@/features/help";
 import { DcPeople } from "../pages/people";
 import { DcInbox } from "../pages/inbox";
 import { DcPosts } from "../pages/posts";
+import { DcGrow, type GrowTab } from "../pages/grow";
 import { CATALOGUE_KEY } from "@/features/catalogue";
 import { accountSchema, conversationListSchema } from "@/features/whatsapp";
 import { mailboxSchema } from "@/features/mailbox";
@@ -100,6 +101,12 @@ const PATHS: Record<string, string> = {
   events: "/v2/events",
   people: "/v2/people",
   inbox: "/v2/inbox",
+  "grow-overview": "/v2/grow",
+  "grow-links": "/v2/grow/links",
+  "grow-codes": "/v2/grow/codes",
+  "grow-website": "/v2/grow/website",
+  "grow-social": "/v2/grow/social",
+  "grow-templates": "/v2/grow/templates",
   "club-posts": "/v2/posts",
   "posts-new": "/v2/posts",
   "posts-emails": "/v2/posts/emails",
@@ -220,6 +227,12 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   events: () => <DcEvents />,
   people: () => <DcPeople tab="followers" />,
   inbox: () => <DcInbox />,
+  "grow-overview": () => <DcGrow tab={"overview" as GrowTab} />,
+  "grow-links": () => <DcGrow tab={"links" as GrowTab} />,
+  "grow-codes": () => <DcGrow tab={"codes" as GrowTab} />,
+  "grow-website": () => <DcGrow tab={"website" as GrowTab} />,
+  "grow-social": () => <DcGrow tab={"social" as GrowTab} />,
+  "grow-templates": () => <DcGrow tab={"templates" as GrowTab} />,
   "club-posts": () => <DcPosts tab="posts" />,
   "posts-new": () => <DcPosts tab="posts" />,
   "posts-emails": () => <DcPosts tab="emails" />,
@@ -413,6 +426,15 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.clubs.self(), "emails", "overview"], { templates: [tpl("t1", "Ticket confirmation", "INVITE", "Your ticket — {event name}", 6, 1), tpl("t2", "Reminder — day before", "PRE_EVENT", "See you tomorrow at {venue}", 6), tpl("t3", "Thank you + certificate", "POST_EVENT", "Thank you for coming", 5), tpl("t4", "Doors are open", "REMINDER", "We’re letting people in", 4)] }, forever);
       const item = (id: string, name: string, price: number, stock: number | null, left: number, free: string[], variants: string[], held = 0) => ({ id, name, description: null, photo_url: null, photo_key: null, price, stock, variants: variants.map((label) => ({ label, stock: null, sold: 0, left: Math.round(left / variants.length) })), available_roles: null, free_roles: free, on_sale: price > 0, sort_order: 0, sold: 0, held, left, earned: 0, events: [] });
       qc.setQueryData(CATALOGUE_KEY, [item("m1", "Club T-shirt", 499, 160, 120, ["speaker", "volunteer"], ["S", "M", "L", "XL", "XXL"], 40), item("m2", "Sticker sheet", 0, 1200, 1100, ["attendee"], []), item("m3", "Club hoodie", 899, 60, 9, [], ["S", "M", "L", "XL"]), item("m4", "Speaker kit", 0, 20, 14, ["speaker"], [])], forever);
+    }
+    // Club › Grow (F36).
+    {
+      const lk = LINKS[202] as { links: object[] };
+      qc.setQueryData(["links", "club", "overview", 30], linksOverviewSchema.parse({ ...LINKS[202], scope: "club", links: lk.links }), forever);
+      const code = (id: number, c: string, kind: string, value: number, event: string | null, uses: number, max: number | null, per: number | null, ends: string | null, off: number) => ({ id, code: c, kind, value, event_id: event ? 202 : null, event_name: event, ticket_type_ids: null, starts_at: null, ends_at: ends, max_uses: max, per_person_limit: per, is_active: true, uses, discount_total: off, status: "active", created_at: null });
+      qc.setQueryData(["ticketing", "codes", "club"], discountCodeSchema.array().parse([code(1, "STUDENT50", "percent", 50, "Flutter Forward Kochi", 61, 100, null, "2027-01-08T18:00:00Z", 5490), code(2, "EARLYGDG", "amount", 100, "Flutter Forward Kochi", 18, null, 1, "2026-12-18T18:00:00Z", 1800), code(3, "SPEAKERFRIEND", "percent", 100, null, 4, 20, 1, null, 130)]), forever);
+      qc.setQueryData(["club-site"], { template: "meridian", headline: null, subline: null, default_headline: "GDG Cloud Trivandrum", default_subline: "Cloud, AI and community meetups in Thiruvananthapuram", published_at: "2026-11-13T10:00:00Z", stale: false, url: "https://gdgcloudtvm.myotherapp.in", slug: "gdgcloudtvm", templates: [{ key: "meridian", name: "Meridian" }], tracking: { link_id: "w1", code: "site", short_url: "https://myotherapp.in/l/site" } }, forever);
+      qc.setQueryData(["club-site", "analytics", 30], { published: true, days: 30, link: null, visits: 9340, visitors: 6120, signups: 212, came: 160, follows: 86 }, forever);
     }
     // Help panel (F30.4).
     qc.setQueryData([...HELP_KEY, "answers"], [

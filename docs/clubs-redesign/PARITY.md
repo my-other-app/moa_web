@@ -263,6 +263,12 @@ current page keeps working at its old route.
 | G152 | **F35.3 email editor in the new look** (field chips, live preview with a real guest, "uses its own copy" banner) | The email editor (blocks, attachments, audience, timer, test send) is the current one at /emails/{id} | Edit opens it |
 | G153 | **Merch "How it's given" as Sold / Free for some / Both, "Top 3 poster sharers"** (F35.5) | Items have a price, on-sale switch, who can get it and roles that get it free; no poster-sharer rule | Add/Edit uses the catalogue's item sheet as it is |
 | G154 | **Post comments in the card** | Comments, replies and insights stay on the Threads page | the card menu links there |
+| G155 | **Grouped link rows** (F36.1/F36.2 "Guest posters · one link per guest", "Share buttons · made by each event · 14 links") | Club links are listed one by one; guest-poster and share-button links live on each event | one row per club link; Opened → signed up → the link's second step |
+| G156 | **Make, edit and QR a club link inside /v2** | The v2 Links page is event-scoped; club links are made on /links | New link and rows open /links |
+| G157 | **Free-ticket code check** (F36.4: seats at risk per event, "Only works for people I send it to") | A 100% code is made like any other; codes have no invite-only restriction | New code uses the product's code dialog |
+| G158 | **Website sections, live preview and "Rewrite" advice in Grow** (F36.5) | The website editor (/website) has the templates, movable sections and photos; nothing judges the top line | Grow shows the site's address, template, short link and 30-day figures; Edit website opens the editor |
+| G159 | **X and WhatsApp community on the club; per-account Shown switch** (F36.6) | The club keeps Instagram, YouTube, LinkedIn and a website; a link shows when it's filled | four rows, Add opens the club profile |
+| G160 | **Design card usage** (F36.7 "6 events · edited 2 Dec", preview with a real guest's details) | Club layouts carry a version, not which events use them | name, Starter / Club design · vN, Edit |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

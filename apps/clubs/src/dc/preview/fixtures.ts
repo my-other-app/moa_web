@@ -55,7 +55,7 @@ export const homeOverview = {
 
 export const clubPulse = { stats: {}, attention: [], live: [], generated_at: new Date().toISOString() };
 
-export const myClub = { id: 1, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-tvm", get partners() { return clubPartners; } };
+export const myClub = { id: 1, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-tvm", socials: { instagram: "https://instagram.com/gdgcloudtvm", linkedin: "https://linkedin.com/company/gdg-cloud-tvm", youtube: null, website: null }, get partners() { return clubPartners; } };
 
 export const previewUser = {
   id: 1,
