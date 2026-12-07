@@ -10,9 +10,13 @@
     ".": "./src/index.ts",
     "./shell": "./src/shell/index.ts",
     "./fonts": "./src/fonts/index.ts",
-    "./dc.css": "./src/dc.css"
+    "./dc.css": "./src/dc.css",
+    "./tokens.css": "./src/tokens.css",
+    "./tokens.json": "./tokens/tokens.json"
   },
   "scripts": {
+    "tokens": "node scripts/tokens.mjs",
+    "test": "node scripts/tokens.mjs --check",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --max-warnings 0"
   },

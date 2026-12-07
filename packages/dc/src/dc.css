@@ -1,139 +1,21 @@
 /*
- * The redesigned club dashboard's tokens, taken from the Figma file
- * "Club Dashboard — Redesign" (Light and Dark modes of its variable
- * collection). Scoped to `.dc` so the current dashboard is untouched until
- * the switch-over; dark follows the `.dark` class next-themes sets.
- *
- * Shared by clubs and admin (@moa/dc): values checked with get_variable_defs
- * on club frames D1 165:11892 / 184:4078, F2.1 220:7836 / 221:10209 and admin
- * H1 701:4843, which agree except for --dc-muted (see below).
- * --vf-* names are the older code names; where Figma has a --dc-* variable
- * for the same thing (--dc-warn), the --vf-* one points at it.
+ * The redesign's styles, scoped to `.dc` so the current dashboard is
+ * untouched until the switch-over; dark follows the `.dark` class
+ * next-themes sets. Token VALUES live in tokens.css, generated from
+ * tokens/tokens.json (Figma "Club Dashboard — Redesign", checked with
+ * get_variable_defs on club frames D1 165:11892 / 184:4078, F2.1
+ * 220:7836 / 221:10209 and admin H1 701:4843). This file maps them to
+ * Tailwind and adds the text styles and motion.
  */
 
+@import "./tokens.css";
+
 .dc {
-  --dc-bg: #ffffff;
-  --dc-subtle: #f9fafb;
-  --dc-sunken: #f3f4f6;
-  --dc-line: #e5e7eb;
-  --dc-line-hover: #d1d5db;
-  --dc-ink: #111827;
-  --dc-text: #4b5563;
-  /*
-   * OWNER DECISION PENDING: Figma disagrees with itself here: D1 Home
-   * (165:11892) binds #636b78, F2.1 Guest list (220:7836) binds #6b7280.
-   * The code keeps #636b78 until the owner picks; flip this one line.
-   * Dark is #8a918d in every frame.
-   */
-  --dc-muted: #636b78;
-  /* Input, select and search borders (Figma --dc-field-line): darker than --dc-line. */
-  --dc-field-line: #878e99;
-  /* Figma --dc-link: the blue of info links and the "next" step ring. --dc-link-text is the teal text link. */
-  --dc-link: #0284c7;
-  --dc-save-ink: #075985;
-  --dc-warn: #d97706;
-  --dc-link-text: #0c7360;
-  --dc-link-soft: #e5f5fd;
-  --dc-accent: #f9ffa1;
-  --dc-on-accent: #111827;
-  --dc-on-primary: #ffffff;
-  --border-primary: #c5cf3a;
-  --bg-primary-soft: #fdffd6;
-  --indicator-selected: #111827;
-  --dc-live: #dc2626;
-  --text-on-secondary: #ffffff;
-  --text-on-secondary-muted: #d1d5db;
-  /* The "plan next" hero: near-black in light, a raised grey in dark (sampled from D1 · Dark). */
-  --dc-hero: #111827;
-  --chart-data: #0f8a73;
-  --chart-data-muted: #c3e4d9;
-  --vf-good: #16a34a;
-  --vf-good-ink: #166534;
-  --vf-good-bg: #f0fdf4;
-  --vf-good-line: #bbf7d0;
-  --vf-warn: var(--dc-warn);
-  --vf-warn-ink: #92400e;
-  --vf-warn-bg: #fffbeb;
-  --vf-warn-line: #fde68a;
-  --vf-info: #0284c7;
-  --vf-info-ink: #075985;
-  --vf-info-line: #bae6fd;
-  --vf-bad-ink: #991b1b;
-  --vf-bad-bg: #fef2f2;
-  --vf-bad-line: #fecaca;
-
-  --dc-radius-sm: 4px;
-  --dc-radius-xs: 6px;
-  --dc-radius: 8px;
-  --dc-radius-img: 10px;
-  --dc-radius-lg: 12px;
-  --dc-radius-modal: 14px;
-  --dc-radius-xl: 16px;
-  --dc-radius-2xl: 18px;
-  --dc-radius-3xl: 20px;
-  --dc-radius-4xl: 24px;
-  --dc-radius-full: 999px;
-
-  /* Figma's spacing scale (--dc-space-*). Tailwind's 4px steps cover it; these name the same values. */
-  --dc-space-2: 2px;
-  --dc-space-4: 4px;
-  --dc-space-6: 6px;
-  --dc-space-8: 8px;
-  --dc-space-10: 10px;
-  --dc-space-12: 12px;
-  --dc-space-14: 14px;
-  --dc-space-16: 16px;
-  --dc-space-20: 20px;
-  --dc-space-24: 24px;
-  --dc-space-28: 28px;
-  --dc-space-32: 32px;
-  --dc-space-48: 48px;
-
   background-color: var(--dc-subtle);
   color: var(--dc-ink);
-  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  font-optical-sizing: auto;
-}
-
-.dark .dc,
-.dc.dark {
-  --dc-bg: #151918;
-  --dc-subtle: #0b0e0d;
-  --dc-sunken: #1b201e;
-  --dc-line: #2a302d;
-  --dc-line-hover: #3d454f;
-  --dc-ink: #eef1ee;
-  --dc-text: #a4aba6;
-  --dc-muted: #8a918d;
-  --dc-field-line: #565d65;
-  --dc-link: #7fbbe8;
-  --dc-save-ink: #7fbbe8;
-  --dc-warn: #e3b86a;
-  --dc-link-text: #4fcdb0;
-  --dc-link-soft: #11253a;
-  --dc-on-primary: #06201c;
-  --border-primary: #6d7236;
-  --bg-primary-soft: #262a1b;
-  --indicator-selected: #f9ffa1;
-  --dc-live: #f08b7d;
-  --text-on-secondary: #eef1ee;
-  --text-on-secondary-muted: #a4aba6;
-  --dc-hero: #242a28;
-  --chart-data: #4fcdb0;
-  --chart-data-muted: #245a4b;
-  --vf-good: #5fcf90;
-  --vf-good-ink: #5fcf90;
-  --vf-good-bg: #122a1c;
-  --vf-good-line: #255a3a;
-  --vf-warn-ink: #e3b86a;
-  --vf-warn-bg: #2b2112;
-  --vf-warn-line: #574521;
-  --vf-info: #5fb4e8;
-  --vf-info-ink: #8cc8ee;
-  --vf-info-line: #1f4a66;
-  --vf-bad-ink: #f08b7d;
-  --vf-bad-bg: #2d1613;
-  --vf-bad-line: #5b2b25;
+  font-family: var(--dc-font-sans);
+  /* Figma renders DM Sans at optical size 14 everywhere: pin it, not "auto". */
+  font-variation-settings: var(--dc-font-sans-variation);
 }
 
 @theme inline {
@@ -191,42 +73,27 @@
 
 /* The design's text styles (App/*). Mono figures never shift a neighbour. */
 @layer components {
-  .dc-title-xl { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.3px; }
-  .dc-title-l { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.11px; }
-  .dc-title-m { font-size: 16px; line-height: 22px; font-weight: 600; }
-  .dc-body { font-size: 14px; line-height: 20px; font-weight: 400; }
-  .dc-body-medium { font-size: 14px; line-height: 20px; font-weight: 500; }
-  .dc-small { font-size: 13px; line-height: 18px; font-weight: 400; }
-  .dc-small-medium { font-size: 13px; line-height: 18px; font-weight: 500; }
-  .dc-caption { font-size: 12px; line-height: 16px; font-weight: 400; }
-  .dc-eyebrow {
-    font-family: var(--font-plex-mono), ui-monospace, monospace;
-    font-size: 11px; line-height: 14px; font-weight: 500;
-    letter-spacing: 0.88px; text-transform: uppercase;
-  }
-  .dc-mono { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
-  .dc-mono-medium { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 13px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .dc-metric-m { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 18px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .dc-metric-l { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 28px; line-height: 32px; font-weight: 400; letter-spacing: -0.28px; font-variant-numeric: tabular-nums; }
-  .dc-metric-xl { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+  .dc-title-xl { font-family: var(--dc-type-title-xl-font); font-size: var(--dc-type-title-xl-size); line-height: var(--dc-type-title-xl-line); font-weight: var(--dc-type-title-xl-weight); letter-spacing: var(--dc-type-title-xl-tracking); }
+  .dc-title-l { font-family: var(--dc-type-title-l-font); font-size: var(--dc-type-title-l-size); line-height: var(--dc-type-title-l-line); font-weight: var(--dc-type-title-l-weight); letter-spacing: var(--dc-type-title-l-tracking); }
+  .dc-title-m { font-family: var(--dc-type-title-m-font); font-size: var(--dc-type-title-m-size); line-height: var(--dc-type-title-m-line); font-weight: var(--dc-type-title-m-weight); letter-spacing: var(--dc-type-title-m-tracking); }
+  .dc-body { font-family: var(--dc-type-body-font); font-size: var(--dc-type-body-size); line-height: var(--dc-type-body-line); font-weight: var(--dc-type-body-weight); letter-spacing: var(--dc-type-body-tracking); }
+  .dc-body-medium { font-family: var(--dc-type-body-medium-font); font-size: var(--dc-type-body-medium-size); line-height: var(--dc-type-body-medium-line); font-weight: var(--dc-type-body-medium-weight); letter-spacing: var(--dc-type-body-medium-tracking); }
+  .dc-small { font-family: var(--dc-type-small-font); font-size: var(--dc-type-small-size); line-height: var(--dc-type-small-line); font-weight: var(--dc-type-small-weight); letter-spacing: var(--dc-type-small-tracking); }
+  .dc-small-medium { font-family: var(--dc-type-small-medium-font); font-size: var(--dc-type-small-medium-size); line-height: var(--dc-type-small-medium-line); font-weight: var(--dc-type-small-medium-weight); letter-spacing: var(--dc-type-small-medium-tracking); }
+  .dc-caption { font-family: var(--dc-type-caption-font); font-size: var(--dc-type-caption-size); line-height: var(--dc-type-caption-line); font-weight: var(--dc-type-caption-weight); letter-spacing: var(--dc-type-caption-tracking); }
+  .dc-eyebrow { font-family: var(--dc-type-eyebrow-font); font-size: var(--dc-type-eyebrow-size); line-height: var(--dc-type-eyebrow-line); font-weight: var(--dc-type-eyebrow-weight); letter-spacing: var(--dc-type-eyebrow-tracking); text-transform: uppercase; }
+  .dc-mono { font-family: var(--dc-type-mono-font); font-size: var(--dc-type-mono-size); line-height: var(--dc-type-mono-line); font-weight: var(--dc-type-mono-weight); letter-spacing: var(--dc-type-mono-tracking); font-variant-numeric: tabular-nums; }
+  .dc-mono-medium { font-family: var(--dc-type-mono-medium-font); font-size: var(--dc-type-mono-medium-size); line-height: var(--dc-type-mono-medium-line); font-weight: var(--dc-type-mono-medium-weight); letter-spacing: var(--dc-type-mono-medium-tracking); font-variant-numeric: tabular-nums; }
+  .dc-metric-m { font-family: var(--dc-type-metric-m-font); font-size: var(--dc-type-metric-m-size); line-height: var(--dc-type-metric-m-line); font-weight: var(--dc-type-metric-m-weight); letter-spacing: var(--dc-type-metric-m-tracking); font-variant-numeric: tabular-nums; }
+  .dc-metric-l { font-family: var(--dc-type-metric-l-font); font-size: var(--dc-type-metric-l-size); line-height: var(--dc-type-metric-l-line); font-weight: var(--dc-type-metric-l-weight); letter-spacing: var(--dc-type-metric-l-tracking); font-variant-numeric: tabular-nums; }
+  .dc-metric-xl { font-family: var(--dc-type-metric-xl-font); font-size: var(--dc-type-metric-xl-size); line-height: var(--dc-type-metric-xl-line); font-weight: var(--dc-type-metric-xl-weight); letter-spacing: var(--dc-type-metric-xl-tracking); font-variant-numeric: tabular-nums; }
 }
 
 /* ── Motion (Figma M0–M8): motion that explains, never decorates ─────────
  * Durations and easing are tokens so code and Figma move the same way.
  * With "reduce motion" on, movement becomes a 120 ms fade and the live
- * pulse stops (bottom of this block). */
-.dc,
-.dc-motion {
-  --dc-dur-instant: 80ms;
-  --dc-dur-fast: 150ms;
-  --dc-dur-base: 220ms;
-  --dc-dur-slow: 320ms;
-  --dc-dur-celebrate: 600ms;
-  --dc-ease-enter: cubic-bezier(0.2, 0, 0, 1);
-  --dc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --dc-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
-  --dc-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+ * pulse stops (bottom of this block). The duration and easing tokens
+ * are in tokens.css. */
 
 /* M6 · Buttons: press scales to 0.97 and springs back (instant · spring). */
 .dc-press {
@@ -368,4 +235,14 @@ body:has(.dc) [data-sonner-toast][data-mounted="true"] {
   .dc-shake { animation: none; }
   .dc .animate-pulse.bg-dc-sunken { animation: none; background-image: none; }
   .dc-switch-knob, .dc-bar, .dc-tab-ind { transition-duration: 120ms; }
+}
+
+/* App Checkbox (202:836): the ink mark on lime, the same in both themes. */
+.dc-checkbox:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  background-size: 12px 12px;
+}
+.dc-checkbox:indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  background-size: 12px 12px;
 }
