@@ -1,0 +1,441 @@
+"use client";
+
+/**
+ * Closeout › Certificates (Figma F9.1, F9.3, F9.4).
+ *
+ * Before the end (F9.1): the design, who earns one, how it reaches them;
+ * issuing unlocks once the event has ended. Ended, nothing issued (F9.3):
+ * pick who earns one, see earned / have one / to issue, pick the channel,
+ * issue and send (behind a confirm — it reaches every guest). Issued (F9.4):
+ * what didn't arrive and a resend, all PDFs as a ZIP, and every certificate
+ * with its number, how it went, its result, and open / send again / revoke.
+ *
+ * Runs on the current certificate APIs (features/certificates + deliveries).
+ * Not in the product (PARITY): a "didn't arrive" filter on the list (G114);
+ * who earns one is chosen when issuing, not saved ahead (D19).
+ */
+
+import * as React from "react";
+import { MoreHorizontalIcon } from "lucide-react";
+import { cn, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@moa/ui";
+
+import { useCloseoutSettings } from "@/features/closeout";
+import { CERTIFICATE_AUDIENCES, useCertificateSummary, type CertificateAudience, type CertificateRow } from "@/features/certificates";
+import { useCertificates, useIssueCertificates, useIssuePreview, useRevokeCertificate } from "@/features/certificates/queries";
+import { certificatePdfUrl } from "@/features/certificates/api";
+import { bundleUrl, isProblem, useDefaultChannel, useDeliveryChannels, useSaveDeliveryChannels, useSendOneDocument, verdictOf, type ChannelMode } from "@/features/deliveries";
+import { useSendDocuments } from "@/features/deliveries/queries";
+
+import { dayLabel } from "../event/event-frame";
+import { V2 } from "../shell/nav";
+import { DcPager, DcSearchField, DcSegmented } from "../ui/controls";
+import { DcChoiceCard } from "../ui/form";
+import { DcButton, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
+import { DcSkeletonPage } from "../ui/states";
+import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
+
+const ROLES = [
+  { value: "attendee", label: "Attendees" },
+  { value: "speaker", label: "Speakers" },
+  { value: "staff", label: "Staff" },
+] as const;
+const CHANNELS: { value: ChannelMode; label: string }[] = [
+  { value: "email", label: "Email" },
+  { value: "whatsapp", label: "WhatsApp" },
+  { value: "both", label: "Both" },
+];
+const PAGE = 25;
+
+export function DcEventCertificates({ eventId }: { eventId: number }) {
+  return <CloseoutFrame eventId={eventId} crumb="Certificates">{({ detail, now }) => <Body eventId={detail.id} now={now} />}</CloseoutFrame>;
+}
+
+function Body({ eventId, now }: { eventId: number; now: number }) {
+  const settings = useCloseoutSettings(eventId);
+  const sum = useCertificateSummary(eventId);
+  const s = sum.data;
+  const st = settings.data;
+  if (!s || !st) return <DcSkeletonPage />;
+  const ended = now >= new Date(st.ends_at).getTime() || st.status === "closed" || st.status === "archived";
+  if (!ended) return <Before eventId={eventId} design={s.design_version} />;
+  if (!s.issued && !s.revoked) return <Issue eventId={eventId} design={s.design_version} />;
+  return <Issued eventId={eventId} />;
+}
+
+/* ── Design ───────────────────────────────────────────────────────────── */
+
+function DesignPanel({ eventId, version }: { eventId: number; version: number }) {
+  const href = `${V2}/events/${eventId}/setup/designs`;
+  return (
+    <DcPanel className="overflow-hidden">
+      <DcPanelHeader eyebrow="Design" meta={version ? `v${version}` : "Not made yet"} action={version ? "Edit design" : undefined} href={version ? href : undefined} />
+      <div className="bg-dc-sunken p-5">
+        {version ? (
+          <div className="mx-auto flex max-w-[440px] flex-col items-center gap-2 rounded-dc-lg border border-dc-ink bg-dc-bg px-6 py-6 text-center">
+            <span className="dc-eyebrow text-dc-muted">Certificate of participation</span>
+            <span className="dc-title-l text-dc-ink">Guest’s name</span>
+            <span className="dc-caption text-dc-text">Each one carries the guest’s name, the event and a QR that proves it’s genuine.</span>
+            <span className="dc-mono text-[11px] text-dc-muted">Your design v{version} · open any issued one to see it</span>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3 rounded-dc-lg border border-dashed border-dc-line bg-dc-bg px-6 py-8 text-center">
+            <span className="dc-title-s text-dc-ink">No certificate design yet</span>
+            <span className="dc-small max-w-[420px] text-dc-text">Start from the club’s template or upload your own. Names, the event and a QR that proves it’s genuine fill in by themselves.</span>
+            <DcButton tone="accent" href={href}>
+              Design the certificate
+            </DcButton>
+          </div>
+        )}
+      </div>
+    </DcPanel>
+  );
+}
+
+/* ── Who earns one / how it reaches them ──────────────────────────────── */
+
+function Audience({ value, onChange, roles, onRoles }: { value: CertificateAudience; onChange?: (v: CertificateAudience) => void; roles: string[]; onRoles?: (r: string[]) => void }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {CERTIFICATE_AUDIENCES.map((a) => (
+        <DcChoiceCard key={a.value} on={value === a.value} title={a.label} body={a.note} onClick={() => onChange?.(a.value)} />
+      ))}
+      {value === "roles" && onRoles ? (
+        <div className="flex flex-wrap gap-2">
+          {ROLES.map((r) => {
+            const on = roles.includes(r.value);
+            return (
+              <button key={r.value} type="button" aria-pressed={on} onClick={() => onRoles(on ? roles.filter((x) => x !== r.value) : [...roles, r.value])} className={cn("dc-small-medium h-8 rounded-full border px-3", on ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover")}>
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function useChannel(eventId: number) {
+  const chans = useDeliveryChannels(eventId);
+  const save = useSaveDeliveryChannels(eventId);
+  const def = useDefaultChannel(eventId, "certificate");
+  const options = CHANNELS.filter((c) => def.available || c.value === "email");
+  const set = (v: ChannelMode) => {
+    const c = chans.data;
+    if (c) save.mutate({ ticket: c.ticket, reminder: c.reminder, certificate: v });
+  };
+  return { mode: def.mode, options, set, note: def.available ? "People who didn’t opt in to WhatsApp still get the email." : (def.note ?? "WhatsApp isn’t set up for the club, so certificates go by email.") };
+}
+
+function Before({ eventId, design }: { eventId: number; design: number }) {
+  const ch = useChannel(eventId);
+  return (
+    <>
+      <CloseoutTitle title="Certificates" subtitle="Set them up now — you issue them after the event ends" />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <DesignPanel eventId={eventId} version={design} />
+        <div className="flex flex-col gap-5">
+          <DcPanel className="overflow-hidden">
+            <DcPanelHeader eyebrow="Who earns one" meta="chosen when you issue" />
+            <div className="px-5 py-4">
+              <Audience value="checked_in" roles={[]} />
+            </div>
+          </DcPanel>
+          <DcPanel className="overflow-hidden">
+            <DcPanelHeader eyebrow="How it reaches them" />
+            <div className="flex flex-col gap-3 px-5 py-4">
+              <DcSegmented label="Send by" options={ch.options} value={ch.mode} onChange={ch.set} className="self-start" />
+              <p className="dc-caption text-dc-muted">{ch.note}</p>
+            </div>
+          </DcPanel>
+        </div>
+      </div>
+      <Note title="Issuing unlocks after the event ends" body={design ? "Everyone who earns one gets it, numbered, with a QR to check it." : "You’ll need a design, and at least one person who earns one."} />
+    </>
+  );
+}
+
+/* ── Issue (F9.3) ─────────────────────────────────────────────────────── */
+
+function Issue({ eventId, design }: { eventId: number; design: number }) {
+  const [audience, setAudience] = React.useState<CertificateAudience>("checked_in");
+  const [roles, setRoles] = React.useState<string[]>([]);
+  const preview = useIssuePreview(eventId, { audience, roles });
+  const p = preview.data;
+  const ch = useChannel(eventId);
+  return (
+    <>
+      <CloseoutTitle title="Certificates" subtitle={p ? `${n(p.eligible)} ${plural(p.eligible, "person", "people")} earned one · nothing issued yet` : "Nothing issued yet"} />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <DesignPanel eventId={eventId} version={design} />
+        <DcPanel className="overflow-hidden">
+          <DcPanelHeader eyebrow="Issue" />
+          <div className="flex flex-col gap-4 px-5 py-4">
+            <Audience value={audience} onChange={setAudience} roles={roles} onRoles={setRoles} />
+            <dl className="grid grid-cols-3 gap-3">
+              {[
+                ["Earned", p?.eligible],
+                ["Have one", p?.already_issued],
+                ["To issue", p?.to_issue],
+              ].map(([k, v], i) => (
+                <div key={k as string} className="flex flex-col">
+                  <dt className="dc-eyebrow text-dc-muted">{k}</dt>
+                  <dd className={cn("dc-title-s", i === 2 ? "text-dc-good-ink" : "text-dc-ink")}>{v == null ? "—" : n(v as number)}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="dc-small text-dc-text">Send by</span>
+              <DcSegmented label="Send by" options={ch.options} value={ch.mode} onChange={ch.set} />
+            </div>
+            <IssueButton eventId={eventId} body={{ audience, roles }} count={p?.to_issue ?? 0} channel={ch.mode} disabled={!design} />
+            <p className="dc-caption text-dc-muted">{design ? "Each one goes out as it’s made." : "Make the design first."}</p>
+          </div>
+        </DcPanel>
+      </div>
+    </>
+  );
+}
+
+function IssueButton({ eventId, body, count, channel, disabled, label }: { eventId: number; body: { audience: CertificateAudience; roles: string[] }; count: number; channel: ChannelMode; disabled?: boolean; label?: string }) {
+  const issue = useIssueCertificates(eventId);
+  const send = useSendDocuments(eventId, "certificate");
+  const [open, setOpen] = React.useState(false);
+  const busy = issue.isPending || send.isPending;
+  const what = `${n(count)} ${plural(count, "certificate")}`;
+  return (
+    <>
+      <DcButton tone="accent" className={label ? undefined : "w-full justify-center"} disabled={disabled || !count || busy} onClick={() => setOpen(true)}>
+        {label ?? `Issue ${what}`}
+      </DcButton>
+      {open ? (
+        <Dialog open onOpenChange={(o) => !o && !busy && setOpen(false)}>
+          <DialogContent className={cn(OVERLAY, "sm:max-w-[440px]")}>
+            <DialogHeader>
+              <DialogTitle>Issue and send {what}?</DialogTitle>
+              <DialogDescription>Each guest gets theirs by {channel === "both" ? "email and WhatsApp" : channel === "whatsapp" ? "WhatsApp (email if they can’t get it there)" : "email"}. Nobody is ever issued two.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DcButton tone="ghost" onClick={() => setOpen(false)} disabled={busy}>
+                Not yet
+              </DcButton>
+              <DcButton tone="accent" disabled={busy} onClick={() => issue.mutate(body, { onSuccess: () => send.mutate({ only: "unsent", channels: channel }, { onSettled: () => setOpen(false) }), onError: () => setOpen(false) })}>
+                {busy ? "Issuing…" : "Issue and send"}
+              </DcButton>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </>
+  );
+}
+
+/* ── Issued (F9.4) ────────────────────────────────────────────────────── */
+
+function Issued({ eventId }: { eventId: number }) {
+  const s = useCertificateSummary(eventId).data!;
+  const ch = useChannel(eventId);
+  const preview = useIssuePreview(eventId, { audience: "checked_in", roles: [] });
+  const send = useSendDocuments(eventId, "certificate");
+  const [ask, setAsk] = React.useState<null | "failed" | "unsent">(null);
+  const [status, setStatus] = React.useState<"" | "revoked">("");
+  const [search, setSearch] = React.useState("");
+  const [page, setPage] = React.useState(1);
+  const list = useCertificates({ eventId, status: status || undefined, search: search.trim() || undefined, page, pageSize: PAGE });
+  const failed = s.channels.reduce((t, c) => t + c.failed, 0);
+  const unsent = s.channels.find((c) => c.channel === "email")?.unsent ?? 0;
+  const arrived = s.channels.find((c) => c.channel === "email")?.sent ?? 0;
+  const more = (preview.data?.to_issue ?? 0) + (preview.data?.outdated ?? 0);
+  const rows = list.data?.items ?? [];
+  const total = list.data?.total ?? 0;
+  return (
+    <>
+      <CloseoutTitle
+        title="Certificates"
+        subtitle={`${n(s.issued)} issued · ${n(arrived)} sent · design v${s.design_version}${s.revoked ? ` · ${n(s.revoked)} revoked` : ""}`}
+        actions={
+          <DcButton href={bundleUrl(eventId, "certificate")} tone="secondary">
+            All PDFs (ZIP)
+          </DcButton>
+        }
+      />
+      {failed ? (
+        <Note
+          tone="warn"
+          title={`${n(failed)} didn’t arrive`}
+          body="Bounced emails and numbers not on WhatsApp. Fix the address in the guest’s panel, then resend — the Delivery log lists each one."
+          action={
+            <DcButton tone="accent" onClick={() => setAsk("failed")}>
+              Resend {n(failed)}
+            </DcButton>
+          }
+        />
+      ) : null}
+      {unsent ? (
+        <Note
+          title={`${n(unsent)} not sent yet`}
+          action={
+            <DcButton tone="accent" onClick={() => setAsk("unsent")}>
+              Send {n(unsent)}
+            </DcButton>
+          }
+        />
+      ) : null}
+      {more ? (
+        <Note
+          tone="plain"
+          title={preview.data?.outdated ? `${n(preview.data.outdated)} on an older design` : `${n(more)} more earned one`}
+          body={preview.data?.outdated ? "Issuing again brings them onto the current design; numbers stay the same." : "People who checked in after the first issue."}
+          action={<IssueButton eventId={eventId} body={{ audience: "checked_in", roles: [] }} count={more} channel={ch.mode} label={`Issue ${n(more)}`} />}
+        />
+      ) : null}
+      <DcPanel className="overflow-hidden">
+        <DcPanelHeader eyebrow="Issued" meta={n(s.issued)} />
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <div className="flex flex-wrap gap-2">
+            <Chip on={status === ""} label="All" count={s.issued + s.revoked} onClick={() => (setStatus(""), setPage(1))} />
+            <Chip on={status === "revoked"} label="Revoked" count={s.revoked} onClick={() => (setStatus("revoked"), setPage(1))} />
+          </div>
+          <DcSearchField value={search} onChange={(v) => (setSearch(v), setPage(1))} placeholder="Name, email or number" label="Search certificates" className="w-full sm:w-[280px]" />
+        </div>
+        <table className="w-full table-fixed border-collapse">
+          <thead className="bg-dc-sunken max-md:hidden">
+            <tr className="dc-eyebrow text-left text-dc-muted">
+              <th className="py-3 pr-3 pl-5 font-normal">Name</th>
+              <th className="w-[120px] py-3 pr-3 font-normal">Number</th>
+              <th className="w-[160px] py-3 pr-3 font-normal max-lg:hidden">Sent by</th>
+              <th className="w-[200px] py-3 pr-3 font-normal">Status</th>
+              <th className="w-14 py-3" aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-dc-line border-t border-dc-line">
+            {rows.map((r) => (
+              <Row key={r.registration_id} eventId={eventId} r={r} />
+            ))}
+            {!rows.length ? (
+              <tr>
+                <td colSpan={5} className="dc-small px-5 py-6 text-dc-muted">
+                  {list.isPending ? "Loading…" : search ? "Nobody matches that." : "None here."}
+                </td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+        {total > PAGE ? (
+          <div className="border-t border-dc-line px-5 py-3">
+            <DcPager page={page} pages={Math.ceil(total / PAGE)} total={total} noun={["certificate", "certificates"]} onPage={setPage} />
+          </div>
+        ) : null}
+        <p className="dc-caption border-t border-dc-line px-5 py-3 text-dc-muted">Each certificate has a QR that says whether it’s genuine — just the name, the event and the date. Revoking one turns that answer to no.</p>
+      </DcPanel>
+      {ask ? (
+        <Dialog open onOpenChange={(o) => !o && !send.isPending && setAsk(null)}>
+          <DialogContent className={cn(OVERLAY, "sm:max-w-[440px]")}>
+            <DialogHeader>
+              <DialogTitle>{ask === "failed" ? `Resend ${n(failed)} ${plural(failed, "certificate")}?` : `Send ${n(unsent)} ${plural(unsent, "certificate")}?`}</DialogTitle>
+              <DialogDescription>{ask === "failed" ? "Only the ones that didn’t arrive go again. Fix their addresses first or they’ll bounce again." : "They go to the guests who haven’t been sent theirs."}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DcButton tone="ghost" onClick={() => setAsk(null)} disabled={send.isPending}>
+                Not yet
+              </DcButton>
+              <DcButton tone="accent" disabled={send.isPending} onClick={() => send.mutate({ only: ask, channels: ch.mode }, { onSettled: () => setAsk(null) })}>
+                {send.isPending ? "Sending…" : "Send"}
+              </DcButton>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </>
+  );
+}
+
+const CHANNEL_NAME: Record<string, string> = { email: "Email", whatsapp: "WhatsApp" };
+
+function rowState(r: CertificateRow): { label: string; tone: "good" | "warn" | "info" | "neutral" | "bad" } {
+  if (r.status === "revoked") return { label: "Revoked", tone: "neutral" };
+  const bad = r.deliveries.find(isProblem);
+  if (bad) return { label: `${CHANNEL_NAME[bad.channel] ?? bad.channel} ${verdictOf(bad).label.toLowerCase()}`, tone: "warn" };
+  if (r.deliveries.some((d) => d.outcome === "delivered" || d.outcome === "read")) return { label: "Arrived", tone: "good" };
+  if (r.deliveries.length) return { label: verdictOf(r.deliveries[0]!).label, tone: "info" };
+  return { label: "Not sent", tone: "neutral" };
+}
+
+function Row({ eventId, r }: { eventId: number; r: CertificateRow }) {
+  const st = rowState(r);
+  const by = [...new Set(r.deliveries.map((d) => CHANNEL_NAME[d.channel] ?? d.channel))].join(" · ") || "—";
+  return (
+    <tr className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-5 max-md:py-3">
+      <td className="min-w-0 py-3 pr-3 pl-5 max-md:p-0">
+        <span className="dc-small-medium block truncate text-dc-ink">{r.name}</span>
+        <span className="dc-caption block truncate text-dc-muted capitalize">{r.role}{r.issued_at ? <span className="normal-case"> · {dayLabel(r.issued_at)}</span> : null}</span>
+      </td>
+      <td className="dc-mono py-3 pr-3 text-[12px] text-dc-text max-md:col-start-1 max-md:p-0">{r.number}</td>
+      <td className="dc-small py-3 pr-3 text-dc-text max-lg:hidden">{by}</td>
+      <td className="py-3 pr-3 max-md:col-start-1 max-md:p-0">
+        <DcTag tone={st.tone} dot={st.tone !== "neutral"}>
+          {st.label}
+        </DcTag>
+      </td>
+      <td className="py-3 pr-3 text-right max-md:col-start-2 max-md:row-span-3 max-md:row-start-1 max-md:self-center max-md:p-0">
+        <RowActions eventId={eventId} r={r} />
+      </td>
+    </tr>
+  );
+}
+
+function RowActions({ eventId, r }: { eventId: number; r: CertificateRow }) {
+  const sendOne = useSendOneDocument(eventId, "certificate");
+  const revoke = useRevokeCertificate(eventId);
+  const [confirm, setConfirm] = React.useState(false);
+  const revoked = r.status === "revoked";
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" aria-label={`More for ${r.name}`} className="grid size-8 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
+            <MoreHorizontalIcon className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-[200px]">
+          {!revoked ? <DropdownMenuItem onSelect={() => window.open(certificatePdfUrl(r.ticket_id), "_blank", "noopener")}>Open the PDF</DropdownMenuItem> : null}
+          {!revoked ? <DropdownMenuItem onSelect={() => sendOne.mutate(r.registration_id)}>Send it again</DropdownMenuItem> : null}
+          {revoked ? (
+            <DropdownMenuItem onSelect={() => revoke.mutate({ registrationId: r.registration_id, revoke: false })}>Reinstate</DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onSelect={() => setConfirm(true)} className="text-destructive">
+              Revoke…
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {confirm ? (
+        <Dialog open onOpenChange={(o) => !o && !revoke.isPending && setConfirm(false)}>
+          <DialogContent className={cn(OVERLAY, "sm:max-w-[420px]")}>
+            <DialogHeader>
+              <DialogTitle>Revoke {r.name}’s certificate?</DialogTitle>
+              <DialogDescription>{r.number}’s QR will say it isn’t valid, and the download is refused. You can reinstate it later.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DcButton tone="ghost" onClick={() => setConfirm(false)} disabled={revoke.isPending}>
+                Keep it
+              </DcButton>
+              <DcButton tone="dark" className={DANGER} disabled={revoke.isPending} onClick={() => revoke.mutate({ registrationId: r.registration_id, revoke: true }, { onSettled: () => setConfirm(false) })}>
+                Revoke
+              </DcButton>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </>
+  );
+}
+
+function Chip({ on, label, count, onClick }: { on: boolean; label: string; count: number; onClick: () => void }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick} className={cn("dc-small-medium inline-flex h-8 items-center gap-1.5 rounded-full border px-3 transition-colors", on ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover")}>
+      {label}
+      <span className={cn("dc-mono text-[11px]", on ? "opacity-70" : "text-dc-muted")}>{n(count)}</span>
+    </button>
+  );
+}

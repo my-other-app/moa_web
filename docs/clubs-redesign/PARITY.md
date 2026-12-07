@@ -79,7 +79,8 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | Quests | Event day › Activities (listed; edits in the current page) | F19 | ✅ listed |
 | Games | Event day › Activities (listed when on; edits in the current page) | F19 | ✅ listed |
 | Closeout | Closeout › Checklist & report | F21, F9.2 | ✅ Before the end (F9.2): door count, swag handed out, shut the door, end the live room, the survey's schedule, what closing does; Close the event. After (F21.1): progress and the checklist (attendance, money, certificates, feedback, results, the report, closing, guest data) on the current Closeout rules, each with its one action. Report (F21.2): signed up, came (walk-ins), rating, projects; arrivals; who came by role; best-rated written feedback; Download PDF makes a fresh report. All done (F21.4): what's kept (report, certificates, guest list, money statement), Reopen moves it back to Live. Closeout now has sub-pages Checklist & report / Feedback / Certificates / Results / Money / Guest data |
-| Certificates | Closeout › Certificates | F9 | ⬜ |
+| Feedback | Closeout › Feedback | F9.5 | ✅ Sent: would recommend (NPS, % would / wouldn’t), the first rating question’s average, answered (of those it went to); every rating question’s average out of 5; last event’s score; what people said (the survey’s written answers + the app’s written reviews, 3 then All). Not sent yet: the questions with their kind, send by itself after the event + when, Send it now behind a confirm (an email to everyone who came). Writing questions stays in the current editor (/events/{id}/live?view=feedback) |
+| Certificates | Closeout › Certificates | F9.1, F9.3, F9.4 | ✅ Before the end (F9.1): the design (version + Edit design, or "No certificate design yet" + Design the certificate), who earns one, how it reaches them (saves the event’s certificate channel); issuing unlocks after the end. Ended (F9.3): who earns one (checked in / registered / certain roles), earned / have one / to issue, send by, Issue and send behind a confirm. Issued (F9.4): what didn’t arrive + Resend (failed only, confirm), not sent yet + Send, more earned / older design + Issue again, All PDFs (ZIP), the list (All / Revoked, search, number, sent by, result) with Open PDF / Send it again / Revoke (confirm) / Reinstate. The design preview is a stand-in card, not a render of the club’s design |
 | Results | Closeout › Results | F20 | ⬜ |
 
 ### Full-screen pages (outside the shell)
@@ -215,6 +216,9 @@ current page keeps working at its old route.
 | G109 | **Pick the feedback quotes** for the report (F21.2 "3 picked by you", "11 people said this") | The report shows the best-rated written feedback | building F21 |
 | G110 | **"For next time" notes** carried into a duplicate (F21.4) | Duplicate copies tickets, form and agenda; no notes | building F21 |
 | G111 | **Prize money** — teams' bank details, pay-by date, reminders (F21.1 "4 teams haven't sent bank details · pay by Wed 30 Dec") | Results place winners; prizes aren't paid through the product | building F21 |
+| G112 | **Choice questions in the survey** (F9.5 "Best parts" / "What to fix", pick up to two, shown as bars) | The survey has rating, 0–10 and written questions only | building F9 |
+| G113 | **Showing chosen reviews on the club page** (F9.5 "On the club page — Show chosen reviews") | App reviews are shown as they are; no choosing | building F9 |
+| G114 | **"Didn’t arrive" filter on the certificates list** (F9.4 chip "Didn’t arrive 9") | The list filters by issued/revoked only; problems are counted from the summary and resent in one go, and the Delivery log lists each | building F9 |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
@@ -238,6 +242,7 @@ current page keeps working at its old route.
 | D16 | Mentor requests waiting and the oldest (F19.2 "3 waiting · Oldest 6 min · Room B") | Office hours are booked slots, not requests | Shows slots booked |
 | D17 | Who last saw / when a judge was last active (F19.3 "last seen 16:10") | Judges carry a scored count only | Shows scored of all |
 | D18 | Sizes asked for door swag from the sign-up form (F14.1 "T-shirt sizes asked") | Sizes asked come from store sales (summary.sizes); door swag shows its stock by size | Shows stock by size |
+| D19 | Who earns a certificate, saved before the day (F9.1 "Who earns one" as a setting) | The audience is picked when issuing; nothing stores it ahead | Shows the usual rule, "chosen when you issue" |
 | D11 | "Approved, cancelled later" and "never reviewed" splits (F3.5 KPI sub-lines) | The counts are per final status only | Sub-lines show shares of received and the cancelled count |
 | D2 | Home footer "6,518 emails and 785 WhatsApp sent" | Messages this month, in the overview | Generic line + link to Plan & usage |
 

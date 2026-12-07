@@ -61,6 +61,10 @@ import { DcEventIdCards } from "../pages/event-idcards";
 import { DcEventLive } from "../pages/event-live";
 import { DcEventActivities } from "../pages/event-activities";
 import { DcEventSwag } from "../pages/event-swag";
+import { DcEventFeedback } from "../pages/event-feedback";
+import { DcEventCertificates } from "../pages/event-certificates";
+import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
+import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
 import { closeoutSettingsSchema, figuresSchema, reportSchema, retentionStatusSchema } from "@/features/closeout";
 import { financeSummarySchema } from "@/features/finance";
@@ -158,6 +162,11 @@ const PATHS: Record<string, string> = {
   closeout: "/v2/events/101/closeout",
   "closeout-report": "/v2/events/101/closeout",
   "closeout-done": "/v2/events/205/closeout",
+  feedback: "/v2/events/202/closeout/feedback",
+  "feedback-results": "/v2/events/101/closeout/feedback",
+  certificates: "/v2/events/202/closeout/certificates",
+  "certificates-issue": "/v2/events/101/closeout/certificates",
+  "certificates-issued": "/v2/events/205/closeout/certificates",
   devices: "/v2/events/202/day/devices",
   "devices-live": "/v2/events/203/day/devices",
   "devices-after": "/v2/events/101/day/devices",
@@ -252,6 +261,11 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   closeout: () => <DcEventCloseout eventId={101} />,
   "closeout-report": () => <DcEventCloseout eventId={101} view="report" />,
   "closeout-done": () => <DcEventCloseout eventId={205} />,
+  feedback: () => <DcEventFeedback eventId={202} />,
+  "feedback-results": () => <DcEventFeedback eventId={101} />,
+  certificates: () => <DcEventCertificates eventId={202} />,
+  "certificates-issue": () => <DcEventCertificates eventId={101} />,
+  "certificates-issued": () => <DcEventCertificates eventId={205} />,
   devices: () => <DcEventDevices eventId={202} />,
   "devices-live": () => <DcEventDevices eventId={203} />,
   "devices-after": () => <DcEventDevices eventId={101} />,
@@ -400,7 +414,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(["store", o.id, "items"], sw.store.map((x) => storeItemSchema.parse(x)), forever);
       qc.setQueryData(["store", o.id, "summary"], storeSummarySchema.parse(sw.summary), forever);
       // Closeout (F9, F21, F20).
-      const co = closeout(o.id, o.id === 203 ? "live" : o.id === 205 ? "done" : "after");
+      const co = closeout(o.id, o.id === 203 ? "live" : o.id === 205 ? "done" : o.id === 101 ? "after" : "plan");
       const ck = [...qk.events.detail(o.id), "closeout"];
       qc.setQueryData([...ck, "settings"], closeoutSettingsSchema.parse(co.settings), forever);
       qc.setQueryData([...ck, "figures"], figuresSchema.parse(co.figures), forever);
@@ -408,9 +422,12 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...ck, "retention"], retentionStatusSchema.parse(co.retention), forever);
       if (o.id === 101 || o.id === 205 || o.id === 203) qc.setQueryData(["finance", "event", o.id, "", ""], { ...financeSummarySchema.parse(co.finance), income_by_category: co.finance.income_by_category }, forever);
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "summary"], certificateSummarySchema.parse(co.certs), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "certificates", "issue-preview", { audience: "checked_in", roles: [] }], issuePreviewSchema.parse(co.issuePreview), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "certificates", "list", { eventId: o.id, page: 1, pageSize: 25 }], certificatePageSchema.parse(co.certList), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "deliveries", "channels"], deliveryChannelsStateSchema.parse(co.channels), forever);
       qc.setQueryData(["results", o.id], resultsSchema.parse(co.results), forever);
       qc.setQueryData(["club", "event", o.id, "reviews"], co.reviews, forever);
-      if (o.id === 205) qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(co.feedbackSent), forever);
+      if (o.id === 205 || o.id === 101) qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(co.feedbackSent), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };

@@ -1051,13 +1051,13 @@ export function swag(eventId: number, phase: "plan" | "live" | "after") {
 /* ── Closeout (F9, F21, F20) ──────────────────────────────────────────── */
 
 /** Closeout reads for an event: "live" (before close), "after" (checklist half done) or "done" (all done). */
-export function closeout(eventId: number, phase: "live" | "after" | "done") {
+export function closeout(eventId: number, phase: "plan" | "live" | "after" | "done") {
   const day = 86_400_000;
-  const ends = phase === "live" ? new Date(Date.now() + 25 * 60_000) : new Date(Date.now() - 3 * day);
+  const ends = phase === "plan" ? new Date(Date.now() + 6 * day) : phase === "live" ? new Date(Date.now() + 25 * 60_000) : new Date(Date.now() - 3 * day);
   const starts = new Date(ends.getTime() - 9 * 3_600_000);
   const done = phase === "done";
   const settings = {
-    status: phase === "live" ? "live" : "closed", status_clock: true, retention_mode: "delete", retention_hours: 720,
+    status: phase === "plan" ? "published" : phase === "live" ? "live" : "closed", status_clock: true, retention_mode: "delete", retention_hours: 720,
     report_recipients: [], keep_contacts: true, starts_at: starts.toISOString(), ends_at: ends.toISOString(),
     statuses: [{ key: "live", label: "Live", note: "" }, { key: "closed", label: "Closed", note: "" }],
   };
@@ -1078,10 +1078,23 @@ export function closeout(eventId: number, phase: "live" | "after" | "done") {
     figures: { events: null, regs: 389, paying: 42, gross: 29358, tickets: 0, merch: 29358, other_income: 0, other_income_count: 0, refunds: 0, refund_count: 0, online: 29358, online_count: 42, cash: 0, cash_count: 0, expenses: done ? 50000 : 0, expense_count: done ? 3 : 0, net: done ? -20642 : 29358, margin: null, outstanding: 0, outstanding_count: 0, expected_from_holds: null, avg_ticket: null, cost_per_head: null },
     deltas: { gross: null, tickets: null, refunds: null, expenses: null, net: null }, by_month: [], by_type: [], by_event: [], income_by_category: [{ category: "merch", amount: 29358, count: 42 }], expenses: [], categories: ["venue", "food", "prizes", "other"], generated_at: new Date().toISOString(),
   };
-  const certs = { issued: done ? 288 : 0, revoked: 0, attended: 288, registrations: 389, outdated: 0, other_design: 0, design_version: 2, channels: [{ channel: "email", sent: done ? 288 : 0, failed: 0, skipped: 0, pending: 0, unsent: 0 }] };
+  const certs = { issued: done ? 287 : 0, revoked: done ? 1 : 0, attended: phase === "plan" ? 0 : 288, registrations: 389, outdated: 0, other_design: 0, design_version: 2, channels: [{ channel: "email", sent: done ? 287 : 0, failed: done ? 6 : 0, skipped: 0, pending: 0, unsent: 0 }, { channel: "whatsapp", sent: done ? 250 : 0, failed: done ? 3 : 0, skipped: 0, pending: 0, unsent: 0 }] };
+  const issuePreview = { eligible: 288, already_issued: done ? 288 : 0, to_issue: done ? 0 : 288, outdated: 0 };
+  const dl = (channel: string, outcome: string | null, status = "sent") => ({ channel, status, outcome, attempts: 1, sent_at: ends.toISOString() });
+  const people: [string, string, ReturnType<typeof dl>[], ("issued" | "revoked")?][] = [
+    ["Meera T.", "attendee", [dl("email", "delivered"), dl("whatsapp", "read")]],
+    ["Arjun N.", "attendee", [dl("email", "delivered"), dl("whatsapp", "delivered")]],
+    ["Fathima R.", "student", [dl("email", "bounced")]],
+    ["Kiran V.", "attendee", [dl("email", "delivered"), dl("whatsapp", "read")]],
+    ["Neha S.", "speaker", [dl("email", "delivered"), dl("whatsapp", null, "failed")]],
+    ["Rahul P.", "attendee", [], "revoked"],
+    ["Divya K.", "student", [dl("email", "delivered"), dl("whatsapp", "delivered")]],
+  ];
+  const certList = { items: people.map(([name, role, deliveries, status = "issued"], i) => ({ registration_id: `c${i}`, ticket_id: `t${i}`, number: `GH-${String(i + 1).padStart(4, "0")}`, name, email: null, role, status, issued_at: ends.toISOString(), revoked_at: status === "revoked" ? ends.toISOString() : null, design_version: 2, deliveries })), total: 288, page: 1, page_size: 25 };
+  const channels = { ticket: "both", reminder: "both", certificate: "both", whatsapp_available: true, whatsapp_note: null };
   const results = { event_id: eventId, has_competition: true, tracks: [], winners: done || phase === "after" ? [1, 2, 3].map((p) => ({ registration_id: `w${p}`, ticket_id: null, full_name: ["Meera T.", "Arjun N.", "Fathima R."][p - 1], email: null, position: p, team_id: p, team_name: ["Prompt Pirates", "Lambda Lions", "Team Kappa"][p - 1], track_id: null, track_name: null })) : [] };
   const quotes: [number, string, string][] = [[5, "Best-run hackathon in Trivandrum this year — judging felt fair and fast.", "Anjali S."], [5, "The booth quest got me talking to people I’d never have met.", "Varun M."], [3, "Room B needs more power sockets.", "Kiran V."]];
   const reviews = { pages: [{ items: quotes.map(([rating, review, full_name], i) => ({ id: `rv${i}`, rating, review, created_at: new Date().toISOString(), user: { id: i, username: null, full_name } })), limit: 20, offset: 0, total: 121 }], pageParams: [0] };
-  const feedbackSent = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }], sent_at: new Date(ends.getTime() + 3_600_000).toISOString(), sent_count: 288, results: { responses: 121, invited: 288, nps: null, averages: [], texts: [] }, checked_in: 288 };
-  return { settings, figures, reports, retention, finance, certs, results, reviews, feedbackSent };
+  const feedbackSent = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }, { key: "talks", kind: "rating", label: "The talks" }, { key: "venue", kind: "rating", label: "Venue & food" }, { key: "nps", kind: "nps", label: "Would you recommend it?" }, { key: "words", kind: "text", label: "Anything else?" }], sent_at: new Date(ends.getTime() + 3_600_000).toISOString(), sent_count: 288, results: { responses: 121, invited: 288, nps: { score: 57, promoters: 80, passives: 30, detractors: 11, count: 121 }, averages: [{ key: "overall", label: "Overall", average: 4.5, count: 96 }, { key: "talks", label: "The talks", average: 4.6, count: 94 }, { key: "venue", label: "Venue & food", average: 3.8, count: 90 }], texts: ["The Flutter workshop alone was worth it — please run it again.", "Lunch queue took 40 minutes. Two counters next time?", "Loved meeting the speakers at the hallway track."] }, previous: { event_id: 99, event_name: "DevFest 2025", responses: 104, invited: 260, nps: { score: 41, promoters: 60, passives: 30, detractors: 14, count: 104 }, averages: [], texts: [] }, checked_in: 288 };
+  return { settings, figures, reports, retention, finance, certs, issuePreview, certList, channels, results, reviews, feedbackSent };
 }
