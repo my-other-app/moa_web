@@ -20,7 +20,8 @@ export const config = {
    * (they have no session yet), the gateway (which must stay reachable so the
    * login POST itself can get through), the script policy's report address
    * (a report must never renew or redirect a session), Next internals and
-   * static files.
+   * static files. The v2 doors (sign-in, invite, can't sign in) likewise, and
+   * the dev-only /dc-preview, which draws fixtures and calls nothing.
    */
-  matcher: ["/((?!login|accept-invite|api/gateway|api/csp-report|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
+  matcher: ["/((?!login|accept-invite|v2/login|v2/accept-invite|v2/get-back-in|dc-preview|api/gateway|api/csp-report|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
 };

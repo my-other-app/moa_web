@@ -40,6 +40,8 @@ export function DcFrame({
   flushTopBar,
   railByDefault,
   overlays,
+  railWidth = 76,
+  drawerClassName,
   children,
 }: {
   sidebar: (slot: DcSidebarSlot) => React.ReactNode;
@@ -54,6 +56,10 @@ export function DcFrame({
   railByDefault?: boolean;
   /** Dialogs and hosts that live beside the frame (search, help, plan locks). */
   overlays?: React.ReactNode;
+  /** The folded sidebar's width: clubs 76 (220:7837), admin 68 (RS2 "Admin Rail"). */
+  railWidth?: number;
+  /** The phone drawer's own frame (admin RS4: a floating 300px card). */
+  drawerClassName?: string;
   children: React.ReactNode;
 }) {
   const pathname = useDcPath();
@@ -72,12 +78,12 @@ export function DcFrame({
 
   return (
     <div className="dc flex h-dvh gap-4 overflow-clip sm:p-4">
-      <aside className={cn("hidden shrink-0 overflow-y-auto rounded-dc-3xl border border-dc-line bg-dc-bg transition-[width] duration-200 lg:block", rail ? "w-[76px]" : "w-[264px]")}>
+      <aside className="hidden shrink-0 overflow-y-auto rounded-dc-3xl border border-dc-line bg-dc-bg transition-[width] duration-200 lg:block" style={{ width: rail ? railWidth : 264 }}>
         {sidebar({ rail, onToggle: () => setRailPref(!rail) })}
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="dc w-[280px] border-none bg-dc-bg p-0">
+        <SheetContent side="left" className={cn("dc w-[280px] border-none bg-dc-bg p-0", drawerClassName)}>
           <SheetHeader className="sr-only">
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>

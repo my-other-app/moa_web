@@ -131,9 +131,24 @@ async function search(term: string): Promise<Hit[]> {
   return hits;
 }
 
-export function CommandPalette() {
+/**
+ * `open` + `onOpenChange` let another shell own the trigger (the v2 top bar's
+ * search field is its ⌘K slot); `hideTrigger` then drops this one's button.
+ */
+export function CommandPalette({ open: openProp, onOpenChange, hideTrigger }: { open?: boolean; onOpenChange?: (open: boolean) => void; hideTrigger?: boolean } = {}) {
   const router = useRouter();
-  const [open, setOpen] = React.useState(false);
+  const [openState, setOpenState] = React.useState(false);
+  const open = openProp ?? openState;
+  const latest = React.useRef(open);
+  latest.current = open;
+  const setOpen = React.useCallback(
+    (next: boolean | ((v: boolean) => boolean)) => {
+      const value = typeof next === "function" ? next(latest.current) : next;
+      setOpenState(value);
+      onOpenChange?.(value);
+    },
+    [onOpenChange]
+  );
   const [term, setTerm] = React.useState("");
   const [debounced, setDebounced] = React.useState("");
   const [active, setActive] = React.useState(0);
@@ -152,7 +167,7 @@ export function CommandPalette() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [setOpen]);
 
   const { data: hits = [], isFetching } = useQuery({
     queryKey: ["command-palette", debounced],
@@ -189,7 +204,7 @@ export function CommandPalette() {
 
   return (
     <>
-      <button
+      {hideTrigger ? null : <button
         type="button"
         onClick={() => setOpen(true)}
         className="text-muted-foreground hover:bg-accent/50 flex h-9 w-full max-w-xs items-center gap-2 rounded-md border px-3 text-sm transition-colors"
@@ -199,7 +214,7 @@ export function CommandPalette() {
         <kbd className="bg-muted hidden rounded px-1.5 py-0.5 text-[10px] font-medium sm:inline">
           ⌘K
         </kbd>
-      </button>
+      </button>}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="overflow-hidden p-0 sm:max-w-xl">

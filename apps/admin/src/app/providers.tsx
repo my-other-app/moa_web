@@ -21,7 +21,7 @@ function ThemedToaster() {
 }
 
 /** Pages that need no session, where a refused renewal sends nobody to sign in. */
-const OPEN_PATHS = /^\/accept-invite(?:\/|$)/;
+const OPEN_PATHS = /^\/(?:accept-invite|v2\/accept-invite|v2\/get-back-in|v2\/login|dc-preview)(?:\/|$)/;
 
 export function Providers({ children }: { children: React.ReactNode }) {
   // Not useState(() => new QueryClient()): getQueryClient already returns a
