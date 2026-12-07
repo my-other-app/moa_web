@@ -22,6 +22,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | `/events` | `/v2/events` | E1, E2 | ✅ |
 | `/events/new` | `/v2/events/new` | F22.1–F22.3 | ✅ Full-screen, 4 steps: copy a past event (duplicate: pick one of the last six, what else to copy) or start blank; basics (name, kind, day + hours, in person / online, venue or joining link); tickets (free/paid, price, places, several types with price + places); review with Edit per row, Create draft → the draft's Overview. `?from=ID` preselects the copy. The poster draft (AI) stays on the current form, linked from step 1. Gaps G122–G126 |
 | Publish / Duplicate / Reopen (header, event menu, Closeout) | dialogs | F22.4, F22.6, F22.7 | ✅ Publish: date and venue, tickets, sign-up form, poster (optional) with Ready / Missing + Fix or Add, Publish now (blocked while date or place is missing). Duplicate: name, date, start; always-copied settings; door rules, merch, team, agenda switches; guests locked; opens the new draft. Reopen closeout: guests aren't told, it stays Live until closed, when personal details still clear. Cancel (F22.5) keeps the current dialog — G130 |
+| Page states | everywhere | F23.1–F23.6 | ✅ Loading skeleton (F23.1). Couldn't save (F23.2): red banner with the server's reason + Try again; the save bar is the dark one with "N changes not saved · N need fixing". Offline (F23.3): banner in the shell while the browser is offline, Retry now refetches. Something broke (F23.4): centred card, Try again, error code + time. No access (F23.5): "Only owners can see Money". Co-host (F23.6): banner on every event page naming the host and what stays with them. Gaps G131–G134 |
 | `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ✅ pending invites answered on the list; past invites (declined/expired history) have no frame — see G17 |
 | `/followers`, `/followers/[userId]` | `/v2/people/followers` | F33.1 | ⬜ |
 | `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ⬜ |
@@ -238,6 +239,10 @@ current page keeps working at its old route.
 | G128 | **Tell the club's followers** on publish (F22.4 switch) and **Schedule…** | Publishing has no notify switch and can't be scheduled | left out |
 | G129 | **Duplicate: tickets, "for next time" notes** (F22.6) | Price and places come along; separate ticket types and notes aren't copied | rows say what really comes |
 | G130 | **Cancel (F22.5) redesign** — reason picker, message preview, money rows, type CANCEL | Waits for the owner: refund and cancel changes are confirmed before they're built | current dialog kept |
+| G131 | **See status** (F23.4) and an error reference | No status page; the request id isn't shown to the page | Try again + error code and time |
+| G132 | **Ask Rahul P. for access** (F23.5) and the owners' names | No access-request flow | the page says to ask an owner |
+| G133 | **Edits kept on this device; retried on their own** (F23.2) and per-field "Not saved" tags | Unsaved edits live only in the open page; nothing retries by itself | banner says the edits are still here |
+| G134 | **Co-host: contacts masked, exports and messages off** (F23.6) | Co-hosts can do everything but refunds, cancel, delete, duplicate, clearing data now and co-host management; nothing is masked | banner lists what really stays with the host |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

@@ -170,6 +170,12 @@ export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDe
         </div>
       </header>
       <div aria-hidden="true" className="h-px w-full bg-dc-line" />
+      {cohost ? (
+        <div className="rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3">
+          <p className="dc-small-medium text-dc-ink">You’re a co-host{detail.club?.name ? ` · ${detail.club.name} hosts this event` : ""}</p>
+          <p className="dc-caption text-dc-text">You can work on everything here except refunds, cancelling, deleting or duplicating it, clearing its guest data now and who co-hosts. Those stay with the host.</p>
+        </div>
+      ) : null}
       {publishOpen ? <DcPublishDialog detail={detail} onClose={() => setPublishOpen(false)} /> : null}
       {cancelOpen ? <CancelEventDialog eventId={detail.id} eventName={detail.name} open={cancelOpen} onOpenChange={setCancelOpen} /> : null}
     </>

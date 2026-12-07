@@ -175,13 +175,19 @@ function Host({ eventId, defaults, context, children }: { eventId: number; defau
     <HostContext.Provider value={value}>
       <Form {...form}>
         <form onSubmit={(e) => e.preventDefault()} noValidate className="contents">
-          {children}
           {formError ? (
-            <p role="alert" className="dc-small rounded-dc-lg border border-dc-bad-line bg-dc-bad-bg px-4 py-3 text-dc-bad-ink">
-              {formError}
-            </p>
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-dc-lg border border-dc-bad-line bg-dc-bad-bg px-4 py-3">
+              <span className="flex min-w-0 flex-1 basis-[260px] flex-col">
+                <span className="dc-small-medium text-dc-ink">Couldn’t save your changes</span>
+                <span className="dc-caption text-dc-text">{formError} Your edits are still here.</span>
+              </span>
+              <DcButton size="sm" tone="accent" disabled={saving} onClick={save}>
+                Try again
+              </DcButton>
+            </div>
           ) : null}
-          <SaveBar dirty={isDirty} saving={saving} savedAt={savedAt} onSave={save} onDiscard={() => form.reset()} />
+          {children}
+          <SaveBar dirty={isDirty} changed={Object.keys(form.formState.dirtyFields).length} broken={Object.keys(form.formState.errors).length} saving={saving} savedAt={savedAt} onSave={save} onDiscard={() => (setFormError(null), form.reset())} />
         </form>
       </Form>
       {impact ? <FormImpactDialog impact={impact.impact} saving={update.isPending} onSave={() => void saveEdit(impact.values, impact.impact)} onCancel={() => setImpact(null)} /> : null}
@@ -206,7 +212,7 @@ function ago(t: number, now: number): string {
 }
 
 /** The foot of a Setup page: "Saved 2 min ago", or — once something changed — Discard and Save, kept in view. */
-function SaveBar({ dirty, saving, savedAt, onSave, onDiscard }: { dirty: boolean; saving: boolean; savedAt: number | null; onSave: () => void; onDiscard: () => void }) {
+function SaveBar({ dirty, changed, broken, saving, savedAt, onSave, onDiscard }: { dirty: boolean; changed: number; broken: number; saving: boolean; savedAt: number | null; onSave: () => void; onDiscard: () => void }) {
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -219,16 +225,17 @@ function SaveBar({ dirty, saving, savedAt, onSave, onDiscard }: { dirty: boolean
       </p>
     );
   }
+  const count = Math.max(changed, 1);
   return (
-    <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-dc-lg border border-dc-line bg-dc-bg px-4 py-3 shadow-[0_8px_24px_rgba(17,24,39,0.08)]">
-      <p className="dc-small min-w-0 flex-1 text-dc-text">
-        <span className="dc-small-medium text-dc-ink">Unsaved changes.</span> They show to people the moment they save.
+    <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-dc-lg bg-dc-hero px-4 py-3 shadow-[0_8px_24px_rgba(17,24,39,0.16)]">
+      <p className="dc-small min-w-0 flex-1 text-dc-on-dark">
+        {count === 1 ? "1 change" : `${count} changes`} not saved{broken ? ` · ${broken === 1 ? "1 needs" : `${broken} need`} fixing` : ""}
       </p>
       <DcButton size="sm" disabled={saving} onClick={onDiscard}>
         Discard
       </DcButton>
       <DcButton size="sm" tone="accent" disabled={saving} onClick={onSave}>
-        {saving ? "Saving…" : "Save changes"}
+        {saving ? "Saving…" : "Save"}
       </DcButton>
     </div>
   );

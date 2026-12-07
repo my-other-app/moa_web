@@ -26,6 +26,7 @@ import { useClubNotVerified, AwaitingApproval } from "@/components/awaiting-appr
 
 import { DcAvatar, DcIconButton } from "../ui/primitives";
 import { DcBell } from "./dc-bell";
+import { DcOfflineBanner } from "./offline-banner";
 import { useIsClient, useMedia } from "../ui/use-client";
 import { CLUB_GROUP, CLUB_SETTINGS, CLUB_TOP, V2, eventNav, isActive, type DcNavItem } from "./nav";
 
@@ -377,6 +378,7 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
                     <EventSubSwitcher eventId={eventId} />
                   </div>
                 ) : null}
+                <DcOfflineBanner />
                 <main>{children}</main>
               </div>
             </div>

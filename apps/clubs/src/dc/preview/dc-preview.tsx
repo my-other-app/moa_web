@@ -67,6 +67,7 @@ import { DcEventResults } from "../pages/event-results";
 import { DcEventMoney } from "../pages/event-money";
 import { DcEventGuestData } from "../pages/event-guest-data";
 import { DcEventNew } from "../pages/event-new";
+import { DcErrorState, DcNoAccess } from "../ui/states";
 import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
@@ -285,6 +286,8 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   money: () => <DcEventMoney eventId={205} />,
   "money-merch": () => <DcEventMoney eventId={101} />,
   "guest-data": () => <DcEventGuestData eventId={101} />,
+  "state-error": () => <DcErrorState code={503} onRetry={() => undefined} />,
+  "state-no-access": () => <DcNoAccess what="Money" who="owners" owner="an owner" />,
   "new-event": () => (
     <React.Suspense>
       <DcEventNew />
