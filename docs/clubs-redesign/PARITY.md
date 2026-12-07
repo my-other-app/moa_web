@@ -318,5 +318,7 @@ current page keeps working at its old route.
 
 - Club-role gate, "awaiting approval" screen, plan-lock upgrade dialog.
 - Notifications: same alerts, new bell (F30.1 full panel still to build).
-- Role gating per route — **to do:** the current `RouteGate` rules match old paths;
-  `/v2` needs its own rules before any role-restricted section ships.
+- Role gating per route: `/v2` has its own rules in `blockedBy` (closeout money → money; new event,
+  followers, posts, grow → edit_events; speakers, past guests (contacts), partners (club_profile);
+  inbox → WhatsApp or Mail; settings people / integrations / AI → see_access / integrations /
+  connected_apps). The shell (`DcRouteGate`) shows "You can’t open …" instead of the page.

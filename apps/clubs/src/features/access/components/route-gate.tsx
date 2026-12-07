@@ -13,8 +13,9 @@ import type { Cap } from "../schemas";
  * Pages a role may not open, by path. Mirrors the server's rules; the server refusing is what holds.
  * `appliesIf`: the rule holds only when the server says so -- one without WhatsApp (its caps don't
  * mention it, `whatsapp_known` false) refuses no role there; the pages say it isn't available yet.
+ * `alt`: a second cap that opens the page as well (the /v2 inbox: WhatsApp or Mail).
  */
-const RULES: { test: (path: string) => boolean; needs: Cap; what: string; appliesIf?: Cap }[] = [
+const RULES: RULES_SHAPE = [
   { test: (p) => p === "/finance" || /^\/events\/\d+\/finance(\/|$)/.test(p), needs: "money", what: "Finance" },
   { test: (p) => /^\/events\/\d+\/payments(\/|$)/.test(p), needs: "money", what: "the event's payments" },
   { test: (p) => p === "/access" || p.startsWith("/access/"), needs: "see_access", what: "Access" },
@@ -29,10 +30,32 @@ const RULES: { test: (path: string) => boolean; needs: Cap; what: string; applie
   { test: (p) => p === "/discount-codes" || p.startsWith("/discount-codes/"), needs: "edit_events", what: "discount codes" },
   // API keys, webhooks and partner apps: the club's owner and admins.
   { test: (p) => p === "/settings/integrations" || p.startsWith("/settings/integrations/"), needs: "integrations", what: "integrations" },
+  // The redesign (/v2): the same rules on its own addresses.
+  ...V2_RULES(),
 ];
 
+/** /v2's pages, mapped to the caps their current pages need. */
+function V2_RULES(): RULES_SHAPE {
+  const at = (base: string) => (p: string) => p === `/v2${base}` || p.startsWith(`/v2${base}/`);
+  return [
+    { test: (p) => /^\/v2\/events\/\d+\/closeout\/money(\/|$)/.test(p), needs: "money", what: "the event’s money" },
+    { test: at("/events/new"), needs: "edit_events", what: "a new event" },
+    { test: (p) => p === "/v2/people", needs: "edit_events", what: "the club’s followers" },
+    { test: at("/people/speakers"), needs: "speakers", what: "the club’s speakers" },
+    { test: at("/people/past"), needs: "contacts", what: "the contact book" },
+    { test: at("/people/partners"), needs: "club_profile", what: "the club’s partners" },
+    { test: at("/posts"), needs: "edit_events", what: "posts and templates" },
+    { test: at("/grow"), needs: "edit_events", what: "Grow" },
+    { test: at("/inbox"), needs: "whatsapp", alt: "mail", what: "the inbox" },
+    { test: at("/settings/people"), needs: "see_access", what: "the club’s team" },
+    { test: at("/settings/integrations"), needs: "integrations", what: "integrations" },
+    { test: at("/settings/ai"), needs: "connected_apps", what: "the club’s AI assistants" },
+  ];
+}
+type RULES_SHAPE = { test: (path: string) => boolean; needs: Cap; alt?: Cap; what: string; appliesIf?: Cap }[];
+
 export function blockedBy(path: string, can: Partial<Record<Cap, boolean>>) {
-  return RULES.find((r) => r.test(path) && !can[r.needs] && !(r.appliesIf && can[r.appliesIf] === false)) ?? null;
+  return RULES.find((r) => r.test(path) && !can[r.needs] && !(r.alt && can[r.alt]) && !(r.appliesIf && can[r.appliesIf] === false)) ?? null;
 }
 
 /** Wraps every dashboard page: a page the signed-in role cannot use says so instead of failing request by request. */

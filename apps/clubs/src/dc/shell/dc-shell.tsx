@@ -20,11 +20,12 @@ import { initials, useLogout } from "@moa/app-kit";
 import type { SessionUser } from "@moa/auth";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, cn } from "@moa/ui";
 
-import { useAccess } from "@/features/access";
+import { blockedBy, useAccess } from "@/features/access";
 import { PlanLockHost } from "@/features/plan";
 import { useClubNotVerified, AwaitingApproval } from "@/components/awaiting-approval";
 
 import { DcAvatar, DcIconButton } from "../ui/primitives";
+import { DcNoAccess } from "../ui/states";
 import { DcBell } from "./dc-bell";
 import { DcOfflineBanner } from "./offline-banner";
 import { DcSearch } from "./dc-search";
@@ -40,6 +41,15 @@ export const DcPreviewPath = React.createContext<string | null>(null);
 function useDcPath(): string {
   const real = usePathname();
   return React.useContext(DcPreviewPath) ?? real;
+}
+
+/** A /v2 page the signed-in role can't use says so, as RouteGate does on the current pages. */
+function DcRouteGate({ children }: { children: React.ReactNode }) {
+  const path = useDcPath();
+  const { can } = useAccess();
+  const rule = blockedBy(path, can);
+  if (!rule) return <>{children}</>;
+  return <DcNoAccess what={rule.what} owner="the club’s owner" />;
 }
 
 function NavItem({ item, pathname, rail, count, onNavigate }: { item: DcNavItem; pathname: string; rail?: boolean; count?: number; onNavigate?: () => void }) {
@@ -384,7 +394,9 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
                   </div>
                 ) : null}
                 <DcOfflineBanner />
-                <main>{children}</main>
+                <main>
+                  <DcRouteGate>{children}</DcRouteGate>
+                </main>
               </div>
             </div>
           </div>

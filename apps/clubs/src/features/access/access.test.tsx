@@ -129,6 +129,22 @@ describe("what a role may open", () => {
     for (const p of ["/finance", "/access", "/profile", "/threads"]) expect(blockedBy(p, can())).toBeNull();
   });
 
+  it("holds the redesign's /v2 pages to the same rules", () => {
+    const editorCan = can({ money: false, club_profile: false, manage_access: false, see_access: false, delete_events: false, integrations: false, connected_apps: false });
+    expect(blockedBy("/v2/events/12/closeout/money", editorCan)?.what).toBe("the event’s money");
+    expect(blockedBy("/v2/settings/people", editorCan)).not.toBeNull();
+    expect(blockedBy("/v2/settings/integrations", editorCan)).not.toBeNull();
+    expect(blockedBy("/v2/people/partners", editorCan)).not.toBeNull();
+    expect(blockedBy("/v2/settings", editorCan)).toBeNull();
+    expect(blockedBy("/v2/grow/links", editorCan)).toBeNull();
+    const doorCan = can({ money: false, edit_events: false, contacts: false, speakers: false, whatsapp_inbox: false, mail_inbox: false, mailbox_manage: false });
+    for (const p of ["/v2/posts", "/v2/grow", "/v2/people", "/v2/people/past", "/v2/people/speakers", "/v2/events/new", "/v2/inbox"]) expect(blockedBy(p, doorCan)).not.toBeNull();
+    expect(blockedBy("/v2/events/12/day", doorCan)).toBeNull();
+    // The inbox opens with either channel.
+    expect(blockedBy("/v2/inbox", can({ whatsapp: false, mail: true }))).toBeNull();
+    for (const p of ["/v2/settings/people", "/v2/posts", "/v2/events/3/closeout/money"]) expect(blockedBy(p, can())).toBeNull();
+  });
+
   it("says so on a page the role cannot open, and shows the page to the club account", async () => {
     state.me = { role: "editor", role_label: "Editor", role_description: "", can: can({ money: false }), club_id: 1, club_name: "Circuit Society", member: editor };
     const { unmount } = render(<RouteGate><p>Money figures</p></RouteGate>);
