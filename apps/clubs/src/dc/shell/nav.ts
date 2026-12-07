@@ -10,21 +10,13 @@ import {
   SlidersHorizontalIcon,
   TrendingUpIcon,
   UsersIcon,
-  type LucideIcon,
 } from "lucide-react";
+import type { DcNavItem } from "@moa/dc/shell";
+
+export { isActive, type DcNavItem } from "@moa/dc/shell";
 
 /** Where the redesign lives until the switch-over: then this becomes "". */
 export const V2 = "/v2";
-
-export interface DcNavItem {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  /** Match the path exactly rather than as a prefix. */
-  exact?: boolean;
-  /** Sub-pages (Figma "Sub Nav Item"), shown under the section while it is open. */
-  children?: DcNavItem[];
-}
 
 /** The club sidebar (Figma "Club Sidebar"): Home · Events, then the club's own pages. */
 export const CLUB_TOP: DcNavItem[] = [
@@ -117,9 +109,4 @@ export function eventNav(eventId: number | string): DcNavItem[] {
       ],
     },
   ];
-}
-
-export function isActive(pathname: string, item: DcNavItem): boolean {
-  if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

@@ -20,9 +20,7 @@ import { categoryLabel, statementUrl, useFinance, type Expense } from "@/feature
 
 import { dayLabel } from "../event/event-frame";
 import { V2 } from "../shell/nav";
-import { DcBarRow } from "../ui/blocks";
-import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
+import { DcBarRow, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, Note, n, plural, rupees } from "./closeout-frame";
 
 export function DcEventMoney({ eventId }: { eventId: number }) {

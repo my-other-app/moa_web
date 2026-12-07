@@ -43,11 +43,7 @@ import { PERIODS, Qr, SOURCES, linkFormSchema, sourceLabel, useCreateLink, useDe
 import { DcEventHeader, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcBars, DcBarRow } from "../ui/blocks";
-import { DcField, DcLabelNote, dcInput } from "../ui/form";
-import { DcButton, DcKpiCard, DcPanel, DcSelect, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcBars, DcBarRow, DcField, DcLabelNote, dcInput, DcButton, DcKpiCard, DcPanel, DcSelect, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const shortOf = (url: string) => url.replace(/^https?:\/\//, "");

@@ -13,7 +13,7 @@ import { cn, Popover, PopoverContent, PopoverTrigger } from "@moa/ui";
 
 import { actionLabel, ago, alertLink, useClubAlerts, useMarkClubAlertsRead, type ClubAlert } from "@/features/club-alerts";
 
-import { DcIconButton } from "../ui/primitives";
+import { DcIconButton } from "@moa/dc";
 
 export function DcBell() {
   const [open, setOpen] = React.useState(false);

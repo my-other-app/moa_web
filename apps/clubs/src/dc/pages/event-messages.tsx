@@ -34,10 +34,7 @@ import { UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate } from "@
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { dcInput, DcSwitch } from "../ui/form";
-import { DcButton, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient, useMedia } from "../ui/use-client";
+import { dcInput, DcSwitch, DcButton, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient, useMedia } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);

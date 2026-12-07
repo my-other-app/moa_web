@@ -25,9 +25,7 @@ import { exportUrl } from "@/features/registrations";
 import { toastError } from "@/features/plan/errors";
 
 import { dayLabel } from "../event/event-frame";
-import { DcChoiceCard, DcField, DcSwitch, dcInput } from "../ui/form";
-import { DcButton, DcPanel, DcPanelHeader } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
+import { DcChoiceCard, DcField, DcSwitch, dcInput, DcButton, DcPanel, DcPanelHeader, DcErrorState, DcSkeletonPage } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
 
 export function DcEventGuestData({ eventId }: { eventId: number }) {

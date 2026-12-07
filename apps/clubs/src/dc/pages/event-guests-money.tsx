@@ -45,9 +45,7 @@ import { removeRegistration } from "@/features/registrations";
 import { TICKETING_KEY, useOfferWaitlistEntry, useRemoveWaitlistEntry, useWaitlist, useWaitlistSettings, type WaitlistEntry } from "@/features/ticketing";
 
 import { V2 } from "../shell/nav";
-import { dcInput, DcSwitch } from "../ui/form";
-import { DcButton, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState } from "../ui/states";
+import { dcInput, DcSwitch, DcButton, DcPanel, DcPanelHeader, DcTag, DcErrorState } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const stamp = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });

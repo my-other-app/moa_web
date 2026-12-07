@@ -41,10 +41,7 @@ import { useRevokeSession, useSecurity, useSignOutOthers } from "@/features/secu
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcField, dcInput } from "../ui/form";
-import { DcAvatar, DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcSelect, DcTag, type TagTone } from "../ui/primitives";
-import { DcCopyButton } from "../ui/motion";
-import { DcErrorState, DcNoAccess } from "../ui/states";
+import { DcField, dcInput, DcAvatar, DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcSelect, DcTag, type TagTone, DcCopyButton, DcErrorState, DcNoAccess } from "@moa/dc";
 
 export type SettingsTab = "profile" | "people" | "account" | "plan" | "payments" | "integrations" | "ai" | "help";
 

@@ -50,10 +50,7 @@ import { useUpdateRegistration } from "@/features/registrations";
 import { DcEventHeader, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { dcInput } from "../ui/form";
-import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { dcInput, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const stamp = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });

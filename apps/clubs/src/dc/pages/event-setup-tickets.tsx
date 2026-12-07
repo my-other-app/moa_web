@@ -70,10 +70,7 @@ import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, DcNoticeBand, stageOf, useDcEvent, clock, dayLabel, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcField, DcLabelNote, DcSwitch, dcInput } from "../ui/form";
-import { DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcField, DcLabelNote, DcSwitch, dcInput, DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const asNum = (v: unknown): number | null => (v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));

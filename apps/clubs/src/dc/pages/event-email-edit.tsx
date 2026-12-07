@@ -17,7 +17,7 @@ import { EmailEditor, EventReviewEditor } from "@/features/emails";
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcSkeletonPage } from "../ui/states";
+import { DcSkeletonPage } from "@moa/dc";
 import { useDcEvent } from "../event/event-frame";
 
 export function DcEventEmailEdit({ eventId, templateId, stage }: { eventId: number; templateId?: string; stage?: string }) {

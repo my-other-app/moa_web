@@ -27,9 +27,7 @@ import { useClubEvents, type ClubEvent } from "@/features/events";
 import { useLimitGate } from "@/features/plan";
 
 import { V2 } from "../shell/nav";
-import { DcChoiceCard, DcField, dcInput } from "../ui/form";
-import { DcButton } from "../ui/primitives";
-import { useIsClient } from "../ui/use-client";
+import { DcChoiceCard, DcField, dcInput, DcButton, useIsClient } from "@moa/dc";
 
 type Mode = "copy" | "blank";
 type TicketRow = { name: string; price: string; capacity: string };

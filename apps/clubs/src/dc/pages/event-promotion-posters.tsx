@@ -31,10 +31,7 @@ import { MOMENT_INFO, MOMENTS, usePosterSettings, usePosterStats, useSavePosterS
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcSwitch } from "../ui/form";
-import { DcButton, DcKpiCard, DcPanel, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcSwitch, DcButton, DcKpiCard, DcPanel, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);

@@ -70,10 +70,7 @@ import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcSwitch, dcInput } from "../ui/form";
-import { DcButton, DcPanel, DcPanelHeader } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcSwitch, dcInput, DcButton, DcPanel, DcPanelHeader, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 type Draft = NonNullable<EventFormValues["additional_details"]>[number];
 

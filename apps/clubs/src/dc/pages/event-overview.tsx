@@ -19,10 +19,7 @@ import { useEventAnalytics } from "@/features/registrations";
 import { DcEventHeader, DcNoticeBand, DcStageStrip, clock, dayLabel, daysTo, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcAxis, DcBarRow, DcBars, DcCheckRow, DcList, type CheckState } from "../ui/blocks";
-import { DcAllClear, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcAxis, DcBarRow, DcBars, DcCheckRow, DcList, type CheckState, DcAllClear, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString("en-IN"));
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);

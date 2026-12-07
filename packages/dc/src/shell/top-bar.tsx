@@ -1,0 +1,105 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { MenuIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { cn } from "@moa/ui";
+
+import { DcIconButton } from "../ui/primitives";
+import { useIsClient } from "../ui/use-client";
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+/** Light ↔ dark, instantly (Figma MO1: no fade). */
+export function DcThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const client = useIsClient();
+  const dark = client && resolvedTheme === "dark";
+  return (
+    <DcIconButton
+      icon={dark ? SunIcon : MoonIcon}
+      label={dark ? "Switch to light" : "Switch to dark"}
+      tone="sunken"
+      className={dark ? "text-dc-accent" : undefined}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+    />
+  );
+}
+
+/**
+ * The breadcrumb: earlier crumbs link, the last is the page. `renderCrumb`
+ * lets an app swap one crumb for its own control (the clubs' event jump).
+ */
+export function DcCrumbs({ crumbs, renderCrumb }: { crumbs: Crumb[]; renderCrumb?: (c: Crumb, i: number) => React.ReactNode | undefined }) {
+  return (
+    <ol className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+      {crumbs.map((c, i) => (
+        <li key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-2">
+          {i > 0 ? <span className="dc-body text-dc-muted" aria-hidden="true">/</span> : null}
+          {renderCrumb?.(c, i) ??
+            (c.href && i < crumbs.length - 1 ? (
+              <Link href={c.href} className="dc-body truncate text-dc-text hover:text-dc-ink">
+                {c.label}
+              </Link>
+            ) : (
+              <span className="dc-body-medium truncate text-dc-ink" aria-current={i === crumbs.length - 1 ? "page" : undefined}>
+                {c.label}
+              </span>
+            ))}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * Figma "Top Bar": a 56px sunken strip. Left: the menu button (below lg)
+ * and the breadcrumb. Right: the search trigger, the app's own actions,
+ * the bell and the theme toggle.
+ */
+export function DcTopBar({
+  crumbs,
+  onMenu,
+  onSearch,
+  searchPlaceholder = "Search",
+  actions,
+  bell,
+  className,
+}: {
+  crumbs: React.ReactNode;
+  onMenu: () => void;
+  onSearch?: () => void;
+  searchPlaceholder?: string;
+  /** Between search and the bell: "New event". */
+  actions?: React.ReactNode;
+  bell?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex h-14 shrink-0 items-center gap-2.5 rounded-dc-xl bg-dc-sunken py-2.5 pr-2.5 pl-3 sm:pl-5", className)}>
+      <DcIconButton icon={MenuIcon} label="Open menu" tone="plain" onClick={onMenu} className="lg:hidden" />
+      {crumbs}
+      {onSearch ? (
+        <>
+          <button
+            type="button"
+            onClick={onSearch}
+            className="hidden h-9 w-[300px] shrink-0 items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 text-left hover:border-dc-line-hover md:flex"
+          >
+            <SearchIcon className="size-4 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
+            <span className="dc-body min-w-0 flex-1 truncate text-dc-muted">{searchPlaceholder}</span>
+            <kbd className="dc-mono rounded-dc-xs border border-dc-line bg-dc-bg px-1.5 py-0.5 text-dc-muted">⌘K</kbd>
+          </button>
+          <DcIconButton icon={SearchIcon} label="Search" onClick={onSearch} className="md:hidden" />
+        </>
+      ) : null}
+      {actions}
+      {bell}
+      <DcThemeToggle />
+    </div>
+  );
+}

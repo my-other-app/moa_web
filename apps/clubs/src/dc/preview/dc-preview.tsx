@@ -82,7 +82,7 @@ import { DcEventResults } from "../pages/event-results";
 import { DcEventMoney } from "../pages/event-money";
 import { DcEventGuestData } from "../pages/event-guest-data";
 import { DcEventNew } from "../pages/event-new";
-import { DcErrorState, DcNoAccess } from "../ui/states";
+import { DcErrorState, DcNoAccess } from "@moa/dc";
 import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";

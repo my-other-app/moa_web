@@ -29,11 +29,8 @@ import { useLimitGate } from "@/features/plan";
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcDateTile, DcEmptyState, DcPager, DcSearchField, DcSegmented, DcTabs } from "../ui/controls";
+import { DcDateTile, DcEmptyState, DcPager, DcSearchField, DcSegmented, DcTabs, DcButton, DcEyebrow, DcPageHeader, DcSelect, DcStatusBadge, type EventStage, DcErrorState, useIsClient } from "@moa/dc";
 import { DcEventMenu } from "../ui/event-menu";
-import { DcButton, DcEyebrow, DcPageHeader, DcSelect, DcStatusBadge, type EventStage } from "../ui/primitives";
-import { DcErrorState } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
 
 const PAGE_SIZE = 20;
 const TZ = "Asia/Kolkata";

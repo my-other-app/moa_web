@@ -53,9 +53,7 @@ import { clubPublicUrl } from "@/lib/public-site";
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcField, dcInput } from "../ui/form";
-import { DcAvatar, DcButton, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState } from "../ui/states";
+import { DcField, dcInput, DcAvatar, DcButton, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcTag, DcErrorState } from "@moa/dc";
 
 export type PeopleTab = "followers" | "speakers" | "partners" | "past";
 const PAGE = 25;

@@ -30,7 +30,7 @@ import { contactName, Thread, useAccount, type Conversation } from "@/features/w
 import { conversationsOf, useConversations, useSavedReplies } from "@/features/whatsapp/queries";
 
 import { useDcPage } from "../shell/dc-shell";
-import { DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
+import { DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
 
 type Chip = "waiting" | "mine" | "done";
 type Row = { key: string; kind: "wa" | "mail"; id: number; name: string; preview: string; at: string | null; unread: boolean };

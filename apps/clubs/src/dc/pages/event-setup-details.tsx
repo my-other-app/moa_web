@@ -26,10 +26,7 @@ import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, stageOf, useDcEvent, dayLabel, clock, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcChoiceCard, DcField, DcFormSection, DcLabelNote, dcInput } from "../ui/form";
-import { DcDataBar, DcPanel, DcPanelHeader } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcChoiceCard, DcField, DcFormSection, DcLabelNote, dcInput, DcDataBar, DcPanel, DcPanelHeader, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 export function DcEventSetupDetails({ eventId }: { eventId: number }) {
   const { detail, summary } = useDcEvent(eventId);

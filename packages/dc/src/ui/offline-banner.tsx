@@ -9,7 +9,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { DcButton } from "../ui/primitives";
+import { DcButton } from "./primitives";
 
 function useOnline() {
   return React.useSyncExternalStore(

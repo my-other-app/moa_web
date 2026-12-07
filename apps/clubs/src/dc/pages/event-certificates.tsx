@@ -28,10 +28,7 @@ import { useSendDocuments } from "@/features/deliveries/queries";
 
 import { dayLabel } from "../event/event-frame";
 import { V2 } from "../shell/nav";
-import { DcPager, DcSearchField, DcSegmented } from "../ui/controls";
-import { DcChoiceCard } from "../ui/form";
-import { DcButton, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcSkeletonPage } from "../ui/states";
+import { DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
 
 const ROLES = [

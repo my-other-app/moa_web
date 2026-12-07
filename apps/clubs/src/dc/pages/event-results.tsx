@@ -22,8 +22,7 @@ import { usePatchSettings } from "@/features/competition/queries";
 import { PLACE_LABEL, useResults, useSetGuestPlacing, useSetTeamPlacing, type ResultTrack } from "@/features/results";
 
 import { V2 } from "../shell/nav";
-import { DcButton, DcPanel, DcPanelHeader, DcSelect, DcTag } from "../ui/primitives";
-import { DcSkeletonPage } from "../ui/states";
+import { DcButton, DcPanel, DcPanelHeader, DcSelect, DcTag, DcSkeletonPage } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, Note, n, plural } from "./closeout-frame";
 
 const PLACE_OPTIONS = [

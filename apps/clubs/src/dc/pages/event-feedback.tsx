@@ -21,9 +21,7 @@ import { SURVEY_DELAYS, SURVEY_KIND_LABEL, useFeedback, useFeedbackMutations } f
 import { useEventReviews } from "@/features/reviews";
 
 import { dayLabel } from "../event/event-frame";
-import { DcBarRow } from "../ui/blocks";
-import { DcSwitch } from "../ui/form";
-import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSelect, DcTag } from "../ui/primitives";
+import { DcBarRow, DcSwitch, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSelect, DcTag } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, OVERLAY, n, plural } from "./closeout-frame";
 
 export function DcEventFeedback({ eventId }: { eventId: number }) {

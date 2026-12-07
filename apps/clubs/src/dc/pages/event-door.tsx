@@ -64,12 +64,7 @@ import type { EventDetail } from "@/features/events";
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcBarRow, DcBars } from "../ui/blocks";
-import { DcSegmented } from "../ui/controls";
-import { DcChoiceCard, DcSwitch, dcInput } from "../ui/form";
-import { DcAvatar, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSelect, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcBarRow, DcBars, DcSegmented, DcChoiceCard, DcSwitch, dcInput, DcAvatar, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSelect, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const QUARTER = 15 * 60_000;

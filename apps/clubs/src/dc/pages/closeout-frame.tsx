@@ -10,8 +10,7 @@ import type { EventDetail } from "@/features/events";
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 export const OVERLAY = "dc border-dc-line bg-dc-bg text-dc-ink";
 export const DANGER = "border-dc-bad-ink bg-dc-bad-ink text-white";

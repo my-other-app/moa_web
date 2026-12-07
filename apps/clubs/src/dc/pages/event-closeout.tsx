@@ -36,10 +36,7 @@ import { DcEventHeader, clock, dayLabel, stageOf, useDcEvent } from "../event/ev
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
 import { DcReopenDialog } from "../event/flow-dialogs";
-import { DcBarRow, DcBars } from "../ui/blocks";
-import { DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcBarRow, DcBars, DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const INR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });

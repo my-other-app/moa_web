@@ -74,11 +74,7 @@ import { qk } from "@moa/api";
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { useArrived } from "../ui/motion";
-import { DcField, dcInput } from "../ui/form";
-import { DcAvatar, DcButton, DcPanel, DcSelect, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 import { RefundSheet, RefundedView, UndoToast, WaitlistView, addPlacesHref, useGuestPayments, useUndoableRefund, useWaitlistCount } from "./event-guests-money";
 
 const n = (v: number) => v.toLocaleString("en-IN");

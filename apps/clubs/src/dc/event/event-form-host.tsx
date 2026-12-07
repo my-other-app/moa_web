@@ -29,8 +29,7 @@ import { isPlanLockError } from "@/features/plan";
 import { useTicketTypes } from "@/features/ticketing/queries";
 import { formDefaultsFrom } from "@/features/ticketing/schemas";
 
-import { DcButton } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
+import { DcButton, DcErrorState, DcSkeletonPage } from "@moa/dc";
 
 export interface DcFormContext {
   posterUrl: string | null;

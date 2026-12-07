@@ -48,11 +48,7 @@ import {
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcBars } from "../ui/blocks";
-import { dcInput } from "../ui/form";
-import { DcAvatar, DcButton, DcKpiCard, DcPanel, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcBars, dcInput, DcAvatar, DcButton, DcKpiCard, DcPanel, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const initials = (name: string) =>

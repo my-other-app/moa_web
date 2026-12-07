@@ -15,6 +15,7 @@
     "@moa/api": "*",
     "@moa/app-kit": "*",
     "@moa/auth": "*",
+    "@moa/dc": "*",
     "@moa/layout": "*",
     "@moa/mail-ui": "*",
     "@moa/observability": "*",

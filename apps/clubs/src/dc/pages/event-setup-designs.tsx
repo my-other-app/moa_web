@@ -22,9 +22,7 @@ import type { EventDetail } from "@/features/events";
 import { DcEventHeader, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcButton, DcPanel, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcButton, DcPanel, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 type Kind = Exclude<DesignKind, "poster">;
 const KINDS: { kind: Kind; label: string; use: string }[] = [

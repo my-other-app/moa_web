@@ -24,7 +24,7 @@ import { publicUrl, useEventDetail, type EventDetail } from "@/features/events";
 
 import { V2 } from "../shell/nav";
 import { DcEventMenu } from "../ui/event-menu";
-import { DcButton, DcStatusBadge, DcTag, type EventStage, type TagTone } from "../ui/primitives";
+import { DcButton, DcStatusBadge, DcTag, type EventStage, type TagTone } from "@moa/dc";
 import { cn } from "@moa/ui";
 
 export type StageKey = "draft" | "published" | "live" | "closed" | "cancelled";

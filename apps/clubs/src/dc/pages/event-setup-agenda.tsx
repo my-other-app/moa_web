@@ -67,10 +67,7 @@ import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcField, DcLabelNote, dcInput } from "../ui/form";
-import { DcAvatar, DcButton, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcField, DcLabelNote, dcInput, DcAvatar, DcButton, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const MIN = 60_000;
 const ms = (iso: string) => new Date(iso).getTime();

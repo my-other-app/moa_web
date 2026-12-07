@@ -4,7 +4,7 @@
    the `.dark` class next-themes sets from the OS or the toggle. */
 @import "@moa/ui/meridian.css";
 /* The redesigned dashboard (src/dc), scoped to .dc. */
-@import "../dc/dc.css";
+@import "@moa/dc/dc.css";
 
 /*
  * Scan the shared packages for class names.
@@ -16,6 +16,7 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/app-kit/src";
 @source "../../../../packages/mail-ui/src";
+@source "../../../../packages/dc/src";
 
 @layer base {
   * {

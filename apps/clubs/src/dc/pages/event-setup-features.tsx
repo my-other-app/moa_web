@@ -30,10 +30,7 @@ import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcSwitch } from "../ui/form";
-import { DcButton, DcPanel, DcTag } from "../ui/primitives";
-import { DcErrorState, DcSkeletonPage } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcSwitch, DcButton, DcPanel, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 export function DcEventSetupFeatures({ eventId }: { eventId: number }) {
   const { detail, summary } = useDcEvent(eventId);

@@ -46,9 +46,7 @@ import { MAX_BODY, MAX_POLL_OPTIONS, useCreateThread, useDeleteThread, useSetPin
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcChoiceCard, DcField, DcSwitch, dcInput } from "../ui/form";
-import { DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcTag } from "../ui/primitives";
-import { DcErrorState } from "../ui/states";
+import { DcChoiceCard, DcField, DcSwitch, dcInput, DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcTag, DcErrorState } from "@moa/dc";
 
 export type PostsTab = "posts" | "emails" | "merch";
 const n = (v: number) => v.toLocaleString("en-IN");

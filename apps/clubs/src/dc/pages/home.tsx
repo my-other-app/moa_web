@@ -17,9 +17,7 @@ import { PERIOD_OPTIONS, pendingRequestItems, type OverviewEvent } from "@/featu
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcAllClear, DcButton, DcFunnelStep, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcSelect, DcStatusBadge } from "../ui/primitives";
-import { DcSkeletonPage, DcErrorState } from "../ui/states";
-import { useIsClient } from "../ui/use-client";
+import { DcAllClear, DcButton, DcFunnelStep, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcSelect, DcStatusBadge, DcSkeletonPage, DcErrorState, useIsClient } from "@moa/dc";
 
 const num = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("en-IN"));
 const pct = (n: number | null | undefined, digits = 0) => (n == null ? "—" : `${n.toFixed(digits)}%`);

@@ -30,9 +30,7 @@ import { useToggleDiscountCode } from "@/features/ticketing/queries";
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcSwitch } from "../ui/form";
-import { DcButton, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcTag, type TagTone } from "../ui/primitives";
-import { DcErrorState } from "../ui/states";
+import { DcSwitch, DcButton, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcTag, type TagTone, DcErrorState } from "@moa/dc";
 
 export type GrowTab = "overview" | "links" | "codes" | "website" | "social" | "templates";
 const n = (v: number) => v.toLocaleString("en-IN");

@@ -13,7 +13,7 @@ import { cn, Popover, PopoverContent, PopoverTrigger } from "@moa/ui";
 
 import { useClubEvents, type ClubEvent } from "@/features/events";
 
-import { DcTag, type TagTone } from "../ui/primitives";
+import { DcTag, type TagTone } from "@moa/dc";
 import { V2 } from "./nav";
 
 const dayFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" });

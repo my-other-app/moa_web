@@ -19,8 +19,7 @@ import { usePublishEvent, useDuplicateEvent } from "@/features/event-form";
 import type { EventDetail } from "@/features/events";
 
 import { V2 } from "../shell/nav";
-import { DcField, DcSwitch, dcInput } from "../ui/form";
-import { DcButton, DcTag } from "../ui/primitives";
+import { DcField, DcSwitch, dcInput, DcButton, DcTag } from "@moa/dc";
 import { dayLabel } from "./event-frame";
 
 export const DIALOG = "dc border-dc-line bg-dc-bg p-0 text-dc-ink gap-0 overflow-hidden";

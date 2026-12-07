@@ -20,8 +20,7 @@ import { useMyClub } from "@/features/club";
 import { requestContext, useHelpAnswers, useHelpOnServer, type HelpAnswer } from "@/features/help";
 import { useHelpTopics, useSendRequest } from "@/features/help/queries";
 
-import { dcInput } from "../ui/form";
-import { DcButton } from "../ui/primitives";
+import { dcInput, DcButton } from "@moa/dc";
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
