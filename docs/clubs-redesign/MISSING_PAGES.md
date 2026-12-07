@@ -2,7 +2,7 @@
 
 **For:** the product designer drawing the remaining frames of "Club Dashboard — Redesign" (Figma `HWxdE3fIrxxKkVdZvjIqLF`).
 **Source:** the live club dashboard as it is today (`apps/clubs`, not the `/v2` redesign build), read page by page. Every label, message and dialog quoted below comes from that code. Where the code didn't make something clear, the text says "Unclear from the code".
-**Companion:** `docs/clubs-redesign/PARITY.md` maps each Figma frame to a current page. Its gap numbers (G1–G19) and data holes (D1–D6) are used here.
+**Companion:** `docs/clubs-redesign/PARITY.md` maps each Figma frame to a current page. Its gap numbers (G1–G19) and data holes (D1–D6) were used here when this was written; PARITY.md now runs to G180 and D21.
 
 ## How to read this
 

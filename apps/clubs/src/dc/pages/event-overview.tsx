@@ -33,10 +33,17 @@ const SPLIT = "grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[mi
 /** Old console paths (from the shared attention list) → the new section that holds them. */
 function v2Path(base: string, path: string): string {
   if (path.startsWith("/requests")) return `${base}/guests/review`;
-  if (path.startsWith("/attendees")) return `${base}/guests${path.slice("/attendees".length)}`;
-  if (path.startsWith("/deliveries")) return `${base}/messages/deliveries`;
-  if (path.startsWith("/idcards")) return `${base}/day/id-cards`;
+  if (path.startsWith("/attendees")) {
+    // The old list's filters → the guest list's own chips (?f=…).
+    const q = new URLSearchParams(path.split("?")[1] ?? "");
+    if (q.get("missing") === "1") return `${base}/guests?f=missing`;
+    if (q.get("delivery") === "not_delivered") return `${base}/guests?f=nd`;
+    return `${base}/guests`;
+  }
+  if (path.startsWith("/deliveries")) return `${base}/messages/log`;
+  if (path.startsWith("/idcards")) return `${base}/day/cards`;
   if (path.startsWith("/closeout")) return `${base}/closeout`;
+  if (path.startsWith("/edit")) return `${base}/setup/form`;
   return `${base}${path}`;
 }
 
@@ -400,7 +407,7 @@ function CancelledBody({ d, base }: { d: EventDetail; base: string }) {
               <DcTag tone={told?.email_message_id ? "good" : "warn"} size="sm">
                 {told?.email_message_id ? "Done" : "Check"}
               </DcTag>
-              <DcButton size="sm" href={`${base}/messages/deliveries`}>
+              <DcButton size="sm" href={`${base}/messages/log`}>
                 Delivery log
               </DcButton>
             </li>
