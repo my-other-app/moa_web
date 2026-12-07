@@ -36,6 +36,8 @@ export default defineConfig({
       { find: "@moa/ui/hooks", replacement: at("../../packages/ui/src/hooks/index.ts") },
       { find: "@moa/ui/images", replacement: at("../../packages/ui/src/lib/images.ts") },
       { find: "@moa/ui", replacement: at("../../packages/ui/src/ui/index.ts") },
+      { find: "@moa/dc/shell", replacement: at("../../packages/dc/src/shell/index.ts") },
+      { find: "@moa/dc", replacement: at("../../packages/dc/src/index.ts") },
       { find: "@moa/app-kit", replacement: at("../../packages/app-kit/src/index.ts") },
       { find: "@moa/mail-ui", replacement: at("../../packages/mail-ui/src/index.ts") },
       { find: "@moa/api", replacement: at("../../packages/api/src/index.ts") },

@@ -4,6 +4,8 @@
    the `.dark` class next-themes sets from the OS or the toggle. Shared with
    the clubs app so the two cannot drift. */
 @import "@moa/ui/meridian.css";
+/* The redesigned admin (src/v2), scoped to .dc: the shared design base. */
+@import "@moa/dc/dc.css";
 
 /*
  * Scan the shared packages for class names.
@@ -15,6 +17,7 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/app-kit/src";
 @source "../../../../packages/mail-ui/src";
+@source "../../../../packages/dc/src";
 
 @layer base {
   * {

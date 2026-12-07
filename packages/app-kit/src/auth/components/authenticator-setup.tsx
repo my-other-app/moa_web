@@ -16,7 +16,7 @@ const DRAWN_PX = 200;
  * `qrcode` library: the link holds the account's secret, so it is never sent
  * to a QR service or anywhere else to be drawn.
  */
-function drawQr(text: string): { size: number; path: string } | null {
+export function drawQr(text: string): { size: number; path: string } | null {
   let qr: ReturnType<typeof QRCode.create>;
   try {
     qr = QRCode.create(text, { errorCorrectionLevel: "M" });

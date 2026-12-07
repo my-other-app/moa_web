@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import { dcFonts } from "@moa/dc/fonts";
 
 import { Providers } from "./providers";
 import "./globals.css";
@@ -13,7 +14,8 @@ const inter = Inter({
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-plex-mono", display: "swap" });
+// DM Sans + IBM Plex Mono for the redesign (O14), self-hosted by @moa/dc; dcFonts
+// also defines --font-plex-mono, which the current pages read as before.
 
 export const metadata: Metadata = {
   title: { default: "MyOtherApp Admin", template: "%s · MyOtherApp Admin" },
@@ -34,7 +36,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${plexMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${dcFonts}`}>
       <body className="min-h-dvh antialiased">
         <Providers>{children}</Providers>
       </body>
