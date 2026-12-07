@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 136 · Working yes: 1 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 1 · rows waiting on backend: 1.
+**Done 0 / 252.** Built yes: 136 · Working yes: 2 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 2 · rows waiting on backend: 1.
 
 ## Screens
 
@@ -21,7 +21,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | E2 | Events — past | 166:12956 / 184:4382 | 1440x1024 | `/v2/events` | — | no | — | no | no | — | — | no |
 | V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | yes | — | no | no | — | — | no |
 | F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | — | no | no | — | — | no |
-| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | — | no | no | — | — | no |
+| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | partial | partial | yes | — | no |
 | F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | — | no | no | — | — | no |
 | F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | — | no | no | — | — | no |
 | F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | — | no | no | — | — | no |
