@@ -24,7 +24,8 @@ export function DcThemeToggle() {
       icon={dark ? SunIcon : MoonIcon}
       label={dark ? "Switch to light" : "Switch to dark"}
       tone="sunken"
-      className={dark ? "text-dc-accent" : undefined}
+      // Figma Theme Toggle (134:110) draws the moon and the sun as solid glyphs.
+      className={dark ? "text-dc-accent [&_svg]:fill-current" : "[&_svg]:fill-current"}
       onClick={() => setTheme(dark ? "light" : "dark")}
     />
   );

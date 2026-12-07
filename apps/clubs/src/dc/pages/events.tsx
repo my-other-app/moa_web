@@ -23,13 +23,13 @@ import { cn } from "@moa/ui";
 import { useAccess } from "@/features/access";
 import { useAnswerInvitation, useInvitations } from "@/features/cohosts/queries";
 import { canAnswerInvites, splitInvitations, type Invitation } from "@/features/cohosts/schemas";
-import { DuplicateDialog, signalOf, useClubEvents, useEventsFigures, type ClubEvent, type EventScope, type EventSort, type EventsFigures } from "@/features/events";
+import { DuplicateDialog, useClubEvents, useEventsFigures, type ClubEvent, type EventScope, type EventSort, type EventsFigures } from "@/features/events";
 import { EVENT_ROLE_FILTERS, type EventRoleFilter } from "@/features/events/schemas";
 import { useLimitGate } from "@/features/plan";
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { DcDateTile, DcEmptyState, DcPager, DcSearchField, DcSegmented, DcTabs, DcButton, DcEyebrow, DcPageHeader, DcSelect, DcStatusBadge, type EventStage, DcErrorState, useIsClient } from "@moa/dc";
+import { DcDateTile, DcEmptyState, DcPager, DcSearchField, DcSegmented, DcTabs, DcButton, DcEyebrow, DcKpiCard, DcPageHeader, DcPanel, DcPanelHeader, DcSelect, DcStatusBadge, DcTag, type EventStage, type TagTone, DcErrorState, useIsClient } from "@moa/dc";
 import { DcEventMenu } from "../ui/event-menu";
 
 const PAGE_SIZE = 20;
@@ -88,36 +88,126 @@ function dateParts(iso: string | null | undefined) {
   };
 }
 
-/** Under which eyebrow a row sits: month behind, nearness ahead. */
+/** The IST calendar day of an instant, as yyyy-mm-dd (sorts and compares as text). */
+const istDay = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ });
+const istMonth = (ms: number) => istDay(ms).slice(0, 7);
+
+/** Under which eyebrow a row sits (F42.1): month behind; ahead, by calendar: Today, This week, This month, Later. */
 function groupOf(e: ClubEvent, scope: EventScope, now: number): string {
   const start = time(e.event_datetime);
   if (start === null) return "Undated";
-  if (scope === "past" || scope === "draft" || (scope === "all" && start < now)) {
+  const live = e.door_open || e.status === "live";
+  if (!live && (scope === "past" || scope === "draft" || (scope === "all" && start < now))) {
     return new Date(start).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: TZ });
   }
-  if (e.door_open || e.status === "live") return "Happening now";
-  const days = (start - now) / DAY;
-  if (days < 1) return "Today";
-  if (days < 7) return "This week";
-  if (days < 30) return "This month";
+  if (istDay(start) === istDay(now)) return "Today";
+  if (live) return "Happening now";
+  if (start - now < 7 * DAY) return "This week";
+  if (istMonth(start) === istMonth(now)) return "This month";
   return "Later";
 }
 
-/** The line under the title. */
-function summary(scope: EventScope, f: EventsFigures | undefined, rows: ClubEvent[], total: number): string {
+/** "Sat 20 Dec" in India time. */
+function dayLabel(iso: string | null | undefined): string | null {
+  const ms = time(iso);
+  if (ms === null || Number.isNaN(ms)) return null;
+  const d = new Date(ms);
+  const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleString("en-IN", { timeZone: TZ, ...o });
+  return `${f({ weekday: "short" })} ${f({ day: "numeric" })} ${f({ month: "short" })}`;
+}
+
+/** Within the coming week the weekday alone ("Fri"), else the date ("Sat 10 Jan"). */
+function soonLabel(iso: string | null | undefined, now: number): string | null {
+  const ms = time(iso);
+  if (ms === null || Number.isNaN(ms)) return null;
+  if (istDay(ms) === istDay(now)) return "today";
+  if (ms > now && ms - now < 7 * DAY) return new Date(ms).toLocaleString("en-IN", { timeZone: TZ, weekday: "short" });
+  return dayLabel(iso);
+}
+
+const inr = (v: number) => `₹${n(Math.round(v))}`;
+
+/**
+ * The line under the title, from the server's season figures only. The past
+ * tab used to add up the 20 rows on screen next to the overall count (Q5);
+ * the totals across every past event wait on the figures endpoint.
+ */
+function summary(scope: EventScope, f: EventsFigures | undefined, total: number): string {
   if (!f) return "Everything your club runs, past and next.";
-  if (scope === "past") {
-    const confirmed = rows.reduce((s, r) => s + (r.registration_count ?? 0), 0);
-    const inn = rows.reduce((s, r) => s + Math.max(r.checked_in ?? 0, r.attended_count ?? 0), 0);
-    const turnout = confirmed > 0 ? Math.round((inn / confirmed) * 100) : null;
-    return [plural(total, "past event", "past events"), `${n(confirmed)} confirmed`, `${n(inn)} checked in`, turnout !== null ? `${turnout}% turnout` : null].filter(Boolean).join(" · ");
-  }
+  if (scope === "past") return plural(f.past || total, "past event", "past events");
   const parts = [f.upcoming > 0 ? `${n(f.upcoming)} upcoming` : "Nothing upcoming"];
   if (f.upcoming > 0) parts.push(`${n(f.registered)} registered`);
-  if (f.collected > 0) parts.push(`₹${n(Math.round(f.collected))} collected`);
-  if (f.past > 0) parts.push(plural(f.past, "past event", "past events"));
-  if (f.drafts > 0) parts.push(plural(f.drafts, "draft", "drafts"));
+  if (f.collected > 0) parts.push(`${inr(f.collected)} collected`);
+  if (f.past > 0) parts.push(`${n(f.past)} past`);
   return parts.join(" · ");
+}
+
+/* ── Season strip + what's waiting on you (F42.1) ─────────────────────── */
+
+function SeasonStrip({ f, waiting }: { f: EventsFigures; waiting: number }) {
+  const next = f.next_event ? dayLabel(f.next_event.starts_at) : null;
+  const cohosted = f.cohosted_upcoming ? `${n(f.cohosted_upcoming)} co-hosted` : null;
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <DcKpiCard compact label="Upcoming" value={n(f.upcoming)} caption={[next ? `Next ${next}` : "Nothing scheduled", cohosted].filter(Boolean).join(" · ")} />
+      <DcKpiCard compact label="Registered" value={n(f.registered)} caption={f.capacity ? `of ${n(f.capacity)} places` : `across ${plural(f.upcoming, "upcoming event", "upcoming events")}`} />
+      <DcKpiCard compact label="Collected" value={inr(f.collected)} caption={f.outstanding > 0 ? `${inr(f.outstanding)} still owed` : "for upcoming events"} />
+      <DcKpiCard compact label="Waiting on you" value={n(waiting)} caption={waiting > 0 ? "See below" : "Nothing right now"} />
+    </div>
+  );
+}
+
+interface WaitItem {
+  key: string;
+  tone: TagTone;
+  tag: string;
+  title: string;
+  /** The second line; absent where the server doesn't say yet (see SCREENS.md, waits on backend). */
+  detail?: string;
+  href: string;
+  action: string;
+}
+
+/** Everything the season figures say needs the club, in the order the day needs it. */
+export function waitingItems(f: EventsFigures, now: number): WaitItem[] {
+  const out: WaitItem[] = [];
+  const ev = (id: number) => `${V2}/events/${id}`;
+  for (const e of f.attention.doors_open) out.push({ key: `d${e.id}`, tone: "bad", tag: "Now", title: `Doors are open at ${e.name}`, href: `/gate/${e.id}`, action: "Open gate" });
+  for (const e of f.attention.requests_pending)
+    out.push({ key: `r${e.id}`, tone: "warn", tag: "Review", title: `${plural(e.count, "registration", "registrations")} to review`, detail: `${e.name} · approval needed`, href: `${ev(e.id)}/guests/review`, action: "Open review" });
+  for (const e of f.attention.closing_soon) {
+    const when = soonLabel(e.at, now);
+    out.push({ key: `c${e.id}`, tone: "info", tag: "Closing", title: `Sign-up for ${e.name} closes${when ? ` ${when}` : " soon"}`, href: `${ev(e.id)}/promotion/links`, action: "Share links" });
+  }
+  for (const e of f.attention.unmarked)
+    out.push({ key: `u${e.id}`, tone: "warn", tag: "Attendance", title: `Nobody was marked present at ${e.name}`, detail: "Certificates can’t go out until attendance is in", href: `${ev(e.id)}/guests`, action: "Mark attendance" });
+  for (const e of f.attention.stale_drafts) {
+    const when = dayLabel(e.at);
+    out.push({ key: `s${e.id}`, tone: "neutral", tag: "Draft", title: when ? `${e.name} is ${when} and still a draft` : `${e.name} is still a draft`, href: `${ev(e.id)}/setup`, action: "Finish setup" });
+  }
+  return out;
+}
+
+function WaitingPanel({ items }: { items: WaitItem[] }) {
+  return (
+    <DcPanel aria-label="Waiting on you">
+      <DcPanelHeader eyebrow="Waiting on you" meta={n(items.length)} />
+      <ul>
+        {items.map((i) => (
+          <li key={i.key} className="flex items-center gap-3 border-t border-dc-line px-5 py-3">
+            <DcTag tone={i.tone}>{i.tag}</DcTag>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <p className="dc-small-medium truncate text-dc-ink">{i.title}</p>
+              {i.detail ? <p className="dc-caption truncate text-dc-muted">{i.detail}</p> : null}
+            </div>
+            <DcButton size="sm" href={i.href}>
+              {i.action}
+            </DcButton>
+          </li>
+        ))}
+      </ul>
+    </DcPanel>
+  );
 }
 
 /* ── Co-host invitation banner ────────────────────────────────────────── */
@@ -164,39 +254,45 @@ function Figure({ value, label }: { value: React.ReactNode; label: string }) {
 
 function figuresOf(e: ClubEvent, now: number): { value: React.ReactNode; label: string }[] {
   const reg = e.registration_count ?? 0;
+  const inn = Math.max(e.checked_in ?? 0, e.attended_count ?? 0);
+  const checkedIn = { value: reg > 0 ? `${n(inn)} · ${Math.round((inn / reg) * 100)}%` : n(inn), label: "Checked in" };
   const end = time(e.ends_at) ?? time(e.event_datetime);
-  const over = e.status === "closed" || e.status === "archived" || (end !== null && end < now);
-  const out: { value: React.ReactNode; label: string }[] = [];
-  if (e.requires_approval && e.requests_total != null) out.push({ value: n(e.requests_total), label: "Applications" });
+  const over = e.status === "closed" || e.status === "archived" || (end !== null && end < now && !e.door_open && e.status !== "live");
   if (over) {
-    const inn = Math.max(e.checked_in ?? 0, e.attended_count ?? 0);
-    out.push({ value: n(reg), label: "Confirmed" });
-    out.push({ value: reg > 0 ? `${n(inn)} · ${Math.round((inn / reg) * 100)}%` : n(inn), label: "Checked in" });
+    const out: { value: React.ReactNode; label: string }[] = [];
+    if (e.requires_approval && e.requests_total != null) out.push({ value: n(e.requests_total), label: "Applications" });
+    out.push({ value: n(reg), label: "Confirmed" }, checkedIn);
     return out;
   }
-  if (e.requires_approval && (e.requests_pending ?? 0) > 0) out.push({ value: n(e.requests_pending), label: "To review" });
-  out.push({ value: e.max_participants ? `${n(reg)} / ${n(e.max_participants)}` : n(reg), label: e.requires_approval ? "Confirmed" : "Registered" });
-  if (!e.requires_approval) out.push({ value: n(e.page_views), label: "Views" });
-  return out.slice(0, 3);
+  // F42.1: views, registered, then what the day is about — check-ins while it runs, money before.
+  const views = { value: e.page_views ? n(e.page_views) : "—", label: "Views" };
+  const registered = { value: n(reg), label: e.requires_approval ? "Confirmed" : "Registered" };
+  if (e.door_open || e.status === "live") return [views, registered, checkedIn];
+  return [views, registered, { value: e.collected > 0 ? inr(e.collected) : "—", label: "Collected" }];
 }
 
-const SIGNAL_TONE = { admit: "text-dc-good-ink", caution: "text-[#a16207] dark:text-[#e3b341]", refuse: "text-dc-live", muted: "text-dc-muted" } as const;
+/** "Hosted by A and B", or "Co-hosted with A" when this club co-hosts someone else's event. */
+function hostLine(e: ClubEvent): string | null {
+  if (!e.club) return null;
+  const names = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]);
+  if (e.viewer_role === "cohost") return `Co-hosted with ${e.club.name}`;
+  return `Hosted by ${names([e.club.name, ...(e.cohosts ?? []).map((c) => c.name)])}`;
+}
 
 function EventRow({ e, now }: { e: ClubEvent; now: number }) {
   const d = dateParts(e.event_datetime);
   const href = `${V2}/events/${e.id}`;
-  const hosts = e.club && (e.viewer_role === "cohost" || (e.cohosts?.length ?? 0) > 0) ? [e.club.name, ...(e.cohosts ?? []).map((c) => c.name)] : null;
-  const place = e.is_online ? "Online" : e.location_name;
+  const hosts = hostLine(e);
+  const place = e.is_online ? "Online" : e.location_name || "Venue not set";
   const price = e.has_fee && e.reg_fee ? `₹${n(e.reg_fee)}` : "Free";
   const meta = [place, price, e.category?.name].filter(Boolean).join(" · ");
-  const signal = signalOf(e, now);
   const figs = figuresOf(e, now);
   return (
     <article className="group relative flex w-full flex-col gap-4 rounded-dc-xl border border-dc-line bg-dc-bg p-4 transition-colors hover:border-dc-line-hover sm:p-5 xl:flex-row xl:items-center xl:gap-5">
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-5">
         <DcDateTile day={d?.day ?? "—"} month={d?.month ?? "TBD"} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <div className="flex min-h-[26px] min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
             <h3 className="dc-title-m min-w-0 text-dc-ink">
               {/* The whole card opens the event; the menu sits above this link. */}
               <Link href={href} className="outline-none after:absolute after:inset-0 after:rounded-dc-xl focus-visible:after:outline-2 focus-visible:after:outline-dc-link">
@@ -204,36 +300,33 @@ function EventRow({ e, now }: { e: ClubEvent; now: number }) {
               </Link>
             </h3>
             <DcStatusBadge stage={stageOf(e.status)} />
-            {e.viewer_role === "cohost" ? <span className="dc-caption rounded-dc-xs bg-dc-link-soft px-2 py-1 text-dc-ink">Co-hosting</span> : null}
           </div>
-          {hosts ? <p className="dc-small truncate text-dc-text">Hosted by {hosts.length > 1 ? `${hosts.slice(0, -1).join(", ")} and ${hosts.at(-1)}` : hosts[0]}</p> : null}
+          {hosts ? <p className="dc-small truncate text-dc-text">{hosts}</p> : null}
           <div className="dc-small flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-dc-muted">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
               <CalendarIcon className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              {d?.line ?? "Date to be set"}
+              {d ? (istDay(time(e.event_datetime)!) === istDay(now) ? `Today · ${d.line.split(" · ")[1]}` : d.line) : "Date to be set"}
             </span>
             <span aria-hidden="true" className="w-1.5" />
-            {meta ? (
-              <span className="inline-flex min-w-0 items-center gap-2">
-                <MapPinIcon className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="truncate">{meta}</span>
-              </span>
-            ) : null}
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <MapPinIcon className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="truncate">{meta}</span>
+            </span>
           </div>
-          {signal && signal.tone !== "muted" ? <p className={cn("dc-small-medium", SIGNAL_TONE[signal.tone])}>{signal.text}</p> : null}
         </div>
         {/* Phones: the menu sits in the card's corner, clear of the figures. */}
         <DcEventMenu event={e} className="-mt-1 -mr-1 sm:hidden" />
       </div>
-      <div className="flex items-center gap-4 border-t border-dc-line pt-3 sm:pl-[76px] xl:border-0 xl:pt-0 xl:pl-0">
+      <div className="flex items-center gap-4 border-t border-dc-line pt-3 sm:pl-[76px] xl:gap-5 xl:border-0 xl:pt-0 xl:pl-0">
         <div className="grid min-w-0 flex-1 grid-cols-[repeat(3,minmax(0,1fr))] gap-3 sm:flex sm:gap-7 xl:flex-none">
           {figs.map((f) => (
             <Figure key={f.label} value={f.value} label={f.label} />
           ))}
         </div>
-        <div className="hidden shrink-0 items-center gap-1 sm:flex">
-          <DcEventMenu event={e} className="xl:opacity-0 xl:group-focus-within:opacity-100 xl:group-hover:opacity-100 xl:data-[state=open]:opacity-100" />
-          <ChevronRightIcon className="size-5 text-dc-muted transition-transform group-hover:translate-x-0.5 group-hover:text-dc-ink" strokeWidth={1.75} aria-hidden="true" />
+        {/* Wide: the chevron alone (F42.1); hover or focus swaps it for the row menu in the same spot. */}
+        <div className="relative hidden shrink-0 items-center gap-1 sm:flex">
+          <DcEventMenu event={e} className="xl:absolute xl:top-1/2 xl:-right-2 xl:-translate-y-1/2 xl:opacity-0 xl:group-focus-within:opacity-100 xl:group-hover:opacity-100 xl:data-[state=open]:opacity-100" />
+          <ChevronRightIcon className="size-5 text-dc-muted xl:group-focus-within:opacity-0 xl:group-hover:opacity-0" strokeWidth={1.75} aria-hidden="true" />
         </div>
       </div>
     </article>
@@ -289,6 +382,7 @@ export function DcEvents() {
     ? { upcoming: f.upcoming, now: f.attention.doors_open.length, draft: f.drafts, past: f.past, all: f.upcoming + f.past + f.drafts }
     : {};
   const last = latestPast.data?.items[0] ?? null;
+  const waiting = f ? waitingItems(f, now) : [];
   const newEvent = monthly.guard(() => router.push(`${V2}/events/new`));
 
   const groups: { label: string; items: ClubEvent[] }[] = [];
@@ -301,18 +395,25 @@ export function DcEvents() {
 
   return (
     <div className="flex flex-col gap-6">
-      <DcPageHeader title="Events" subtitle={client ? summary(scope, f, rows, total) : " "} />
+      <DcPageHeader title="Events" subtitle={client ? summary(scope, f, total) : " "} />
 
-      <div className="flex flex-col gap-2">
-        {pending.slice(0, 2).map((i) => (
-          <InviteBanner key={i.id} invite={i} canAnswer={canAnswerInvites(accessRole)} />
-        ))}
-        {pending.length > 2 ? <p className="dc-caption px-1 text-dc-muted">and {pending.length - 2} more invitations</p> : null}
+      {f && client ? <SeasonStrip f={f} waiting={waiting.length} /> : null}
+      {client && waiting.length > 0 ? <WaitingPanel items={waiting} /> : null}
 
-        <div className="flex flex-col gap-2 border-b border-dc-line xl:flex-row xl:items-end xl:gap-2 xl:border-0">
+      <div className="flex flex-col">
+        {pending.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            {pending.slice(0, 2).map((i) => (
+              <InviteBanner key={i.id} invite={i} canAnswer={canAnswerInvites(accessRole)} />
+            ))}
+          </div>
+        ) : null}
+        {pending.length > 2 ? <p className="dc-caption px-1 pt-2 text-dc-muted">and {pending.length - 2} more invitations</p> : null}
+
+        <div className="flex flex-col gap-2 border-b border-dc-line xl:flex-row xl:items-end xl:gap-2">
           <DcTabs
             label="Which events"
-            className="flex-1"
+            className="flex-1 xl:mb-0"
             items={SCOPES.map((s) => ({ ...s, count: counts[s.value] ?? null, showZero: s.value !== "now" && s.value !== "draft" }))}
             value={scope}
             onChange={(v) => {
@@ -378,14 +479,14 @@ export function DcEvents() {
       ) : (
         <div className={cn("flex flex-col gap-6 transition-opacity", events.isPlaceholderData && "opacity-60")}>
           {groups.map((g, gi) => (
-            <section key={`${g.label}-${gi}`} className="flex flex-col gap-3" aria-label={g.label || "Events"}>
+            <section key={`${g.label}-${gi}`} className="flex flex-col gap-6" aria-label={g.label || "Events"}>
               {g.label ? <DcEyebrow>{g.label}</DcEyebrow> : null}
               {g.items.map((e) => (
                 <EventRow key={e.id} e={e} now={now} />
               ))}
             </section>
           ))}
-          <DcPager page={params.page} pages={Math.max(1, Math.ceil(total / params.pageSize))} total={total} noun={["event", "events"]} onPage={params.setPage} />
+          {total > params.pageSize || params.page > 1 ? <DcPager page={params.page} pages={Math.max(1, Math.ceil(total / params.pageSize))} total={total} noun={["event", "events"]} onPage={params.setPage} /> : null}
         </div>
       )}
 

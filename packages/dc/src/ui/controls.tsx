@@ -14,6 +14,23 @@ import { cn } from "@moa/ui";
 
 /* ── App Tab ──────────────────────────────────────────────────────────── */
 
+/**
+ * Arrow keys for a tablist or radiogroup (WAI-ARIA roving focus): Left/Right
+ * (and Up/Down) move to the neighbour, Home/End to the ends, and the item
+ * moved to is chosen, as a click would. Only the chosen item is in the Tab order.
+ */
+function onRovingKey(e: React.KeyboardEvent<HTMLElement>) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key as string];
+  if (step === undefined && e.key !== "Home" && e.key !== "End") return;
+  const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(":scope > [role=tab], :scope > [role=radio]"));
+  if (items.length === 0) return;
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  const next = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (Math.max(at, 0) + (step ?? 0) + items.length) % items.length;
+  e.preventDefault();
+  items[next]!.focus();
+  items[next]!.click();
+}
+
 /** `count`: shown when it is above zero, or always when `showZero` (Figma: "Upcoming 0", but no count on an empty "Drafts"). */
 export type DcTabItem<T extends string> = { value: T; label: string; count?: number | null; showZero?: boolean; href?: string };
 
@@ -31,9 +48,10 @@ export function DcTabs<T extends string>({
   label: string;
   className?: string;
 }) {
+  const anyOn = items.some((t) => t.value === value);
   return (
-    <div role="tablist" aria-label={label} className={cn("-mb-px flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none]", className)}>
-      {items.map((t) => {
+    <div role="tablist" aria-label={label} onKeyDown={onRovingKey} className={cn("-mb-px flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none]", className)}>
+      {items.map((t, i) => {
         const on = t.value === value;
         const inner = (
           <>
@@ -46,11 +64,11 @@ export function DcTabs<T extends string>({
         );
         const cls = "group flex shrink-0 flex-col items-start rounded-dc-xs outline-none focus-visible:outline-2 focus-visible:outline-dc-link";
         return t.href ? (
-          <Link key={t.value} href={t.href} role="tab" aria-selected={on} className={cls}>
+          <Link key={t.value} href={t.href} role="tab" aria-selected={on} tabIndex={on || (i === 0 && !anyOn) ? 0 : -1} className={cls}>
             {inner}
           </Link>
         ) : (
-          <button key={t.value} type="button" role="tab" aria-selected={on} className={cls} onClick={() => onChange?.(t.value)}>
+          <button key={t.value} type="button" role="tab" aria-selected={on} tabIndex={on || (i === 0 && !anyOn) ? 0 : -1} className={cls} onClick={() => onChange?.(t.value)}>
             {inner}
           </button>
         );
@@ -105,7 +123,7 @@ export function DcSegmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center gap-0.5 rounded-dc-img bg-dc-sunken p-1", className)}>
+    <div role="radiogroup" aria-label={label} onKeyDown={onRovingKey} className={cn("inline-flex h-9 shrink-0 items-center gap-0.5 rounded-dc-img bg-dc-sunken p-1", className)}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -114,6 +132,7 @@ export function DcSegmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cn(
               "dc-small-medium flex h-7 items-center justify-center rounded-dc border px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dc-link",

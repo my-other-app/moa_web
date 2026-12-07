@@ -24,6 +24,14 @@ export const PILOT: DcFrame[] = [
 ];
 
 /**
+ * Screens brought to done one at a time (docs/clubs-redesign/SCREENS.md):
+ * each row's baseline is written only once it matches its Figma frame.
+ */
+export const SCREENS: DcFrame[] = [
+  { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, light: "620:100259", dark: "620:100958" },
+];
+
+/**
  * The instant every preview is drawn at: the fixtures' "now"-relative dates
  * (2 days ago, today 09:12) come out the same on every run. A Saturday
  * morning in India, while an event's doors are open.

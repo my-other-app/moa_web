@@ -1164,3 +1164,41 @@ export const contactsPage = {
   page_size: 25,
   groups: [{ event_id: 101, event_name: "Build with AI: Gemini Hackathon", event_ended_at: "2026-11-21T14:30:00Z", archived_at: "2026-12-21T14:30:00Z", contacts: 389 }],
 };
+
+/* ── Events: season strip and what's waiting on you (F42.1) ─────────── */
+
+/** IST wall-clock time `days` from today: the frame's dates move with the frozen clock. */
+function istAt(days: number, hh: number, mm: number): string {
+  const today = new Date(Date.now()).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const base = new Date(`${today}T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00+05:30`).getTime();
+  return new Date(base + days * 86_400_000).toISOString();
+}
+
+const seasonRow = (o: object) => ({ ...geminiRow, has_prize: false, requires_approval: false, requests_pending: null, requests_total: null, cohosts: [], viewer_role: "host", attended_count: 0, checked_in: 0, collected: 0, outstanding: 0, door_open: false, registration_open: true, ...o });
+
+export const seasonRows = () => [
+  seasonRow({ id: 211, name: "DevJam Kochi", event_datetime: istAt(0, 10, 0), ends_at: istAt(0, 17, 0), status: "live", door_open: true, location_name: "Infopark Kochi", category: { id: 4, name: "Meetup" }, page_views: 1104, registration_count: 96, checked_in: 41, club: { id: 7, name: "Tinkerhub CET", slug: "tinkerhub-cet", logo: null }, viewer_role: "cohost" }),
+  seasonRow({ id: 202, name: "Build with AI: Gemini Hackathon", event_datetime: istAt(8, 9, 30), ends_at: istAt(8, 18, 0), status: "published", location_name: "DevSpace, Technopark", has_fee: true, reg_fee: 299, category: { id: 3, name: "Hackathon" }, page_views: 4212, registration_count: 268, max_participants: 333, collected: 80132 }),
+  seasonRow({ id: 205, name: "Flutter Forward Kochi", event_datetime: istAt(28, 10, 0), ends_at: istAt(28, 17, 0), status: "draft", location_name: null, category: { id: 1, name: "Workshop" }, page_views: 0, registration_count: 0, registration_open: false }),
+  seasonRow({ id: 212, name: "Cloud Next Extended", event_datetime: istAt(64, 9, 0), ends_at: istAt(64, 17, 0), status: "published", location_name: "CET Trivandrum", has_fee: true, reg_fee: 149, category: { id: 5, name: "Conference" }, page_views: 812, registration_count: 248, collected: 36952, cohosts: [{ club_id: 8, name: "IEEE CET", slug: "ieee-cet", logo: null }] }),
+];
+
+export const seasonFigures = () => ({
+  upcoming: 4,
+  next_event: { id: 202, name: "Build with AI: Gemini Hackathon", starts_at: istAt(8, 9, 30) },
+  registered: 612,
+  capacity: 940,
+  collected: 234000,
+  outstanding: 12000,
+  attention: {
+    doors_open: [{ id: 211, name: "DevJam Kochi", at: istAt(0, 10, 0) }],
+    requests_pending: [{ id: 202, name: "Build with AI: Gemini Hackathon", count: 23 }],
+    closing_soon: [{ id: 202, name: "Gemini Hackathon", at: istAt(6, 23, 59) }],
+    unmarked: [],
+    stale_drafts: [{ id: 205, name: "Flutter Forward Kochi", at: istAt(28, 10, 0) }],
+  },
+  past: 9,
+  drafts: 1,
+  cohosted_upcoming: 1,
+  generated_at: new Date(Date.now()).toISOString(),
+});

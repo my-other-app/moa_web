@@ -62,7 +62,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -106,6 +106,7 @@ import { deliveryLogSchema } from "@/features/deliveries";
 const PATHS: Record<string, string> = {
   home: "/v2",
   events: "/v2/events",
+  "events-season": "/v2/events",
   people: "/v2/people",
   inbox: "/v2/inbox",
   "settings-profile": "/v2/settings",
@@ -241,6 +242,7 @@ const PATHS: Record<string, string> = {
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
   events: () => <DcEvents />,
+  "events-season": () => <DcEvents />,
   people: () => <DcPeople tab="followers" />,
   inbox: () => <DcInbox />,
   "grow-overview": () => <DcGrow tab={"overview" as GrowTab} />,
@@ -502,6 +504,12 @@ export function DcPreview({ screen }: { screen: string }) {
     ];
     qc.setQueryData(qk.events.list({ scope: "all", sort: "latest", offset: 0, limit: 8 }), clubEventPageSchema.parse({ items: jump, total: jump.length, offset: 0, limit: 8 }), forever);
     qc.setQueryData([...qk.events.all, "figures"], eventsFigures, forever);
+    if (screen === "events-season") {
+      // F42.1: a busy season — four upcoming, four things waiting, one invitation.
+      const rows = seasonRows();
+      qc.setQueryData(qk.events.list({ search: undefined, scope: "upcoming", sort: undefined, role: undefined, offset: 0, limit: 20 }), clubEventPageSchema.parse({ items: rows, total: rows.length, offset: 0, limit: 20 }), forever);
+      qc.setQueryData([...qk.events.all, "figures"], seasonFigures(), forever);
+    }
     qc.setQueryData([...INVITATIONS_KEY, "pending"], pendingInvites, forever);
     // Social posting: off on this server, except the approval screen (F15.2).
     const social = screen === "posts-approval";

@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-(updated per screen; see the log below the table)
+**Done 0 / 252.** Built yes: 136 · Working yes: 1 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 1 · rows waiting on backend: 1.
 
 ## Screens
 
@@ -229,7 +229,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | F41.5 | Settings — Security | 619:98362 / 619:99974 | 1440x1363 | `—` | — | no | — | no | no | — | — | no |
 | F41.6 | Security — Turn on two-factor | 619:98763 / 619:100106 | 1440x1363 | `—` | — | no | — | no | no | — | — | no |
 | F41.7 | Security — Recovery codes | 619:99388 / 619:100486 | 1440x1363 | `—` | — | no | — | no | no | — | — | no |
-| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | partial | — | no | no | — | — | no |
+| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | partial | partial | yes | attention detail lines (B-new) | no |
 | F42.2 | Events — invitations, past included | 620:100653 / 620:101035 | 1440x1139 | `—` | — | no | — | no | no | — | — | no |
 | F43.1 | Quest — Tasks, milestones and rewards | 624:103435 / 624:105722 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
 | F43.2 | Quest — Add a task | 624:104032 / 624:105888 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
@@ -272,6 +272,19 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 | # | Screen | Question | Default taken meanwhile |
 |---|---|---|---|
+| O1 | F42.1 | Event rows in the frame show a neutral "Live" and a "Selling" badge (the Event Row instance kept its default Status Badge variant). Everywhere else Live is red and an on-sale event is "Published". Which? | Status Badge stages as elsewhere (Live red, Published); the title row keeps Figma's 26px height so row geometry matches |
+| O2 | F42.1 | The per-row signal line of the old list ("Doors open", "Full", "Registration closes…") isn't in F42.1; the Waiting-on-you panel carries those now. Drop it for good? | Dropped on /v2 (PARITY E1 note "signal line kept" is superseded) |
+| O3 | F42.1 | The pager footer ("4 events") isn't drawn when everything fits on one page. | Pager shown only when there is more than one page |
 
 ## Log
+
+### F42.1 Events — season strip and what's waiting on you (8 Dec)
+
+- Built the season strip (Upcoming · next event + co-hosted, Registered of places, Collected + still owed, Waiting on you) and the Waiting-on-you panel (Now / Review / Closing / Attendance / Draft, each with its one action) from `GET /clubs/events/figures`; actions go to /v2 pages (review queue, promotion links, guests, setup); "Open gate" stays the full-screen `/gate/{id}`.
+- Rows per F42.1: host line ("Hosted by A and B", "Co-hosted with A"), "Venue not set", figures Views · Registered · Collected (Checked in while live; Confirmed · Checked in after), chevron only with the row menu swapped in on hover/focus; groups by calendar (Today, This week, This month, Later); 24px rhythm between eyebrows and rows; full-width line under the tabs.
+- Q5 fixed: the subtitle no longer adds up the 20 rows on screen; it uses server figures only ("4 upcoming · 612 registered · ₹2,34,000 collected · 9 past").
+- Shared (packages/dc): Panel Header 50px with a meta (was 51); Theme Toggle glyph solid (Figma 134:110); DcTabs/DcSegmented arrow-key roving focus (R2, minus tabpanel).
+- Pixel: preview `events-season` at 1440×1499; every box within 1px of the frame once the missing detail lines are accounted for; text widths within 1px; dark surfaces identical. Light mean diff 2.48 / dark 2.27 on the top 560px (rasterisation + the items below). Baselines `e2e/__screenshots__/F42-1-events-season-{light,dark}.png`.
+- **Waits on backend:** the attention refs carry only id/name/at, so the second line of "Doors are open" (door + checked in so far), "Closing" (N of M places taken) and "Draft" (what's missing) can't be drawn — each row is 4px short (61 vs 57). Needs a `detail` (or the counts) on each attention item in `/clubs/events/figures`. Also the past tab's totals (confirmed, checked in, turnout across every past event) need fields on the same endpoint. Not in CLUBS_V2_SCALE.md yet.
+- Fixture dates follow the frozen clock (Sat 12 Dec 2026), so weekdays/dates differ from the frame's sample data (not counted as drift).
 
