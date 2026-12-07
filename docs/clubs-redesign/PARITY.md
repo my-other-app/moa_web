@@ -258,6 +258,11 @@ current page keeps working at its old route.
 | G147 | **"Mine" for email; assigning mail** (F34.1 assignee picker on any conversation) | Only WhatsApp chats have an assignee; mail has none | Mine lists WhatsApp only |
 | G148 | **"Suggest a reply"** (F34.1) | No AI reply suggestion in the inbox | saved replies only |
 | G149 | **F34.1 thread look** (yellow/grey bubbles, assignee dropdown in the head) | The open conversation reuses the product's WhatsApp and mail threads (window, templates, notes, attachments, forward) as they are | restyle of those two thread components is a follow-up |
+| G150 | **Scheduled and draft posts** (F35.1 "Scheduled Tue 22 Dec", "Draft · edited 2 h ago"; F35.2 "Schedule") | A post goes out when it's posted | every card reads Posted; Post now only |
+| G151 | **Post audience and attachments** (F35.2 "Who sees it": followers or past guests who agreed; "Event card"; "fix the text for 15 minutes"; editors' posts wait for approval) | Posts go to the club page and every follower's feed; text, a photo or a poll; no edit window, no approval for posts | Photo and Poll only; the push warning says deleting doesn't unsend |
+| G152 | **F35.3 email editor in the new look** (field chips, live preview with a real guest, "uses its own copy" banner) | The email editor (blocks, attachments, audience, timer, test send) is the current one at /emails/{id} | Edit opens it |
+| G153 | **Merch "How it's given" as Sold / Free for some / Both, "Top 3 poster sharers"** (F35.5) | Items have a price, on-sale switch, who can get it and roles that get it free; no poster-sharer rule | Add/Edit uses the catalogue's item sheet as it is |
+| G154 | **Post comments in the card** | Comments, replies and insights stay on the Threads page | the card menu links there |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

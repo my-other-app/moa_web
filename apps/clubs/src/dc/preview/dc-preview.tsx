@@ -23,6 +23,8 @@ import { registrationSchema } from "@/features/registrations";
 import { HELP_KEY } from "@/features/help";
 import { DcPeople } from "../pages/people";
 import { DcInbox } from "../pages/inbox";
+import { DcPosts } from "../pages/posts";
+import { CATALOGUE_KEY } from "@/features/catalogue";
 import { accountSchema, conversationListSchema } from "@/features/whatsapp";
 import { mailboxSchema } from "@/features/mailbox";
 import { deliverySummarySchema } from "@/features/deliveries";
@@ -98,6 +100,10 @@ const PATHS: Record<string, string> = {
   events: "/v2/events",
   people: "/v2/people",
   inbox: "/v2/inbox",
+  "club-posts": "/v2/posts",
+  "posts-new": "/v2/posts",
+  "posts-emails": "/v2/posts/emails",
+  "posts-merch": "/v2/posts/merch",
   "inbox-empty": "/v2/inbox",
   "inbox-none": "/v2/inbox",
   "people-speakers": "/v2/people/speakers",
@@ -214,6 +220,10 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   events: () => <DcEvents />,
   people: () => <DcPeople tab="followers" />,
   inbox: () => <DcInbox />,
+  "club-posts": () => <DcPosts tab="posts" />,
+  "posts-new": () => <DcPosts tab="posts" />,
+  "posts-emails": () => <DcPosts tab="emails" />,
+  "posts-merch": () => <DcPosts tab="merch" />,
   "inbox-empty": () => <DcInbox />,
   "inbox-none": () => <DcInbox />,
   "people-speakers": () => <DcPeople tab="speakers" />,
@@ -389,6 +399,20 @@ export function DcPreview({ screen }: { screen: string }) {
       const thread = (id: number, from: string, subject: string, m: number) => ({ id, folder: "inbox", subject, participants: [from], message_count: 1, unread_count: 1, last_message_at: ago(m), last_inbound_at: ago(m), last_outbound_at: null, last_from: from, snippet: subject, has_attachments: false, mailbox: null });
       qc.setQueryData(["mailbox", "threads", "inbox", "", false, null], { pages: [{ items: busy ? [thread(7, "Gokul S.", "Refund for Flutter Forward — train cancelled", 60 * 26), thread(8, "Priya R.", "Judging rubric — final version attached", 60 * 50)] : [], total: busy ? 2 : 0, counts: {} }], pageParams: [0] }, forever);
       qc.setQueryData(["whatsapp", "saved-replies"], { items: [{ id: 1, title: "Parking and entry", body: "Gate 2, show your QR at the door." }, { id: 2, title: "Refunds", body: "Up to 48 h before, minus fees." }, { id: 3, title: "Certificate not received", body: "We’ll resend it — check the address on your ticket." }] }, forever);
+    }
+    // Club › Posts & templates (F35).
+    {
+      const post = (id: string, body: string, days: number, extra: object = {}) => ({ id, body, image: null, kind: "post", poll: null, pinned: false, notify_followers: true, likes: 40 - days, comments: 6, views: 1240 - days * 40, liked: false, created_at: new Date(Date.now() - days * 864e5).toISOString(), awaiting_reply: false, engagement: 0, ...extra });
+      const items = [
+        post("p1", "Hackathon winners 🏆\nPocketTutor, FloodWatch and StandupBot take the prizes — thank you to every team that built through the night.", 3, { pinned: true }),
+        post("p2", "Flutter Forward Kochi — tickets open\nEarly bird ends Fri 18 Dec. Students ₹299.", 6),
+        post("p3", "Which talk should we bring back in January?", 9, { kind: "poll", poll: { options: [], votes: 212, voted_option_id: null } }),
+      ];
+      qc.setQueryData(["threads", "page", { scope: "all", sort: "newest", offset: 0, limit: 12 }], { items, total: 12, limit: 12, offset: 0, counts: {} }, forever);
+      const tpl = (id: string, label: string, stage: string, subject: string, events: number, customised = 0) => ({ id, label, name: label, stage, subject, enabled: true, usage: { events, customised, off: 0, sends: 1904, recipients: 1800, bounced: 0 } });
+      qc.setQueryData([...qk.clubs.self(), "emails", "overview"], { templates: [tpl("t1", "Ticket confirmation", "INVITE", "Your ticket — {event name}", 6, 1), tpl("t2", "Reminder — day before", "PRE_EVENT", "See you tomorrow at {venue}", 6), tpl("t3", "Thank you + certificate", "POST_EVENT", "Thank you for coming", 5), tpl("t4", "Doors are open", "REMINDER", "We’re letting people in", 4)] }, forever);
+      const item = (id: string, name: string, price: number, stock: number | null, left: number, free: string[], variants: string[], held = 0) => ({ id, name, description: null, photo_url: null, photo_key: null, price, stock, variants: variants.map((label) => ({ label, stock: null, sold: 0, left: Math.round(left / variants.length) })), available_roles: null, free_roles: free, on_sale: price > 0, sort_order: 0, sold: 0, held, left, earned: 0, events: [] });
+      qc.setQueryData(CATALOGUE_KEY, [item("m1", "Club T-shirt", 499, 160, 120, ["speaker", "volunteer"], ["S", "M", "L", "XL", "XXL"], 40), item("m2", "Sticker sheet", 0, 1200, 1100, ["attendee"], []), item("m3", "Club hoodie", 899, 60, 9, [], ["S", "M", "L", "XL"]), item("m4", "Speaker kit", 0, 20, 14, ["speaker"], [])], forever);
     }
     // Help panel (F30.4).
     qc.setQueryData([...HELP_KEY, "answers"], [
