@@ -254,6 +254,10 @@ current page keeps working at its old route.
 | G143 | **Speaker topics** column (F33.2) | Speaker profiles have no topics | column left out |
 | G144 | **Partner events, money given, paid/due and "logo asked by link"** (F33.4) | Club partners are name, role, since and logo; sponsor money lives on each event (Setup › Sponsors, Money) | Since + Logo in/missing; add, edit, logo, remove |
 | G145 | **Past-guest groups with invite actions** (F33.5: came 2+, came once, signed up never came, gone quiet; "kept until") | Kept contacts are grouped by event; those four segments exist for followers, not kept contacts; nothing expires kept contacts | groups by event + recent list; invite actions not built |
+| G146 | **Connect WhatsApp as a 4-step flow in Inbox** (F34.2: checks each key as pasted, warns on a 59-day token) | Keys are pasted and verified on WhatsApp settings in one form | Inbox links to it when nothing is connected |
+| G147 | **"Mine" for email; assigning mail** (F34.1 assignee picker on any conversation) | Only WhatsApp chats have an assignee; mail has none | Mine lists WhatsApp only |
+| G148 | **"Suggest a reply"** (F34.1) | No AI reply suggestion in the inbox | saved replies only |
+| G149 | **F34.1 thread look** (yellow/grey bubbles, assignee dropdown in the head) | The open conversation reuses the product's WhatsApp and mail threads (window, templates, notes, attachments, forward) as they are | restyle of those two thread components is a follow-up |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

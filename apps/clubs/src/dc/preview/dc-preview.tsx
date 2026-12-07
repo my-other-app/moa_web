@@ -22,6 +22,9 @@ import { DcEventReview } from "../pages/event-review";
 import { registrationSchema } from "@/features/registrations";
 import { HELP_KEY } from "@/features/help";
 import { DcPeople } from "../pages/people";
+import { DcInbox } from "../pages/inbox";
+import { accountSchema, conversationListSchema } from "@/features/whatsapp";
+import { mailboxSchema } from "@/features/mailbox";
 import { deliverySummarySchema } from "@/features/deliveries";
 import { guestProfileSchema } from "@/features/people";
 import { givenBackSchema } from "@/features/ticket-cancel";
@@ -94,6 +97,9 @@ const PATHS: Record<string, string> = {
   home: "/v2",
   events: "/v2/events",
   people: "/v2/people",
+  inbox: "/v2/inbox",
+  "inbox-empty": "/v2/inbox",
+  "inbox-none": "/v2/inbox",
   "people-speakers": "/v2/people/speakers",
   "people-speaker": "/v2/people/speakers",
   "people-partners": "/v2/people/partners",
@@ -207,6 +213,9 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
   events: () => <DcEvents />,
   people: () => <DcPeople tab="followers" />,
+  inbox: () => <DcInbox />,
+  "inbox-empty": () => <DcInbox />,
+  "inbox-none": () => <DcInbox />,
   "people-speakers": () => <DcPeople tab="speakers" />,
   "people-speaker": () => <DcPeople tab="speakers" />,
   "people-partners": () => <DcPeople tab="partners" />,
@@ -366,6 +375,21 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(["clubs", "speakers", "one", 34], speakerDetail, forever);
     qc.setQueryData(["contacts", {}, 1, 25], contactsPage, forever);
     qc.setQueryData(["contacts", {}, 1, 8], contactsPage, forever);
+    // Club › Inbox (F34).
+    {
+      const ago = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+      const on = screen !== "inbox-none";
+      qc.setQueryData(["whatsapp", "account"], accountSchema.parse({ available: true, connected: on, status: on ? "connected" : null, display_phone_number: "+91 ••••• ••450", verified_name: "GDG Cloud Trivandrum" }), forever);
+      qc.setQueryData(["mailbox", "status"], mailboxSchema.parse({ available: true, set_up: on, address: "gdgcloudtvm@myotherapp.in", state: "open", can_mail: on, can_manage: true, credits_left: 1688 }), forever);
+      const conv = (id: number, name: string, text: string, m: number) => ({ id, phone: "+91 98470 00000", profile_name: name, contact: { name, events: [] }, status: "open", unread_count: 1, awaiting_reply: true, last_message: { direction: "in", type: "text", preview: text, status: "", at: ago(m) }, last_inbound_at: ago(m), window_open: true });
+      const busy = screen === "inbox";
+      const page = (items: unknown[]) => ({ pages: [conversationListSchema.parse({ items, total: items.length, unread_total: items.length })], pageParams: [0] });
+      qc.setQueryData(["whatsapp", "conversations", "unanswered", "", null], page(busy ? [conv(1, "Fathima K.", "Can I bring my laptop charger to the hall?", 20), conv(2, "Kevin J.", "Is there a waitlist for Flutter Forward?", 110)] : []), forever);
+      qc.setQueryData(["whatsapp", "conversations", "mine", "", null], page(busy ? [conv(1, "Fathima K.", "Can I bring my laptop charger to the hall?", 20)] : []), forever);
+      const thread = (id: number, from: string, subject: string, m: number) => ({ id, folder: "inbox", subject, participants: [from], message_count: 1, unread_count: 1, last_message_at: ago(m), last_inbound_at: ago(m), last_outbound_at: null, last_from: from, snippet: subject, has_attachments: false, mailbox: null });
+      qc.setQueryData(["mailbox", "threads", "inbox", "", false, null], { pages: [{ items: busy ? [thread(7, "Gokul S.", "Refund for Flutter Forward — train cancelled", 60 * 26), thread(8, "Priya R.", "Judging rubric — final version attached", 60 * 50)] : [], total: busy ? 2 : 0, counts: {} }], pageParams: [0] }, forever);
+      qc.setQueryData(["whatsapp", "saved-replies"], { items: [{ id: 1, title: "Parking and entry", body: "Gate 2, show your QR at the door." }, { id: 2, title: "Refunds", body: "Up to 48 h before, minus fees." }, { id: 3, title: "Certificate not received", body: "We’ll resend it — check the address on your ticket." }] }, forever);
+    }
     // Help panel (F30.4).
     qc.setQueryData([...HELP_KEY, "answers"], [
       { id: 1, topic: "dashboard", question: "Who can see the guest data I keep?", answer: "Kept contacts sit in Club › People › Contacts. Only teammates who can see guests’ contacts see them." },

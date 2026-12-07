@@ -1,4 +1,5 @@
 export { MailboxPage } from "./components/mailbox-page";
+export { ClubMail } from "./components/club-mail";
 export { MailSettingsPage, useHandleCheck } from "./components/settings-page";
 export { MailHtml, MailText, ThreadView } from "./components/thread-view";
 export { Composer, composeProblems, defaultRecipients, type ComposeTarget } from "./components/composer";
