@@ -21,6 +21,7 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | `/` | `/v2` | D1, D2 | ✅ |
 | `/events` | `/v2/events` | E1, E2 | ✅ |
 | `/events/new` | `/v2/events/new` | F22.1–F22.3 | ✅ Full-screen, 4 steps: copy a past event (duplicate: pick one of the last six, what else to copy) or start blank; basics (name, kind, day + hours, in person / online, venue or joining link); tickets (free/paid, price, places, several types with price + places); review with Edit per row, Create draft → the draft's Overview. `?from=ID` preselects the copy. The poster draft (AI) stays on the current form, linked from step 1. Gaps G122–G126 |
+| Publish / Duplicate / Reopen (header, event menu, Closeout) | dialogs | F22.4, F22.6, F22.7 | ✅ Publish: date and venue, tickets, sign-up form, poster (optional) with Ready / Missing + Fix or Add, Publish now (blocked while date or place is missing). Duplicate: name, date, start; always-copied settings; door rules, merch, team, agenda switches; guests locked; opens the new draft. Reopen closeout: guests aren't told, it stays Live until closed, when personal details still clear. Cancel (F22.5) keeps the current dialog — G130 |
 | `/invitations` | `/v2/events` (merged; "Invites used to live under Invitations") | in E1 | ✅ pending invites answered on the list; past invites (declined/expired history) have no frame — see G17 |
 | `/followers`, `/followers/[userId]` | `/v2/people/followers` | F33.1 | ⬜ |
 | `/speakers` | `/v2/people/speakers` | F33.2, F33.3 | ⬜ |
@@ -233,6 +234,10 @@ current page keeps working at its old route.
 | G124 | **Co-host club picked while creating** (F22.2) | A co-host invite needs the event to exist; Setup › Team sends it | a line points there |
 | G125 | **Choosing the event's link** (F22.2 "Event link … Use suggestion", taken-link error) | The server makes the slug; it can't be set on create | field left out |
 | G126 | **"Both" in person and online** (F22.2 Where) | An event is online or in person | two choices |
+| G127 | **Who can find it** on publish (F22.4 "Public — club page and search") | No visibility setting on an event | left out |
+| G128 | **Tell the club's followers** on publish (F22.4 switch) and **Schedule…** | Publishing has no notify switch and can't be scheduled | left out |
+| G129 | **Duplicate: tickets, "for next time" notes** (F22.6) | Price and places come along; separate ticket types and notes aren't copied | rows say what really comes |
+| G130 | **Cancel (F22.5) redesign** — reason picker, message preview, money rows, type CANCEL | Waits for the owner: refund and cancel changes are confirmed before they're built | current dialog kept |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

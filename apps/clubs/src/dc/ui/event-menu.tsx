@@ -32,7 +32,9 @@ import {
 import { useAccess } from "@/features/access";
 import { hostOnlyReason } from "@/features/cohosts/schemas";
 import { useDeleteEvent } from "@/features/event-form";
-import { DuplicateDialog, publicUrl, type ClubEvent } from "@/features/events";
+import { publicUrl, type ClubEvent } from "@/features/events";
+
+import { DcDuplicateDialog } from "../event/flow-dialogs";
 import { useLimitGate } from "@/features/plan";
 
 import { V2 } from "../shell/nav";
@@ -40,7 +42,7 @@ import { V2 } from "../shell/nav";
 const ITEM = "dc-body gap-2.5 rounded-dc px-2.5 py-2 text-dc-ink focus:bg-dc-sunken focus:text-dc-ink [&_svg]:text-dc-muted";
 
 export type MenuEvent = Pick<ClubEvent, "id" | "name" | "slug"> &
-  Partial<Pick<ClubEvent, "registration_count" | "requests_pending" | "viewer_role">> & { club?: { name: string } | null | undefined };
+  Partial<Pick<ClubEvent, "registration_count" | "requests_pending" | "viewer_role" | "event_datetime">> & { club?: { name: string } | null | undefined };
 
 export function DcEventMenu({
   event,
@@ -135,7 +137,7 @@ export function DcEventMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {dupOpen ? <DuplicateDialog event={event} onClose={() => setDupOpen(false)} openPath={(id) => `${V2}/events/${id}`} /> : null}
+      {dupOpen ? <DcDuplicateDialog event={event} onClose={() => setDupOpen(false)} /> : null}
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent className="dc rounded-dc-modal border-dc-line bg-dc-bg">

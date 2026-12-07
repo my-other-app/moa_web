@@ -18,6 +18,8 @@ import { useAccess } from "@/features/access";
 import { useEventSummary, type EventSummary } from "@/features/console";
 import { CancelEventDialog } from "@/features/event-cancel";
 import { usePublishEvent } from "@/features/event-form";
+
+import { DcPublishDialog } from "./flow-dialogs";
 import { publicUrl, useEventDetail, type EventDetail } from "@/features/events";
 
 import { V2 } from "../shell/nav";
@@ -75,6 +77,7 @@ export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDe
   const { can } = useAccess();
   const publish = usePublishEvent(detail.id);
   const [cancelOpen, setCancelOpen] = React.useState(false);
+  const [publishOpen, setPublishOpen] = React.useState(false);
   const tz = summary?.timezone || TZ_DEFAULT;
   const start = summary?.starts_at ?? detail.event_datetime;
   const end = summary?.ends_at ?? null;
@@ -118,7 +121,7 @@ export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDe
   const primary =
     stage === "draft" ? (
       can.edit_events && !cohost ? (
-        <DcButton tone="accent" disabled={publish.isPending} onClick={() => publish.mutate()}>
+        <DcButton tone="accent" disabled={publish.isPending} onClick={() => setPublishOpen(true)}>
           {publish.isPending ? "Publishing…" : "Publish"}
         </DcButton>
       ) : null
@@ -160,13 +163,14 @@ export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDe
           {primary}
           <DcEventMenu
             outline
-            event={{ id: detail.id, name: detail.name, slug: detail.slug, viewer_role: detail.viewer_role, club: detail.club, registration_count: summary?.registered, requests_pending: summary?.requests_pending }}
+            event={{ id: detail.id, name: detail.name, slug: detail.slug, event_datetime: detail.event_datetime, viewer_role: detail.viewer_role, club: detail.club, registration_count: summary?.registered, requests_pending: summary?.requests_pending }}
             onCancel={can.cancel_events && stage !== "cancelled" && stage !== "closed" ? () => setCancelOpen(true) : undefined}
             onDeleted={() => router.push(`${V2}/events`)}
           />
         </div>
       </header>
       <div aria-hidden="true" className="h-px w-full bg-dc-line" />
+      {publishOpen ? <DcPublishDialog detail={detail} onClose={() => setPublishOpen(false)} /> : null}
       {cancelOpen ? <CancelEventDialog eventId={detail.id} eventName={detail.name} open={cancelOpen} onOpenChange={setCancelOpen} /> : null}
     </>
   );

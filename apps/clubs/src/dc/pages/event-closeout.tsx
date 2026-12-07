@@ -35,6 +35,7 @@ import { useEventReviews } from "@/features/reviews";
 import { DcEventHeader, clock, dayLabel, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
+import { DcReopenDialog } from "../event/flow-dialogs";
 import { DcBarRow, DcBars } from "../ui/blocks";
 import { DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from "../ui/primitives";
 import { DcErrorState, DcSkeletonPage } from "../ui/states";
@@ -301,6 +302,7 @@ function After({ eventId, closed, ended, onReport }: { eventId: number; closed: 
   const sorted = [...steps].sort((a, b) => order[a.state] - order[b.state]);
   const done = steps.filter((x) => x.state === "done" || x.state === "scheduled").length;
   const update = useUpdateCloseoutSettings(eventId);
+  const [reopen, setReopen] = React.useState(false);
   if (loading && !steps.length) return <DcSkeletonPage />;
   if (steps.length && done === steps.length) {
     const kept: { title: string; detail: string; action: NonNullable<Step["action"]> }[] = [];
@@ -314,8 +316,8 @@ function After({ eventId, closed, ended, onReport }: { eventId: number; closed: 
           title="Checklist & report"
           subtitle="Closeout is finished · the event is read-only now"
           actions={
-            <DcButton tone="ghost" disabled={update.isPending} onClick={() => update.mutate({ status: "live" }, { onSuccess: () => toast.success("Moved back to Live") })}>
-              Reopen
+            <DcButton tone="ghost" disabled={update.isPending} onClick={() => setReopen(true)}>
+              Reopen closeout
             </DcButton>
           }
         />
@@ -343,6 +345,7 @@ function After({ eventId, closed, ended, onReport }: { eventId: number; closed: 
           <p className="dc-small-medium text-dc-ink">Running it again?</p>
           <p className="dc-caption text-dc-text">Duplicate from the event menu — the next one starts with the same tickets, form and agenda.</p>
         </div>
+        {reopen ? <DcReopenDialog eventId={eventId} clearOn={r && r.mode === "delete" && r.state !== "deleted" ? dayLabel(r.run_at) : null} onClose={() => setReopen(false)} /> : null}
       </>
     );
   }
