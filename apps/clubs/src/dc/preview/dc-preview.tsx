@@ -64,6 +64,7 @@ import { DcEventSwag } from "../pages/event-swag";
 import { DcEventFeedback } from "../pages/event-feedback";
 import { DcEventCertificates } from "../pages/event-certificates";
 import { DcEventResults } from "../pages/event-results";
+import { DcEventMoney } from "../pages/event-money";
 import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
@@ -171,6 +172,8 @@ const PATHS: Record<string, string> = {
   results: "/v2/events/202/closeout/results",
   "results-placed": "/v2/events/101/closeout/results",
   "results-shown": "/v2/events/205/closeout/results",
+  money: "/v2/events/205/closeout/money",
+  "money-merch": "/v2/events/101/closeout/money",
   devices: "/v2/events/202/day/devices",
   "devices-live": "/v2/events/203/day/devices",
   "devices-after": "/v2/events/101/day/devices",
@@ -273,6 +276,8 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   results: () => <DcEventResults eventId={202} />,
   "results-placed": () => <DcEventResults eventId={101} />,
   "results-shown": () => <DcEventResults eventId={205} />,
+  money: () => <DcEventMoney eventId={205} />,
+  "money-merch": () => <DcEventMoney eventId={101} />,
   devices: () => <DcEventDevices eventId={202} />,
   "devices-live": () => <DcEventDevices eventId={203} />,
   "devices-after": () => <DcEventDevices eventId={101} />,
