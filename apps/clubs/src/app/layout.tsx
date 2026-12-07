@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter, Plus_Jakarta_Sans, Unbounded } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Unbounded } from "next/font/google";
+import { dcFonts } from "@moa/dc/fonts";
 
 import { Providers } from "./providers";
 import "./globals.css";
 
-// Inter is the v2 type face, as in the admin app. The system sets hierarchy
-// with size and space rather than by bolding past 500.
+// Inter is the current dashboard's face, as in the admin app. The redesign
+// (/v2, .dc) is DM Sans + IBM Plex Mono, self-hosted by @moa/dc: Plex's
+// figures and eyebrows are mono, so a counter ticking from 168 to 169 never
+// shifts its neighbours.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-// The figures and eyebrows are mono: a counter ticking from 168 to 169 must not shift its neighbours.
-const plexMono = IBM_Plex_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-plex-mono", display: "swap" });
 // The event games (Hero Cards, Scavenger Hunt) draw their cards and previews in the website's Neon Arcade type: Unbounded for headings, Plus Jakarta Sans for text.
 const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${plexMono.variable} ${unbounded.variable} ${jakarta.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${dcFonts} ${unbounded.variable} ${jakarta.variable}`}>
       <body className="min-h-dvh antialiased">
         <Providers>{children}</Providers>
       </body>
