@@ -299,3 +299,9 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 - Pixel: every panel within 1px (needs attention 436/487, sources 262, chart 718 vs 721 only because the fixture has 1 task, not 3); light mean 1.91, dark 1.88. Remaining: fixture data (dates, counts, club-login account row) and O4–O6.
 - Working: every action is /v2 (review queue, delivery log, guests, setup); no old links. Scale: the summary endpoint, no lists.
 
+
+### Next (handover, 8 Dec)
+
+- Order: tickets (F8.2, pilot "noticeable drift": gateway-connected fixture, outline header action), door (F5.2; adopt the check-ins `export.csv` link for S14, pager for the log), closeout (F9.2), settings (F37.1), phone sign-in (F38.9, not built), then by use: guests F2.1 (adopt `/registration/{id}/counts` for S10, `payments?status=refunded&limit` for S11), review F3.1, messages F4.1, delivery log F29.1 (`after`/`next_after`, `export.csv`), ID cards F11.2 (`print-requests?status&offset`, `/jobs/summary`), People F33.1 (followers `after`), past guests F33.5 (`contacts?with_groups=false`), inbox F34.1 (`threads?waiting=true`, Q8), bell (`alerts?offset`).
+- Backend params are on feat/scale-clubs-v2, not deployed: each screen adopting one must keep working on the live API (new fields optional) or be marked "waits on backend deploy".
+- Tools: /dc-preview/<name> captured at the frame size with the frozen clock (2026-12-12 10:15 IST); `e2e/screens.spec.ts` holds signed-off screens (`SCREENS` in e2e/frames.ts). Captures hide `nextjs-portal` and `.tsqd-parent-container`.
