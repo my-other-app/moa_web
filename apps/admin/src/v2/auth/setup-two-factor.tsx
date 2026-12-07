@@ -44,7 +44,8 @@ function Qr({ uri }: { uri: string }) {
   );
 }
 
-export function SetupTwoFactor() {
+/** `preview` (the /dc-preview route only) draws a fixed key without calling the API. */
+export function SetupTwoFactor({ preview }: { preview?: { provisioning_uri: string; secret: string } } = {}) {
   const router = useRouter();
   const start = useStartSetup();
   const enable = useEnableTotp();
@@ -53,10 +54,10 @@ export function SetupTwoFactor() {
   const started = React.useRef(false);
 
   React.useEffect(() => {
-    if (started.current) return;
+    if (started.current || preview) return;
     started.current = true;
     start.mutate();
-  }, [start]);
+  }, [start, preview]);
 
   if (codes) {
     return (
@@ -81,7 +82,7 @@ export function SetupTwoFactor() {
     );
   }
 
-  const setup = start.data;
+  const setup = preview ?? start.data;
   const ready = /^\d{6}$/.test(code.replace(/\s/g, ""));
   return (
     <AuthCard title="Turn on two-factor" body="Required for every admin. Takes about a minute.">

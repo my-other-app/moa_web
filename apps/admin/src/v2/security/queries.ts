@@ -18,8 +18,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@moa/app-kit";
 
-const TOTP_KEY = ["2fa"] as const;
-const OVERVIEW_KEY = ["auth", "security", "overview"] as const;
+export const TOTP_KEY = ["2fa"] as const;
+export const OVERVIEW_KEY = ["auth", "security", "overview"] as const;
 
 /** The backend's RECOVERY_CODE_COUNT (app/api/auth/totp.py). */
 export const RECOVERY_CODE_COUNT = 8;

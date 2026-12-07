@@ -1,0 +1,120 @@
+"use client";
+
+/**
+ * Dev-only: v2 admin screens with sample data, for side-by-side checks with
+ * their Figma frames (e2e/dc-preview.spec.ts). Nothing here calls the API
+ * for data it shows: every query it reads is seeded before the first render.
+ */
+
+import * as React from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@moa/api";
+import { DcPanel } from "@moa/dc";
+import { DcPreviewPath } from "@moa/dc/shell";
+
+import { OPS_ME_KEY } from "@/features/ops/queries";
+import { AcceptInviteV2 } from "../auth/accept-invite";
+import { CodeStep } from "../auth/code-step";
+import { GetBackIn } from "../auth/get-back-in";
+import { SetupTwoFactor } from "../auth/setup-two-factor";
+import { SignIn } from "../auth/sign-in";
+import type { useSignIn } from "../auth/use-sign-in";
+import { V2_PAGES } from "../nav";
+import { MySecurity } from "../pages/my-security";
+import { OVERVIEW_KEY, TOTP_KEY } from "../security/queries";
+import { AdminShell } from "../shell/admin-shell";
+import { AdminPageHeader } from "../ui/page-header";
+import { LimitedButton, RoleReason } from "../ui/role-limit";
+import { SectionRow } from "../ui/section";
+import * as fx from "./fixtures";
+
+export const PREVIEW_SCREENS = ["sec1", "sec1-error", "a0-1", "a0-2", "a0-2-backup", "a0-3", "a0-4", "a0-5", "x1", "shell"] as const;
+
+function stubFlow(mode: "app" | "backup"): ReturnType<typeof useSignIn> {
+  const none = async () => undefined;
+  return { step: "code", mode, setMode: () => undefined, second: { via: "password" }, who: fx.previewUser.email, problem: null, busy: false, withPassword: none, withGoogle: none, back: () => undefined };
+}
+
+function useSeed(screen: string) {
+  const qc = useQueryClient();
+  React.useState(() => {
+    qc.setDefaultOptions({ queries: { staleTime: Infinity, retry: false, retryOnMount: false, refetchInterval: false, refetchOnWindowFocus: false } });
+    const role = screen === "x1" ? "support" : "owner";
+    qc.setQueryData(qk.session, { ...fx.previewUser, admin_role: role });
+    qc.setQueryData(OPS_ME_KEY, fx.opsMe(role));
+    qc.setQueryData(["admin", "admins"], fx.admins);
+    qc.setQueryData(OVERVIEW_KEY, fx.sessions);
+    qc.setQueryData(["v2", "invite", "preview"], fx.invite);
+    if (screen === "sec1-error") {
+      qc.getQueryCache()
+        .build(qc, { queryKey: TOTP_KEY })
+        .setState({ status: "error", fetchStatus: "idle", error: new Error("502 Bad Gateway"), errorUpdatedAt: Date.now() });
+    } else {
+      qc.setQueryData(TOTP_KEY, fx.totp);
+    }
+    return true;
+  });
+}
+
+function RoleDemo() {
+  return (
+    <div className="flex flex-col gap-6 p-6">
+      <AdminPageHeader title="Refund a payment" subtitle="X1: how a limited role sees an action it can't take." />
+      <DcPanel className="max-w-xl">
+        <SectionRow title="Refund ₹499 to Meera N." meta="Razorpay · pay_Pxyz">
+          <LimitedButton cap="manage_money" danger>
+            Refund
+          </LimitedButton>
+        </SectionRow>
+        <RoleReason role="support" />
+      </DcPanel>
+    </div>
+  );
+}
+
+function Screen({ screen }: { screen: string }) {
+  switch (screen) {
+    case "a0-1":
+      return <SignIn />;
+    case "a0-2":
+      return <CodeStep flow={stubFlow("app")} email={fx.previewUser.email} password="" />;
+    case "a0-2-backup":
+      return <CodeStep flow={stubFlow("backup")} email={fx.previewUser.email} password="" />;
+    case "a0-3":
+      return <SetupTwoFactor preview={fx.setup} />;
+    case "a0-4":
+      return <AcceptInviteV2 token="preview" />;
+    case "a0-5":
+      return <GetBackIn />;
+    case "x1":
+      return (
+        <AdminShell user={{ ...fx.previewUser, admin_role: "support" }}>
+          <RoleDemo />
+        </AdminShell>
+      );
+    case "shell":
+      return (
+        <AdminShell user={fx.previewUser}>
+          <div className="p-6">
+            <AdminPageHeader title="Home" subtitle="The shell alone: sidebar, top bar, bell, search." />
+          </div>
+        </AdminShell>
+      );
+    default:
+      return (
+        <AdminShell user={fx.previewUser}>
+          <MySecurity />
+        </AdminShell>
+      );
+  }
+}
+
+export function AdminPreview({ screen }: { screen: string }) {
+  useSeed(screen);
+  const path = screen.startsWith("sec1") ? V2_PAGES.security : "/v2";
+  return (
+    <DcPreviewPath.Provider value={path}>
+      <Screen screen={screen} />
+    </DcPreviewPath.Provider>
+  );
+}
