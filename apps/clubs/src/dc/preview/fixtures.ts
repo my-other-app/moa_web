@@ -1058,7 +1058,7 @@ export function closeout(eventId: number, phase: "plan" | "live" | "after" | "do
   const done = phase === "done";
   const settings = {
     status: phase === "plan" ? "published" : phase === "live" ? "live" : "closed", status_clock: true, retention_mode: "delete", retention_hours: 720,
-    report_recipients: [], keep_contacts: true, starts_at: starts.toISOString(), ends_at: ends.toISOString(),
+    report_recipients: [], keep_contacts: phase !== "after", starts_at: starts.toISOString(), ends_at: ends.toISOString(),
     statuses: [{ key: "live", label: "Live", note: "" }, { key: "closed", label: "Closed", note: "" }],
   };
   const figures = {
@@ -1070,8 +1070,8 @@ export function closeout(eventId: number, phase: "plan" | "live" | "after" | "do
   };
   const reports = done || phase === "after" ? (done ? [{ id: "r1", filename: "report.pdf", figures: {}, generated_at: new Date(Date.now() - day).toISOString(), generated_by_name: "Rahul P.", delivered_to: ["a@example.com", "b@example.com"] }] : []) : [];
   const retention = {
-    event_id: eventId, mode: "delete", state: done ? "report_sent" : "pending", run_at: new Date(ends.getTime() + 30 * day).toISOString(), attempts: 0, last_error: null, refusal: null, refused_at: null, completed_at: null,
-    deleted: null, recipients: [], preview: { walkups: 38, phones: 250, answers: 1167, deliveries: 1530, message_deliveries: 2015, self_check_in_sessions: 0, contacts_archived: 212 }, keeps_contacts: true, contacts_kept: 0, ended: phase !== "live", ends_at: ends.toISOString(),
+    event_id: eventId, mode: "delete", state: done ? "deleted" : "pending", run_at: new Date(ends.getTime() + 30 * day).toISOString(), attempts: done ? 1 : 0, last_error: null, refusal: null, refused_at: null, completed_at: done ? ends.toISOString() : null,
+    deleted: done ? { walkups: 38, phones: 250, answers: 1167, deliveries: 1530, message_deliveries: 2015, self_check_in_sessions: 0, contacts_archived: 389 } : null, recipients: [], preview: { walkups: 38, phones: 250, answers: 1167, deliveries: 1530, message_deliveries: 2015, self_check_in_sessions: 0, contacts_archived: 212 }, keeps_contacts: phase !== "after", contacts_kept: done ? 389 : 0, ended: phase !== "live", ends_at: ends.toISOString(),
   };
   const finance = {
     scope: "event", period: { start: starts.toISOString(), end: ends.toISOString() },
