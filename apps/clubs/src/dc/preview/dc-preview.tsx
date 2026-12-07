@@ -21,6 +21,7 @@ import { DcEventGuests } from "../pages/event-guests";
 import { DcEventReview } from "../pages/event-review";
 import { registrationSchema } from "@/features/registrations";
 import { HELP_KEY } from "@/features/help";
+import { DcPeople } from "../pages/people";
 import { deliverySummarySchema } from "@/features/deliveries";
 import { guestProfileSchema } from "@/features/people";
 import { givenBackSchema } from "@/features/ticket-cancel";
@@ -48,7 +49,7 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser } from "./fixtures";
+import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -92,6 +93,11 @@ import { deliveryLogSchema } from "@/features/deliveries";
 const PATHS: Record<string, string> = {
   home: "/v2",
   events: "/v2/events",
+  people: "/v2/people",
+  "people-speakers": "/v2/people/speakers",
+  "people-speaker": "/v2/people/speakers",
+  "people-partners": "/v2/people/partners",
+  "people-past": "/v2/people/past",
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, `/v2/events/${v.id}`])),
   "setup-draft": "/v2/events/201/setup",
   "setup-published": "/v2/events/202/setup",
@@ -200,6 +206,11 @@ const PATHS: Record<string, string> = {
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
   events: () => <DcEvents />,
+  people: () => <DcPeople tab="followers" />,
+  "people-speakers": () => <DcPeople tab="speakers" />,
+  "people-speaker": () => <DcPeople tab="speakers" />,
+  "people-partners": () => <DcPeople tab="partners" />,
+  "people-past": () => <DcPeople tab="past" />,
   ...Object.fromEntries(Object.entries(OVERVIEWS).map(([k, v]) => [k, () => <DcEventOverview eventId={v.id} />])),
   "setup-draft": () => <DcEventSetupDetails eventId={201} />,
   "setup-published": () => <DcEventSetupDetails eventId={202} />,
@@ -348,6 +359,13 @@ export function DcPreview({ screen }: { screen: string }) {
     list("draft", []);
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 1 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 1 }), forever);
     qc.setQueryData(qk.events.list({ scope: "past", sort: "latest", offset: 0, limit: 6 }), clubEventPageSchema.parse({ items: [geminiRow], total: 1, offset: 0, limit: 6 }), forever);
+    // Club › People (F33).
+    qc.setQueryData(["followers", "insights"], followersInsights, forever);
+    qc.setQueryData(["followers", "list", { segment: "all", sort: "newest", offset: 0, limit: 25 }], followersList, forever);
+    qc.setQueryData(["clubs", "speakers", "list", "", 1, 25], clubSpeakers, forever);
+    qc.setQueryData(["clubs", "speakers", "one", 34], speakerDetail, forever);
+    qc.setQueryData(["contacts", {}, 1, 25], contactsPage, forever);
+    qc.setQueryData(["contacts", {}, 1, 8], contactsPage, forever);
     // Help panel (F30.4).
     qc.setQueryData([...HELP_KEY, "answers"], [
       { id: 1, topic: "dashboard", question: "Who can see the guest data I keep?", answer: "Kept contacts sit in Club › People › Contacts. Only teammates who can see guests’ contacts see them." },

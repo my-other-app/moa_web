@@ -55,7 +55,7 @@ export const homeOverview = {
 
 export const clubPulse = { stats: {}, attention: [], live: [], generated_at: new Date().toISOString() };
 
-export const myClub = { id: 1, name: "GDG Cloud Trivandrum", get partners() { return clubPartners; } };
+export const myClub = { id: 1, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-tvm", get partners() { return clubPartners; } };
 
 export const previewUser = {
   id: 1,
@@ -1100,3 +1100,67 @@ export function closeout(eventId: number, phase: "plan" | "live" | "after" | "do
   const feedbackSent = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }, { key: "talks", kind: "rating", label: "The talks" }, { key: "venue", kind: "rating", label: "Venue & food" }, { key: "nps", kind: "nps", label: "Would you recommend it?" }, { key: "words", kind: "text", label: "Anything else?" }], sent_at: new Date(ends.getTime() + 3_600_000).toISOString(), sent_count: 288, results: { responses: 121, invited: 288, nps: { score: 57, promoters: 80, passives: 30, detractors: 11, count: 121 }, averages: [{ key: "overall", label: "Overall", average: 4.5, count: 96 }, { key: "talks", label: "The talks", average: 4.6, count: 94 }, { key: "venue", label: "Venue & food", average: 3.8, count: 90 }], texts: ["The Flutter workshop alone was worth it — please run it again.", "Lunch queue took 40 minutes. Two counters next time?", "Loved meeting the speakers at the hallway track."] }, previous: { event_id: 99, event_name: "DevFest 2025", responses: 104, invited: 260, nps: { score: 41, promoters: 60, passives: 30, detractors: 14, count: 104 }, averages: [], texts: [] }, checked_in: 288 };
   return { settings, figures, reports, retention, finance, certs, issuePreview, certList, channels, results, reviews, feedbackSent };
 }
+
+/* ── Club › People (F33) ──────────────────────────────────────────────── */
+
+const ppl = (name: string, org: string | null, followed: string, attended: number, source: string | null, id: number) => ({
+  user: { id, full_name: name, username: name.split(" ")[0]!.toLowerCase(), avatar: null },
+  org,
+  interests: [],
+  followed_at: followed,
+  source,
+  registrations: attended + 1,
+  attended,
+  last_registered_at: null,
+  upcoming: 0,
+  segments: [],
+});
+export const followersList = {
+  items: [
+    ppl("Sana Joseph", "CET Trivandrum", "2026-12-04T10:00:00Z", 0, "instagram", 501),
+    ppl("Joel Mathew", null, "2026-12-01T10:00:00Z", 1, "whatsapp", 502),
+    ppl("Anjali Menon", "UST", "2025-10-12T10:00:00Z", 4, "poster", 503),
+    ppl("Arun Nair", "Technopark", "2025-03-03T10:00:00Z", 3, "event", 504),
+    ppl("Meera Iyer", null, "2025-01-19T10:00:00Z", 6, "website", 505),
+  ],
+  total: 1240,
+  limit: 25,
+  offset: 0,
+  counts: {},
+};
+export const followersInsights = {
+  total: 1240, new: 86, new_delta: 12, came: 757, regulars: 418, registered_ahead: 120, quiet: 210, next_event: null,
+  growth: [], by_org: [], interests: [],
+  sources: [{ name: "poster", count: 384 }, { name: "event", count: 300 }, { name: "instagram", count: 210 }],
+  segments: {}, generated_at: "2026-12-07T10:00:00Z",
+};
+const spk = (id: number, name: string, headline: string, talks: number, last: string, date: string, contact: boolean) => ({
+  profile_id: id, slug: null, name, headline, photo: null, bio: null, links: {}, city: null, status: null, claimed: true,
+  talks_count: talks, last_talk: { event_id: 101, event_name: last, date },
+  contact: contact ? { email: "speaker@example.com", phone: null, notes: null, consent_at: "2026-11-01T10:00:00Z", consent_by: "Rahul P" } : null,
+});
+export const clubSpeakers = {
+  items: [
+    spk(31, "Dr. Lakshmi N.", "AI researcher", 3, "Gemini Hackathon", "2026-11-21", true),
+    spk(32, "Rohan P.", "Android developer", 2, "Gemini Hackathon", "2026-11-21", true),
+    spk(33, "Sara Jacob", "ML engineer, Tidewater Analytics", 1, "Gemini Hackathon", "2026-11-21", true),
+    spk(34, "Anjali M.", "Cloud architect", 2, "Serverless Saturday", "2026-09-14", false),
+  ],
+  total: 38,
+};
+export const speakerDetail = {
+  ...spk(34, "Anjali M.", "Cloud architect", 2, "Serverless Saturday", "2026-09-14", false),
+  own: true,
+  talks: [
+    { event_id: 90, event_name: "Serverless Saturday", date: "2026-09-14", talk_title: "Cloud Run for side projects", status: null, sessions: [] },
+    { event_id: 80, event_name: "DevJam", date: "2026-03-02", talk_title: "Kubernetes without tears", status: null, sessions: [] },
+  ],
+};
+const kept = (id: string, name: string, attended: boolean) => ({ id, name, email: `${name.split(" ")[0]!.toLowerCase()}@example.com`, phone: null, role: "attendee", attended, event_id: 101, event_name: "Build with AI: Gemini Hackathon", event_ended_at: "2026-11-21T14:30:00Z", archived_at: "2026-12-21T14:30:00Z" });
+export const contactsPage = {
+  items: [kept("c1", "Meera Iyer", true), kept("c2", "Joel Mathew", true), kept("c3", "Fathima K.", false)],
+  total: 389,
+  page: 1,
+  page_size: 25,
+  groups: [{ event_id: 101, event_name: "Build with AI: Gemini Hackathon", event_ended_at: "2026-11-21T14:30:00Z", archived_at: "2026-12-21T14:30:00Z", contacts: 389 }],
+};
