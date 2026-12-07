@@ -74,6 +74,7 @@ import { qk } from "@moa/api";
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
+import { useArrived } from "../ui/motion";
 import { DcField, dcInput } from "../ui/form";
 import { DcAvatar, DcButton, DcPanel, DcSelect, DcTag, type TagTone } from "../ui/primitives";
 import { DcErrorState, DcSkeletonPage } from "../ui/states";
@@ -206,6 +207,10 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
   const list = useRegistrations({ ...base, ...queryOf(filter), ...(filter === "speakers" && role ? { role } : {}) });
   const other = filter === "given" || filter === "waitlist" || filter === "refunded";
   const rows = other ? [] : (list.data?.items ?? []);
+  const arrived = useArrived(
+    rows.map((r) => r.id),
+    JSON.stringify([base, filter])
+  );
   const total = list.data?.total ?? 0;
   const everyone = useCount(eventId, {});
   const inHouse = useCount(eventId, { isAttended: true }, day || after);
@@ -408,6 +413,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                       : rows.map((r) => (
                           <GuestRow
                             key={r.id}
+                            arrived={arrived.has(String(r.id))}
                             eventId={eventId}
                             row={r}
                             now={now}
@@ -569,7 +575,9 @@ function GuestRow({
   onMessage,
   onRemove,
   onRefund,
+  arrived,
 }: {
+  arrived?: boolean;
   eventId: number;
   row: Registration;
   now: number;
@@ -608,7 +616,7 @@ function GuestRow({
     </DcTag>
   );
   return (
-    <tr onClick={onOpen} className={cn("cursor-pointer align-middle transition-colors max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-3", picked ? "bg-dc-accent-soft" : open ? "bg-dc-subtle" : "hover:bg-dc-subtle")}>
+    <tr onClick={onOpen} className={cn(arrived && "dc-arrived", "cursor-pointer align-middle transition-colors max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-3", picked ? "bg-dc-accent-soft" : open ? "bg-dc-subtle" : "hover:bg-dc-subtle")}>
       <td className="py-3 pl-4 max-md:p-0">
         <Check on={picked} label={`Pick ${name}`} onChange={onPick} />
       </td>

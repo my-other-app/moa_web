@@ -20,7 +20,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoreHorizontalIcon } from "lucide-react";
-import { cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, toast } from "@moa/ui";
+import { cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@moa/ui";
 
 import { useAccess, useAccessList, useMyAccess, type MemberRow } from "@/features/access";
 import { useChangeMyPassword, useChangeRole, useInvite, useRemoveMember, useResendInvite } from "@/features/access/queries";
@@ -43,6 +43,7 @@ import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
 import { DcField, dcInput } from "../ui/form";
 import { DcAvatar, DcButton, DcPageHeader, DcPanel, DcPanelHeader, DcSelect, DcTag, type TagTone } from "../ui/primitives";
+import { DcCopyButton } from "../ui/motion";
 import { DcErrorState, DcNoAccess } from "../ui/states";
 
 export type SettingsTab = "profile" | "people" | "account" | "plan" | "payments" | "integrations" | "ai" | "help";
@@ -88,7 +89,6 @@ function when(iso: string | null | undefined): string {
 }
 const initials = (s: string) => s.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 const TH = "dc-eyebrow py-3 pr-3 text-left font-normal text-dc-muted";
-const copy = (text: string, what: string) => void navigator.clipboard.writeText(text).then(() => toast.success(`${what} copied`));
 
 export function DcSettings({ tab }: { tab: SettingsTab }) {
   useDcPage({ crumbs: tab === "profile" ? [{ label: "Settings" }] : [{ label: "Settings", href: `${V2}/settings` }, { label: LABEL[tab] }] });
@@ -97,7 +97,9 @@ export function DcSettings({ tab }: { tab: SettingsTab }) {
   const top = percents.length ? Math.max(...percents) : null;
   // On a phone the sections are a row of chips: the open one scrolls into sight.
   const current = React.useRef<HTMLAnchorElement>(null);
-  React.useEffect(() => current.current?.scrollIntoView({ block: "nearest", inline: "center" }), [tab]);
+  React.useEffect(() => {
+    current.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [tab]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -329,7 +331,9 @@ function ProfileForm({ club }: { club: ClubSelf }) {
 
       <div className="flex flex-wrap items-center gap-3 rounded-dc-xl bg-dc-sunken px-4 py-2.5">
         <span className={cn("dc-small min-w-0 flex-1", problem ? "text-dc-bad-ink" : "text-dc-text")} role="status">
+          <span key={problem ?? (update.isPending ? "saving" : dirty ? "dirty" : saved ? `saved${saved.getTime()}` : "clean")} className="dc-swap">
           {!edit ? "Only the owner and admins can change the profile." : problem ? problem : dirty ? "Unsaved changes" : saved ? `All changes saved · ${timeFmt.format(saved)}` : "All changes saved"}
+          </span>
         </span>
         {edit ? (
           <>
@@ -509,7 +513,7 @@ function InviteDialog({ roles, onClose }: { roles: { key: MemberRole; label: str
         {link ? (
           <div className="flex gap-2 px-6 pb-5">
             <input readOnly value={link} className={cn(dcInput, "dc-mono text-[12px]")} aria-label="Invite link" />
-            <DcButton onClick={() => copy(link, "Invite link")}>Copy</DcButton>
+            <DcCopyButton text={link} what="Invite link" size="md" />
           </div>
         ) : (
           <div className="grid gap-3 px-6 pb-5">
@@ -867,8 +871,8 @@ function Payments() {
       ) : (
         <GatewayPanels g={g} />
       )}
-      <Notice tone="neutral" title="Payouts and refunds" action={<DcButton size="sm" href={`${V2}/money`}>Open Money</DcButton>}>
-        Each event’s Money page shows where its money went.
+      <Notice tone="neutral" title="Payouts and refunds" action={<DcButton size="sm" href="/finance">Open Finance</DcButton>}>
+        Finance shows the club’s money; each event’s Closeout › Money shows where its money went.
       </Notice>
     </>
   );
@@ -942,16 +946,12 @@ function GatewayPanels({ g }: { g: Gateway }) {
             </Row>
             {g.webhook_url ? (
               <Row title="Webhook URL" body={<span className="dc-mono break-all">{g.webhook_url}</span>}>
-                <DcButton size="sm" tone="ghost" onClick={() => copy(g.webhook_url!, "Webhook URL")}>
-                  Copy
-                </DcButton>
+                <DcCopyButton text={g.webhook_url} what="Webhook URL" tone="ghost" />
               </Row>
             ) : null}
             {g.webhook_secret && g.can_manage ? (
               <Row title="Webhook secret" body={<span className="dc-mono">••••••••{g.webhook_secret.slice(-4)}</span>}>
-                <DcButton size="sm" tone="ghost" onClick={() => copy(g.webhook_secret!, "Webhook secret")}>
-                  Copy
-                </DcButton>
+                <DcCopyButton text={g.webhook_secret} what="Webhook secret" tone="ghost" />
               </Row>
             ) : null}
           </div>
@@ -1184,9 +1184,7 @@ function Assistants() {
           <span className="dc-mono block text-[13px] break-all text-dc-ink">{MCP_URL}</span>
           <span className="dc-caption block text-dc-text">Paste it into the assistant’s connector settings and sign in with your dashboard login. Each assistant gets its own sign-in.</span>
         </span>
-        <DcButton size="sm" onClick={() => copy(MCP_URL, "Address")}>
-          Copy
-        </DcButton>
+        <DcCopyButton text={MCP_URL} what="Address" />
       </div>
       {leaving ? (
         <Confirm

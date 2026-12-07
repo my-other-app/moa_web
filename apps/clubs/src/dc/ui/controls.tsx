@@ -41,7 +41,7 @@ export function DcTabs<T extends string>({
               <span className={cn("dc-body-medium", on ? "text-dc-ink" : "text-dc-text group-hover:text-dc-ink")}>{t.label}</span>
               {t.count || (t.showZero && t.count === 0) ? <span className={cn("dc-mono", on ? "text-dc-text" : "text-dc-muted")}>{(t.count ?? 0).toLocaleString("en-IN")}</span> : null}
             </span>
-            <span aria-hidden="true" className={cn("h-0.5 w-full rounded-dc-sm", on ? "bg-dc-indicator" : "bg-transparent")} />
+            <span aria-hidden="true" className={cn("dc-tab-ind h-0.5 w-full rounded-dc-sm", on ? "bg-dc-indicator" : "bg-transparent")} />
           </>
         );
         const cls = "group flex shrink-0 flex-col items-start rounded-dc-xs outline-none focus-visible:outline-2 focus-visible:outline-dc-link";

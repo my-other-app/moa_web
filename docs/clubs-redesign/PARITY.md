@@ -286,6 +286,7 @@ current page keeps working at its old route.
 | G175 | **Sign-up as a person first, then "What brings you here", email code, "Start a club" verify** (F39.1–F39.6) | A club applies in one flow (club, contact and login, interests and links, review) and waits for approval (AwaitingApproval) | the product's SignupFlow inside the new frame; F39.7 "first look while we check" stays the awaiting-approval screen |
 | G176 | **Door pages swapped to the new frame** (/login, /forgot-password, /signup, /join) | The live door pages keep AuthFrame until cutover; DcAuthFrame takes the same props, so each page swaps one import | **owner decision:** swap with the /v2 cutover |
 | G177 | **F10.2 editor drawn on the dc look** (blocks list with drag handles, preview card, inspector with Align and Space above/below) | The product's editor (blocks, live preview for a sample or real guest, Block / Theme / Subject inspector, send test, save, send-again offer) now opens inside the event shell at /v2/events/{id}/messages/automatic/{template} and …/review/{stage}; its panels keep the current look. Align and per-block spacing aren't block settings | editor reused in the v2 shell; restyle is a follow-up |
+| G178 | **Motion still to wire** (M0 spec rows) | Tokens and classes are in dc.css; not yet used: the door's check-in flash and shake (`.dc-celebrate`/`.dc-shake` — the /gate restyle is G139), the sending bar on a live count (M8 uses `.dc-bar`, which only moves when a page shows real progress), the tab indicator sliding between tabs (it cross-fades), the event menu chevron turn, a 35% drawer backdrop (the overlay is @moa/ui's) | listed so the next pass picks them up |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
@@ -323,3 +324,9 @@ current page keeps working at its old route.
   followers, posts, grow → edit_events; speakers, past guests (contacts), partners (club_profile);
   inbox → WhatsApp or Mail; settings people / integrations / AI → see_access / integrations /
   connected_apps). The shell (`DcRouteGate`) shows "You can’t open …" instead of the page.
+- Motion (M0–M8): tokens `--dc-dur-*` / `--dc-ease-*` in dc.css. Buttons press to 0.97 (M6), switches slide on
+  fast·enter (M2), the live badge's ring pulses every 1.6 s (M1), drawers slide 24 px + fade and dialogs
+  scale 0.96→1 with shorter exits (M3), toasts rise 12 px on v2 pages (M4), new guests slide in with a lime
+  tint fading over 1.2 s (M7, `useArrived`), data bars move on slow·move (M8), skeletons shimmer, the
+  Settings save bar cross-fades and copy buttons read "Copied ✓" for 1.2 s. Reduce motion: 120 ms fades
+  only, pulse stops. Unwired rows: G178.

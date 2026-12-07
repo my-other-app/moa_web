@@ -169,3 +169,162 @@
   .dc-metric-l { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 28px; line-height: 32px; font-weight: 400; letter-spacing: -0.28px; font-variant-numeric: tabular-nums; }
   .dc-metric-xl { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
 }
+
+/* ── Motion (Figma M0–M8): motion that explains, never decorates ─────────
+ * Durations and easing are tokens so code and Figma move the same way.
+ * With "reduce motion" on, movement becomes a 120 ms fade and the live
+ * pulse stops (bottom of this block). */
+.dc,
+.dc-motion {
+  --dc-dur-instant: 80ms;
+  --dc-dur-fast: 150ms;
+  --dc-dur-base: 220ms;
+  --dc-dur-slow: 320ms;
+  --dc-dur-celebrate: 600ms;
+  --dc-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --dc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dc-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  --dc-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* M6 · Buttons: press scales to 0.97 and springs back (instant · spring). */
+.dc-press {
+  transition-property: background-color, border-color, filter, opacity, transform;
+  transition-duration: var(--dc-dur-fast), var(--dc-dur-fast), var(--dc-dur-fast), var(--dc-dur-fast), var(--dc-dur-instant);
+  transition-timing-function: var(--dc-ease-move), var(--dc-ease-move), var(--dc-ease-move), var(--dc-ease-move), var(--dc-ease-spring);
+}
+.dc-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* M2 · Switch: knob slides, track turns lime (fast · enter). */
+.dc-switch {
+  transition: background-color var(--dc-dur-fast) var(--dc-ease-enter), border-color var(--dc-dur-fast) var(--dc-ease-enter);
+}
+.dc-switch-knob {
+  transition: left var(--dc-dur-fast) var(--dc-ease-enter), background-color var(--dc-dur-fast) var(--dc-ease-enter);
+}
+
+/* Tabs / chips: the indicator and fill change on fast · move. */
+.dc-tab-ind {
+  transition: background-color var(--dc-dur-fast) var(--dc-ease-move), transform var(--dc-dur-fast) var(--dc-ease-move);
+}
+
+/* M1 · Live badge: a ring pulses outward every 1.6 s, live only. */
+.dc-live-dot {
+  position: relative;
+}
+.dc-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  color: var(--dc-live);
+  animation: dc-live-ring 1.6s var(--dc-ease-exit) infinite;
+}
+@keyframes dc-live-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(3); opacity: 0; }
+}
+
+/* M3 · Drawers: slide 24 px + fade (base · enter / exit, exits 30% shorter). */
+.dc[data-slot="sheet-content"][data-state="open"] {
+  animation: dc-drawer-in var(--dc-dur-base) var(--dc-ease-enter) both;
+}
+.dc[data-slot="sheet-content"][data-state="closed"] {
+  animation: dc-drawer-out calc(var(--dc-dur-base) * 0.7) var(--dc-ease-exit) both;
+}
+.dc[data-slot="sheet-content"][data-side="left"][data-state="open"],
+.dc[data-slot="sheet-content"].left-0[data-state="open"] {
+  animation-name: dc-drawer-in-left;
+}
+.dc[data-slot="sheet-content"][data-side="left"][data-state="closed"],
+.dc[data-slot="sheet-content"].left-0[data-state="closed"] {
+  animation-name: dc-drawer-out-left;
+}
+@keyframes dc-drawer-in { from { transform: translateX(24px); opacity: 0; } }
+@keyframes dc-drawer-out { to { transform: translateX(24px); opacity: 0; } }
+@keyframes dc-drawer-in-left { from { transform: translateX(-24px); opacity: 0; } }
+@keyframes dc-drawer-out-left { to { transform: translateX(-24px); opacity: 0; } }
+
+/* Confirm sheet (dialogs): scale 0.96 → 1 + fade (base · enter). */
+.dc[data-slot="dialog-content"][data-state="open"] {
+  animation: dc-confirm-in var(--dc-dur-base) var(--dc-ease-enter) both;
+}
+.dc[data-slot="dialog-content"][data-state="closed"] {
+  animation: dc-confirm-out calc(var(--dc-dur-base) * 0.7) var(--dc-ease-exit) both;
+}
+@keyframes dc-confirm-in { from { scale: 0.96; opacity: 0; } }
+@keyframes dc-confirm-out { to { scale: 0.96; opacity: 0; } }
+
+/* M4 · Toast: rises 12 px + fades in (base · enter). Sonner's own toasts. */
+body:has(.dc) [data-sonner-toast][data-mounted="true"] {
+  animation: dc-toast-in var(--dc-dur-base, 220ms) var(--dc-ease-enter, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+@keyframes dc-toast-in { from { translate: 0 12px; opacity: 0; } }
+
+/* M5 · Door check-in: green flash + tick (celebrate · spring, once); error shakes 6 px twice. */
+.dc-celebrate {
+  animation: dc-flash var(--dc-dur-celebrate) var(--dc-ease-spring) 1 both;
+}
+@keyframes dc-flash {
+  0% { scale: 0.9; opacity: 0; }
+  40% { scale: 1.04; opacity: 1; }
+  100% { scale: 1; }
+}
+.dc-shake {
+  animation: dc-shake calc(var(--dc-dur-celebrate) * 0.6) var(--dc-ease-move) 1;
+}
+@keyframes dc-shake {
+  0%, 100% { translate: 0; }
+  20%, 60% { translate: -6px; }
+  40%, 80% { translate: 6px; }
+}
+
+/* M7 · New registration: the row slides in, its lime tint fades over 1.2 s (base → slow). */
+.dc-arrived {
+  animation: dc-arrive var(--dc-dur-base) var(--dc-ease-enter) both, dc-arrive-tint 1.2s var(--dc-ease-exit) both;
+}
+@keyframes dc-arrive { from { translate: 0 -8px; opacity: 0; } }
+@keyframes dc-arrive-tint { from { background-color: var(--dc-accent-soft); } }
+
+/* M8 · Sending: the bar follows real progress (move). */
+.dc-bar {
+  transition: width var(--dc-dur-slow) var(--dc-ease-move);
+}
+
+/* Loading: skeletons shimmer (linear 1.2 s), never a spinner on tables. */
+.dc .animate-pulse.bg-dc-sunken {
+  animation: dc-shimmer 1.2s linear infinite;
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--dc-bg) 55%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+}
+@keyframes dc-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Save bar / copy: a label swap cross-fades (fast). */
+.dc-swap {
+  animation: dc-fade var(--dc-dur-fast) var(--dc-ease-enter) both;
+}
+@keyframes dc-fade { from { opacity: 0; } }
+
+/* Reduce motion: no slides or scales; 120 ms fades only. The live pulse stops. */
+@media (prefers-reduced-motion: reduce) {
+  .dc-press:active:not(:disabled) { transform: none; }
+  .dc-live-dot::after { animation: none; opacity: 0; }
+  .dc[data-slot="sheet-content"][data-state],
+  .dc[data-slot="dialog-content"][data-state],
+  body:has(.dc) [data-sonner-toast][data-mounted="true"],
+  .dc-celebrate,
+  .dc-arrived,
+  .dc-swap {
+    animation: dc-fade 120ms linear both !important;
+  }
+  .dc-shake { animation: none; }
+  .dc .animate-pulse.bg-dc-sunken { animation: none; background-image: none; }
+  .dc-switch-knob, .dc-bar, .dc-tab-ind { transition-duration: 120ms; }
+}

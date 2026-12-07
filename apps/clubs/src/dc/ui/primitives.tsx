@@ -41,7 +41,7 @@ export function DcButton({
   ...rest
 }: ButtonBase & ({ href: string } | ({ href?: undefined } & React.ButtonHTMLAttributes<HTMLButtonElement>))) {
   const cls = cn(
-    "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-dc-img border transition-[background-color,border-color,filter,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link disabled:pointer-events-none disabled:opacity-50",
+    "dc-press inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-dc-img border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link disabled:pointer-events-none disabled:opacity-50",
     TONES[tone],
     SIZES[size],
     className
@@ -78,7 +78,7 @@ export const DcIconButton = React.forwardRef<
       type="button"
       aria-label={label}
       className={cn(
-        "relative grid size-9 shrink-0 place-items-center rounded-dc-img text-dc-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link",
+        "dc-press relative grid size-9 shrink-0 place-items-center rounded-dc-img text-dc-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link",
         tone === "outline" && "border border-dc-line bg-dc-bg hover:border-dc-line-hover",
         tone === "sunken" && "border border-dc-line bg-dc-sunken hover:border-dc-line-hover",
         tone === "plain" && "hover:bg-dc-sunken",
@@ -155,7 +155,7 @@ export function DcStatusBadge({ stage, className }: { stage: EventStage; classNa
   if (stage === "Live") {
     return (
       <span className={cn("dc-caption inline-flex items-center gap-1.5 rounded-dc-xs bg-dc-bad-bg px-2 py-1 text-dc-bad-ink", className)}>
-        <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-dc-live" />
+        <span aria-hidden="true" className="dc-live-dot size-1.5 rounded-full bg-dc-live" />
         Live
       </span>
     );
@@ -289,7 +289,7 @@ export function DcDataBar({ share, tone = "data", className }: { share: number; 
   const pct = Math.max(0, Math.min(1, share)) * 100;
   return (
     <span className={cn("relative block h-2 overflow-hidden rounded-dc-sm bg-dc-sunken", className)} role="presentation">
-      <span className={cn("absolute inset-y-0 left-0 rounded-dc-sm", BAR[tone])} style={{ width: `${pct}%` }} />
+      <span className={cn("dc-bar absolute inset-y-0 left-0 rounded-dc-sm", BAR[tone])} style={{ width: `${pct}%` }} />
     </span>
   );
 }
