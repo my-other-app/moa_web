@@ -97,9 +97,9 @@ Local copy of its structure: `docs/redesign/figma/structure.xml` (moa_mobileapp)
 | `/screen/[eventId]` (programme screen) | F18.3 | ⬜ |
 | `/present/[eventId]` | ⛔ | ⛔ |
 | `/s/[token]` (guest share link) | ⛔ | ⛔ |
-| `/login`, `/forgot-password` | F38.1–F38.9 | ⬜ |
-| `/signup` | F39.1–F39.7 | ⬜ |
-| `/join` (invite accept) | F39.8, F39.9 | ⬜ |
+| `/login`, `/forgot-password` | F38.1–F38.9 | 🟡 frame built (DcAuthFrame, previews auth-*); forms are the product's — G173–G176 |
+| `/signup` | F39.1–F39.7 | 🟡 frame built (DcAuthFrame, previews auth-*); forms are the product's — G173–G176 |
+| `/join` (invite accept) | F39.8, F39.9 | 🟡 frame built (DcAuthFrame, previews auth-*); forms are the product's — G173–G176 |
 | `/confirm/[token]`, `/impersonate`, `/integrations/connect` | ⛔ (functional pages) | ⛔ |
 
 ---
@@ -281,6 +281,10 @@ current page keeps working at its old route.
 | G170 | **"Sign-ups from a key are labelled"** (F37.6 notice) and making/rotating keys inline | The API key's secret shows once, with scope and IP choices: that flow stays on /settings/integrations | New key and Manage open /settings/integrations |
 | G171 | **Club-wide assistant permissions** (F37.7 "What assistants can do" switches) | Each connection carries the scopes ticked when it was connected; there is no club-wide switch | each assistant shows its scopes as tags |
 | G172 | **"Top questions this week" and per-club MCP address** (F37.8; F37.7 mcp.myotherapp.in/c/{handle}) | Help answers are one list (no weekly ranking); the MCP address is one for every club (api.myotherapp.in/mcp), the club is picked at sign-in | "Common questions" (search filters them); the one address with Copy |
+| G173 | **Email-first sign-in in two steps, "Email me a code instead"** (F38.1–F38.3) | Sign-in takes a username or email with the password on one form (with its two-factor step and Google); there is no emailed sign-in code | the product's LoginForm inside the new frame (DcAuthFrame) |
+| G174 | **Pick a club after sign-in** (F38.5) | A login belongs to one club (the club account, or a member of one club) | not built |
+| G175 | **Sign-up as a person first, then "What brings you here", email code, "Start a club" verify** (F39.1–F39.6) | A club applies in one flow (club, contact and login, interests and links, review) and waits for approval (AwaitingApproval) | the product's SignupFlow inside the new frame; F39.7 "first look while we check" stays the awaiting-approval screen |
+| G176 | **Door pages swapped to the new frame** (/login, /forgot-password, /signup, /join) | The live door pages keep AuthFrame until cutover; DcAuthFrame takes the same props, so each page swaps one import | **owner decision:** swap with the /v2 cutover |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 

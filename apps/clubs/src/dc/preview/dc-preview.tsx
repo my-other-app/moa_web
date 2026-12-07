@@ -26,6 +26,10 @@ import { DcInbox } from "../pages/inbox";
 import { DcPosts } from "../pages/posts";
 import { DcGrow, type GrowTab } from "../pages/grow";
 import { DcSettings } from "../pages/settings";
+import { DcAuthFrame, DcAuthHeading } from "../auth/dc-auth-frame";
+import { LoginForm } from "@moa/app-kit";
+import { ForgotPassword } from "@/features/password-reset";
+import { SignupFlow } from "@/features/signup";
 import { settingsSeeds } from "./settings-fixtures";
 import { CATALOGUE_KEY } from "@/features/catalogue";
 import { accountSchema, conversationListSchema } from "@/features/whatsapp";
@@ -373,6 +377,29 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "log-sending": () => <DcEventDeliveryLog eventId={203} />,
 };
 
+const DOOR: Record<string, () => React.ReactNode> = {
+  "auth-login": () => (
+    <DcAuthFrame>
+      <DcAuthHeading title="Sign in to your club" body="Use the club’s login or your own team login, or Google." />
+      <LoginForm usernamePlaceholder="your_club" forgotPasswordHref="/forgot-password" />
+      <p className="dc-small mt-6 text-center text-dc-text">
+        New to MyOtherApp? <a href="/signup" className="dc-small-medium text-dc-ink">Start a club</a>
+      </p>
+    </DcAuthFrame>
+  ),
+  "auth-forgot": () => (
+    <DcAuthFrame>
+      <DcAuthHeading title="Reset your password" />
+      <ForgotPassword />
+    </DcAuthFrame>
+  ),
+  "auth-signup": () => (
+    <DcAuthFrame wide headline="Bring your club to MyOtherApp" points={["Apply in a few minutes", "We review it, usually within a day", "Then 14 days of Pro free, no card needed"]}>
+      <SignupFlow initialPlan="free" initialCycle="monthly" />
+    </DcAuthFrame>
+  ),
+};
+
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 
 export function DcPreview({ screen }: { screen: string }) {
@@ -632,6 +659,9 @@ export function DcPreview({ screen }: { screen: string }) {
     }, 1500);
     return () => clearTimeout(t);
   }, []);
+  // The door (F38/F39): no shell around it.
+  const door = DOOR[screen];
+  if (door) return <React.Suspense>{door()}</React.Suspense>;
   const Screen = SCREENS[screen];
   if (!Screen) return <p style={{ padding: 24 }}>Unknown screen. Try: {Object.keys(SCREENS).join(", ")}</p>;
   return (
