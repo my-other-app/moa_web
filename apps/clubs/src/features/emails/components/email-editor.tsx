@@ -99,10 +99,14 @@ import { SendTemplateDialog } from "./send-dialog";
 export function EmailEditor({
   scope,
   templateId,
+  backHref,
 }: {
   scope: EmailScope;
   templateId: string;
+  /** Where "back" goes (the redesign's Automatic emails); the scope's list by default. */
+  backHref?: string;
 }) {
+  const back = backHref ?? scopeHref(scope);
   const tpl = useTemplate(scope, templateId);
   const ctx = useEmailContext(scope);
   if (tpl.isPending || ctx.isPending)
@@ -123,7 +127,7 @@ export function EmailEditor({
           title="This email could not be opened"
           description={`${tpl.error?.message ?? ctx.error?.message ?? "It may have been deleted."} Go back to the list and open it again.`}
           action={
-            <Link href={scopeHref(scope)} className="btn btn-secondary">
+            <Link href={back} className="btn btn-secondary">
               <ArrowLeftIcon />{" "}
               {scope.kind === "event" ? "Event emails" : "Email library"}
             </Link>
@@ -137,6 +141,7 @@ export function EmailEditor({
       scope={scope}
       template={tpl.data}
       context={ctx.data}
+      backHref={back}
     />
   );
 }
@@ -149,8 +154,9 @@ export function EmailEditor({
  * be sent again and someone already got it, it offers to send them the new
  * version.
  */
-export function EventReviewEditor({ eventId, stage: param }: { eventId: number; stage: string }) {
+export function EventReviewEditor({ eventId, stage: param, backHref }: { eventId: number; stage: string; backHref?: string }) {
   const scope: EmailScope = { kind: "event", eventId };
+  const back = backHref ?? scopeHref(scope);
   const stage = stageOf(param);
   const list = useReviewEmails(eventId);
   const ctx = useEmailContext(scope);
@@ -175,7 +181,7 @@ export function EventReviewEditor({ eventId, stage: param }: { eventId: number; 
               : `${list.error?.message ?? ctx.error?.message ?? "There is no such review email."} Go back to the event's emails and open it again.`
           }
           action={
-            <Link href={scopeHref(scope)} className="btn btn-secondary">
+            <Link href={back} className="btn btn-secondary">
               <ArrowLeftIcon /> Event emails
             </Link>
           }
@@ -192,6 +198,7 @@ export function EventReviewEditor({ eventId, stage: param }: { eventId: number; 
         template={t}
         context={ctx.data}
         eventReview={item}
+        backHref={back}
         onSaved={() => setOffer(true)}
         banner={
           offer && item.resendable && n > 0 ? (
@@ -390,7 +397,9 @@ function Editor({
   eventReview,
   onSaved,
   banner,
+  backHref,
 }: {
+  backHref?: string;
   scope: EmailScope;
   template: EmailTemplate;
   context: EmailContext;
@@ -401,6 +410,7 @@ function Editor({
   banner?: React.ReactNode;
 }) {
   const router = useRouter();
+  const back = backHref ?? scopeHref(scope);
   const eventId = scope.kind === "event" ? scope.eventId : undefined;
   const [fields, setFields] = React.useState<EmailTemplateFields>(() =>
     fieldsOf(template),
@@ -492,7 +502,7 @@ function Editor({
   return (
     <div className="grid gap-4">
       <div>
-        <Link href={scopeHref(scope)} className="btn btn-ghost btn-sm">
+        <Link href={back} className="btn btn-ghost btn-sm">
           <ArrowLeftIcon /> {event ? "Event emails" : "Email library"}
         </Link>
       </div>
@@ -1020,7 +1030,7 @@ function Editor({
                 e.preventDefault();
                 if (confirm === "delete")
                   remove.mutate(template.id, {
-                    onSuccess: () => router.push(scopeHref(scope)),
+                    onSuccess: () => router.push(back),
                   });
                 else if (confirm === "club" && eventReview)
                   resetReview.mutate(eventReview.stage, {

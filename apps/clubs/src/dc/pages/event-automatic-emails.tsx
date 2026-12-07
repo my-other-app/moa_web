@@ -267,7 +267,7 @@ function EmailRow({ eventId, row, paid, now, mode, canEdit, onResend }: { eventI
           <RowMenu
             label={row.title}
             items={[
-              { label: "Edit", href: `/events/${eventId}/emails/review/${r.stage.toLowerCase()}` },
+              { label: "Edit", href: `${V2}/events/${eventId}/messages/automatic/review/${r.stage.toLowerCase()}` },
               ...(r.resendable && canEdit ? [{ label: `Send to people who missed it${r.eligible ? ` (${n(r.eligible)})` : ""}`, onSelect: () => onResend(r.stage) }] : []),
             ]}
           />
@@ -318,7 +318,7 @@ function EmailRow({ eventId, row, paid, now, mode, canEdit, onResend }: { eventI
           <DcTag tone="neutral" dot={false}>{t.sourceId ? "Club’s default" : "Event’s own"}</DcTag>
         </span>
       )}
-      <RowMenu label={row.title} items={[{ label: "Edit", href: `/events/${eventId}/emails/${encodeURIComponent(t.id)}` }]} />
+      <RowMenu label={row.title} items={[{ label: "Edit", href: `${V2}/events/${eventId}/messages/automatic/${encodeURIComponent(t.id)}` }]} />
     </li>
   );
 }

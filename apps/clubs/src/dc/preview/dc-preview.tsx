@@ -26,6 +26,7 @@ import { DcInbox } from "../pages/inbox";
 import { DcPosts } from "../pages/posts";
 import { DcGrow, type GrowTab } from "../pages/grow";
 import { DcSettings } from "../pages/settings";
+import { DcEventEmailEdit } from "../pages/event-email-edit";
 import { DcAuthFrame, DcAuthHeading } from "../auth/dc-auth-frame";
 import { LoginForm } from "@moa/app-kit";
 import { ForgotPassword } from "@/features/password-reset";
@@ -231,6 +232,7 @@ const PATHS: Record<string, string> = {
   "automatic-live": "/v2/events/203/messages/automatic",
   "automatic-after": "/v2/events/101/messages/automatic",
   "automatic-resend": "/v2/events/202/messages/automatic",
+  "email-edit": "/v2/events/202/messages/automatic/review/request_received",
   log: "/v2/events/101/messages/log",
   "log-fix": "/v2/events/101/messages/log",
   "log-sending": "/v2/events/203/messages/log",
@@ -372,6 +374,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "automatic-live": () => <DcEventAutomaticEmails eventId={203} />,
   "automatic-after": () => <DcEventAutomaticEmails eventId={101} />,
   "automatic-resend": () => <DcEventAutomaticEmails eventId={202} resend="REQUEST_APPROVED" />,
+  "email-edit": () => <DcEventEmailEdit eventId={202} stage="request_received" />,
   log: () => <DcEventDeliveryLog eventId={101} />,
   "log-fix": () => <DcEventDeliveryLog eventId={101} fix="d1" />,
   "log-sending": () => <DcEventDeliveryLog eventId={203} />,
