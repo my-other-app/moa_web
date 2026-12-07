@@ -246,6 +246,9 @@ current page keeps working at its old route.
 | G135 | **Actions from search** (F30.3: check in, resend ticket from a result) and **message search** | Search finds guests, events, past guests and pages; acting on a guest happens on their row | results open the guest's drawer |
 | G136 | **A Help button** (F30.4 draws the panel, not what opens it) | — | panel opens from search ("Help for this page") and the ? key |
 | G137 | **Help "for this page"** (F30.4 per-page articles with read times) and **chat replies "in about 5 minutes"** | Answers carry only a topic, no page and no read time; a question becomes a help request answered by email and in Help | answers that mention the page come first; the panel says replies come by email |
+| G138 | **Approve and let in at the door** (F24.3 "Sign-up not approved yet") | The door has no outcome for a sign-up still in review; the scan reads as not recognised. Leads approve from Guests › Review | door keeps its current card; approve from Review |
+| G139 | **F24 door outcomes restyle** (red/amber cards, "Search by name", "Add as walk-up" under the card) | The /gate console already has every other outcome (wrong event, not recognised, walk-ups, search) with tested copy; it is the DevFest-proven door, so it is not restyled in this pass | deferred: restyle /gate after an owner OK and a real-door test |
+| G140 | **Phone frames (F25)**: "Menu" sheet with the event's pages and "swipe left to check in" | Phones get the event switcher + page pills at the top of each event page; rows open the guest drawer, no swipe | pills + drawer; swipe not built |
 | G73 | **Search by answer** (F3.1 search "Name, email or answer") | The requests search matches name, email and phone | building F3 |
 | G16 | Figma section **F31 is missing** (F30 → F32) | Something was removed — check it isn't one of the above | structure audit |
 
