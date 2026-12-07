@@ -48,3 +48,19 @@ Branch feat/dc-base (from feat/clubs-redesign @ 91fce43). Spec: docs/clubs-redes
 - **Step 6 · screenshot harness** (apps/clubs/playwright.config.ts, e2e/frames.ts, e2e/dc-preview.spec.ts):
   @playwright/test pinned 1.64.0 (= cached chrome-headless-shell 1248; DC_CHROME overrides), clock frozen at
   2026-12-12 10:15 IST, light + dark via colorScheme + moa.theme, font probe test. Baselines NOT generated.
+- **Visual pass (8 Dec, one dev server + one headless shell, 6 pilots + phone, light and dark)**:
+  - Found and fixed a real bug: tokens.json's light `dc-link` held comment text, so `--dc-link` was a
+    sentence (no blue step ring, info tag border or focus halo in light). Fixed to #0284c7; tokens.mjs now
+    refuses any value with comments, `;`, braces or line breaks.
+  - Bell dot = Figma unread glyph (4px red, 2px sunken ring, 8px box at 24/4); bar charts 110 high (plot);
+    event header title flex-1 so the stage badge sits at the row's end (F1.2); checkbox is a block (no
+    baseline gap in table heads).
+  - Guest list: toolbar search 10px under the chips, head 38, rows 61, selects 150, page buttons 32 —
+    now within 1px of F2.1 (search y 384/385, table 441/441). Tickets head 33. Door admission columns
+    60/200/150/·/140/32. Closeout list spacing, page-header buttons 32 (Figma Page Header).
+  - Phone: "‹ Events" grey body text (F25.1). DM Sans + "opsz" 14 + Plex Mono confirmed computed.
+  - Verdicts (after): home match; event-published close (data-driven differences: the KPI with a link is
+    148 not 138, fixture copy); guests match; tickets close (our payments banner is extra, not in Figma);
+    door close (admission rows per Figma, "By door" captions differ by data); closeout close; dark mirrors
+    light on all six. Phone shell matches RS3/F25.1; the phone page compositions are per-screen work.
+  - Figma frames end the sidebar/main card at content height; ours fill the viewport (kept, see above).

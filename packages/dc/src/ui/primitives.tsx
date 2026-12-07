@@ -92,7 +92,7 @@ export const DcIconButton = React.forwardRef<
       {...rest}
     >
       <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-      {badge ? <span aria-hidden="true" className="absolute top-1 left-6 size-2 rounded-full bg-dc-live ring-2 ring-dc-bg" /> : null}
+      {badge ? <span aria-hidden="true" className="absolute top-1 left-6 size-2 rounded-full border-2 border-dc-sunken bg-dc-live" /> : null}
     </button>
   );
 });

@@ -292,7 +292,7 @@ function AddType({ onAdded, accent }: { onAdded: (index: number) => void; accent
 
 /* ── The table ────────────────────────────────────────────────────────── */
 
-const TH = "dc-caption px-3 py-2.5 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
+const TH = "dc-caption px-3 py-2 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
 
 function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several: boolean; paid: boolean; now: number; onEdit: (i: number) => void }) {
   return (

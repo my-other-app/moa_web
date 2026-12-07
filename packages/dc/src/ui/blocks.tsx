@@ -12,8 +12,8 @@ import { cn } from "@moa/ui";
 
 import { DcDataBar, DcTag, type TagTone } from "./primitives";
 
-/** Columns of one series. The highlighted bar (default: the tallest) is full colour; the rest muted. */
-export function DcBars({ values, highlight, label, height = 120, className }: { values: number[]; highlight?: number; label: string; height?: number; className?: string }) {
+/** Columns of one series (Figma plot: 110 high, 8px gaps). The highlighted bar (default: the tallest) is full colour; the rest muted. */
+export function DcBars({ values, highlight, label, height = 110, className }: { values: number[]; highlight?: number; label: string; height?: number; className?: string }) {
   const max = Math.max(1, ...values);
   const hi = highlight ?? values.indexOf(Math.max(...values));
   return (

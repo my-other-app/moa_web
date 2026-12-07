@@ -164,7 +164,7 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
         title="Checklist & report"
         subtitle={`Ends at ${clock(endsAt, tz)} · the report fills in as you finish these`}
         actions={
-          <DcButton tone="accent" disabled={update.isPending} onClick={() => update.mutate({ status: "closed" }, { onSuccess: () => toast.success("Event closed", { description: "Settings are locked and the door is shut. An owner can move it back to Live." }) })}>
+          <DcButton tone="accent" size="sm" disabled={update.isPending} onClick={() => update.mutate({ status: "closed" }, { onSuccess: () => toast.success("Event closed", { description: "Settings are locked and the door is shut. An owner can move it back to Live." }) })}>
             Close the event
           </DcButton>
         }
@@ -187,7 +187,7 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
         </DcPanel>
         <DcPanel className="overflow-hidden">
           <DcPanelHeader eyebrow="When you close the event" />
-          <ul className="flex flex-col gap-2.5 px-5 py-4">
+          <ul className="flex flex-col gap-3.5 px-5 pt-5 pb-3.5">
             {["Settings and ticket types lock", "The door shuts on every device", "The report can be made", "The checklist takes over here"].map((t) => (
               <li key={t} className="dc-small flex gap-2 text-dc-ink">
                 <span className="text-dc-muted">·</span>
@@ -195,7 +195,7 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
               </li>
             ))}
           </ul>
-          <p className="dc-caption px-5 pb-4 text-dc-muted">An owner can move it back to Live.</p>
+          <p className="dc-caption px-5 pb-5 text-dc-muted">An owner can move it back to Live.</p>
         </DcPanel>
       </div>
     </>

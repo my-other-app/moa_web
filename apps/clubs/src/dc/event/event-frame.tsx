@@ -163,7 +163,7 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
         {/* Figma Event Header (210:828): the stage badge sits in the title row, then one action and ⋯. */}
         <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2.5">
-            <h1 className="dc-title-m min-w-0 truncate text-dc-ink">{detail.name}</h1>
+            <h1 className="dc-title-m min-w-0 flex-1 truncate text-dc-ink">{detail.name}</h1>
             <DcStatusBadge stage={badge} className="shrink-0" />
           </div>
           <p className="dc-small truncate text-dc-muted">{line}</p>

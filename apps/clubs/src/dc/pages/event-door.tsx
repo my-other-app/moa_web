@@ -379,7 +379,7 @@ function DoorLive({ eventId, s, team, now }: { eventId: number; s: EventSummary;
         action={
           can.edit_events ? (
             s.door_open ? (
-              <DcButton onClick={() => setShutting(true)}>Shut the door now</DcButton>
+              <DcButton size="sm" onClick={() => setShutting(true)}>Shut the door now</DcButton>
             ) : (
               <DcButton tone="accent" disabled={update.isPending} onClick={() => update.mutate({ door_mode: "open" }, { onSuccess: () => toast.success("The door is open") })}>
                 Open the door
@@ -469,7 +469,7 @@ function Admissions({ eventId, tz, canUndo }: { eventId: number; tz: string; can
       {rows.length ? (
         <ul className="divide-y divide-dc-line">
           {rows.map((r) => (
-            <li key={r.id} className="grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-3 md:grid-cols-[56px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_32px]">
+            <li key={r.id} className="grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-3 md:grid-cols-[60px_minmax(0,200px)_minmax(0,150px)_minmax(0,1fr)_minmax(0,140px)_32px] md:gap-x-3.5">
               <span className="dc-body-medium text-dc-ink tabular-nums">{time(r.checked_in_at)}</span>
               <span className="dc-body min-w-0 truncate text-dc-ink">{r.name}</span>
               <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{r.door.name}</span>

@@ -270,9 +270,9 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
             <p className="dc-small text-dc-text">{subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
-            {filter === "waitlist" && can.edit_events ? <DcButton href={addPlacesHref(eventId)}>Add places</DcButton> : null}
+            {filter === "waitlist" && can.edit_events ? <DcButton size="sm" href={addPlacesHref(eventId)}>Add places</DcButton> : null}
             {can.exports ? (
-              <DcButton icon={DownloadIcon} href={exportUrl(eventId, filter === "in" ? { isAttended: true } : filter === "out" ? { isAttended: false } : {})}>
+              <DcButton size="sm" icon={DownloadIcon} href={exportUrl(eventId, filter === "in" ? { isAttended: true } : filter === "out" ? { isAttended: false } : {})}>
                 Export
               </DcButton>
             ) : null}
@@ -300,56 +300,59 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
           <>
             <StatusBar eventId={eventId} day={day} registered={registered} inHouse={inHouse ?? 0} delivery={delivery.data ?? null} />
 
-            <div className="flex flex-wrap items-center gap-2">
-              {chips.map((c) => {
-                const on = filter === c.key;
-                const count = countOf(c.key);
-                return (
-                  <DcChip
-                    key={c.key}
-                    on={on}
-                    label={c.label}
-                    count={count != null ? n(count) : undefined}
-                    onClick={() => {
-                      params.setParam("f", c.key === "all" ? undefined : c.key);
-                      if (params.page !== 1) params.setPage(1);
-                    }}
-                  />
-                );
-              })}
-              {!day && !after && pending > 0 ? (
-                <DcChip on={false} href={`${V2}/events/${eventId}/guests/review`} label="Waiting for review" count={n(pending)} />
-              ) : null}
-              <span className="flex-1" />
-              {other ? null : (
-                <>
-                  <DcSelect label="Role" value={role ?? ""} options={ROLE_OPTIONS} onChange={(v) => params.setParam("role", v || undefined)} className="w-[150px]" />
-              <DcSelect label="Order" value={sort ?? ""} options={SORT_OPTIONS} onChange={(v) => params.setParam("sort", v || undefined)} className="w-[180px]" />
-                </>
-              )}
-            </div>
+            {/* Figma toolbar (220:7868): chips and selects, then the search 10px under them. */}
+            <div className="flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {chips.map((c) => {
+                  const on = filter === c.key;
+                  const count = countOf(c.key);
+                  return (
+                    <DcChip
+                      key={c.key}
+                      on={on}
+                      label={c.label}
+                      count={count != null ? n(count) : undefined}
+                      onClick={() => {
+                        params.setParam("f", c.key === "all" ? undefined : c.key);
+                        if (params.page !== 1) params.setPage(1);
+                      }}
+                    />
+                  );
+                })}
+                {!day && !after && pending > 0 ? (
+                  <DcChip on={false} href={`${V2}/events/${eventId}/guests/review`} label="Waiting for review" count={n(pending)} />
+                ) : null}
+                <span className="flex-1" />
+                {other ? null : (
+                  <>
+                    <DcSelect label="Role" value={role ?? ""} options={ROLE_OPTIONS} onChange={(v) => params.setParam("role", v || undefined)} className="w-[150px]" />
+                <DcSelect label="Order" value={sort ?? ""} options={SORT_OPTIONS} onChange={(v) => params.setParam("sort", v || undefined)} className="w-[150px]" />
+                  </>
+                )}
+              </div>
 
-            {/* Figma App Search Field (161:11922): sunken pill, --dc-line edge, 250 wide. */}
-            <label className={cn("flex h-9 w-full max-w-[250px] items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", other && "hidden")}>
-              <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
-              <span className="sr-only">Search guests</span>
-              <input
-                value={params.searchInput}
-                onChange={(e) => params.setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") params.commitSearch(params.searchInput);
-                  if (e.key === "Escape") params.reset();
-                }}
-                onBlur={() => params.commitSearch(params.searchInput)}
-                placeholder="Name, email, phone or ticket"
-                className="dc-body min-w-0 flex-1 bg-transparent text-dc-ink outline-none placeholder:text-dc-muted"
-              />
-              {params.searchInput ? (
-                <button type="button" onClick={() => params.reset()} aria-label="Clear search" className="text-dc-muted hover:text-dc-ink">
-                  <XIcon className="size-4" />
-                </button>
-              ) : null}
-            </label>
+              {/* Figma App Search Field (161:11922): sunken pill, --dc-line edge, 250 wide. */}
+              <label className={cn("flex h-9 w-full max-w-[250px] items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", other && "hidden")}>
+                <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only">Search guests</span>
+                <input
+                  value={params.searchInput}
+                  onChange={(e) => params.setSearchInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") params.commitSearch(params.searchInput);
+                    if (e.key === "Escape") params.reset();
+                  }}
+                  onBlur={() => params.commitSearch(params.searchInput)}
+                  placeholder="Name, email, phone or ticket"
+                  className="dc-body min-w-0 flex-1 bg-transparent text-dc-ink outline-none placeholder:text-dc-muted"
+                />
+                {params.searchInput ? (
+                  <button type="button" onClick={() => params.reset()} aria-label="Clear search" className="text-dc-muted hover:text-dc-ink">
+                    <XIcon className="size-4" />
+                  </button>
+                ) : null}
+              </label>
+            </div>
 
             {filter === "given" ? (
               <GivenBack eventId={eventId} />
@@ -378,16 +381,16 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                 <table className="w-full table-fixed border-collapse">
                   <thead className="bg-dc-sunken max-md:hidden">
                     <tr className="dc-eyebrow text-left text-dc-muted">
-                      <th className="w-[46px] py-3 pl-4">
+                      <th className="w-[46px] py-2.5 pl-4">
                         <Check on={allOnPage} some={!allOnPage && pageIds.some((id) => selected.has(id))} label="Pick everyone on this page" onChange={(v) => setSelected(v ? new Set(pageIds) : new Set())} />
                       </th>
-                      <th className="py-3 pr-3 font-normal">Guest</th>
-                      <th className={cn("w-[162px] py-3 pr-3 font-normal", panel ? "hidden" : "max-xl:hidden")}>Institution</th>
-                      <th className={cn("w-[92px] py-3 pr-3 font-normal", panel ? "hidden" : "max-lg:hidden")}>Role</th>
-                      <th className="w-[162px] py-3 pr-3 font-normal max-lg:hidden">Ticket</th>
-                      <th className="w-[104px] py-3 pr-3 font-normal">{day || after ? "Delivery" : "Ticket sent"}</th>
-                      <th className={cn("w-[116px] py-3 pr-3 font-normal", panel && "max-2xl:hidden")}>{day || after ? "Check-in" : "Registered"}</th>
-                      <th className="w-11 py-3" aria-label="Actions" />
+                      <th className="py-2.5 pr-3 font-normal">Guest</th>
+                      <th className={cn("w-[162px] py-2.5 pr-3 font-normal", panel ? "hidden" : "max-xl:hidden")}>Institution</th>
+                      <th className={cn("w-[92px] py-2.5 pr-3 font-normal", panel ? "hidden" : "max-lg:hidden")}>Role</th>
+                      <th className="w-[162px] py-2.5 pr-3 font-normal max-lg:hidden">Ticket</th>
+                      <th className="w-[104px] py-2.5 pr-3 font-normal">{day || after ? "Delivery" : "Ticket sent"}</th>
+                      <th className={cn("w-[116px] py-2.5 pr-3 font-normal", panel && "max-2xl:hidden")}>{day || after ? "Check-in" : "Registered"}</th>
+                      <th className="w-11 py-2.5" aria-label="Actions" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-dc-line">
@@ -595,7 +598,7 @@ function GuestRow({
       <td className="min-w-0 py-3 pr-3 max-md:flex-1 max-md:p-0">
         <span className="flex min-w-0 items-center gap-2.5">
           <DcAvatar text={initials(name)} />
-          <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 flex-col gap-0.5">
             <span className="dc-small-medium truncate text-dc-ink">{name}</span>
             <span className="dc-mono truncate text-[12px] text-dc-muted">{r.email || r.phone || "—"}</span>
           </span>

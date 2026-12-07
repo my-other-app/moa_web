@@ -145,7 +145,7 @@ function TopBar({ crumbs, eventId, onMenu, onSearch }: { crumbs: Crumb[]; eventI
         eventId ? (
           // Figma F25.1 app bar: "‹ Events" back to the list, Menu opens the drawer.
           <>
-            <Link href={`${V2}/events`} className="dc-small-medium min-w-0 flex-1 truncate text-dc-link">
+            <Link href={`${V2}/events`} className="dc-body min-w-0 flex-1 truncate text-dc-text hover:text-dc-ink">
               ‹ Events
             </Link>
             <DcButton size="sm" onClick={onMenu}>
