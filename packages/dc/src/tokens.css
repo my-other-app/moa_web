@@ -3,7 +3,7 @@
  * The redesign's design tokens (Figma "Club Dashboard — Redesign", variable
  * collection Light / Dark), framework-free: copy this file anywhere and put
  * class "dc" on the element that should use them.
- * sha256(body): d54b5c4f8ec62a0389e36b810d2a024dd0b2a6a5bdcbbc511c85e8a576021f08
+ * sha256(body): 33d27effd0b1354542b1a8c17fd9569572b12ccf310715487cf12ba4ac9d582f
  */
 
 /* Size, type and motion: the same in light and dark, so on :root too (menus and dialogs portal outside .dc). */
@@ -139,7 +139,6 @@
   /* Input, select and checkbox borders: darker than --dc-line. */
   --dc-field-line: #878e99;
   /* Figma --dc-link: the blue of info tags, info links and the 'next' step ring. --dc-link-text is the teal text link. */
-  --dc-link: the blue of info links and the "next" step ring. --dc-link-text is the teal text link. */
   --dc-link: #0284c7;
   --dc-save-ink: #075985;
   /* Figma effect "Focus/Field Halo": 0 0 0 3px of --dc-link at 18%, with the field border turning ink. Follows --dc-link into dark. */

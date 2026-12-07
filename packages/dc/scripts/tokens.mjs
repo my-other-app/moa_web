@@ -21,6 +21,19 @@ const src = join(root, "tokens", "tokens.json");
 const out = join(root, "src", "tokens.css");
 const t = JSON.parse(readFileSync(src, "utf8"));
 
+// A value is one CSS value: no comments, no line breaks, no semicolons (a
+// stray one once turned --dc-link into a sentence).
+function walk(node, path) {
+  for (const [k, v] of Object.entries(node)) {
+    if (v && typeof v === "object") walk(v, `${path}.${k}`);
+    else if (k !== "$comment" && (path === ".notes" ? /\*\/|\n/ : /\/\*|\*\/|[\n;{}]/).test(String(v))) {
+      console.error(`tokens.json${path}.${k} is not a plain CSS value: ${JSON.stringify(v)}`);
+      process.exit(1);
+    }
+  }
+}
+walk(t, "");
+
 function decls(map, indent = "  ") {
   return Object.entries(map)
     .map(([k, v]) => {
