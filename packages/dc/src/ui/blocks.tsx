@@ -85,6 +85,29 @@ export function DcCheckRow({ title, body, state, tag, action, href }: { title: s
   );
 }
 
+/**
+ * Figma Closeout Task (410:95197): a row 71 tall with a line above: title +
+ * one line, the tag right-aligned in a 110 slot and the action in a 130 slot
+ * (when there is one; otherwise the tag sits at the row's end). The
+ * overview's checklists and Needs attention. `state` picks the tag like
+ * DcCheckRow; `tag`/`tone` override it.
+ */
+export function DcTaskRow({ title, body, state, tag, tone, action }: { title: React.ReactNode; body: React.ReactNode; state?: CheckState; tag?: React.ReactNode; tone?: TagTone; action?: React.ReactNode }) {
+  const t = state ? CHECK[state] : null;
+  return (
+    <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-dc-line px-5 py-3.5">
+      <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1">
+        <span className="dc-body-medium text-dc-ink">{title}</span>
+        <span className="dc-small text-dc-text">{body}</span>
+      </div>
+      <span className={cn("flex shrink-0 justify-end", action ? "sm:w-[110px]" : null)}>
+        <DcTag tone={tone ?? t?.tone ?? "neutral"}>{tag ?? t?.word}</DcTag>
+      </span>
+      {action ? <span className="flex shrink-0 justify-end sm:w-[130px]">{action}</span> : null}
+    </li>
+  );
+}
+
 export function DcList({ children }: { children: React.ReactNode }) {
   return <ul className="flex flex-col divide-y divide-dc-line">{children}</ul>;
 }
