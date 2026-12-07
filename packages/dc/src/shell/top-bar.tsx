@@ -38,8 +38,13 @@ export function DcCrumbs({ crumbs, renderCrumb }: { crumbs: Crumb[]; renderCrumb
   return (
     <ol className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
       {crumbs.map((c, i) => (
-        <li key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-2">
-          {i > 0 ? <span className="dc-body text-dc-muted" aria-hidden="true">/</span> : null}
+        // On a phone only the page's own name shows (Figma RS3: "Home").
+        <li key={`${c.label}-${i}`} className={cn("flex min-w-0 items-center gap-2", i < crumbs.length - 1 && "max-sm:hidden")}>
+          {i > 0 ? (
+            <span className="dc-body text-dc-muted max-sm:hidden" aria-hidden="true">
+              /
+            </span>
+          ) : null}
           {renderCrumb?.(c, i) ??
             (c.href && i < crumbs.length - 1 ? (
               <Link href={c.href} className="dc-body truncate text-dc-text hover:text-dc-ink">
@@ -68,6 +73,7 @@ export function DcTopBar({
   searchPlaceholder = "Search",
   actions,
   bell,
+  phone,
   className,
 }: {
   crumbs: React.ReactNode;
@@ -77,11 +83,22 @@ export function DcTopBar({
   /** Between search and the bell: "New event". */
   actions?: React.ReactNode;
   bell?: React.ReactNode;
+  /** Replaces the whole bar below 640 (the clubs' event pages: "‹ Events" + Menu, Figma F25.1). */
+  phone?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div className={cn("flex h-14 shrink-0 items-center gap-2.5 rounded-dc-xl bg-dc-sunken py-2.5 pr-2.5 pl-3 sm:pl-5", className)}>
-      <DcIconButton icon={MenuIcon} label="Open menu" tone="plain" onClick={onMenu} className="lg:hidden" />
+    <>
+      {phone ? <div className="flex h-9 items-center gap-2 sm:hidden">{phone}</div> : null}
+      {/* Below 640 the bar loses its strip (Figma RS3): menu, page name, search and the bell on the page. */}
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-2.5 sm:h-14 sm:rounded-dc-xl sm:bg-dc-sunken sm:py-2.5 sm:pr-2.5 sm:pl-5 max-sm:h-9 max-sm:gap-2",
+          phone && "max-sm:hidden",
+          className
+        )}
+      >
+      <DcIconButton icon={MenuIcon} label="Open menu" onClick={onMenu} className="lg:hidden" />
       {crumbs}
       {onSearch ? (
         <>
@@ -99,7 +116,10 @@ export function DcTopBar({
       ) : null}
       {actions}
       {bell}
-      <DcThemeToggle />
-    </div>
+      <span className="contents max-sm:hidden">
+        <DcThemeToggle />
+      </span>
+      </div>
+    </>
   );
 }

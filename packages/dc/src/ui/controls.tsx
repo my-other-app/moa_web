@@ -59,6 +59,36 @@ export function DcTabs<T extends string>({
   );
 }
 
+/* ── App Chip ─────────────────────────────────────────────────────────── */
+
+/**
+ * Figma "App Chip" (159:11910): a filter that is on or off. 32 tall, radius
+ * 16, 12px sides, 13/18 medium, optional mono count; on = lime with an ink
+ * edge. A link when `href` is given, else a toggle button.
+ */
+export function DcChip({ on, label, count, href, onClick, className }: { on: boolean; label: string; count?: React.ReactNode; href?: string; onClick?: () => void; className?: string }) {
+  const cls = cn(
+    "dc-small-medium inline-flex h-8 shrink-0 items-center gap-1.5 rounded-dc-xl border px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link",
+    on ? "border-dc-ink bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover",
+    className
+  );
+  const inner = (
+    <>
+      {label}
+      {count != null ? <span className={cn("dc-mono", on ? "text-dc-on-accent" : "text-dc-muted")}>{count}</span> : null}
+    </>
+  );
+  return href ? (
+    <Link href={href} aria-current={on ? "page" : undefined} className={cls}>
+      {inner}
+    </Link>
+  ) : (
+    <button type="button" aria-pressed={on} onClick={onClick} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
 /* ── App Segmented ────────────────────────────────────────────────────── */
 
 export function DcSegmented<T extends string>({

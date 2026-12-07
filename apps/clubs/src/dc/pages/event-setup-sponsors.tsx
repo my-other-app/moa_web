@@ -102,7 +102,7 @@ export function DcEventSetupSponsors({ eventId, open }: { eventId: number; open?
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet />
       {partnersSupported(d) ? (
         <Body detail={d} stage={stage} startOpen={open} />
       ) : (

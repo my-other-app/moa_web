@@ -15,6 +15,11 @@ import { cn } from "@moa/ui";
 
 /* ── App Button ───────────────────────────────────────────────────────── */
 
+/*
+ * Figma's App Button has Primary (lime, 1px --border-primary, one per view),
+ * outlined (secondary) and ghost. "dark" has no Figma twin: it is kept for
+ * the confirm dialogs that use it today, pending their per-screen check.
+ */
 type ButtonTone = "secondary" | "accent" | "ghost" | "dark";
 type ButtonSize = "md" | "sm";
 
@@ -164,7 +169,8 @@ export function DcStatusBadge({ stage, className }: { stage: EventStage; classNa
     return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs border border-dc-bad-line bg-dc-bad-bg px-2 py-1 text-dc-bad-ink", className)}>Cancelled</span>;
   }
   if (stage === "Upcoming") {
-    return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs bg-dc-link-soft px-2 py-1 text-dc-info-ink", className)}>Upcoming</span>;
+    // Figma Status Badge (159:11997): link-soft fill, the teal link-text word.
+    return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs bg-dc-link-soft px-2 py-1 text-dc-link", className)}>Upcoming</span>;
   }
   if (stage === "Test") {
     return <span className={cn("dc-eyebrow inline-flex items-center px-1 py-1 text-dc-muted", className)}>Hidden</span>;
@@ -179,23 +185,20 @@ export type TagTone = "good" | "warn" | "info" | "bad" | "neutral" | "brand";
 const TAG: Record<TagTone, { box: string; dot: string }> = {
   good: { box: "border-dc-good-line bg-dc-good-bg text-dc-good-ink", dot: "bg-dc-good" },
   warn: { box: "border-dc-warn-line bg-dc-warn-bg text-dc-warn-ink", dot: "bg-dc-warn" },
-  info: { box: "border-dc-info bg-dc-link-soft text-dc-info-ink", dot: "bg-dc-info" },
+  info: { box: "border-dc-link-blue bg-dc-link-soft text-dc-save-ink", dot: "bg-dc-link-blue" },
   bad: { box: "border-dc-bad-line bg-dc-bad-bg text-dc-bad-ink", dot: "bg-dc-live" },
   neutral: { box: "border-dc-line bg-dc-sunken text-dc-text", dot: "bg-dc-muted" },
   brand: { box: "border-dc-accent-line bg-dc-accent-soft text-dc-ink", dot: "bg-dc-accent-line" },
 };
 
-/** Status of a row or item (Figma App Tag): a pill with a dot; the word always carries the meaning. */
-export function DcTag({ tone, children, dot = true, size = "md", className }: { tone: TagTone; children: React.ReactNode; dot?: boolean; size?: "md" | "sm"; className?: string }) {
+/**
+ * Status of a row or item (Figma App Tag 202:828): a 28px pill (1px tone
+ * border, 4/10/4/8 padding, 13/18 medium, 6px dot). Figma has one size, so
+ * `size` is kept only so callers compile: "sm" draws the same tag.
+ */
+export function DcTag({ tone, children, dot = true, className }: { tone: TagTone; children: React.ReactNode; dot?: boolean; size?: "md" | "sm"; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border whitespace-nowrap",
-        size === "md" ? "dc-small-medium py-1 pr-2.5 pl-2" : "dc-caption py-0.5 pr-2 pl-1.5 font-medium",
-        TAG[tone].box,
-        className
-      )}
-    >
+    <span className={cn("dc-small-medium inline-flex h-7 shrink-0 items-center gap-1.5 rounded-dc-full border py-1 pr-2.5 pl-2 whitespace-nowrap", TAG[tone].box, className)}>
       {dot ? <span aria-hidden="true" className={cn("size-1.5 rounded-full", TAG[tone].dot)} /> : null}
       {children}
     </span>
@@ -236,8 +239,8 @@ export function DcKpiCard({ label, value, caption, href, compact }: { label: str
   if (compact) return <DcStatCard label={label} value={value} caption={caption} href={href} />;
   const body = (
     <>
-      {/* The label row stays 18px tall; the 28px link overhangs it, so cards with and without one line up. */}
-      <div className="flex h-[18px] w-full items-center gap-2">
+      {/* Figma KPI Card (159:11978): the label row is as tall as what it holds: 28 with the link (card 148, D1), 18 without (card 138, F1.2). */}
+      <div className={cn("flex w-full items-center gap-2", href ? "h-7" : "h-[18px]")}>
         <span className="dc-small-medium min-w-0 flex-1 text-dc-text">{label}</span>
         {href ? (
           <span className="grid size-7 shrink-0 place-items-center rounded-dc-modal border border-dc-line text-dc-ink transition-colors group-hover:border-dc-line-hover group-hover:bg-dc-sunken">
@@ -283,18 +286,25 @@ function DcStatCard({ label, value, caption, href }: { label: string; value: Rea
 
 /* ── Data Bar + Funnel Step ───────────────────────────────────────────── */
 
-const BAR = { data: "bg-dc-chart", good: "bg-dc-good", info: "bg-dc-info", warn: "bg-dc-warn", bad: "bg-dc-live" } as const;
+const BAR = { data: "bg-dc-chart", muted: "bg-dc-chart-muted", good: "bg-dc-good", info: "bg-dc-info", warn: "bg-dc-warn", bad: "bg-dc-live" } as const;
+export type DataBarTone = keyof typeof BAR;
 
-export function DcDataBar({ share, tone = "data", className }: { share: number; tone?: keyof typeof BAR; className?: string }) {
+/**
+ * Figma "Data Bar" (409:81929): an 8px track (radius 4) with a rounded fill.
+ * Tones: data = chart teal (the default for every count/progress), muted =
+ * sold out / ended, warn = full. `track="muted"` is Figma's "Data on muted"
+ * (the chart-muted track the delivery strip uses); `thin` is its 6px form.
+ */
+export function DcDataBar({ share, tone = "data", track = "sunken", thin, className }: { share: number; tone?: DataBarTone; track?: "sunken" | "muted"; thin?: boolean; className?: string }) {
   const pct = Math.max(0, Math.min(1, share)) * 100;
   return (
-    <span className={cn("relative block h-2 overflow-hidden rounded-dc-sm bg-dc-sunken", className)} role="presentation">
+    <span className={cn("relative block overflow-hidden rounded-dc-sm", thin ? "h-1.5" : "h-2", track === "muted" ? "bg-dc-chart-muted" : "bg-dc-sunken", className)} role="presentation">
       <span className={cn("dc-bar absolute inset-y-0 left-0 rounded-dc-sm", BAR[tone])} style={{ width: `${pct}%` }} />
     </span>
   );
 }
 
-export function DcFunnelStep({ step, count, share, fill, tone }: { step: string; count: string; share: string; fill: number; tone?: "data" | "good" }) {
+export function DcFunnelStep({ step, count, share, fill, tone }: { step: string; count: string; share: string; fill: number; tone?: DataBarTone }) {
   return (
     <div className="grid grid-cols-[96px_1fr_64px] items-center gap-x-3.5 gap-y-1 sm:grid-cols-[104px_200px_64px_1fr]">
       <span className="dc-body text-dc-text">{step}</span>

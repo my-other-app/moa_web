@@ -66,7 +66,7 @@ export function DcEventCloseout({ eventId, view }: { eventId: number; view?: "re
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet />
       <Body detail={d} summary={summary.data} now={now} initial={view} />
     </div>
   );

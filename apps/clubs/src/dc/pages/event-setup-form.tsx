@@ -111,6 +111,7 @@ export function DcEventSetupForm({ eventId }: { eventId: number }) {
         summary={summary.data}
         stage={stageOf(d, summary.data)}
         now={now}
+        quiet
       />
       <DcEventFormHost eventId={eventId}>
         <FormBody />

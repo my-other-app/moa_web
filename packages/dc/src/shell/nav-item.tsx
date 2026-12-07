@@ -17,6 +17,8 @@ export function DcNavLink({
   rail,
   count,
   dot,
+  bare,
+  highlight = true,
   onNavigate,
 }: {
   item: DcNavItem;
@@ -25,9 +27,13 @@ export function DcNavLink({
   count?: number;
   /** A small attention dot on the icon (admin's "Needs you" on the rail). */
   dot?: boolean;
+  /** No tile behind the icon: the folded rail's Settings (Figma 220:7837). */
+  bare?: boolean;
+  /** False: never drawn as the current page (the rail inside an event). */
+  highlight?: boolean;
   onNavigate?: () => void;
 }) {
-  const active = isActive(pathname, item) && !(item.children && !rail && item.children.some((c) => isActive(pathname, c)));
+  const active = highlight && isActive(pathname, item) && !(item.children && !rail && item.children.some((c) => isActive(pathname, c)));
   const Icon = item.icon;
   return (
     <Link
@@ -38,13 +44,13 @@ export function DcNavLink({
       className={cn(
         "group relative flex h-11 shrink-0 items-center gap-3 rounded-dc-lg py-1.5 pr-3 pl-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-dc-link",
         active ? "bg-dc-accent-soft" : "hover:bg-dc-sunken",
-        rail && "w-11 justify-center p-0"
+        rail && "w-12 justify-center p-0"
       )}
     >
       <span
         className={cn(
           "relative grid size-8 shrink-0 place-items-center rounded-dc border",
-          active ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-transparent bg-dc-sunken text-dc-text group-hover:text-dc-ink"
+          active ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : cn("border-transparent text-dc-text group-hover:text-dc-ink", !bare && "bg-dc-sunken")
         )}
       >
         <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -52,7 +58,7 @@ export function DcNavLink({
       </span>
       <span className={cn("dc-body-medium min-w-0 flex-1 truncate text-left", active ? "text-dc-ink" : "text-dc-text", rail && "sr-only")}>{item.label}</span>
       {count && !rail ? <span className="dc-mono text-dc-muted">{count}</span> : null}
-      {active ? <span aria-hidden="true" className={cn("absolute top-3 h-5 w-[3px] rounded-dc-sm bg-dc-indicator", rail ? "-left-4" : "-left-3")} /> : null}
+      {active ? <span aria-hidden="true" className={cn("absolute top-3 h-5 w-[3px] rounded-dc-sm bg-dc-indicator", rail ? "-left-3.5" : "-left-3")} /> : null}
     </Link>
   );
 }

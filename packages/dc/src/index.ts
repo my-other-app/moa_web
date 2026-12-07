@@ -12,3 +12,4 @@ export * from "./ui/form";
 export * from "./ui/motion";
 export * from "./ui/use-client";
 export * from "./ui/offline-banner";
+export * from "./ui/breakpoints";

@@ -14,11 +14,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeftIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon } from "lucide-react";
 import { initials, useLogout } from "@moa/app-kit";
 import type { SessionUser } from "@moa/auth";
 import { cn } from "@moa/ui";
-import { DcAvatar, DcNoAccess } from "@moa/dc";
+import { DcAvatar, DcButton, DcChip, DcNoAccess } from "@moa/dc";
 import { DcCrumbs, DcFrame, DcNavLink, DcSidebar, DcSubNavLink, DcTopBar, isActive, useDcPath, type Crumb, type DcSidebarSlot } from "@moa/dc/shell";
 
 import { blockedBy, useAccess } from "@/features/access";
@@ -29,7 +29,7 @@ import { DcBell } from "./dc-bell";
 import { DcSearch } from "./dc-search";
 import { DcEventJump } from "./event-jump";
 import { DcHelp } from "./dc-help";
-import { V2, CLUB_GROUP, CLUB_SETTINGS, CLUB_TOP, eventNav } from "./nav";
+import { V2, CLUB_GROUP, CLUB_SETTINGS, CLUB_TOP, MONEY_HREF, eventNav } from "./nav";
 
 /** The dev preview renders screens at /dc-preview/…; it names the /v2 path the screen stands for. */
 export { DcPreviewPath } from "@moa/dc/shell";
@@ -47,7 +47,7 @@ function DcRouteGate({ children }: { children: React.ReactNode }) {
 
 /* ── Club Sidebar ─────────────────────────────────────────────────────── */
 
-function ClubSidebar({ clubName, rail, onToggle, onNavigate }: { clubName: string } & DcSidebarSlot) {
+function ClubSidebar({ clubName, rail, onToggle, onNavigate, inEvent }: { clubName: string; inEvent: boolean } & DcSidebarSlot) {
   const router = useRouter();
   const logout = useLogout();
   const access = useAccess();
@@ -74,7 +74,9 @@ function ClubSidebar({ clubName, rail, onToggle, onNavigate }: { clubName: strin
           <ChevronDownIcon className="size-3.5 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
         </div>
       }
-      groups={[{ items: CLUB_TOP }, { label: "Club", items: CLUB_GROUP }]}
+      groups={[{ items: CLUB_TOP }, { label: "Club", items: CLUB_GROUP.filter((i) => i.href !== MONEY_HREF || access.can.money) }]}
+      // Inside an event the folded rail marks nothing: the event menu carries the place (Figma F1–F9).
+      highlight={!inEvent}
       footer={CLUB_SETTINGS}
       account={{ name: who, role, initials: initials(who), onSignOut: () => void signOut(), signingOut: logout.isPending }}
     />
@@ -87,8 +89,9 @@ function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Reco
   const pathname = useDcPath();
   return (
     <nav aria-label="Event" className="flex flex-col gap-0.5">
-      <Link href={`${V2}/events`} className="dc-small-medium mb-1 inline-flex items-center gap-1.5 pb-2.5 pl-2 text-dc-link hover:underline">
-        <ArrowLeftIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" /> All events
+      {/* Figma "Menu Back Link" (412:86533): 13/18 medium, 8px left, 10px under; the arrow is the text glyph. */}
+      <Link href={`${V2}/events`} className="dc-small-medium self-start pb-2.5 pl-2 text-dc-link hover:underline">
+        ← All events
       </Link>
       {eventNav(eventId).map((i) => (
         <React.Fragment key={i.href}>
@@ -100,24 +103,14 @@ function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Reco
   );
 }
 
-/** The event menu folded into a horizontal switcher, for tablets and phones (F25.2). */
+/** The event menu folded into a row of App Chips, for tablets and phones (Figma F25.1 "sections"). */
 function EventSwitcher({ eventId }: { eventId: string }) {
   const pathname = useDcPath();
   return (
-    <nav aria-label="Event" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
-      {eventNav(eventId).map((i) => {
-        const active = isActive(pathname, i);
-        return (
-          <Link
-            key={i.href}
-            href={i.href}
-            aria-current={active ? "page" : undefined}
-            className={cn("dc-small-medium shrink-0 rounded-dc-img border px-3 py-1.5 whitespace-nowrap", active ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-text")}
-          >
-            {i.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Event" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-1 sm:px-1">
+      {eventNav(eventId).map((i) => (
+        <DcChip key={i.href} href={i.href} on={isActive(pathname, i)} label={i.label} />
+      ))}
     </nav>
   );
 }
@@ -148,6 +141,19 @@ export type { Crumb };
 function TopBar({ crumbs, eventId, onMenu, onSearch }: { crumbs: Crumb[]; eventId: string | null; onMenu: () => void; onSearch: () => void }) {
   return (
     <DcTopBar
+      phone={
+        eventId ? (
+          // Figma F25.1 app bar: "‹ Events" back to the list, Menu opens the drawer.
+          <>
+            <Link href={`${V2}/events`} className="dc-small-medium min-w-0 flex-1 truncate text-dc-link">
+              ‹ Events
+            </Link>
+            <DcButton size="sm" onClick={onMenu}>
+              Menu
+            </DcButton>
+          </>
+        ) : undefined
+      }
       onMenu={onMenu}
       onSearch={onSearch}
       searchPlaceholder="Search events, people, messages"
@@ -219,7 +225,7 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
       <DcFrame
         railByDefault={inEvent}
         flushTopBar={inEvent}
-        sidebar={(slot) => <ClubSidebar clubName={clubName} {...slot} />}
+        sidebar={(slot) => <ClubSidebar clubName={clubName} inEvent={inEvent} {...slot} />}
         topBar={({ onMenu }) => <TopBar crumbs={crumbs} eventId={eventId} onMenu={onMenu} onSearch={() => document.dispatchEvent(new CustomEvent("dc:search"))} />}
         secondary={inEvent ? <EventMenu eventId={eventId} counts={counts} /> : undefined}
         phoneNav={

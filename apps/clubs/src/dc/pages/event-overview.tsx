@@ -127,7 +127,8 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
   const views = d.page_views ?? 0;
   const attention = overviewAttention(s);
   const sources = [...s.by_source].sort((a, b) => b.registered - a.registered).slice(0, 5);
-  const topSource = Math.max(1, ...sources.map((x) => x.registered));
+  // Figma F1.2: each bar is the source's share of all sign-ups (Instagram 64 of 182 fills 35%), not of the top source.
+  const allSources = Math.max(1, sources.reduce((t, x) => t + x.registered, 0));
   const closes = d.reg_enddate ? `${dayLabel(d.reg_enddate, tz)}, ${clock(d.reg_enddate, tz)}` : null;
 
   return (
@@ -178,7 +179,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
           <DcPanelHeader eyebrow="Where sign-ups come from" meta="all time" action="Links →" href={`${base}/promotion/links`} />
           <div className="flex flex-col gap-3.5 p-5">
             {sources.length ? (
-              sources.map((x) => <DcBarRow key={x.source} label={x.label} value={n(x.registered)} share={x.registered / topSource} />)
+              sources.map((x) => <DcBarRow key={x.source} label={x.label} value={n(x.registered)} share={x.registered / allSources} />)
             ) : (
               <p className="dc-small text-dc-muted">Share a tracking link and each source shows here.</p>
             )}

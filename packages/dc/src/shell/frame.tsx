@@ -7,8 +7,10 @@
  *
  *   ≥1280  sidebar (264, or the 76 rail) + secondary menu (260) + page
  *   ≥1024  the same with the rail always folded
- *   <1024  sidebar behind the menu button (a left drawer); the secondary
- *          menu's own phone form comes in through `phoneNav`
+ *   <1024  sidebar behind the menu button (a left drawer over a scrim, RS4);
+ *          the secondary menu's own form comes in through `phoneNav`
+ *   <640   phone (RS3, F25.1): no floating cards, the page sits on --dc-subtle
+ *          with 16px margins and the top bar loses its strip
  *
  * Nothing here knows the product: the sidebar, top bar, menus and overlays
  * are passed in.
@@ -19,6 +21,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, cn } from "@moa/ui";
 
 import { DcOfflineBanner } from "../ui/offline-banner";
 import { useMedia } from "../ui/use-client";
+import { DC_MEDIA } from "../ui/breakpoints";
 import { useDcPath } from "./path";
 
 export interface DcSidebarSlot {
@@ -56,7 +59,7 @@ export function DcFrame({
   const pathname = useDcPath();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [railPref, setRailPref] = React.useState<boolean | null>(null);
-  const wide = useMedia("(min-width: 1280px)");
+  const wide = useMedia(DC_MEDIA.desktop);
   // Below 1280 the sidebar is always its rail; above, the app's default unless toggled.
   const rail = !wide || (railPref ?? Boolean(railByDefault));
 
@@ -68,7 +71,7 @@ export function DcFrame({
   const hasSecondary = secondary != null;
 
   return (
-    <div className="dc flex h-dvh gap-4 overflow-clip p-2 sm:p-4">
+    <div className="dc flex h-dvh gap-4 overflow-clip sm:p-4">
       <aside className={cn("hidden shrink-0 overflow-y-auto rounded-dc-3xl border border-dc-line bg-dc-bg transition-[width] duration-200 lg:block", rail ? "w-[76px]" : "w-[264px]")}>
         {sidebar({ rail, onToggle: () => setRailPref(!rail) })}
       </aside>
@@ -82,13 +85,13 @@ export function DcFrame({
         </SheetContent>
       </Sheet>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-clip rounded-dc-4xl border border-dc-line bg-dc-bg">
-        <div className={cn("shrink-0", flushTopBar ? "p-0" : "p-2 sm:p-4 sm:pb-0")}>{topBar({ onMenu: () => setMobileOpen(true) })}</div>
+      <div className="flex min-w-0 flex-1 flex-col overflow-clip sm:rounded-dc-4xl sm:border sm:border-dc-line sm:bg-dc-bg">
+        <div className={cn("shrink-0 max-sm:p-4 max-sm:pb-0", flushTopBar ? "sm:p-0" : "sm:p-4 sm:pb-0")}>{topBar({ onMenu: () => setMobileOpen(true) })}</div>
         <div className="flex min-h-0 flex-1">
           {hasSecondary ? <aside className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-dc-line px-3.5 pt-5 pb-6 lg:block">{secondary}</aside> : null}
           <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
-            <div className={cn("mx-auto w-full max-w-[1200px]", hasSecondary ? "px-4 pt-5 pb-8 sm:px-7" : "px-4 pt-5 pb-12 sm:px-8 sm:pt-7")}>
-              {phoneNav ? <div className="mb-5 flex flex-col gap-3 lg:hidden">{phoneNav}</div> : null}
+            <div className={cn("mx-auto w-full max-w-[1200px] px-4 pt-4", hasSecondary ? "pb-8 sm:px-7 sm:pt-5" : "pb-12 sm:px-8 sm:pt-7")}>
+              {phoneNav ? <div className="mb-4 flex flex-col gap-3 sm:mb-5 lg:hidden">{phoneNav}</div> : null}
               <DcOfflineBanner />
               <main>{children}</main>
             </div>

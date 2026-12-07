@@ -10,9 +10,37 @@
 import * as React from "react";
 import { cn } from "@moa/ui";
 
-/** The box every text input, select and textarea shares. */
+/**
+ * The box every text input and textarea shares: a --dc-field-line border
+ * (darker than --dc-line), focus = ink border + the 3px field halo
+ * (--dc-focus-halo, --dc-link at 18%), never an outline.
+ */
 export const dcInput =
-  "dc-small w-full rounded-dc-img border border-dc-line bg-dc-bg px-3 py-2.5 text-dc-ink outline-none transition-[border-color,box-shadow] placeholder:text-dc-muted hover:border-dc-line-hover focus:border-dc-info focus:shadow-[0_0_0_1px_var(--vf-info)] aria-[invalid=true]:border-dc-bad-ink disabled:opacity-60";
+  "dc-small w-full rounded-dc-img border border-dc-field-line bg-dc-bg px-3 py-2.5 text-dc-ink outline-none transition-[border-color,box-shadow] placeholder:text-dc-muted focus:border-dc-ink focus:shadow-[0_0_0_3px_var(--dc-focus-halo)] aria-[invalid=true]:border-dc-bad-ink disabled:bg-dc-sunken disabled:opacity-55";
+
+/**
+ * Figma "App Checkbox" (202:836): 18px, 1.5px --dc-field-line edge, radius 6;
+ * checked = lime fill + ink edge + ink mark. Native input, so forms and
+ * keyboards work as usual; `indeterminate` for a header that picks some rows.
+ */
+export const DcCheckbox = React.forwardRef<HTMLInputElement, Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & { indeterminate?: boolean }>(function DcCheckbox({ indeterminate, className, ...rest }, ref) {
+  const inner = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => inner.current as HTMLInputElement);
+  React.useEffect(() => {
+    if (inner.current) inner.current.indeterminate = Boolean(indeterminate);
+  }, [indeterminate]);
+  return (
+    <input
+      ref={inner}
+      type="checkbox"
+      className={cn(
+        "dc-checkbox size-[18px] shrink-0 cursor-pointer appearance-none rounded-dc-xs border-[1.5px] border-dc-field-line bg-dc-bg bg-center bg-no-repeat outline-none transition-colors checked:border-dc-ink checked:bg-dc-accent indeterminate:border-dc-ink indeterminate:bg-dc-accent focus-visible:shadow-[0_0_0_3px_var(--dc-focus-halo)] disabled:cursor-not-allowed disabled:opacity-55",
+        className
+      )}
+      {...rest}
+    />
+  );
+});
 
 export function DcFormSection({ n, title, body, id, children, className }: { n?: number; title: string; body?: React.ReactNode; id?: string; children: React.ReactNode; className?: string }) {
   return (

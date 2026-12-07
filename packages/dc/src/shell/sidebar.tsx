@@ -33,6 +33,7 @@ export function DcSidebar({
   onToggle,
   onNavigate,
   dots,
+  highlight = true,
   label = "Main",
 }: {
   /** The word under "MyOtherApp": "Clubs", "Admin". */
@@ -47,14 +48,16 @@ export function DcSidebar({
   onNavigate?: () => void;
   /** hrefs that carry an attention dot. */
   dots?: ReadonlySet<string>;
+  /** False: no item is drawn as current (inside an event the event menu carries the place). */
+  highlight?: boolean;
   label?: string;
 }) {
   const pathname = useDcPath();
   return (
-    <nav aria-label={label} className={cn("flex h-full flex-col gap-1 p-4", rail && "items-center px-4")}>
-      {/* brand */}
-      <div className={cn("flex w-full items-center gap-2 pb-3", rail && "flex-col")}>
-        <div className={cn("flex min-w-0 flex-1 items-center gap-2.5", rail && "flex-none")}>
+    <nav aria-label={label} className={cn("flex h-full flex-col gap-1", rail ? "items-center px-3.5 py-4" : "p-4")}>
+      {/* brand (Figma: the rail puts the fold toggle under the mark, the full sidebar beside the name) */}
+      <div className="flex w-full items-center gap-2 pb-3">
+        <div className={cn("flex min-w-0 flex-1 items-center gap-2.5", rail && "justify-center")}>
           <span className="dc-title-m grid size-9 shrink-0 place-items-center rounded-dc-img border border-dc-accent-line bg-dc-accent text-dc-on-accent">M</span>
           {!rail ? (
             <span className="flex min-w-0 flex-col">
@@ -63,17 +66,18 @@ export function DcSidebar({
             </span>
           ) : null}
         </div>
-        {onToggle ? <DcIconButton icon={rail ? PanelLeftOpenIcon : PanelLeftCloseIcon} label={rail ? "Expand menu" : "Collapse menu"} tone="plain" onClick={onToggle} className="hidden xl:grid" /> : null}
+        {onToggle && !rail ? <DcIconButton icon={PanelLeftCloseIcon} label="Collapse menu" tone="plain" onClick={onToggle} className="hidden xl:grid" /> : null}
       </div>
+      {onToggle && rail ? <DcIconButton icon={PanelLeftOpenIcon} label="Expand menu" tone="plain" onClick={onToggle} className="hidden xl:grid" /> : null}
 
       {!rail && switcher ? switcher : null}
-      <div className="h-2" aria-hidden="true" />
+      {!rail ? <div className="h-2" aria-hidden="true" /> : null}
 
       {groups.map((g, gi) => (
         <React.Fragment key={g.label ?? gi}>
-          {gi > 0 ? rail ? <div className="my-2 h-px w-10 bg-dc-line" aria-hidden="true" /> : g.label ? <p className="dc-eyebrow w-full px-2.5 pt-3.5 pb-1.5 text-dc-muted">{g.label}</p> : null : null}
+          {gi > 0 ? rail ? <div className="h-px w-12 shrink-0 bg-dc-line" aria-hidden="true" /> : g.label ? <p className="dc-eyebrow w-full px-2.5 pt-3.5 pb-1.5 text-dc-muted">{g.label}</p> : null : null}
           {g.items.map((i) => (
-            <DcNavLink key={i.href} item={i} pathname={pathname} rail={rail} onNavigate={onNavigate} dot={dots?.has(i.href)} />
+            <DcNavLink key={i.href} item={i} pathname={pathname} rail={rail} highlight={highlight} onNavigate={onNavigate} dot={dots?.has(i.href)} />
           ))}
         </React.Fragment>
       ))}
@@ -81,13 +85,13 @@ export function DcSidebar({
       <div className="flex-1" />
       {footer ? (
         <>
-          <div className={cn("h-px bg-dc-line", rail ? "my-2 w-10" : "w-[100px]")} aria-hidden="true" />
-          <DcNavLink item={footer} pathname={pathname} rail={rail} onNavigate={onNavigate} />
+          <div className="h-px w-[100px] shrink-0 bg-dc-line" aria-hidden="true" />
+          <DcNavLink item={footer} pathname={pathname} rail={rail} bare={rail} highlight={highlight} onNavigate={onNavigate} />
         </>
       ) : null}
 
       {/* account */}
-      <div className={cn("flex w-full items-center gap-2.5 p-2", rail && "flex-col p-0 pt-2")}>
+      <div className={cn("flex w-full items-center", rail ? "flex-col gap-1" : "gap-2.5 p-2")}>
         <DcAvatar text={account.initials} size={32} />
         {!rail ? (
           <span className="flex min-w-0 flex-1 flex-col">

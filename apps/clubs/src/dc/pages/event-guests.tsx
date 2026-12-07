@@ -74,7 +74,7 @@ import { qk } from "@moa/api";
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcCheckbox, DcChip, DcDataBar, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 import { RefundSheet, RefundedView, UndoToast, WaitlistView, addPlacesHref, useGuestPayments, useUndoableRefund, useWaitlistCount } from "./event-guests-money";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -305,28 +305,20 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                 const on = filter === c.key;
                 const count = countOf(c.key);
                 return (
-                  <button
+                  <DcChip
                     key={c.key}
-                    type="button"
-                    aria-pressed={on}
+                    on={on}
+                    label={c.label}
+                    count={count != null ? n(count) : undefined}
                     onClick={() => {
                       params.setParam("f", c.key === "all" ? undefined : c.key);
                       if (params.page !== 1) params.setPage(1);
                     }}
-                    className={cn(
-                      "dc-small-medium inline-flex h-8 items-center gap-1.5 rounded-full border px-3 transition-colors",
-                      on ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover"
-                    )}
-                  >
-                    {c.label}
-                    {count != null ? <span className={cn("dc-mono text-[11px]", on ? "opacity-70" : "text-dc-muted")}>{n(count)}</span> : null}
-                  </button>
+                  />
                 );
               })}
               {!day && !after && pending > 0 ? (
-                <a href={`${V2}/events/${eventId}/guests/review`} className="dc-small-medium inline-flex h-8 items-center gap-1.5 rounded-full border border-dc-line bg-dc-bg px-3 text-dc-ink hover:border-dc-line-hover">
-                  Waiting for review <span className="dc-mono text-[11px] text-dc-muted">{n(pending)}</span>
-                </a>
+                <DcChip on={false} href={`${V2}/events/${eventId}/guests/review`} label="Waiting for review" count={n(pending)} />
               ) : null}
               <span className="flex-1" />
               {other ? null : (
@@ -337,7 +329,8 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
               )}
             </div>
 
-            <label className={cn(dcInput, "flex h-9 w-full max-w-[320px] items-center gap-2 rounded-full px-3", other && "hidden")}>
+            {/* Figma App Search Field (161:11922): sunken pill, --dc-line edge, 250 wide. */}
+            <label className={cn("flex h-9 w-full max-w-[250px] items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", other && "hidden")}>
               <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
               <span className="sr-only">Search guests</span>
               <input
@@ -385,16 +378,16 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                 <table className="w-full table-fixed border-collapse">
                   <thead className="bg-dc-sunken max-md:hidden">
                     <tr className="dc-eyebrow text-left text-dc-muted">
-                      <th className="w-12 py-3 pl-4">
+                      <th className="w-[46px] py-3 pl-4">
                         <Check on={allOnPage} some={!allOnPage && pageIds.some((id) => selected.has(id))} label="Pick everyone on this page" onChange={(v) => setSelected(v ? new Set(pageIds) : new Set())} />
                       </th>
                       <th className="py-3 pr-3 font-normal">Guest</th>
-                      <th className={cn("w-[160px] py-3 pr-3 font-normal", panel ? "hidden" : "max-xl:hidden")}>Institution</th>
+                      <th className={cn("w-[162px] py-3 pr-3 font-normal", panel ? "hidden" : "max-xl:hidden")}>Institution</th>
                       <th className={cn("w-[92px] py-3 pr-3 font-normal", panel ? "hidden" : "max-lg:hidden")}>Role</th>
-                      <th className="w-[150px] py-3 pr-3 font-normal max-lg:hidden">Ticket</th>
-                      <th className="w-[124px] py-3 pr-3 font-normal">{day || after ? "Delivery" : "Ticket sent"}</th>
-                      <th className={cn("w-[120px] py-3 pr-3 font-normal", panel && "max-2xl:hidden")}>{day || after ? "Check-in" : "Registered"}</th>
-                      <th className="w-12 py-3" aria-label="Actions" />
+                      <th className="w-[162px] py-3 pr-3 font-normal max-lg:hidden">Ticket</th>
+                      <th className="w-[104px] py-3 pr-3 font-normal">{day || after ? "Delivery" : "Ticket sent"}</th>
+                      <th className={cn("w-[116px] py-3 pr-3 font-normal", panel && "max-2xl:hidden")}>{day || after ? "Check-in" : "Registered"}</th>
+                      <th className="w-11 py-3" aria-label="Actions" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-dc-line">
@@ -501,11 +494,9 @@ function StatusBar({ eventId, day, registered, inHouse, delivery }: { eventId: n
   if (day) {
     const share = registered ? Math.min(100, (inHouse / registered) * 100) : 0;
     return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
         <span className="dc-eyebrow text-dc-muted">Live</span>
-        <span className="relative h-1.5 w-[220px] overflow-hidden rounded-full bg-dc-good-bg max-sm:w-full" aria-hidden="true">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-dc-good" style={{ width: `${share}%` }} />
-        </span>
+        <DcDataBar share={share / 100} track="muted" thin className="w-[220px] max-sm:w-full" />
         <span className="dc-small min-w-0 flex-1 text-dc-ink">
           {n(inHouse)} of {n(registered)} in
         </span>
@@ -522,11 +513,10 @@ function StatusBar({ eventId, day, registered, inHouse, delivery }: { eventId: n
   const share = total ? Math.min(100, (sent / total) * 100) : 0;
   const words = [`${n(sent)} of ${n(total)} sent their ticket`, email?.pending ? `${n(email.pending)} sending` : null, email?.failed ? `${n(email.failed)} failed` : null, email?.unsent ? `${n(email.unsent)} not sent yet` : null].filter(Boolean).join(" · ");
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
       <span className="dc-eyebrow text-dc-muted">Tickets</span>
-      <span className="relative h-1.5 w-[220px] overflow-hidden rounded-full bg-dc-line max-sm:w-full" aria-hidden="true">
-        <span className="absolute inset-y-0 left-0 rounded-full bg-dc-good" style={{ width: `${share}%` }} />
-      </span>
+      {/* Figma "delivery" strip (220:7862): the 6px Data Bar, teal on the chart-muted track. */}
+      <DcDataBar share={share / 100} track="muted" thin className="w-[220px] max-sm:w-full" />
       <span className="dc-small min-w-0 flex-1 text-dc-ink">{words}</span>
       <a href={`/events/${eventId}/deliveries`} className="dc-small-medium text-dc-link hover:underline">
         Delivery log →
@@ -538,21 +528,7 @@ function StatusBar({ eventId, day, registered, inHouse, delivery }: { eventId: n
 // ─── A row ───────────────────────────────────────────────────────────────
 
 function Check({ on, some, label, onChange }: { on: boolean; some?: boolean; label: string; onChange: (v: boolean) => void }) {
-  const ref = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => {
-    if (ref.current) ref.current.indeterminate = Boolean(some);
-  }, [some]);
-  return (
-    <input
-      ref={ref}
-      type="checkbox"
-      checked={on}
-      aria-label={label}
-      onChange={(e) => onChange(e.target.checked)}
-      onClick={(e) => e.stopPropagation()}
-      className="size-[18px] cursor-pointer rounded-[5px] border border-dc-line accent-[var(--color-dc-ink)]"
-    />
-  );
+  return <DcCheckbox checked={on} indeterminate={some} aria-label={label} onChange={(e) => onChange(e.target.checked)} onClick={(e) => e.stopPropagation()} />;
 }
 
 function GuestRow({
@@ -617,7 +593,7 @@ function GuestRow({
         <Check on={picked} label={`Pick ${name}`} onChange={onPick} />
       </td>
       <td className="min-w-0 py-3 pr-3 max-md:flex-1 max-md:p-0">
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 items-center gap-2.5">
           <DcAvatar text={initials(name)} />
           <span className="flex min-w-0 flex-col">
             <span className="dc-small-medium truncate text-dc-ink">{name}</span>

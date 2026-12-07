@@ -46,7 +46,7 @@ export function DcEventSetupDesigns({ eventId }: { eventId: number }) {
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet />
       <div className="flex flex-col gap-1">
         <h2 className="dc-title-l text-dc-ink">Designs &amp; look</h2>
         <p className="dc-small text-dc-text">The ticket, ID card, certificate and programme this event uses</p>

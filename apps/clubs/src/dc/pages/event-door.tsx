@@ -470,7 +470,7 @@ function Admissions({ eventId, tz, canUndo }: { eventId: number; tz: string; can
         <ul className="divide-y divide-dc-line">
           {rows.map((r) => (
             <li key={r.id} className="grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-3 md:grid-cols-[56px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_32px]">
-              <span className="dc-body text-dc-ink tabular-nums">{time(r.checked_in_at)}</span>
+              <span className="dc-body-medium text-dc-ink tabular-nums">{time(r.checked_in_at)}</span>
               <span className="dc-body min-w-0 truncate text-dc-ink">{r.name}</span>
               <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{r.door.name}</span>
               <span className="dc-small text-dc-text max-md:hidden">{VIA_LABEL[r.via] ?? r.via}</span>
@@ -617,7 +617,7 @@ function RowMenu({ label, items }: { label: string; items: { label: string; onSe
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" aria-label={`More for ${label}`} className="grid size-8 place-items-center justify-self-end rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
+        <button type="button" aria-label={`More for ${label}`} className="-my-0.5 grid size-8 place-items-center justify-self-end rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
           <MoreHorizontalIcon className="size-4" />
         </button>
       </DropdownMenuTrigger>

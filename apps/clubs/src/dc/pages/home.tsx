@@ -241,15 +241,16 @@ export function DcHome() {
       <DcPanel>
         <DcPanelHeader eyebrow="Reach by event" meta="views show what was seen; sign-ups show what appealed" />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px]">
+          {/* Figma D1 "panel · reach" (165:12353): right edges at 546/682/808/934/1040 of 1060, 16 between columns, 20 at the ends. */}
+          <table className="w-full min-w-[640px] table-fixed">
             <thead>
               <tr className="dc-eyebrow text-dc-muted">
-                <th className="px-5 py-3 text-left font-medium">Event</th>
-                <th className="w-[110px] px-2 py-3 text-right font-medium">Page views</th>
-                <th className="w-[120px] px-2 py-3 text-right font-medium">Applications</th>
-                <th className="w-[110px] px-2 py-3 text-right font-medium">Confirmed</th>
-                <th className="w-[110px] px-2 py-3 text-right font-medium">Conversion</th>
-                <th className="w-[90px] py-3 pr-5 pl-2 text-right font-medium">Turnout</th>
+                <th className="py-3 pr-4 pl-5 text-left font-medium">Event</th>
+                <th className="w-[126px] py-3 pr-4 text-right font-medium">Page views</th>
+                <th className="w-[136px] py-3 pr-4 text-right font-medium">Applications</th>
+                <th className="w-[126px] py-3 pr-4 text-right font-medium">Confirmed</th>
+                <th className="w-[126px] py-3 pr-4 text-right font-medium">Conversion</th>
+                <th className="w-[110px] py-3 pr-5 text-right font-medium">Turnout</th>
               </tr>
             </thead>
             <tbody>
@@ -262,16 +263,16 @@ export function DcHome() {
               ) : (
                 o.reach.map((e) => (
                   <tr key={e.id} className="border-t border-dc-line">
-                    <td className="dc-body-medium px-5 py-3.5 text-dc-ink">
+                    <td className="dc-body-medium truncate py-3.5 pr-4 pl-5 text-dc-ink">
                       <Link href={`${V2}/events/${e.id}`} className="hover:underline">
                         {e.name}
                       </Link>
                     </td>
-                    <td className="dc-mono-medium px-2 py-3.5 text-right text-dc-ink">{num(e.page_views)}</td>
-                    <td className="dc-mono-medium px-2 py-3.5 text-right text-dc-ink">{num(e.requests_total ?? e.registrations)}</td>
-                    <td className="dc-mono-medium px-2 py-3.5 text-right text-dc-ink">{num(e.registrations)}</td>
-                    <td className="dc-mono-medium px-2 py-3.5 text-right text-dc-ink">{pct(e.view_to_signup, 1)}</td>
-                    <td className="dc-mono-medium py-3.5 pr-5 pl-2 text-right text-dc-good-ink">{pct(e.turnout)}</td>
+                    <td className="dc-mono-medium py-3.5 pr-4 text-right text-dc-ink">{num(e.page_views)}</td>
+                    <td className="dc-mono-medium py-3.5 pr-4 text-right text-dc-ink">{num(e.requests_total ?? e.registrations)}</td>
+                    <td className="dc-mono-medium py-3.5 pr-4 text-right text-dc-ink">{num(e.registrations)}</td>
+                    <td className="dc-mono-medium py-3.5 pr-4 text-right text-dc-ink">{pct(e.view_to_signup, 1)}</td>
+                    <td className="dc-mono-medium py-3.5 pr-5 text-right text-dc-good-ink">{pct(e.turnout)}</td>
                   </tr>
                 ))
               )}

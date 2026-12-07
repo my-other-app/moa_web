@@ -10,6 +10,7 @@ import {
   SlidersHorizontalIcon,
   TrendingUpIcon,
   UsersIcon,
+  WalletIcon,
 } from "lucide-react";
 import type { DcNavItem } from "@moa/dc/shell";
 
@@ -29,7 +30,13 @@ export const CLUB_GROUP: DcNavItem[] = [
   { href: `${V2}/inbox`, label: "Inbox", icon: InboxIcon },
   { href: `${V2}/posts`, label: "Posts & templates", icon: MessagesSquareIcon },
   { href: `${V2}/grow`, label: "Grow", icon: TrendingUpIcon },
+  // Figma "nav-Money" (611:91482). No /v2 page yet (MISSING_PAGES: Finance), so it opens the current
+  // Finance page; roles without the `money` capability don't see it (dc-shell filters it).
+  { href: "/finance", label: "Money", icon: WalletIcon },
 ];
+
+/** The sidebar item that needs the `money` capability. */
+export const MONEY_HREF = "/finance";
 
 export const CLUB_SETTINGS: DcNavItem = { href: `${V2}/settings`, label: "Settings", icon: SettingsIcon };
 

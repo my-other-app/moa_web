@@ -416,7 +416,8 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(qk.clubs.self(), myClub, forever);
     qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
     qc.setQueryData(GATEWAY_KEY, gatewayNotConnected, forever);
-    if (screen === "bell") {
+    // Every Figma frame draws the bell with its unread dot, so every preview has unread alerts.
+    {
       const at = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
       qc.setQueryData(["club-alerts"], {
         unread: 3,

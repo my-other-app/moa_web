@@ -93,7 +93,7 @@ export function DcEventSetupTickets({ eventId, edit }: { eventId: number; edit?:
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet />
       <DcEventFormHost eventId={eventId}>
         <TicketsBody stage={stage} detail={d} summary={summary.data} now={now} edit={edit} />
       </DcEventFormHost>
@@ -328,7 +328,7 @@ function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several
                     {n(r.sold)}
                     {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
                   </span>
-                  {r.capacity !== null ? <DcDataBar share={share} tone={st.word === "Ended" ? "good" : share >= 1 ? "warn" : "good"} className={cn("mt-1.5", st.word === "Ended" && "opacity-40")} /> : null}
+                  {r.capacity !== null ? <DcDataBar share={st.word === "Ended" ? 1 : share} tone={st.word === "Ended" ? "muted" : share >= 1 ? "warn" : "data"} className="mt-1" /> : null}
                 </td>
                 <td className="px-3 py-3 max-md:p-0">
                   <span className="flex flex-wrap items-center gap-1.5">
@@ -903,7 +903,7 @@ function OnTheDay({ rows, summary, detail, total, taken, onEdit, editing }: { ro
                     {n(r.sold)}
                     {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
                   </span>
-                  {r.capacity !== null ? <DcDataBar share={r.sold / r.capacity} tone={free === 0 ? "warn" : "good"} className="mt-1.5" /> : null}
+                  {r.capacity !== null ? <DcDataBar share={r.sold / r.capacity} tone={free === 0 ? "warn" : "data"} className="mt-1" /> : null}
                 </span>
                 <span className="w-[110px]">
                   {free === 0 ? (

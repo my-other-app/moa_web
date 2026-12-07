@@ -72,7 +72,12 @@ export function useDcEvent(eventId: number) {
 
 /* ── Event Header ─────────────────────────────────────────────────────── */
 
-export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDetail; summary: EventSummary | undefined; stage: StageKey; now: number }) {
+/**
+ * `quiet`: the page has its own primary (Setup's Save, Closeout's Close the
+ * event), so the header's action drops to the outlined button: one lime
+ * primary per screen (Figma F8.2, F9.2).
+ */
+export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: EventDetail; summary: EventSummary | undefined; stage: StageKey; now: number; quiet?: boolean }) {
   const router = useRouter();
   const { can } = useAccess();
   const publish = usePublishEvent(detail.id);
@@ -118,27 +123,28 @@ export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDe
     }
   }
 
+  const tone = quiet ? "secondary" : "accent";
   const primary =
     stage === "draft" ? (
       can.edit_events && !cohost ? (
-        <DcButton tone="accent" disabled={publish.isPending} onClick={() => setPublishOpen(true)}>
+        <DcButton tone={tone} disabled={publish.isPending} onClick={() => setPublishOpen(true)}>
           {publish.isPending ? "Publishing…" : "Publish"}
         </DcButton>
       ) : null
     ) : stage === "published" ? (
-      <DcButton tone="accent" onClick={share}>
+      <DcButton tone={tone} onClick={share}>
         Share event link
       </DcButton>
     ) : stage === "live" ? (
-      <DcButton tone="accent" href={`/gate/${detail.id}`}>
+      <DcButton tone={tone} href={`/gate/${detail.id}`}>
         Open door mode
       </DcButton>
     ) : stage === "closed" ? (
-      <DcButton tone="accent" href={`${base}/closeout`}>
+      <DcButton tone={tone} href={`${base}/closeout`}>
         Closeout report
       </DcButton>
     ) : (
-      <DcButton tone="accent" href={`${base}/guests?view=refunds`}>
+      <DcButton tone={tone} href={`${base}/guests?view=refunds`}>
         Refunds and notices
       </DcButton>
     );
@@ -154,12 +160,15 @@ export function DcEventHeader({ detail, summary, stage, now }: { detail: EventDe
             <span aria-hidden="true" className="absolute top-1/2 left-1/2 size-4 -translate-1/2 rounded-full bg-dc-accent" />
           )}
         </span>
+        {/* Figma Event Header (210:828): the stage badge sits in the title row, then one action and ⋯. */}
         <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-1">
-          <h1 className="dc-title-m truncate text-dc-ink">{detail.name}</h1>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <h1 className="dc-title-m min-w-0 truncate text-dc-ink">{detail.name}</h1>
+            <DcStatusBadge stage={badge} className="shrink-0" />
+          </div>
           <p className="dc-small truncate text-dc-muted">{line}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-3 max-sm:w-full">
-          <DcStatusBadge stage={badge} className="max-sm:mr-auto" />
+        <div className="flex shrink-0 items-center gap-3.5 max-sm:w-full max-sm:justify-end">
           {primary}
           <DcEventMenu
             outline
