@@ -12,10 +12,12 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - A0.1 + A0.2 `/v2/login`, A0.3 `/v2/setup-2fa`, A0.4 `/v2/accept-invite`, A0.5 `/v2/get-back-in`, SEC1 `/v2/security`.
 - Audit defects fixed: a two-factor status that fails to load shows "Couldn't load", never "Off"; each session's Sign out has its own spinner.
 
-## W2 restyled lists — started
-- Shared list table (`v2/ui/table.tsx`): panel with count eyebrow + sort, header row, person cell, pager "1–6 of N · Previous · Next".
-- PL1 People at `/v2/people` (sidebar now opens it): views with counts, search, type / sign-in / sort, export, row opens today's person drawer until P1.
-- Next: CLL1, CD1, E1, OR1, GM1, BL1, SPL1, SP1, AV1, S2, S5, S7, BA1, WT1, GW1, MS1, RV1, M4, M5, L1, TR1.
+## W2 restyled lists — in progress
+- Shared: list table (`v2/ui/table.tsx`), `ListScreen` (`v2/ui/list-screen.tsx`: header, view chips, filters, panel, loading / X2 error / empty, pager), `ListExport` (CSV / Excel through the same server list, export_data only), `localPage` for the few small whole tables.
+- Built: PL1 `/v2/people`, CLL1 + CL1 + CD1 `/v2/clubs` (views All / Waiting for checks / Verified / Web addresses; approve, reject with reason, bulk approve, create-club wizard; domains re-check / remove / check all), E1 `/v2/events` (Coming up / Past / All, club picker, type, fee, sort), OR1 `/v2/organisations` (on `/orgs/admin/list`; block / unblock), SPL1 `/v2/speakers` (views, topic, club, sort, server export, hide / show), BL1 `/v2/badges` (views, typed delete).
+- Audit defects fixed: Speakers error state (never "No speakers match"); badge revoke confirms (old B1 page).
+- Rows open today's detail pages until W4 builds them.
+- Next: AV1, T1, payments + GW1, S2, S5, BA1, WT1, M4, M5, MS1, RV1, L1, TR1, GM1, SP1, S7.
 
 ## Waits on backend
 - PL1: "Signed up this week" needs a joined-since filter on `/user/admin/list`; view counts are one call each (D17).
@@ -27,11 +29,12 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - SEC1: dates for "two-factor on since" and "password changed" are not stored.
 - D5/G1: Needs-you total is summed from existing counts until `/admin/needs-you`.
 
-## Owner questions
-- Password minimum: server says 10, Figma says 12.
-- Backup codes: server makes 8, Figma copy says 10.
-- Should Viewer see the Sales and System groups?
-- O5: what proof "Lost both" requires. (O2, O3, O6–O13 still open; nothing depending on them is built.)
+## Owner decisions applied (8 Dec)
+- Password minimum 12 (`MIN_ADMIN_PASSWORD`), 10 backup codes (`RECOVERY_CODE_COUNT`) — the backend agent is moving its constants to match.
+- Viewer sees no Sales or System (already so in `roles.ts`).
+- "Lost both": another owner resets two-factor after their own step-up, with a reason, logged. Copy on A0.5 says so; the button stays disabled until the backend reset lands.
+
+## Owner questions - O2, O3, O6–O13 still open; nothing depending on them is built.
 
 ## Pixel exceptions
 - Google button is Google's own (GSI), not the App Button.
