@@ -11,9 +11,9 @@
  * fails to load (the panel shows X2's error instead), and each session's
  * Sign out has its own pending state.
  *
- * Waits on the backend (logged in SCREENS.md): the date two-factor was
- * turned on ("Turned on 4 Jan 2025") and when the password last changed
- * ("Changed 3 months ago"); neither is stored, so neither line is drawn.
+ * Backend batch 2 (waits on deploy): the date two-factor was turned on and
+ * when the password last changed (null for accounts unchanged since: no
+ * line then), and the computers trusted for 30 days, each with Forget.
  */
 
 import * as React from "react";
@@ -28,7 +28,11 @@ import { V2_PAGES } from "../nav";
 import { CodesDialog } from "../security/codes";
 import {
   RECOVERY_CODE_COUNT,
+  dayOf,
+  seenWhen,
   sessionMeta,
+  useForgetDevice,
+  useTrustedDevices,
   useMySessions,
   useNewRecoveryCodes,
   useSignOutEverywhere,
@@ -63,7 +67,7 @@ function TwoFactorPanel() {
     <Section eyebrow="Two-factor" query={totp} what="Your two-factor status" rows={3}>
       {(t) => (
         <>
-          <SectionRow title="Authenticator app" meta={required ? "Required for every admin" : undefined}>
+          <SectionRow title="Authenticator app" meta={[t.enabled && dayOf(t.two_factor_enabled_at) ? `Turned on ${dayOf(t.two_factor_enabled_at)}` : null, required ? "Required for every admin" : null].filter(Boolean).join(" · ") || undefined}>
             {t.enabled ? (
               <DcTag tone="good">On</DcTag>
             ) : (
@@ -110,12 +114,13 @@ function TwoFactorPanel() {
 
 function PasswordPanel() {
   const [open, setOpen] = React.useState(false);
+  const changed = seenWhen(useTotp().data?.password_changed_at);
   return (
     <section className="flex flex-col overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg">
       <header className="flex min-h-[50px] items-center border-b border-dc-line px-5 py-4">
         <h2 className="dc-eyebrow text-dc-muted">Password</h2>
       </header>
-      <SectionRow title="Password">
+      <SectionRow title="Password" meta={changed ? `Changed ${changed}` : undefined}>
         <DcButton size="sm" onClick={() => setOpen(true)}>
           Change
         </DcButton>
@@ -194,6 +199,48 @@ function SessionsPanel() {
   );
 }
 
+function TrustedPanel() {
+  const trusted = useTrustedDevices();
+  const forget = useForgetDevice();
+  const [asking, setAsking] = React.useState<string | null>(null);
+  // An older server has no trusted computers: nothing to show.
+  if (trusted.data === null) return null;
+  return (
+    <Section eyebrow="Trusted computers" meta={(d: { items: unknown[] } | null) => (d ? `${d.items.length}` : "")} query={trusted} what="Your trusted computers" rows={1}>
+      {(d) =>
+        d === null ? null : (
+          <>
+            {d.items.length === 0 ? (
+              <p className="dc-small border-t border-dc-line px-5 py-3 text-dc-muted">None. Tick “Trust this computer” at sign-in to skip the code for {d.trust_days} days.</p>
+            ) : (
+              d.items.map((t) => (
+                <SectionRow key={t.id} title={t.device || "Unknown computer"} meta={[t.ip_address, t.last_used_at ? `used ${seenWhen(t.last_used_at)}` : null, dayOf(t.expires_at) ? `until ${dayOf(t.expires_at)}` : null, t.this_device ? "this computer" : null].filter(Boolean).join(" · ")}>
+                  <DcButton size="sm" tone="ghost" disabled={forget.isPending && forget.variables === t.id} onClick={() => setAsking(t.id)}>
+                    {forget.isPending && forget.variables === t.id ? "Forgetting…" : "Forget"}
+                  </DcButton>
+                </SectionRow>
+              ))
+            )}
+            {d.items.length > 1 ? (
+              <div className="flex justify-end border-t border-dc-line px-5 py-3">
+                <DcButton size="sm" tone="ghost" onClick={() => setAsking("all")}>
+                  Forget all
+                </DcButton>
+              </div>
+            ) : null}
+            <AdminConfirm
+              open={asking != null}
+              onOpenChange={(v) => (v ? undefined : setAsking(null))}
+              spec={{ title: asking === "all" ? "Forget every trusted computer?" : "Forget this computer?", body: "Signing in there will ask for your code again.", confirmLabel: "Forget" }}
+              onConfirm={() => forget.mutateAsync(asking!)}
+            />
+          </>
+        )
+      }
+    </Section>
+  );
+}
+
 export function MySecurity() {
   const { data: user } = useSession();
   const name = user?.full_name || user?.username;
@@ -207,7 +254,10 @@ export function MySecurity() {
           <PasswordPanel />
         </div>
         <div className="w-full shrink-0 lg:w-[420px]">
-          <SessionsPanel />
+          <div className="flex flex-col gap-4">
+            <SessionsPanel />
+            <TrustedPanel />
+          </div>
         </div>
       </div>
     </div>

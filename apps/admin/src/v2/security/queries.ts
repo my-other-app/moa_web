@@ -16,6 +16,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { nullIfRouteMissing } from "@moa/api";
 import { api } from "@moa/app-kit";
 
 export const TOTP_KEY = ["2fa"] as const;
@@ -27,7 +28,13 @@ export const RECOVERY_CODE_COUNT = 10;
 export const MIN_ADMIN_PASSWORD = 12;
 
 /** No defaults on purpose: a status that failed to parse is an error, never "off" (audit defect). */
-export const totpStatusSchema = z.object({ enabled: z.boolean(), recovery_codes_remaining: z.number() });
+export const totpStatusSchema = z.object({
+  enabled: z.boolean(),
+  recovery_codes_remaining: z.number(),
+  // Backend batch 2 (waits on deploy); null for accounts unchanged since.
+  two_factor_enabled_at: z.string().nullish(),
+  password_changed_at: z.string().nullish(),
+});
 export type TotpStatus = z.infer<typeof totpStatusSchema>;
 
 const codesSchema = z.object({ enabled: z.boolean(), recovery_codes: z.array(z.string()) });
@@ -44,6 +51,45 @@ export const securitySessionSchema = z.object({
 });
 export type SecuritySession = z.infer<typeof securitySessionSchema>;
 const overviewSchema = z.object({ sessions: z.array(securitySessionSchema) });
+
+export const trustedDeviceSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  device: z.string().nullish(),
+  kind: z.string().nullish(),
+  ip_address: z.string().nullish(),
+  created_at: z.string().nullish(),
+  last_used_at: z.string().nullish(),
+  expires_at: z.string().nullish(),
+  this_device: z.boolean().catch(false),
+});
+export type TrustedDevice = z.infer<typeof trustedDeviceSchema>;
+const trustedSchema = z.object({ items: z.array(trustedDeviceSchema), trust_days: z.number().catch(30) });
+export const TRUSTED_KEY = ["auth", "security", "trusted-devices"] as const;
+
+/** Computers that skip the code step (backend batch 2); null on a server without them. */
+export function useTrustedDevices() {
+  return useQuery({
+    queryKey: TRUSTED_KEY,
+    queryFn: () => nullIfRouteMissing(async () => trustedSchema.parse(await api.get<unknown>("/api/v1/auth/security/trusted-devices"))),
+    retry: 1,
+  });
+}
+
+export function useForgetDevice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string | "all") => api.del<unknown>(id === "all" ? "/api/v1/auth/security/trusted-devices" : `/api/v1/auth/security/trusted-devices/${encodeURIComponent(id)}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: TRUSTED_KEY }),
+  });
+}
+
+/** "4 Jan 2025" in India time; null when absent. */
+export function dayOf(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+}
 
 export function useTotp() {
   return useQuery({ queryKey: TOTP_KEY, queryFn: async () => totpStatusSchema.parse(await api.get<unknown>("/api/v1/auth/2fa")), retry: 1 });
