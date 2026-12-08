@@ -19,7 +19,7 @@ import Link from "next/link";
 import { useListParams } from "@moa/app-kit";
 import { ApiError } from "@moa/api";
 import { cn } from "@moa/ui";
-import { DcPanel, DcPanelHeader, DcTabs } from "@moa/dc";
+import { DcChip, DcPanel, DcPanelHeader } from "@moa/dc";
 
 import { SectionError, SectionLoading } from "./section";
 
@@ -50,6 +50,8 @@ const BANNER = {
   bad: "border-dc-bad-line bg-dc-bad-bg text-dc-bad-ink",
   info: "border-dc-line bg-dc-sunken text-dc-ink",
   accent: "border-dc-accent-line bg-dc-accent-soft text-dc-ink",
+  /** C1's "Waiting for approval · 3 days": warm fill, no edge, ink title, text-colour caption. */
+  pending: "border-transparent bg-dc-warn-bg text-dc-ink px-4 py-[13px]",
 } as const;
 
 export function DetailBanner({ tone, title, children, actions }: { tone: keyof typeof BANNER; title: React.ReactNode; children?: React.ReactNode; actions?: React.ReactNode }) {
@@ -57,7 +59,7 @@ export function DetailBanner({ tone, title, children, actions }: { tone: keyof t
     <div role="status" className={cn("flex flex-col gap-2 rounded-dc-xl border px-5 py-3.5 sm:flex-row sm:items-center", BANNER[tone])}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="dc-small-medium">{title}</p>
-        {children ? <div className="dc-small opacity-90">{children}</div> : null}
+        {children ? <div className={tone === "pending" ? "dc-caption text-dc-text" : "dc-small opacity-90"}>{children}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -76,10 +78,14 @@ export function useDetailTab<T extends string>(tabs: readonly T[]): [T, (t: T) =
   return [tab, (t: T) => params.setParam("tab", t === tabs[0] ? undefined : t)];
 }
 
+/** Figma's record tabs (C1, P1, E2): the view chips, counts in mono. */
 export function DetailTabs<T extends string>({ items, value, onChange, label }: { items: readonly { value: T; label: string; count?: number | null }[]; value: T; onChange: (t: T) => void; label: string }) {
   return (
-    <div className="border-b border-dc-line">
-      <DcTabs items={items} value={value} onChange={onChange} label={label} />
+    <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+      {items.map((t) => (
+        // 12.5px sides: Figma's chips come out ~1px wider than the browser's text in half of them (C1 tabs).
+        <DcChip key={t.value} className="px-[12.5px]" on={t.value === value} label={t.label} count={t.count == null ? undefined : <span className="dc-mono ml-px">{t.count.toLocaleString("en-IN")}</span>} onClick={() => onChange(t.value)} />
+      ))}
     </div>
   );
 }
@@ -94,20 +100,44 @@ export function TwoColumns({ main, side }: { main: React.ReactNode; side: React.
   );
 }
 
-/** A "Details" panel: label / value pairs, a rule between rows. */
-export function Facts({ eyebrow = "Details", rows, action, onAction }: { eyebrow?: string; rows: [React.ReactNode, React.ReactNode][]; action?: string; onAction?: () => void }) {
+/**
+ * Figma's record-panel header (C1, P1): 50 high with its rule, the mono
+ * eyebrow, then meta and a link on the right. Rows under it draw their own
+ * top rule, so Figma's double line shows.
+ */
+export function PanelHead({ eyebrow, meta, action, href, onAction }: { eyebrow: string; meta?: React.ReactNode; action?: string; href?: string; onAction?: () => void }) {
+  return (
+    <header className="flex h-[50px] items-center gap-3 border-b border-dc-line px-5">
+      <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">{eyebrow}</h2>
+      {meta ? <span className="dc-small hidden whitespace-nowrap text-dc-muted sm:inline">{meta}</span> : null}
+      {action && href ? (
+        <Link href={href} className="dc-small-medium whitespace-nowrap text-dc-link hover:underline">
+          {action}
+        </Link>
+      ) : action && onAction ? (
+        <button type="button" onClick={onAction} className="dc-small-medium whitespace-nowrap text-dc-link hover:underline">
+          {action}
+        </button>
+      ) : null}
+    </header>
+  );
+}
+
+/** A "Details" panel (P1, C1): label left, value right, 41px rows ruled above; `after` closes the panel (C1's "Why they want a club"). */
+export function Facts({ eyebrow = "Details", rows, action, onAction, after }: { eyebrow?: string; rows: [React.ReactNode, React.ReactNode][]; action?: string; onAction?: () => void; after?: React.ReactNode }) {
   const shown = rows.filter(([, v]) => v !== null && v !== undefined && v !== "");
   return (
     <DcPanel>
-      <DcPanelHeader eyebrow={eyebrow} action={action} onAction={onAction} />
+      <PanelHead eyebrow={eyebrow} action={action} onAction={onAction} />
       <dl className="flex flex-col">
         {shown.map(([k, v], i) => (
-          <div key={i} className="flex gap-3 border-t border-dc-line px-5 py-2.5 first:border-t-0">
-            <dt className="dc-small w-32 shrink-0 text-dc-muted">{k}</dt>
-            <dd className="dc-small min-w-0 flex-1 break-words text-dc-ink">{v}</dd>
+          <div key={i} className="flex min-h-[41px] items-center gap-3 border-t border-dc-line px-5 py-2.5">
+            <dt className="dc-body shrink-0 text-dc-text">{k}</dt>
+            <dd className="dc-body min-w-0 flex-1 text-right break-words text-dc-ink">{v}</dd>
           </div>
         ))}
       </dl>
+      {after}
     </DcPanel>
   );
 }

@@ -24,6 +24,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
+import { cn } from "@moa/ui";
 
 import { ClubEditForm, requestedPlanText, useApproveClub, useClub, useDeleteClub, type AdminClubDetail } from "@/features/clubs";
 import { fetchClubEvents, fetchClubFollowers } from "@/features/clubs/api";
@@ -34,10 +35,12 @@ import { ClubCreditsPanel, ClubMessagesPanel } from "@/features/messages";
 import { useOpsFeature } from "@/features/ops/queries";
 import { ClubPlanPanel } from "@/features/subscriptions";
 import { WebAddressCard } from "@/features/web-address";
-import { CHECK_LABEL, CHECK_ORDER, checkPassed, checksSummary, pausedUntil, useClubChecks, useClubModeration } from "../data/console";
+import { CHECK_LABEL, CHECK_ORDER, checkPassed, checksSummary, pausedUntil, useClubChecks, useClubModeration, type ClubChecks } from "../data/console";
+import { AdminPageHeader } from "../ui/page-header";
+import { waitingFor } from "./clubs";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
-import { ActionsPanel, DetailBanner, DetailGate, DetailHeader, DetailTabs, Facts, KpiRow, LegacyTab, TwoColumns, useDetailTab } from "../ui/detail";
+import { ActionsPanel, PanelHead, DetailBanner, DetailGate, DetailHeader, DetailTabs, Facts, KpiRow, LegacyTab, TwoColumns, useDetailTab } from "../ui/detail";
 import { dayLabel, num, rupees } from "../ui/list-screen";
 import { PagedPanel, RecordHistory } from "../ui/record-lists";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
@@ -46,11 +49,156 @@ import { ListRow, PersonCell } from "../ui/table";
 import { EmailOwnerButton, VerifiedTagPanel } from "./club-extras";
 import { ClubModerationPanel, ClubStateTags, untilLabel } from "./club-moderation";
 
-const TABS = ["overview", "events", "followers", "plan", "messaging", "address", "edit", "history"] as const;
+const TABS = ["overview", "events", "followers", "plan", "messaging", "address", "developers", "edit", "history"] as const;
 type Tab = (typeof TABS)[number];
 
 const EVENT_GRID = "grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]";
 const FOLLOWER_GRID = "grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]";
+
+/** "Devika S." from a full name; null without one. */
+export function shortName(full: string | null | undefined): string | null {
+  const w = (full ?? "").trim().split(/\s+/).filter(Boolean);
+  if (w.length === 0) return null;
+  return w.length === 1 ? w[0]! : `${w[0]} ${w[w.length - 1]![0]!.toUpperCase()}.`;
+}
+
+/** "Fri 4 Dec 2026" / "4 Dec" in India time. */
+function dateIn(iso: string | null | undefined, withYear: boolean): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return withYear
+    ? d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(",", "")
+    : d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+}
+
+/** C1's check rows: title, the line under it, Done / Waiting (exported for tests). */
+export function checkRows(c: ClubChecks, club: Pick<AdminClubDetail, "slug" | "name">): { key: string; title: string; line: string; done: boolean | null }[] {
+  const org = c.organisation;
+  const similar = c.similar_clubs[0];
+  const at = (k: keyof ClubChecks["checks"]) => checkPassed(k, c.checks[k]);
+  return [
+    { key: "email", title: "Owner’s email confirmed", line: at("email_confirmed") ? (c.email_confirmed_at ? `Confirmed ${dateIn(c.email_confirmed_at, false)}` : "Confirmed") : "Not confirmed yet", done: at("email_confirmed") },
+    { key: "org", title: "College is a known organisation", line: org ? `${at("known_organisation") ? "Matches" : "Not verified:"} ${[org.short_name || org.name, org.city].filter(Boolean).join(", ")}` : "No organisation picked", done: at("known_organisation") },
+    { key: "address", title: "Web address is free", line: club.slug ? `${club.slug}.myotherapp.in` : "No web address yet", done: at("web_address_free") },
+    { key: "similar", title: "Similar club name", line: similar ? `“${similar.name}” already exists` : "No club with a close name", done: at("similar_name") },
+  ];
+}
+
+function ApplicationChecks({ clubId, club }: { clubId: number; club: AdminClubDetail }) {
+  const checks = useClubChecks(clubId);
+  const data = checks.data;
+  const rows = data ? checkRows(data, club) : [];
+  const done = rows.filter((r) => r.done === true).length;
+  const similar = data?.similar_clubs[0];
+  return (
+    <>
+      <DcPanel>
+        <PanelHead eyebrow="Checks" meta={data ? `${done} of ${rows.length} done` : undefined} />
+        {checks.isError ? (
+          <SectionError what="The checks" error={checks.error} onRetry={() => void checks.refetch()} retrying={checks.isFetching} />
+        ) : checks.isPending ? (
+          <SectionLoading rows={4} />
+        ) : data === null ? (
+          <p className="dc-small px-5 py-4 text-dc-muted">Application checks aren’t on this server yet (backend batch 3).</p>
+        ) : (
+          <ul className="flex flex-col border-t border-dc-line">
+            {rows.map((r) => (
+              <li key={r.key} className="border-b border-dc-line px-5 py-1.5 last:border-b-0">
+                <div className={cn("flex h-[61px] items-center gap-3 border-t border-dc-line px-5", r.done === false && "bg-dc-warn-bg")}>
+                  <div className="min-w-0 flex-1">
+                    <p className="dc-small-medium truncate text-dc-ink">{r.title}</p>
+                    <p className="dc-caption truncate text-dc-muted">{r.line}</p>
+                  </div>
+                  <DcTag tone={r.done === true ? "good" : r.done === false ? "warn" : "neutral"}>{r.done === true ? "Done" : r.done === false ? "Waiting" : "Unknown"}</DcTag>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DcPanel>
+      {similar ? (
+        <DcPanel>
+          <header className="flex h-[50px] items-center gap-3 border-b border-dc-line px-5">
+            <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">Similar club</h2>
+            <span className="dc-small text-dc-muted">Possible duplicate</span>
+            <Link href={`/v2/clubs/${similar.id}`} className="dc-small-medium text-dc-link hover:underline">
+              Compare
+            </Link>
+          </header>
+          {data!.similar_clubs.map((s) => (
+            <div key={s.id} className="flex h-[61px] items-center gap-3 border-t border-dc-line px-5">
+              <Link href={`/v2/clubs/${s.id}`} className="min-w-0 flex-1 hover:underline">
+                <p className="dc-small-medium truncate text-dc-ink">{s.name}</p>
+                <p className="dc-caption truncate text-dc-muted">{[s.org_name, s.followers_count != null ? `${num(s.followers_count)} followers` : null].filter(Boolean).join(" · ") || s.slug}</p>
+              </Link>
+              {s.is_verified ? <DcTag tone="good">Verified</DcTag> : <DcTag tone="warn">Waiting</DcTag>}
+            </div>
+          ))}
+        </DcPanel>
+      ) : null}
+    </>
+  );
+}
+
+/** C1's "After you approve" lines (exported for tests). */
+export function afterApprove(club: Pick<AdminClubDetail, "owner" | "requested_plan" | "requested_cycle" | "requested_trial_days" | "created_at">): [string, string][] {
+  const first = (club.owner?.full_name ?? "").trim().split(/\s+/)[0] || "The owner";
+  const plan = club.requested_plan ? (requestedPlanText(club.requested_plan, null) ?? club.requested_plan) : null;
+  const days = club.requested_trial_days ?? 0;
+  const ends = days > 0 && club.created_at ? new Date(new Date(club.created_at).getTime() + days * 86_400_000).toISOString() : null;
+  return [
+    [`${first} gets an email`, "“You’re approved — publish your first event”"],
+    ["They can publish events", plan && ends ? `Trial of ${plan} runs to ${dateIn(ends, true).replace(/^\w+ /, "")}` : plan ? `On ${plan}; nothing is charged until they check out` : "On the free plan"],
+    ["It appears on myotherapp.in/clubs", "Within a few minutes"],
+  ];
+}
+
+function ApplicationOverview({ club }: { club: AdminClubDetail }) {
+  const checks = useClubChecks(club.id);
+  const app = checks.data?.application;
+  const plan = requestedPlanText(club.requested_plan, null);
+  const days = club.requested_trial_days;
+  return (
+    <TwoColumns
+      main={
+        <Facts
+          eyebrow="Application"
+          rows={[
+            ["Owner", club.owner ? <Link href={`/v2/people/${club.owner.id}`} className="hover:underline">{[shortName(club.owner.full_name), club.owner.email].filter(Boolean).join(" · ")}</Link> : "—"],
+            ["Organisation", club.org ? <Link href={`/v2/organisations/${club.org.id}`} className="hover:underline">{club.org.name}</Link> : "No organisation"],
+            ["City", club.location_name || "—"],
+            ["Plan picked", plan ? [plan, days ? `${days}-day trial` : club.requested_cycle].filter(Boolean).join(" · ") : "Free"],
+            ["Web address", club.slug ? `${club.slug}.myotherapp.in` : "—"],
+            ["Team at sign-up", app ? (app.team.length === 0 ? "Just the owner" : `${app.team.length} ${app.team.length === 1 ? "person" : "people"} invited`) : "—"],
+          ]}
+          after={
+            app?.why ? (
+              <div className="flex flex-col gap-1.5 border-t border-dc-line px-5 pt-3 pb-3.5">
+                <p className="dc-small text-dc-text">Why they want a club</p>
+                <p className="dc-body max-w-[540px] text-dc-ink">“{app.why}”</p>
+              </div>
+            ) : null
+          }
+        />
+      }
+      side={
+        <>
+          <ApplicationChecks clubId={club.id} club={club} />
+          <DcPanel>
+            <PanelHead eyebrow="After you approve" />
+            {afterApprove(club).map(([t, l]) => (
+              <div key={t} className="flex h-[61px] flex-col justify-center border-t border-dc-line px-5">
+                <p className="dc-small-medium text-dc-ink">{t}</p>
+                <p className="dc-caption text-dc-muted">{l}</p>
+              </div>
+            ))}
+          </DcPanel>
+        </>
+      }
+    />
+  );
+}
 
 function ChecksPanel({ clubId }: { clubId: number }) {
   const checks = useClubChecks(clubId);
@@ -156,6 +304,11 @@ function FollowersPanel({ clubId }: { clubId: number }) {
 }
 
 function Overview({ club }: { club: AdminClubDetail }) {
+  if (!club.is_verified) return <ApplicationOverview club={club} />;
+  return <ClubOverview club={club} />;
+}
+
+function ClubOverview({ club }: { club: AdminClubDetail }) {
   const router = useRouter();
   const remove = useDeleteClub();
   const [deleting, setDeleting] = React.useState(false);
@@ -227,7 +380,7 @@ export function Club({ clubId }: { clubId: number }) {
   const [tab, setTab] = useDetailTab<Tab>(TABS);
   const [act, setAct] = React.useState<"approve" | "reject" | null>(null);
   const name = club.data?.name ?? "Club";
-  useAdminCrumbs([{ label: "Platform" }, { label: "Clubs", href: "/v2/clubs" }, { label: name }]);
+  useAdminCrumbs([{ label: "Clubs", href: "/v2/clubs" }, { label: name }]);
 
   return (
     <DetailGate query={club} what="Club" back={{ href: "/v2/clubs", label: "Clubs" }}>
@@ -235,35 +388,39 @@ export function Club({ clubId }: { clubId: number }) {
         const m = moderation.data;
         const paused = pausedUntil(m);
         return (
-          <div className="flex flex-col gap-5">
-            <DetailHeader
-              back={{ href: c.is_verified ? "/v2/clubs" : "/v2/clubs?view=waiting", label: c.is_verified ? "Clubs" : "Applications" }}
-              title={c.name}
-              tags={
-                <>
-                  {c.is_verified ? <DcTag tone="good">Verified</DcTag> : <DcTag tone="warn">Waiting for checks</DcTag>}
-                  <ClubStateTags m={m} />
-                </>
-              }
-              subtitle={[c.org?.name, c.location_name, `since ${dayLabel(c.created_at)}`].filter(Boolean).join(" · ")}
-              actions={
-                c.is_verified ? null : (
+          <div className="flex flex-col gap-6">
+            {c.is_verified ? (
+              <DetailHeader
+                title={c.name}
+                tags={
+                  <>
+                    <DcTag tone="good">Verified</DcTag>
+                    <ClubStateTags m={m} />
+                  </>
+                }
+                subtitle={[c.org?.name, c.location_name, `since ${dayLabel(c.created_at)}`].filter(Boolean).join(" · ")}
+              />
+            ) : (
+              <AdminPageHeader
+                title={c.name}
+                subtitle={`New club · ${[[c.org?.name, c.location_name?.split(",")[0]].filter(Boolean).join(", "), `applied ${dateIn(c.created_at, true)}`].filter(Boolean).join(" · ")}`}
+                actions={
                   <>
                     {rejectOn ? (
-                      <LimitedButton cap="moderate" tone="ghost" danger onClick={() => setAct("reject")}>
+                      <LimitedButton cap="moderate" size="md" onClick={() => setAct("reject")}>
                         Reject…
                       </LimitedButton>
                     ) : null}
-                    <LimitedButton cap="moderate" tone="accent" onClick={() => setAct("approve")}>
-                      Approve
+                    <LimitedButton cap="moderate" size="md" tone="accent" onClick={() => setAct("approve")}>
+                      Approve club
                     </LimitedButton>
                   </>
-                )
-              }
-            />
+                }
+              />
+            )}
             {!c.is_verified ? (
-              <DetailBanner tone="accent" title={`Waiting since ${dayLabel(c.created_at)}`}>
-                Check the application below, then approve it or say why not.
+              <DetailBanner tone="pending" title={`Waiting for approval · ${waitingFor(c.created_at)}`}>
+                Until you approve, {c.name} can set up but not publish events. Approving emails {shortName(c.owner?.full_name) ?? "the owner"}; rejecting asks you for a reason that we send to them, and the club goes to Trash.
               </DetailBanner>
             ) : null}
             {m?.state === "blocked" ? (
@@ -276,12 +433,12 @@ export function Club({ clubId }: { clubId: number }) {
               </DetailBanner>
             ) : null}
             {paused ? <DetailBanner tone="warn" title={`Pushes paused ${untilLabel(paused)}`}>{m?.pushes_note || "Posts and updates aren’t pushed to followers until then."}</DetailBanner> : null}
-            <KpiRow>
+            {c.is_verified ? <KpiRow>
               <DcKpiCard label="Followers" value={num(c.followers_count)} />
               <DcKpiCard label="Events" value={num(c.total_events)} caption={`${num(c.live_events)} coming up · ${num(c.past_events)} past`} />
               <DcKpiCard label="Signed up" value={num(c.admin_stats.total_registrations)} caption={`${num(c.admin_stats.total_attended)} came`} />
               <DcKpiCard label="Ticket money" value={rupees(c.admin_stats.total_revenue)} caption="all time" />
-            </KpiRow>
+            </KpiRow> : null}
             <DetailTabs
               label="Club"
               value={tab}
@@ -293,6 +450,7 @@ export function Club({ clubId }: { clubId: number }) {
                 { value: "plan", label: "Plan & money" },
                 { value: "messaging", label: "Messaging" },
                 { value: "address", label: "Web address" },
+                { value: "developers", label: "Developer access" },
                 { value: "edit", label: "Edit" },
                 ...(seesHistory ? [{ value: "history" as const, label: "History" }] : []),
               ]}
@@ -323,6 +481,13 @@ export function Club({ clubId }: { clubId: number }) {
             {tab === "address" ? (
               <LegacyTab>
                 <WebAddressCard kind="club" id={c.id} slug={c.slug} aliases={c.slug_aliases} />
+              </LegacyTab>
+            ) : null}
+            {tab === "developers" ? (
+              <LegacyTab note="Developer access is given per club on System › Developers.">
+                <Link href={`/v2/developers?club=${c.id}`} className="dc-small-medium text-dc-link hover:underline">
+                  Open {c.name} on Developers →
+                </Link>
               </LegacyTab>
             ) : null}
             {tab === "edit" ? (

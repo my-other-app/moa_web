@@ -144,7 +144,26 @@ export const checksSchema = z.object({
     similar_name: z.boolean().nullish(),
   }),
   all_clear: z.boolean().catch(false),
-  similar_clubs: z.array(z.object({ id: n, name: z.string(), slug: z.string().nullish(), is_verified: z.boolean().nullish(), similarity: nn })).catch([]),
+  similar_clubs: z
+    .array(
+      z.object({
+        id: n,
+        name: z.string(),
+        slug: z.string().nullish(),
+        is_verified: z.boolean().nullish(),
+        similarity: nn,
+        /* C1 "Rajagiri SoE · 412 followers": asked of the backend (not in batch 6); the line drops what's missing. */
+        org_name: z.string().nullish(),
+        followers_count: z.number().nullish(),
+      }),
+    )
+    .catch([]),
+  /* C1 "Matches TKM College, Kollam": the club's organisation (batch 3); short_name + city asked of the backend. */
+  organisation: z.object({ id: n, name: z.string().nullish(), short_name: z.string().nullish(), city: z.string().nullish() }).nullish().catch(null),
+  /* C1 "Confirmed 4 Dec": when the owner confirmed their email (asked of the backend). */
+  email_confirmed_at: z.string().nullish(),
+  /* Batch 6 D12 (waits on deploy): the application's own words; null for clubs that applied before. */
+  application: z.object({ why: z.string().nullish(), team: z.array(z.string()).catch([]) }).nullish().catch(null),
 });
 export type ClubChecks = z.infer<typeof checksSchema>;
 
@@ -152,14 +171,14 @@ export const CHECK_LABEL: Record<keyof ClubChecks["checks"], { ok: string; bad: 
   email_confirmed: { ok: "Email confirmed", bad: "Email not confirmed" },
   known_organisation: { ok: "Known organisation", bad: "Organisation not known" },
   web_address_free: { ok: "Web address free", bad: "Web address taken" },
-  // similar_name true = a similar club exists (a warning).
+  // The server sends similar_name true when NO similar club exists (club_checks.py: `not similar`).
   similar_name: { ok: "No similar club", bad: "Similar club exists" },
 };
 
-/** Whether a check passed: similar_name is a warning when true. */
-export function checkPassed(key: keyof ClubChecks["checks"], value: boolean | null | undefined): boolean | null {
+/** Whether a check passed: every check, similar_name too, is true when it passed (the server's all_clear is all(values)). */
+export function checkPassed(_key: keyof ClubChecks["checks"], value: boolean | null | undefined): boolean | null {
   if (value == null) return null;
-  return key === "similar_name" ? !value : value;
+  return value;
 }
 
 /** The order the checks are drawn in. */

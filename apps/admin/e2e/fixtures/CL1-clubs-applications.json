@@ -220,7 +220,7 @@
      "email_confirmed": true,
      "known_organisation": true,
      "web_address_free": true,
-     "similar_name": true
+     "similar_name": false
     },
     "all_clear": false,
     "similar_clubs": []
@@ -231,7 +231,7 @@
      "email_confirmed": true,
      "known_organisation": true,
      "web_address_free": true,
-     "similar_name": false
+     "similar_name": true
     },
     "all_clear": true,
     "similar_clubs": []
@@ -242,7 +242,7 @@
      "email_confirmed": true,
      "known_organisation": true,
      "web_address_free": true,
-     "similar_name": false
+     "similar_name": true
     },
     "all_clear": true,
     "similar_clubs": []
@@ -253,7 +253,7 @@
      "email_confirmed": false,
      "known_organisation": null,
      "web_address_free": true,
-     "similar_name": false
+     "similar_name": true
     },
     "all_clear": false,
     "similar_clubs": []
@@ -264,7 +264,7 @@
      "email_confirmed": true,
      "known_organisation": true,
      "web_address_free": true,
-     "similar_name": false
+     "similar_name": true
     },
     "all_clear": true,
     "similar_clubs": []
@@ -275,7 +275,7 @@
      "email_confirmed": true,
      "known_organisation": true,
      "web_address_free": true,
-     "similar_name": false
+     "similar_name": true
     },
     "all_clear": true,
     "similar_clubs": []

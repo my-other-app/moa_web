@@ -111,9 +111,9 @@ describe("S7 backups", () => {
     expect(waitingFor("2026-12-07T03:00:00Z", now)).toBe("1 hour");
     expect(waitingFor("2026-12-06T23:00:00Z", now)).toBe("5 hours");
     expect(waitingFor("2026-12-04T02:00:00Z", now)).toBe("3 days");
-    const base = { email_confirmed: true, known_organisation: true, web_address_free: true, similar_name: false };
+    const base = { email_confirmed: true, known_organisation: true, web_address_free: true, similar_name: true };
     expect(checksWords({ all_clear: true, checks: base }).text).toBe("All clear");
     expect(checksWords({ all_clear: false, checks: { ...base, email_confirmed: false } }).text).toBe("Email not confirmed");
-    expect(checksWords({ all_clear: false, checks: { ...base, similar_name: true } }).text).toBe("1 to look at");
+    expect(checksWords({ all_clear: false, checks: { ...base, similar_name: false } }).text).toBe("1 to look at");
   });
 });

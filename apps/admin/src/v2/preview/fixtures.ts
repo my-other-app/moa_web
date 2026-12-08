@@ -2,6 +2,8 @@
 
 import type { SessionUser } from "@moa/auth";
 
+import { OPS_FEATURES } from "@/features/ops/schemas";
+
 export const previewUser: SessionUser = {
   id: 1,
   username: "nikhil",
@@ -14,7 +16,7 @@ export const previewUser: SessionUser = {
 export function opsMe(role: string) {
   return {
     // Every feature on, as the Figma frames draw the owner's full menu.
-    features: ["admins", "disputes", "jobs", "payouts", "push", "settings", "suppressions"],
+    features: [...OPS_FEATURES],
     role,
     two_factor: { required: true, enabled: true, grace_ends_at: null, grace_days: null, blocked: false },
     maintenance_banner: null,

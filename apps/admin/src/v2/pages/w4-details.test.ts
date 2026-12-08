@@ -14,14 +14,14 @@ import { planCell } from "./clubs";
 import { personName, validExportReason } from "./person";
 
 describe("club checks", () => {
-  it("reads similar_name as a warning when true", () => {
-    expect(checkPassed("similar_name", true)).toBe(false);
-    expect(checkPassed("similar_name", false)).toBe(true);
+  it("reads every check, similar_name too, as passed when true (the server's all(values))", () => {
+    expect(checkPassed("similar_name", true)).toBe(true);
+    expect(checkPassed("similar_name", false)).toBe(false);
     expect(checkPassed("email_confirmed", true)).toBe(true);
     expect(checkPassed("email_confirmed", null)).toBeNull();
   });
   it("counts passed and failed, unknown in neither", () => {
-    expect(checksSummary({ checks: { email_confirmed: true, known_organisation: false, web_address_free: null, similar_name: true } })).toEqual({ passed: 1, failed: 2 });
+    expect(checksSummary({ checks: { email_confirmed: true, known_organisation: false, web_address_free: null, similar_name: false } })).toEqual({ passed: 1, failed: 2 });
   });
 });
 
@@ -215,3 +215,28 @@ describe("CA1 announcements", () => {
     expect(readShare({ sent_count: 0, read_count: 0 })).toBe("—");
   });
 });
+
+describe("C1 application", () => {
+  it("draws Figma's check lines and the after-approve lines", async () => {
+    const { checkRows, afterApprove, shortName } = await import("./club");
+    expect(shortName("Devika Suresh")).toBe("Devika S.");
+    const rows = checkRows(
+      {
+        club_id: 1,
+        checks: { email_confirmed: true, known_organisation: true, web_address_free: true, similar_name: false },
+        all_clear: false,
+        similar_clubs: [{ id: 2, name: "Campus Coders Kochi", similarity: 0.7 }],
+        organisation: { id: 7, name: "TKM College of Engineering", short_name: "TKM College", city: "Kollam" },
+        email_confirmed_at: "2026-12-04T10:12:00+05:30",
+        application: null,
+      },
+      { slug: "campuscoders", name: "Campus Coders" },
+    );
+    expect(rows.map((r) => r.line)).toEqual(["Confirmed 4 Dec", "Matches TKM College, Kollam", "campuscoders.myotherapp.in", "“Campus Coders Kochi” already exists"]);
+    expect(rows.map((r) => r.done)).toEqual([true, true, true, false]);
+    const lines = afterApprove({ owner: { id: 1, full_name: "Devika Suresh" }, requested_plan: "growth", requested_cycle: "monthly", requested_trial_days: 14, created_at: "2026-12-04T09:00:00+05:30" });
+    expect(lines[0]![0]).toBe("Devika gets an email");
+    expect(lines[1]![1]).toBe("Trial of Growth runs to 18 Dec 2026");
+  });
+});
+
