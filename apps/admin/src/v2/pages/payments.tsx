@@ -142,7 +142,7 @@ export function Payments() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(p) => (
-        <ListRow key={p.id} grid={GRID} onOpen={p.user?.id ? () => router.push(`/users/${p.user!.id}`) : undefined} label={p.user?.full_name ? `Open ${p.user.full_name}` : undefined}>
+        <ListRow key={p.id} grid={GRID} onOpen={p.user?.id ? () => router.push(`/v2/people/${p.user!.id}`) : undefined} label={p.user?.full_name ? `Open ${p.user.full_name}` : undefined}>
           <span>{joinedLabel(p.created_at)}</span>
           <PersonCell name={p.user?.full_name || "Guest"} sub={p.user?.email} />
           <div className="min-w-0">

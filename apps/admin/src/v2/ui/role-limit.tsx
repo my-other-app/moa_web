@@ -17,7 +17,9 @@ import { DcButton } from "@moa/dc";
 
 import { fetchAdmins } from "@/features/admins/api";
 
-import { askOwnerLine, roleCan, type CapabilityV2, type RoleOrNone } from "../roles";
+import { useOpsMe } from "@/features/ops/queries";
+
+import { ROLE_NAME, askOwnerLine, roleCan, type CapabilityV2, type RoleOrNone } from "../roles";
 import { useAdminRole } from "../shell/use-admin-nav";
 
 /** Whether this admin's role reaches a capability; false while the role is still loading. */
@@ -26,32 +28,103 @@ export function useCanV2(cap: CapabilityV2): boolean {
   return role != null && roleCan(role, cap);
 }
 
+/** An owner someone can ask (name for the line, email for the ask). */
+export interface OwnerContact {
+  id: number;
+  name: string;
+  email: string | null;
+}
+
 /**
- * Owners' names for "Ask an owner — …" (GET /admin/admins). Since backend
- * batch 2 a Viewer gets 403 there (System is see_internal), and since batch 3
- * Support does too (owner, 8 Dec), so their line names no one ("Ask an
- * owner.") and the call isn't made. X1 names owners for Support: that needs
- * an owners-only lookup outside System (owner question, logged in PROGRESS).
+ * Owners for "Ask an owner — …". Owner decision (8 Dec, later): Support
+ * SEES the owners' names and picks whom to ask. Two sources:
+ *   - `owners` on GET /admin/ops/me, for every role (proposed backend field,
+ *     not built: PARITY Q-ask); when present it wins;
+ *   - GET /admin/admins for roles that reach System (see_internal), as before.
+ * A Viewer or Support on a server without the field gets an empty list and
+ * the line "Ask an owner." with no names (the safe fallback).
  */
-export function useOwnerNames(): string[] {
+export function useOwners(): OwnerContact[] {
   const role = useAdminRole();
-  const admins = useQuery({ queryKey: ["admin", "admins"], queryFn: fetchAdmins, enabled: role != null && roleCan(role, "see_internal"), retry: false, staleTime: 60_000 });
+  const ops = useOpsMe();
+  const fromOps = ops.data && "owners" in ops.data ? ops.data.owners : null;
+  const admins = useQuery({ queryKey: ["admin", "admins"], queryFn: fetchAdmins, enabled: !fromOps && role != null && roleCan(role, "see_internal"), retry: false, staleTime: 60_000 });
+  if (fromOps) return ownerContactsFromOps(fromOps);
   if (!admins.data) return [];
-  return ownerNames(admins.data.items);
+  return ownerContacts(admins.data.items);
+}
+
+export function useOwnerNames(): string[] {
+  return useOwners().map((o) => o.name);
+}
+
+export function ownerContactsFromOps(items: { id: number; name?: string | null; email?: string | null }[]): OwnerContact[] {
+  return items.map((o) => ({ id: o.id, name: o.name || o.email || "", email: o.email ?? null })).filter((o) => o.name);
+}
+
+/** Active owners who have accepted their invite. */
+export function ownerContacts(items: { id?: number | string; role: string; is_active: boolean; full_name?: string | null; email?: string | null; invite?: { state: string } | null }[]): OwnerContact[] {
+  return items
+    .filter((a) => a.role === "owner" && a.is_active && (!a.invite || a.invite.state === "accepted"))
+    .map((a) => ({ id: Number(a.id ?? 0), name: a.full_name || a.email || "", email: a.email ?? null }))
+    .filter((o) => o.name);
 }
 
 /** Active owners who have accepted their invite, by name. */
 export function ownerNames(items: { role: string; is_active: boolean; full_name?: string | null; email?: string | null; invite?: { state: string } | null }[]): string[] {
-  return items
-    .filter((a) => a.role === "owner" && a.is_active && (!a.invite || a.invite.state === "accepted"))
-    .map((a) => a.full_name || a.email || "")
-    .filter(Boolean);
+  return ownerContacts(items).map((o) => o.name);
+}
+
+/**
+ * "Ask {owner}" as an email: subject names the page, body the role's line.
+ * The ask goes by mail until the owner says it should be an in-app request
+ * (PARITY Q-ask); exported for tests.
+ */
+export function askOwnerMailto(owner: OwnerContact, page: string, role: RoleOrNone): string | null {
+  if (!owner.email) return null;
+  const subject = `Admin: can you help with ${page}?`;
+  const body = `Hi ${owner.name.split(" ")[0]},\n\nI need an owner for something on ${page}. My role is ${ROLE_NAME[role]}.\n\n`;
+  return `mailto:${owner.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/** The owner picker under the reason: each owner's name; picking one opens a mail to them. */
+export function AskOwnerPicker({ role, page }: { role: RoleOrNone; page: string }) {
+  const owners = useOwners();
+  const [picked, setPicked] = React.useState<number | null>(null);
+  const withMail = owners.filter((o) => o.email);
+  if (withMail.length === 0) return null;
+  const chosen = withMail.find((o) => o.id === picked) ?? withMail[0]!;
+  const href = askOwnerMailto(chosen, page, role);
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-5 pb-3.5">
+      <label className="dc-caption text-dc-muted" htmlFor="ask-owner">
+        Ask
+      </label>
+      <select id="ask-owner" value={chosen.id} onChange={(e) => setPicked(Number(e.target.value))} className="dc-small h-8 rounded-dc-img border border-dc-field-line bg-dc-bg px-2 text-dc-ink">
+        {withMail.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+      {href ? (
+        <DcButton size="sm" tone="ghost" href={href}>
+          Write to {chosen.name.split(" ")[0]}
+        </DcButton>
+      ) : null}
+    </div>
+  );
 }
 
 /** The reason line under a panel of limited actions (X1 "reason": 10 top, 14 bottom, a rule above). */
-export function RoleReason({ role, className }: { role: RoleOrNone; className?: string }) {
+export function RoleReason({ role, className, page }: { role: RoleOrNone; className?: string; page?: string }) {
   const owners = useOwnerNames();
-  return <p className={cn("dc-caption border-t border-dc-line px-5 pt-2.5 pb-3.5 text-dc-muted", className)}>{askOwnerLine(role, owners)}</p>;
+  return (
+    <>
+      <p className={cn("dc-caption border-t border-dc-line px-5 pt-2.5 pb-3.5 text-dc-muted", className)}>{askOwnerLine(role, owners)}</p>
+      {page && role !== "none" ? <AskOwnerPicker role={role} page={page} /> : null}
+    </>
+  );
 }
 
 type LimitedProps = React.ComponentProps<typeof DcButton> & { cap: CapabilityV2; danger?: boolean };

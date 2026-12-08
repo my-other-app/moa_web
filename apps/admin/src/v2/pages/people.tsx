@@ -7,7 +7,8 @@ import { ExportMenu } from "@moa/app-kit";
 import { DcChip, DcSearchField, DcSelect, DcTag } from "@moa/dc";
 
 import { providerLabel } from "@/components/provider-icon";
-import { UserDrawer, useExportUsers, type AdminUser } from "@/features/users";
+import { useRouter } from "next/navigation";
+import { useExportUsers, type AdminUser } from "@/features/users";
 import { AdminPageHeader } from "../ui/page-header";
 import { useCanV2 } from "../ui/role-limit";
 import { SectionError, SectionLoading } from "../ui/section";
@@ -51,7 +52,7 @@ export function People() {
   const { params, view, sort, type, signIn, filters, page, hasCounts } = usePeople();
   const canExport = useCanV2("export_data");
   const exportUsers = useExportUsers();
-  const [open, setOpen] = React.useState<AdminUser | null>(null);
+  const router = useRouter();
   const all = useViewCount("all");
   const rows = page.data?.items ?? [];
   const total = page.data?.total ?? null;
@@ -109,10 +110,9 @@ export function People() {
         ) : rows.length === 0 ? (
           <ListEmpty>No one matches these filters.</ListEmpty>
         ) : (
-          rows.map((u) => <Row key={u.id} user={u} onOpen={() => setOpen(u)} />)
+          rows.map((u) => <Row key={u.id} user={u} onOpen={() => router.push(`/v2/people/${u.id}`)} />)
         )}
       </ListPanel>
-      <UserDrawer row={open} open={open !== null} onClose={() => setOpen(null)} />
     </div>
   );
 }

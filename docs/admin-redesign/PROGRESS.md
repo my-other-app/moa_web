@@ -27,6 +27,11 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Waits on deploy (batch 3, committed): My week (`/admin/my-week`) on N2's This week; Support role trimmed to no Sales/System.
 - O8/O13 decided 8 Dec (see PARITY §7); B1 tile + M2 drawer follow in W4/W5.
 
+## W4 detail pages — in progress (8 Dec, code only)
+- Shared: `v2/ui/detail.tsx` (header, banner, KPI row, URL tabs, two columns, Facts, ActionsPanel, DetailGate: 404 → "isn't here any more", else X2), `v2/ui/record-lists.tsx` (PagedPanel: server-paged sub-lists with their own offset; RecordHistory: audit rows for one record), `v2/data/console.ts` (batch 3 clients; every read `nullIfRouteMissing`).
+- P1 `/v2/people/[userId]` (People rows open it; payments rows too). DPDP export: confirm with reason → the browser downloads the server's NDJSON (streamed, audited).
+- X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
+
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
 - Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Support has no see_internal (owner, 8 Dec later; server tightened in batch 3): no Sales or System, as X1 draws it.
 - Viewers get 403 on `/admin/admins`: X1's line is "Ask an owner." without names for them (no call made).

@@ -37,6 +37,10 @@ export const opsMeSchema = z.object({
   role: z.string().nullish(),
   two_factor: twoFactorStandingSchema.nullish(),
   maintenance_banner: z.string().nullish(),
+  /* Owner decision (8 Dec, later): every admin, Support included, sees the
+     owners' names for "Ask an owner" and picks whom to ask. Proposed field on
+     /admin/ops/me (no backend yet; an older server leaves it out). */
+  owners: z.array(z.object({ id: z.coerce.number(), name: z.string().nullish(), email: z.string().nullish() })).nullish().catch(null),
 });
 export type OpsMe = z.infer<typeof opsMeSchema>;
 

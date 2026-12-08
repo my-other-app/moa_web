@@ -428,6 +428,13 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | O13 | **Decided 8 Dec:** no clawback. Ticket refunds go through the club's own Razorpay; admin refunds cover only platform plan payments. The "taken from the club's next payout" line is dropped (approved copy difference) |
 | O14 | Font: the design uses **DM Sans**; admin uses Inter today and clubs v2 never loads DM Sans (falls back to the system font). Load DM Sans in both? |
 | O15 | Switch-over: new admin at `/v2` beside the old one and switch per section, or all at once |
+| O16 | **Decided 8 Dec (later):** in "Ask an owner", Support-role admins **see the owners' names and pick whom to ask** (X1). Built: `RoleReason` names the owners and an "Ask [owner] · Write to …" picker under it. Support can't read `/admin/admins` (System), so the names need `owners: [{id, name, email}]` on `GET /admin/ops/me` for every role (**backend, not built**); until then Support sees "Ask an owner." with no names |
+
+### 7.6 Owner questions raised while building W4/W5 (safest default in use)
+
+| # | Question | Default built |
+|---|---|---|
+| Q-ask | How does "Ask an owner" reach the owner: an email, or an in-app request on their bell? | An email (`mailto:`) to the picked owner, subject naming the page |
 
 ---
 
