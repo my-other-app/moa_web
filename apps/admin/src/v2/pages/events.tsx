@@ -1,0 +1,165 @@
+"use client";
+
+/**
+ * E1 Events (704:7979) on GET /events/admin/list: Coming up (soonest first)
+ * and Past (latest first) with counts; search, type (category), paid or
+ * free; Export. A row opens today's event page until E2.
+ *
+ * Waits on backend (D15): Today, Live now, Closed without attendance, With
+ * games and Drafts views; the Capacity column (not in the list); a club
+ * filter that scales (the list takes club_id, but there is no club picker
+ * search yet). Status is read from the date and duration.
+ */
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { useListParams } from "@moa/app-kit";
+import { DcSearchField, DcSelect, DcStatusBadge, type EventStage } from "@moa/dc";
+
+import { fetchEvents, useEventCategories, useEvents } from "@/features/events";
+import type { EventListQuery } from "@/features/events/api";
+import type { AdminEvent } from "@/features/events/schemas";
+import { ListExport } from "../ui/export";
+import { ListScreen, ViewChips, num, rupees } from "../ui/list-screen";
+import { ListRow, PersonCell } from "../ui/table";
+
+export const EVENT_VIEWS = [
+  { id: "upcoming", label: "Coming up" },
+  { id: "past", label: "Past" },
+  { id: "all", label: "All" },
+] as const;
+export type EventView = (typeof EVENT_VIEWS)[number]["id"];
+
+export const EVENT_SORTS = [
+  { value: "date", label: "By date" },
+  { value: "created", label: "Newest added" },
+  { value: "views", label: "Most viewed" },
+  { value: "name", label: "Name A–Z" },
+] as const;
+type EventSort = (typeof EVENT_SORTS)[number]["value"];
+
+const FEE_OPTIONS = [
+  { value: "", label: "Paid or free" },
+  { value: "paid", label: "Paid" },
+  { value: "free", label: "Free" },
+];
+
+export function eventViewOf(v: string | undefined): EventView {
+  return EVENT_VIEWS.some((x) => x.id === v) ? (v as EventView) : "upcoming";
+}
+
+/** Coming up reads soonest first; Past and All latest first. */
+export function eventQuery(view: EventView, sort: EventSort, search: string, category: string | undefined, fee: string | undefined, offset: number, limit: number): EventListQuery {
+  const order = sort === "name" ? "asc" : sort === "date" ? (view === "upcoming" ? "asc" : "desc") : "desc";
+  return {
+    search: search.trim() || undefined,
+    categoryId: category ? Number(category) : undefined,
+    hasFee: fee === "paid" ? true : fee === "free" ? false : undefined,
+    isEnded: view === "upcoming" ? false : view === "past" ? true : undefined,
+    sort,
+    order,
+    offset,
+    limit,
+  };
+}
+
+/** The badge from the date: Live between start and end, Closed after, else Upcoming. */
+export function eventStage(start: string | null | undefined, hours: number | null | undefined, now = Date.now()): EventStage {
+  if (!start) return "Upcoming";
+  const t = new Date(start).getTime();
+  if (Number.isNaN(t)) return "Upcoming";
+  const end = t + Math.max(1, hours ?? 2) * 3_600_000;
+  if (now >= t && now < end) return "Live";
+  return now >= end ? "Closed" : "Upcoming";
+}
+
+/** "Today", "Sat 12 Dec", or "Sat 12 Dec 2025" outside this year. */
+export function eventDay(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const zone = { timeZone: "Asia/Kolkata" } as const;
+  if (d.toLocaleDateString("en-GB", zone) === now.toLocaleDateString("en-GB", zone)) return "Today";
+  const sameYear = d.toLocaleDateString("en-GB", { ...zone, year: "numeric" }) === now.toLocaleDateString("en-GB", { ...zone, year: "numeric" });
+  return d.toLocaleDateString("en-GB", { ...zone, weekday: "short", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).replace(",", "");
+}
+
+const GRID = "grid-cols-[minmax(0,0.9fr)_minmax(0,2.6fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_minmax(0,0.9fr)]";
+const PAGE = 25;
+
+function useCount(view: EventView): number | null {
+  return useEvents(eventQuery(view, "date", "", undefined, undefined, 0, 1)).data?.total ?? null;
+}
+
+export function Events() {
+  const router = useRouter();
+  const params = useListParams({ pageSize: PAGE });
+  const view = eventViewOf(params.param("view"));
+  const sort = (EVENT_SORTS.some((s) => s.value === params.param("sort")) ? params.param("sort") : "date") as EventSort;
+  const category = params.param("type");
+  const fee = params.param("fee");
+  const query = eventQuery(view, sort, params.search, category, fee, params.offset, params.pageSize);
+  const page = useEvents(query);
+  const categories = useEventCategories();
+  const counts: Record<EventView, number | null> = { upcoming: useCount("upcoming"), past: useCount("past"), all: useCount("all") };
+  const typeOptions = [{ value: "", label: "Any type" }, ...(categories.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))];
+  const sortLabel = sort === "date" ? (view === "upcoming" ? "Soonest first" : "Latest first") : EVENT_SORTS.find((s) => s.value === sort)!.label;
+  const eyebrowWord = view === "upcoming" ? ["coming up", "coming up"] : view === "past" ? ["past event", "past events"] : ["event", "events"];
+
+  return (
+    <ListScreen<AdminEvent>
+      title="Events"
+      subtitle={counts.all == null ? "Every club’s events" : `${num(counts.all)} events · ${num(counts.upcoming)} coming up`}
+      actions={
+        <ListExport<AdminEvent>
+          filename="events"
+          columns={[
+            { header: "Event", value: (e) => e.name },
+            { header: "Club", value: (e) => e.club?.name ?? "" },
+            { header: "Date", value: (e) => e.event_datetime ?? "" },
+            { header: "Type", value: (e) => e.category?.name ?? "" },
+            { header: "Signed up", value: (e) => e.registration_count },
+            { header: "Came", value: (e) => e.attended_count },
+            { header: "Fee", value: (e) => (e.has_fee ? e.reg_fee ?? "" : 0) },
+            { header: "Page views", value: (e) => e.page_views ?? "" },
+          ]}
+          fetchPage={(offset, limit) => fetchEvents({ ...query, offset, limit })}
+          disabled={page.data?.total === 0}
+        />
+      }
+      views={<ViewChips views={EVENT_VIEWS.map((v) => ({ ...v, count: counts[v.id] }))} value={view} onPick={(v) => params.setParam("view", v === "upcoming" ? undefined : v)} />}
+      filters={
+        <>
+          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Event or type…" label="Search events" className="min-w-60 flex-1" />
+          <DcSelect label="Type" value={category ?? ""} options={typeOptions} onChange={(v) => params.setParam("type", v || undefined)} />
+          <DcSelect label="Fee" value={fee ?? ""} options={FEE_OPTIONS} onChange={(v) => params.setParam("fee", v || undefined)} />
+          <DcSelect label="Sort" value={sort} options={EVENT_SORTS} onChange={(v) => params.setParam("sort", v === "date" ? undefined : v)} />
+        </>
+      }
+      eyebrow={page.data?.total == null ? "Events" : `${num(page.data.total)} ${page.data.total === 1 ? eyebrowWord[0] : eyebrowWord[1]}`}
+      meta={sortLabel}
+      grid={GRID}
+      head={["Date", "Event", "Type", <span key="s" className="block text-right">Signed up</span>, <span key="f" className="block text-right">Fee</span>, "Status"]}
+      query={page}
+      what="Events"
+      empty={params.search || category || fee ? "No event matches these filters." : view === "upcoming" ? "Nothing coming up." : "No events here."}
+      offset={params.offset}
+      page={params.page}
+      pageSize={params.pageSize}
+      onPage={params.setPage}
+      renderRow={(e) => (
+        <ListRow key={e.id} grid={GRID} onOpen={() => router.push(`/events/${e.id}`)} label={`Open ${e.name}`}>
+          <span>{eventDay(e.event_datetime)}</span>
+          <PersonCell name={e.name} sub={[e.club?.name, e.is_online ? "Online" : e.location_name].filter(Boolean).join(" · ")} />
+          <span className="truncate">{e.category?.name ?? "—"}</span>
+          <span className="dc-mono text-right">{num(e.registration_count)}</span>
+          <span className="text-right">{e.has_fee && e.reg_fee ? rupees(e.reg_fee) : "Free"}</span>
+          <span>
+            <DcStatusBadge stage={eventStage(e.event_datetime, e.duration)} />
+          </span>
+        </ListRow>
+      )}
+    />
+  );
+}
+
