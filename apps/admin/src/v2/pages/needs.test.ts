@@ -20,3 +20,19 @@ describe("N2 My day", () => {
     expect(replyTime(null)).toBe("—");
   });
 });
+
+describe("N1 support cases", () => {
+  it("says how close each case's reply time is", async () => {
+    const { replyDue, whenLabel } = await import("./support-list");
+    const now = new Date("2026-12-07T04:00:00Z"); // 9:30 IST
+    const c = (due: string, status = "open") => ({ first_reply_due: due, resolution_due: null, status });
+    expect(replyDue(c("2026-12-07T04:40:00Z"), now)).toEqual({ label: "Reply due in 40 min", tone: "warn" });
+    expect(replyDue(c("2026-12-07T03:00:00Z"), now)).toEqual({ label: "1 h late", tone: "bad" });
+    expect(replyDue(c("2026-12-07T12:00:00Z"), now)).toEqual({ label: "Due today", tone: "neutral" });
+    expect(replyDue(c("2026-12-08T06:00:00Z"), now)).toEqual({ label: "Due tomorrow", tone: "neutral" });
+    expect(replyDue(c("2026-12-08T06:00:00Z", "waiting"), now)?.label).toBe("Waiting on them");
+    expect(replyDue(c("2026-12-08T06:00:00Z", "resolved"), now)).toBeNull();
+    expect(whenLabel("2026-12-07T04:12:00Z", now)).toBe("9:42");
+    expect(whenLabel("2026-12-06T10:00:00Z", now)).toBe("Yesterday");
+  });
+});

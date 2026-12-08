@@ -21,3 +21,8 @@ export {
   type CaseRow,
   type CaseTab,
 } from "./schemas";
+// The case reader's parts, for the redesigned admin's split view (N1).
+export { CaseSidebar, MergeDialog, ToLeadDialog, canTake, canWork } from "./components/case-page";
+export { Composer } from "./components/composer";
+export { LinkedPanel } from "./components/linked-panel";
+export { Thread } from "./components/thread";

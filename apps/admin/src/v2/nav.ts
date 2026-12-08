@@ -148,7 +148,7 @@ export const V2_PAGES = {
 } as const;
 
 /** Items with a v2 page. Kept here so one line flips an item over when its page lands. */
-export const BUILT = new Set<string>(["people", "organisations", "clubs", "events", "speakers", "badges", "payments", "avatars", "topics", "activity", "delivery", "trash", "payouts", "disputes", "leads", "team-reports", "backups", "my-day"]);
+export const BUILT = new Set<string>(["people", "organisations", "clubs", "events", "speakers", "badges", "payments", "avatars", "topics", "activity", "delivery", "trash", "payouts", "disputes", "leads", "team-reports", "backups", "my-day", "support"]);
 
 export interface NavGate {
   role: RoleOrNone;

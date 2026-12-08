@@ -13,7 +13,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | K1 ⌘K | 699:3940 | slot only | old palette | not checked yet | not checked yet | — | Actions group + payments search: later wave | no |
 | NT1 Bell panel | 718:18746 | slot only | old bell link | not checked yet | not checked yet | — | later wave | no |
 | NT2 Notifications — all | 718:19026 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| N1 Support cases — reading a case | 694:2669 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| N1 Support cases — reading a case | 694:2669 | yes (`/v2/support`, `/v2/support/[id]`) | yes (views with counts, list + reader split, search, topic, server paging; reply/note/files/saved replies, status/assignee/tags, merge, to lead) | not checked yet | not checked yet | code + unit tests | Any channel filter; 'N past their reply time' count; thread → case (batch 3, not committed yet); composer + side panel keep today's controls until the pixel pass | no |
 | N2 My day | 703:6935 | yes (`/v2/my-day`) | yes (overdue / due today with Done + Open, my open cases, availability, add a follow-up) | not checked yet | not checked yet | code + unit tests | waits on deploy: This week (GET /admin/my-week, batch 3; says 'not on this server yet' on 404) | no |
 | N3 Mail — shared inbox | 703:7933 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | N4 WhatsApp | 704:7565 | no | — | not checked yet | not checked yet | — | see PARITY | no |

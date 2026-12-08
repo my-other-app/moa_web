@@ -91,7 +91,7 @@ function Tags({ c, editable }: { c: CaseDetail; editable: boolean }) {
 }
 
 /** Merge this case into another: the other keeps both threads. Found by its number or subject. */
-function MergeDialog({ c, open, onOpenChange }: { c: CaseDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function MergeDialog({ c, open, onOpenChange }: { c: CaseDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const merge = useMergeCase(c.id);
   const [q, setQ] = React.useState("");
@@ -153,7 +153,7 @@ function MergeDialog({ c, open, onOpenChange }: { c: CaseDetail; open: boolean; 
  * same email domain) is not made: the dialog lists the leads it may repeat,
  * each to open, and "Create anyway" makes it all the same (`force`).
  */
-function ToLeadDialog({ c, open, onOpenChange }: { c: CaseDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ToLeadDialog({ c, open, onOpenChange }: { c: CaseDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const toLead = useCaseToLead(c.id);
   const [type, setType] = React.useState<string>(c.requester.kind === "club" ? "club" : "sponsor");
@@ -243,11 +243,11 @@ function ToLeadDialog({ c, open, onOpenChange }: { c: CaseDetail; open: boolean;
 type Rights = ReturnType<typeof useTeamRights>;
 
 /** Whether the signed-in admin works this case: the server's word when it gives one, else the rights table. */
-const canWork = (c: CaseDetail, rights: Rights) => c.can_work ?? rights.workCase(c.assignee?.id);
-const canTake = (c: CaseDetail, rights: Rights) => c.can_take ?? (!c.assignee && rights.support);
+export const canWork = (c: CaseDetail, rights: Rights) => c.can_work ?? rights.workCase(c.assignee?.id);
+export const canTake = (c: CaseDetail, rights: Rights) => c.can_take ?? (!c.assignee && rights.support);
 
 /** The case's facts and the controls the signed-in admin may use on them. */
-function Sidebar({ c }: { c: CaseDetail }) {
+export function CaseSidebar({ c }: { c: CaseDetail }) {
   const rights = useTeamRights();
   const teams = useTeams();
   const topics = usePublicTopics();
@@ -422,7 +422,7 @@ export function CasePage({ caseId }: { caseId: number }) {
           {!rights.isPending && !work && canTake(c, rights) ? <p className="text-ink-3 m-0 text-[12.5px]">Take the case to answer it.</p> : null}
         </div>
         <div className="flex flex-col gap-4">
-          <Sidebar c={c} />
+          <CaseSidebar c={c} />
           <LinkedPanel panel={c.panel} links={c.links} />
         </div>
       </div>
