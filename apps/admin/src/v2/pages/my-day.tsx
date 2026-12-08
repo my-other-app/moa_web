@@ -125,7 +125,7 @@ export function MyDay() {
   const unassigned = d?.counts?.unassigned;
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <AdminPageHeader title="My day" subtitle={d ? daySummary(due.length, late.length) : undefined} actions={<DcButton size="sm" onClick={() => setAdding(true)}>Add a follow-up</DcButton>} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-4">

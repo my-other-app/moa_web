@@ -73,12 +73,12 @@ export function WhatsApp() {
     setOpen(null);
   };
 
-  if (may === false) return <div className="p-6"><DcEmptyState icon={LockIcon} title="WhatsApp is for owners and support" body="Chats on the platform number are read and answered by admins with the owner or support role." /></div>;
-  if (unread.data === null) return <div className="p-6"><DcEmptyState icon={ServerOffIcon} title="WhatsApp isn’t on this server yet" body="The platform number’s inbox arrives with a newer version of the API." /></div>;
+  if (may === false) return <div><DcEmptyState icon={LockIcon} title="WhatsApp is for owners and support" body="Chats on the platform number are read and answered by admins with the owner or support role." /></div>;
+  if (unread.data === null) return <div><DcEmptyState icon={ServerOffIcon} title="WhatsApp isn’t on this server yet" body="The platform number’s inbox arrives with a newer version of the API." /></div>;
   const waiting = unread.data?.unread_conversations;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="WhatsApp" subtitle={`Platform number${waiting != null ? ` · ${waiting} chat${waiting === 1 ? "" : "s"} waiting` : ""} · automatic messages show here too`} />
       <ViewChips views={[{ id: "waiting", label: "Waiting", count: waiting ?? null }, { id: "all", label: "All chats" }]} value={view} onPick={(v) => { setView(v); reset(); }} />
       <div className="flex flex-col items-start gap-4 lg:flex-row">

@@ -47,7 +47,7 @@ export function Backups() {
   const items = list.data?.items ?? [];
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Backups"
         subtitle="Database snapshots. Each one holds every account, payment and password hash: download only to restore."

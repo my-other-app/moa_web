@@ -100,7 +100,7 @@ export function Avatars() {
   const canEdit = useCanV2("manage_content");
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Avatars"
         subtitle="The pictures people pick when they sign up without a photo"

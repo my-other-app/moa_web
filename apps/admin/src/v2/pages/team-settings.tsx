@@ -40,7 +40,7 @@ export function TeamSettings() {
   const owner = useTeamRights().owner;
   useAdminCrumbs([{ label: "Sales" }, { label: "Team settings" }]);
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Team settings" subtitle={owner ? "Who is on which team, how cases are routed, and what the team sends" : "Only an admin owner changes these. You can mark yourself away from the account menu."} />
       <div className="flex flex-col items-start gap-4 lg:flex-row">
         <nav aria-label="Team settings" className="flex w-full flex-row flex-wrap gap-1 lg:w-[220px] lg:shrink-0 lg:flex-col">

@@ -4,9 +4,10 @@
  * CLL1 Clubs — all (723:20106) and CL1 Applications (700:4221) on
  * GET /clubs/admin/list, plus CD1 Web addresses as a view.
  *
- * Views: All clubs / Waiting for checks (the applications: Approve,
- * Reject… with the reason mailed to the applicant, bulk approve of the
- * ticked rows) / Verified / Web addresses. Search, organisation, sort, all
+ * Views (CL1's chips): Applications (Open per row; Approve / Reject… live
+ * on C1; bulk approve of ticked rows whose checks are all clear, from the
+ * dark bar under the table) / All clubs / Paying / Custom domain problems /
+ * Blocked; Verified and Warned stay reachable by address (?view=). Search, organisation, sort, all
  * on the server. Create a club opens today's wizard (G52, restyle later).
  *
  * Backend batch 3 (waits on deploy): Paying view (`paying=true`) and the
@@ -25,17 +26,15 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@moa/api";
 import { useListParams } from "@moa/app-kit";
-import { DcButton, DcSearchField, DcSelect, DcTag } from "@moa/dc";
-import { toast } from "@moa/ui";
+import { DcButton, DcCheckbox, DcSearchField, DcSelect, DcTag } from "@moa/dc";
+import { cn, toast } from "@moa/ui";
 
-import { CreateClubWizard, fetchClubs, requestedPlanText, useApproveClub, useClubs, type AdminClub } from "@/features/clubs";
+import { CreateClubWizard, fetchClubs, requestedPlanText, useClubs, type AdminClub } from "@/features/clubs";
 import { approveClub } from "@/features/clubs/api";
-import { useRejectClub } from "@/features/clubs/queries";
-import { useOpsFeature } from "@/features/ops/queries";
 import { AdminConfirm } from "../ui/confirm";
 import { ListExport } from "../ui/export";
-import { ListScreen, ViewChips, countEyebrow, monthLabel, num, useRowAction } from "../ui/list-screen";
-import { LimitedButton, useCanV2 } from "../ui/role-limit";
+import { ListScreen, ViewChips, countEyebrow, monthLabel, num } from "../ui/list-screen";
+import { useCanV2 } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { useOrgPage } from "./orgs-data";
 import { ClubDomains } from "./club-domains";
@@ -43,14 +42,16 @@ import { useClubDomains } from "@/features/club-domains";
 import { checksSummary, useClubChecksMany, type ClubChecks } from "../data/console";
 
 export const CLUB_VIEWS = [
+  { id: "waiting", label: "Applications" },
   { id: "all", label: "All clubs" },
-  { id: "waiting", label: "Waiting for checks" },
-  { id: "verified", label: "Verified" },
   { id: "paying", label: "Paying" },
-  { id: "warned", label: "Warned" },
+  { id: "domains", label: "Custom domain problems" },
   { id: "blocked", label: "Blocked" },
-  { id: "domains", label: "Web addresses" },
+  // Not drawn as chips in CL1/CLL1; reachable by address (?view=) and shown while open.
+  { id: "verified", label: "Verified" },
+  { id: "warned", label: "Warned" },
 ] as const;
+const CHIP_VIEWS: readonly ClubView[] = ["waiting", "all", "paying", "domains", "blocked"];
 export type ClubView = (typeof CLUB_VIEWS)[number]["id"];
 
 export const CLUB_SORTS = [
@@ -73,8 +74,8 @@ export function clubViewOf(v: string | undefined): ClubView {
 }
 export function clubSortOf(v: string | undefined, view: ClubView): ClubSort {
   if (CLUB_SORTS.some((x) => x.value === v)) return v as ClubSort;
-  // Applications read oldest-waiting first is wrong for a queue that grows: newest first, as today.
-  return view === "waiting" ? "newest" : "followers";
+  // CL1: applications oldest-waiting first, so nobody waits longest.
+  return view === "waiting" ? "oldest" : "followers";
 }
 
 export function clubQuery(view: ClubView, sort: ClubSort, search: string, org: string | undefined, offset: number, limit: number) {
@@ -91,8 +92,11 @@ export function clubQuery(view: ClubView, sort: ClubSort, search: string, org: s
 }
 
 const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.7fr)_minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,0.9fr)]";
-const APP_GRID = "grid-cols-[20px_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1.4fr)]";
+// CL1's columns at 1440: tick 36, club 180, organisation 232, plan 152, checks 162, waiting 108, Open.
+const APP_GRID = "gap-0 grid-cols-[36px_minmax(0,180fr)_minmax(0,232fr)_minmax(0,152fr)_minmax(0,162fr)_minmax(0,108fr)_minmax(0,150fr)]";
 const PAGE = 25;
+// CL1's tick: a 24×18 box, the selected-yellow fill in both themes, a 10px mark.
+const TICK = "h-[18px] w-6 checked:!bg-[length:17px_17px] checked:bg-[#f9ffa1]";
 
 function useCount(view: "all" | "waiting" | "verified" | "paying" | "warned" | "blocked"): number | null {
   const q = useClubs(clubQuery(view, "newest", "", undefined, 0, 1));
@@ -126,14 +130,15 @@ function ClubViewChips({ value, onPick }: { value: ClubView; onPick: (v: ClubVie
     blocked: useCount("blocked"),
     domains: useClubDomains({ offset: 0, limit: 1 }).data?.total ?? null,
   };
-  return <ViewChips views={CLUB_VIEWS.map((v) => ({ ...v, count: counts[v.id] }))} value={value} onPick={onPick} />;
+  const shown = CLUB_VIEWS.filter((v) => CHIP_VIEWS.includes(v.id) || v.id === value);
+  return <ViewChips views={shown.map((v) => ({ ...v, count: counts[v.id] }))} value={value} onPick={onPick} />;
 }
 
 function subtitleOf(all: number | null, verified: number | null, waiting: number | null): string {
   if (all == null) return "Every club on MyOtherApp";
   const parts = [`${num(all)} clubs`];
   if (verified != null) parts.push(`${num(verified)} verified`);
-  if (waiting != null) parts.push(`${num(waiting)} waiting for checks`);
+  if (waiting != null) parts.push(`${num(waiting)} waiting for approval`);
   return parts.join(" · ");
 }
 
@@ -147,11 +152,50 @@ export function planCell(c: Pick<AdminClub, "plan" | "is_verified" | "requested_
   return "—";
 }
 
+/** CL1's Checks words: "All clear", "Email not confirmed" (the applicant's step, alone), else "N to look at" (exported for tests). */
+export function checksWords(checks: Pick<ClubChecks, "all_clear" | "checks">): { tone: "good" | "warn"; text: string } {
+  if (checks.all_clear) return { tone: "good", text: "All clear" };
+  const { failed } = checksSummary(checks);
+  if (failed === 1 && checks.checks.email_confirmed === false) return { tone: "warn", text: "Email not confirmed" };
+  return { tone: "warn", text: `${failed} to look at` };
+}
+
 function ChecksCell({ checks }: { checks: ClubChecks | undefined }) {
   if (!checks) return <span className="text-dc-muted">—</span>;
-  if (checks.all_clear) return <DcTag tone="good">All clear</DcTag>;
-  const { failed } = checksSummary(checks);
-  return <DcTag tone="warn">{failed === 1 ? "1 to look at" : `${failed} to look at`}</DcTag>;
+  const w = checksWords(checks);
+  return (
+    <span>
+      <DcTag tone={w.tone}>{w.text}</DcTag>
+    </span>
+  );
+}
+
+/** CL1's Plan picked: "Growth trial", "Free"; the current plan (batch 3) else the plan asked for (exported for tests). */
+export function planPicked(c: Pick<AdminClub, "plan" | "requested_plan" | "requested_cycle">): string {
+  if (c.plan?.name) {
+    const trial = c.plan.source === "free_trial" || c.plan.source === "enterprise_trial";
+    return `${c.plan.name}${trial ? " trial" : ""}`;
+  }
+  return requestedPlanText(c.requested_plan, c.requested_cycle) ?? "—";
+}
+
+/** CL1's Waiting: "5 hours", "1 day", "3 days" since the application (exported for tests). */
+export function waitingFor(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return "—";
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "—";
+  const hours = Math.max(0, Math.floor((now - t) / 3_600_000));
+  if (hours < 1) return "Just now";
+  if (hours < 24) return hours === 1 ? "1 hour" : `${hours} hours`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+/** "Devika S. · Kollam": the owner's first name and initial, then the club's place. */
+export function applicantLine(c: Pick<AdminClub, "owner_name" | "location_name" | "owner_email">): string {
+  const words = (c.owner_name ?? "").trim().split(/\s+/).filter(Boolean);
+  const who = words.length === 0 ? null : words.length === 1 ? words[0]! : `${words[0]} ${words[words.length - 1]![0]!.toUpperCase()}.`;
+  return [who ?? c.owner_email, c.location_name].filter(Boolean).join(" · ");
 }
 
 export function Clubs() {
@@ -166,12 +210,8 @@ export function Clubs() {
   // The Applications column: one checks call for the page (batch 3).
   const checks = useClubChecksMany(view === "waiting" ? (page.data?.items ?? []).map((c) => c.id) : []);
   const orgs = useOrgPage({ offset: 0, limit: 100 });
-  const approve = useApproveClub();
-  const reject = useRejectClub();
-  const canReject = useOpsFeature("club_reject");
   const canModerate = useCanV2("moderate");
   const canCreate = useCanV2("manage_content");
-  const act = useRowAction<AdminClub, "approve" | "reject">();
   const [creating, setCreating] = React.useState(false);
   const [ticked, setTicked] = React.useState<number[]>([]);
   const [bulkOpen, setBulkOpen] = React.useState(false);
@@ -187,9 +227,7 @@ export function Clubs() {
     title: "Clubs",
     subtitle: subtitleOf(all, verified, waiting),
     actions: canCreate ? (
-      <DcButton size="sm" tone="accent" onClick={() => setCreating(true)}>
-        Create a club
-      </DcButton>
+      <DcButton onClick={() => setCreating(true)}>Create a club</DcButton>
     ) : null,
   };
   const chips = <ClubViewChips value={view} onPick={pickView} />;
@@ -207,12 +245,15 @@ export function Clubs() {
   const rows = ignored ? [] : (page.data?.items ?? []);
   // A selection never outlives its rows (today's selectionWithin rule).
   const selected = ticked.filter((id) => rows.some((r) => r.id === id && !r.is_verified));
+  // Only clubs with every check clear are approved together (CL1's bar).
+  const clear = selected.filter((id) => checks.data?.get(id)?.all_clear === true);
+  const selectedNames = rows.filter((r) => selected.includes(r.id)).map((r) => r.name);
   const apps = view === "waiting";
   const orgOptions = [{ value: "", label: "Any organisation" }, ...(orgs.data?.items ?? []).map((o) => ({ value: String(o.id), label: o.name }))];
 
   async function approveTicked() {
     let ok = 0;
-    for (const id of selected) {
+    for (const id of clear) {
       try {
         await approveClub(id);
         ok += 1;
@@ -222,7 +263,7 @@ export function Clubs() {
     }
     await queryClient.invalidateQueries({ queryKey: qk.clubs.all });
     setTicked([]);
-    if (ok < selected.length) throw new Error(`Approved ${ok} of ${selected.length}. The rest didn’t go through; try them one by one.`);
+    if (ok < clear.length) throw new Error(`Approved ${ok} of ${clear.length}. The rest didn’t go through; try them one by one.`);
     toast.success(`Approved ${ok} ${ok === 1 ? "club" : "clubs"}`);
   }
 
@@ -231,7 +272,7 @@ export function Clubs() {
       title={header.title}
       subtitle={header.subtitle}
       actions={
-        <>
+        apps ? header.actions : <>
           <ListExport<AdminClub>
             filename="clubs"
             columns={[
@@ -253,7 +294,7 @@ export function Clubs() {
       views={chips}
       filters={
         <>
-          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Club name or web address…" label="Search clubs" className="min-w-60 flex-1" />
+          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder={apps ? "Club, college or owner" : "Club name or web address…"} label="Search clubs" className="min-w-60 flex-1" />
           <DcSelect label="Organisation" value={org ?? ""} options={orgOptions} onChange={(v) => params.setParam("org", v || undefined)} />
           <DcSelect label="Sort" value={sort} options={CLUB_SORTS} onChange={(v) => params.setParam("sort", v)} />
         </>
@@ -261,22 +302,12 @@ export function Clubs() {
       above={
         ignored ? (
           <p className="dc-small text-dc-muted">This server can’t list clubs by standing yet (it arrives with the next server update). Each club’s page shows its standing.</p>
-        ) : apps && selected.length > 0 && canModerate ? (
-          <div className="flex items-center gap-3 rounded-dc-xl border border-dc-accent-line bg-dc-accent-soft px-4 py-2.5">
-            <p className="dc-small-medium flex-1 text-dc-ink">{selected.length} ticked</p>
-            <DcButton size="sm" tone="ghost" onClick={() => setTicked([])}>
-              Clear
-            </DcButton>
-            <DcButton size="sm" tone="accent" onClick={() => setBulkOpen(true)}>
-              Approve {selected.length}
-            </DcButton>
-          </div>
         ) : null
       }
-      eyebrow={countEyebrow(page.data?.total, apps ? "application" : "club", apps ? "applications" : "clubs")}
-      meta={CLUB_SORTS.find((s) => s.value === sort)!.label}
+      eyebrow={apps ? "Waiting for approval" : countEyebrow(page.data?.total, "club", "clubs")}
+      meta={apps ? [page.data?.total != null ? num(page.data.total) : null, CLUB_SORTS.find((s) => s.value === sort)!.label.toLowerCase()].filter(Boolean).join(" · ") : CLUB_SORTS.find((s) => s.value === sort)!.label}
       grid={apps ? APP_GRID : GRID}
-      head={apps ? ["", "Club", "Organisation", "Signs in with", "Checks", "Applied", ""] : ["Club", "Organisation", "Followers", "Events", "Plan", "Status"]}
+      head={apps ? [<DcCheckbox key="all" aria-label="Tick every club on this page" className={TICK} checked={rows.length > 0 && selected.length === rows.length} disabled={!canModerate} onChange={(e) => setTicked(e.target.checked ? rows.map((r) => r.id) : [])} />, "Club", "Organisation", "Plan picked", "Checks", "Waiting", ""] : ["Club", "Organisation", "Followers", "Events", "Plan", "Status"]}
       query={ignored ? { ...page, data: { items: [], total: 0 } } : page}
       what="Clubs"
       empty={params.search || org ? "No club matches these filters." : apps ? "No applications waiting. New ones show here." : "No clubs yet."}
@@ -289,31 +320,28 @@ export function Clubs() {
       }}
       renderRow={(c) =>
         apps ? (
-          <ListRow key={c.id} grid={APP_GRID} onOpen={() => router.push(`/v2/clubs/${c.id}`)} label={`Open ${c.name}`}>
+          <ListRow key={c.id} grid={APP_GRID} onOpen={() => router.push(`/v2/clubs/${c.id}`)} label={`Open ${c.name}`} className={cn("h-[61px] py-0 last:h-[60px]", selected.includes(c.id) && "bg-dc-accent-soft hover:bg-dc-accent-soft")}>
             <span onClick={(e) => e.stopPropagation()}>
-              <input
-                type="checkbox"
+              <DcCheckbox
                 aria-label={`Tick ${c.name}`}
-                className="size-4 accent-[var(--dc-ink)]"
+                className={TICK}
                 checked={selected.includes(c.id)}
                 disabled={!canModerate}
                 onChange={(e) => setTicked((t) => (e.target.checked ? [...t, c.id] : t.filter((x) => x !== c.id)))}
               />
             </span>
-            <PersonCell name={c.name} sub={requestedPlanText(c.requested_plan, c.requested_cycle) ? `wants ${requestedPlanText(c.requested_plan, c.requested_cycle)}` : c.slug} />
-            <span className="truncate">{c.org?.name ?? "—"}</span>
-            <span className="truncate">{c.owner_email ?? "—"}</span>
+            <span className="min-w-0">
+              <span className="dc-small-medium block truncate text-dc-ink">{c.name}</span>
+              <span className="dc-caption block truncate text-dc-muted">{applicantLine(c)}</span>
+            </span>
+            <span className="truncate">{c.org?.name ?? "No organisation"}</span>
+            <span className="truncate">{planPicked(c)}</span>
             <ChecksCell checks={checks.data?.get(c.id)} />
-            <span>{monthLabel(c.created_at) || "—"}</span>
-            <span className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-              {canReject ? (
-                <LimitedButton cap="moderate" tone="ghost" danger onClick={() => act.open(c, "reject")}>
-                  Reject…
-                </LimitedButton>
-              ) : null}
-              <LimitedButton cap="moderate" tone="accent" onClick={() => act.open(c, "approve")}>
-                Approve
-              </LimitedButton>
+            <span>{waitingFor(c.created_at)}</span>
+            <span onClick={(e) => e.stopPropagation()}>
+              <DcButton size="sm" onClick={() => router.push(`/v2/clubs/${c.id}`)}>
+                Open
+              </DcButton>
             </span>
           </ListRow>
         ) : (
@@ -330,26 +358,21 @@ export function Clubs() {
         )
       }
     >
-      <AdminConfirm
-        open={act.row != null}
-        onOpenChange={(v) => (v ? undefined : act.close())}
-        spec={
-          act.action === "reject"
-            ? {
-                title: `Reject ${act.row?.name ?? ""}?`,
-                body: "The applicant is emailed your reason. The club goes to Trash for 30 days.",
-                confirmLabel: "Reject",
-                danger: true,
-                reason: { label: "Reason (sent to the applicant)", placeholder: "What they’d need to change to apply again" },
-              }
-            : { title: `Approve ${act.row?.name ?? ""}?`, body: "The club goes live, shows in the app and can publish events.", confirmLabel: "Approve" }
-        }
-        onConfirm={({ reason }) => (act.action === "reject" ? reject.mutateAsync({ clubId: act.row!.id, reason }) : approve.mutateAsync(act.row!.id))}
-      />
+      {apps && selected.length > 0 && canModerate ? (
+        <div className="flex h-14 items-center gap-4 rounded-dc-xl bg-dc-hero px-5 text-[var(--text-on-secondary)]">
+          <p className="dc-body-medium min-w-0 flex-1 truncate">
+            {selected.length} selected · {selectedNames.join(", ")}
+          </p>
+          <p className="dc-small hidden md:block">Only clubs with all checks clear can be approved together</p>
+          <DcButton size="sm" tone="accent" disabled={clear.length === 0} onClick={() => setBulkOpen(true)}>
+            Approve {clear.length}
+          </DcButton>
+        </div>
+      ) : null}
       <AdminConfirm
         open={bulkOpen}
         onOpenChange={setBulkOpen}
-        spec={{ title: `Approve ${selected.length} ${selected.length === 1 ? "club" : "clubs"}?`, body: "Each goes live and shows in the app. They’re approved one at a time; any that fail stay ticked in the list.", confirmLabel: `Approve ${selected.length}` }}
+        spec={{ title: `Approve ${clear.length} ${clear.length === 1 ? "club" : "clubs"}?`, body: "Each goes live and shows in the app. They’re approved one at a time; any that fail stay ticked in the list.", confirmLabel: `Approve ${clear.length}` }}
         onConfirm={approveTicked}
       />
       <CreateClubWizard open={creating} onOpenChange={setCreating} />

@@ -81,7 +81,11 @@
    "height": 1024,
    "light": "700:4221",
    "dark": "701:5123",
-   "query": "?view=waiting"
+   "query": "?view=waiting",
+   "check": [
+    "Tick Nila Design Circle",
+    "Tick Tide Robotics"
+   ]
   },
   {
    "name": "C1-club",

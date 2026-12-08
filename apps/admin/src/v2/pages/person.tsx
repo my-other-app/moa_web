@@ -284,7 +284,7 @@ export function Person({ userId }: { userId: number }) {
       {(u) => {
         const s = u.stats;
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: "/v2/people", label: "People" }}
               title={personName(u)}

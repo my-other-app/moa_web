@@ -57,7 +57,7 @@ function Inbox({ addresses, total, canDelete }: { addresses: MailAddress[]; tota
     setCompose({ key: Date.now(), target: { mode, original, ownAddresses: own }, from: defaultFrom(addresses, original?.mailbox, thread?.mailbox, view.mailbox) });
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Mail" subtitle={inboxLine(addresses, total)} actions={<DcButton size="sm" tone="dark" disabled={!addresses.length} onClick={() => answer("new", null, [])}>New email</DcButton>} />
       <ViewChips
         views={[{ id: "all", label: "All", count: total || null }, ...addresses.map((a) => ({ id: a.mailbox, label: `${a.mailbox}@`, count: a.unread || null })), { id: "sent", label: "Sent" }]}
@@ -138,7 +138,7 @@ export function Mail() {
   const owner = useCanV2("destroy");
   if (may === undefined || (may && overview.isPending)) {
     return (
-      <div className="p-6">
+      <div>
         <DcPanel>
           <SectionLoading rows={6} />
         </DcPanel>
@@ -147,21 +147,21 @@ export function Mail() {
   }
   if (!may || (overview.error instanceof ApiError && overview.error.isForbidden)) {
     return (
-      <div className="p-6">
+      <div>
         <DcEmptyState icon={LockIcon} title="Mail is for owners and support" body="admin@, developer@, developers@ and info@myotherapp.in are read and answered by admins with the owner or support role. Ask an owner if you need to." />
       </div>
     );
   }
   if (overview.data === null) {
     return (
-      <div className="p-6">
+      <div>
         <DcEmptyState icon={ServerOffIcon} title="Mail isn’t on this server yet" body="The platform’s inbox arrives with a newer version of the API. Once the server is updated it appears here on its own." />
       </div>
     );
   }
   if (overview.isError || !overview.data) {
     return (
-      <div className="p-6">
+      <div>
         <DcPanel>
           <SectionError what="Mail" error={overview.error} onRetry={() => void overview.refetch()} retrying={overview.isFetching} />
         </DcPanel>

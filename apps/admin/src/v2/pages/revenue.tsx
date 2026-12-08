@@ -57,7 +57,7 @@ export function Revenue() {
   const rows = charges.data?.items ?? [];
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Revenue"
         subtitle="What clubs pay for their plans. Free plans and ticket money held for clubs are not revenue."

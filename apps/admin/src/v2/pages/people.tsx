@@ -59,7 +59,7 @@ export function People() {
   const sortLabel = SORT_OPTIONS.find((o) => o.value === sort)!.label;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="People"
         subtitle={`${all == null ? "" : `${all.toLocaleString("en-IN")} people · `}app users, club logins, admins and guests`}

@@ -124,7 +124,7 @@ export function SupportCases({ caseId }: { caseId?: number }) {
   const picked = caseId ?? (Number(params.param("c")) || list.data?.items[0]?.id) ?? null;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Support cases"
         subtitle={counts ? `${counts.open.toLocaleString("en-IN")} open · first reply goal: 4 working hours` : undefined}

@@ -24,6 +24,8 @@ export const adminClubSchema = z.object({
   /* The club's sign-in address, which is not contact_email -- that one is
      published on the club's page and is usually a committee alias. */
   owner_email: z.string().nullish(),
+  /* The owner's name (CL1 "Devika S. · Kollam"). Not sent yet: asked of the backend; the line falls back to the email. */
+  owner_name: z.string().nullish(),
   /* The plan and cycle picked on the sign-up form: what the applicant
      expects to be on. A request only; nothing is granted by it. */
   requested_plan: z.string().nullish(),

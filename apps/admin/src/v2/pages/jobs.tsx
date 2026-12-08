@@ -91,7 +91,7 @@ export function Jobs() {
   const counts = items.data?.counts;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Jobs" subtitle="Work the server does in the background: emails, pushes, exports, files" />
       <Queues />
       <DcPanel>

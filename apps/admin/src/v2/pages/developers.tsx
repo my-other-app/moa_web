@@ -61,7 +61,7 @@ export function Developers() {
   const shown: Tab = tab === "docs" && !docs ? "clubs" : tab;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Developers" subtitle="The public API: which clubs may use it, the partner apps that work for clubs, and how webhooks are faring" actions={on ? <OpenDocsButton /> : undefined} />
       {on === undefined ? (
         <SectionLoading rows={4} />

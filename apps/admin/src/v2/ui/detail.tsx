@@ -142,7 +142,7 @@ export function DetailGate<T>({
   if (query.isError) {
     const missing = query.error instanceof ApiError && query.error.status === 404;
     return (
-      <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-col gap-4">
         <Link href={back.href} className="dc-small-medium w-fit text-dc-link hover:underline">
           ← {back.label}
         </Link>
@@ -157,7 +157,7 @@ export function DetailGate<T>({
     );
   }
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-4">
       <span className="block h-7 w-64 animate-pulse rounded-dc bg-dc-sunken" />
       <DcPanel>
         <SectionLoading rows={5} />

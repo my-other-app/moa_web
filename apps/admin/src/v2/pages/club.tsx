@@ -235,7 +235,7 @@ export function Club({ clubId }: { clubId: number }) {
         const m = moderation.data;
         const paused = pausedUntil(m);
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: c.is_verified ? "/v2/clubs" : "/v2/clubs?view=waiting", label: c.is_verified ? "Clubs" : "Applications" }}
               title={c.name}

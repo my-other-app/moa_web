@@ -37,7 +37,7 @@ export function ViewChips<V extends string>({ views, value, onPick }: { views: r
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label="Views">
       {views.map((v) => (
-        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.count == null ? undefined : <span className="dc-mono">{v.count.toLocaleString("en-IN")}</span>} onClick={() => onPick(v.id)} />
+        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.count == null ? undefined : <span className="dc-mono ml-px">{v.count.toLocaleString("en-IN")}</span>} onClick={() => onPick(v.id)} />
       ))}
     </div>
   );
@@ -97,7 +97,7 @@ export function ListScreen<T>({
   const total = query.data?.total ?? null;
   const next = total != null ? offset + rows.length < total : rows.length >= pageSize;
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-6">
       <AdminPageHeader title={title} subtitle={subtitle} actions={actions} />
       {views}
       {filters ? <div className="flex flex-wrap items-center gap-2">{filters}</div> : null}
@@ -106,7 +106,8 @@ export function ListScreen<T>({
         eyebrow={eyebrow}
         meta={meta}
         footer={
-          query.data && !query.isError && rows.length > 0 ? (
+          // Figma draws no pager when everything fits on one page (CL1, S1).
+          query.data && !query.isError && rows.length > 0 && (page > 1 || next) ? (
             <ListPager
               offset={offset}
               shown={rows.length}

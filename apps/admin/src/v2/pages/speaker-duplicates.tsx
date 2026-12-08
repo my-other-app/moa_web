@@ -71,7 +71,7 @@ export function SpeakerDuplicates() {
   const p = pairs[i];
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <AdminPageHeader title="Speakers" subtitle={q.data ? `${num(pairs.length)} possible duplicate${pairs.length === 1 ? "" : "s"}` : "Possible duplicates"} actions={<DcButton size="sm" href="/v2/speakers">All speakers</DcButton>} />
       {q.isError ? (
         <DcPanel>

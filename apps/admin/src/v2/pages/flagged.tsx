@@ -176,7 +176,7 @@ export function Flagged() {
   const ignored = list.data ? filterIgnored(rows, reason, authorId) : false;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Flagged content" subtitle={`${open != null ? `${open.toLocaleString("en-IN")} open · ` : ""}threads, comments, people, clubs and profiles reported in the app`} />
       <ViewChips
         views={[{ id: "open", label: "Open", count: open ?? null }, { id: "resolved", label: "Resolved" }]}

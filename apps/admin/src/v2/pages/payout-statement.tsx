@@ -57,7 +57,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
   const badRange = Boolean(from && to && from > to);
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="dc-title-l text-dc-ink">{name} — statement</h1>

@@ -99,7 +99,7 @@ export function Speaker({ speakerId }: { speakerId: number }) {
         const links = Object.entries(s.links).flatMap(([k, v]) => (safeLink(v) ? [{ kind: k, url: safeLink(v)! }] : []));
         const page = safeLink(s.page_url);
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: "/v2/speakers", label: "Speakers" }}
               title={s.name}

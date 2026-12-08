@@ -143,7 +143,7 @@ function Webhooks({ chips }: { chips: React.ReactNode }) {
   const list = h.data?.webhooks_failing;
   const rows = list?.items ?? [];
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Delivery health" subtitle="Club webhooks that keep failing: the club's server doesn't answer, or answers with an error" />
       <HealthKpis />
       {chips}

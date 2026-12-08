@@ -169,7 +169,7 @@ export function Push() {
   const opened = s ? lastOpened(s.recent) : null;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Push to everyone" subtitle="A notification on every phone with the app, or on the phones of people who follow some topics" />
       {summary.isError ? (
         <DcPanel>

@@ -146,7 +146,7 @@ export function Disputes() {
   const picked = rows.find((r) => String(r.id) === params.param("d")) ?? rows[0];
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Disputes" subtitle="Chargebacks raised by a payer’s bank · answer before the date or the money is lost" />
       <ViewChips
         views={[

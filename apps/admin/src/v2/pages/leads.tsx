@@ -116,7 +116,7 @@ export function Leads() {
   if (view === "board") {
     const cols = byStage(leads.data?.items ?? []);
     return (
-      <div className="flex flex-col gap-5 p-6">
+      <div className="flex flex-col gap-5">
         <AdminPageHeader title="Leads" subtitle="Colleges, companies and sponsors we’re talking to" actions={actions} />
         {header.views}
         <div className="flex flex-wrap items-center gap-2">{header.filters}</div>

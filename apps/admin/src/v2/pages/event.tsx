@@ -224,7 +224,7 @@ export function Event({ eventId }: { eventId: number }) {
         const stage = eventStage(e.event_datetime, e.duration);
         const waiting = e.requests_pending ?? 0;
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: "/v2/events", label: "Events" }}
               title={e.name}

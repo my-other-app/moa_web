@@ -78,7 +78,7 @@ export function Money() {
   const rangeWord = range === "1" ? "this month" : `last ${months} months`;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Money"
         subtitle="What the platform earns from plans, what it holds for clubs, and what needs you"

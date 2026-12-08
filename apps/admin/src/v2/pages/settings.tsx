@@ -140,7 +140,7 @@ export function Settings() {
   const pending = PENDING_KEYS.filter((p) => p.section === section && !have.has(p.key));
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Settings" subtitle={data && !data.can_edit ? "Only an owner changes these." : "Switches and limits for the whole platform. Changes apply within a few seconds and are logged."} />
       <div className="flex flex-col items-start gap-4 lg:flex-row">
         <nav aria-label="Settings" className="flex w-full flex-row flex-wrap gap-1 lg:w-[220px] lg:shrink-0 lg:flex-col">

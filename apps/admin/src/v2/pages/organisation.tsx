@@ -56,7 +56,7 @@ export function Organisation({ orgId }: { orgId: number }) {
       {(o: Org) => {
         const a = analytics.data;
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: "/v2/organisations", label: "Organisations" }}
               title={o.name}

@@ -11,6 +11,7 @@
  * "GET /api/v1/x?a=1": body, ...}; the exact path+query wins over the path).
  * e2e/fixtures/_shell.json answers the shell's own calls under every frame.
  * Unanswered calls get a 404 and are listed, so a fixture can be completed.
+ * A frame's "check" ticks checkboxes by label first (CL1's two ticked rows).
  * Saves to $PX_OUT (default /tmp/admin-px)/<name>-<theme>.png, padded to the
  * frame's height with the page background.
  *
@@ -57,7 +58,7 @@ try {
         const req = route.request();
         const u = new URL(req.url());
         const p = u.pathname.replace(/^\/api\/gateway/, "");
-        const body = stubs[`${req.method()} ${p}${u.search}`] ?? stubs[`${req.method()} ${p}`];
+        const body = stubs[`${req.method()} ${p}${u.search}`] ?? stubs[`${req.method()} ${p}${decodeURIComponent(u.search)}`] ?? stubs[`${req.method()} ${p}`];
         if (body === undefined) {
           missing.add(`${req.method()} ${p}${u.search}`);
           return route.fulfill({ status: 404, contentType: "application/json", body: '{"detail":"Not Found"}' });
@@ -71,6 +72,7 @@ try {
       await page.evaluate(() =>
         document.querySelectorAll("nextjs-portal,.tsqd-parent-container").forEach((el) => el.style.setProperty("display", "none", "important")),
       );
+      for (const l of f.check ?? []) await page.getByRole("checkbox", { name: l }).check({ timeout: 5000 }).catch(() => console.log(`  no checkbox "${l}"`));
       if (f.click) await page.getByRole("button", { name: f.click }).first().click();
       if (f.focus) await page.focus(f.focus);
       await page.waitForTimeout(250);

@@ -219,7 +219,7 @@ export function Plans() {
   const shown: Tab = tab === "packs" && packs.data === null ? "subscribers" : tab;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Plans & subscribers"
         subtitle="Club plans, what they are billed and what each one unlocks"

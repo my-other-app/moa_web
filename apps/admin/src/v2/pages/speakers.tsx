@@ -92,7 +92,7 @@ export function Speakers() {
   // A server without the directory answers null: say so, not "no speakers".
   if (list.data === null) {
     return (
-      <div className="flex flex-col gap-5 p-6">
+      <div className="flex flex-col gap-5">
         <ListEmpty>Speakers isn’t on this server yet.</ListEmpty>
       </div>
     );

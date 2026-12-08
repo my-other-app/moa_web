@@ -44,7 +44,7 @@ export function Lead({ leadId }: { leadId: number }) {
         ];
         const lostReason = reasons.data?.find((r) => r.key === l.lost_reason || r.label === l.lost_reason)?.label ?? l.lost_reason;
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: "/v2/leads", label: "Leads" }}
               title={l.name}

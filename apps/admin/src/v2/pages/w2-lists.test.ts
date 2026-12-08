@@ -17,7 +17,7 @@ describe("W2 lists", () => {
     expect(clubQuery("waiting", "newest", " kochi ", "7", 25, 25)).toEqual({ search: "kochi", orgId: 7, isVerified: false, sort: "created", order: "desc", offset: 25, limit: 25 });
     expect(clubQuery("all", "followers", "", undefined, 0, 25)).toMatchObject({ isVerified: undefined, sort: "followers", order: "desc" });
     expect(clubViewOf("nope")).toBe("all");
-    expect(clubSortOf(undefined, "waiting")).toBe("newest");
+    expect(clubSortOf(undefined, "waiting")).toBe("oldest");
     expect(clubSortOf(undefined, "all")).toBe("followers");
   });
   it("lets an organisation view's type win over the dropdown", () => {
@@ -99,5 +99,21 @@ describe("S7 backups", () => {
     expect(sizeLabel(512)).toBe("512 B");
     expect(sizeLabel(48.2 * 1024 * 1024)).toBe("48.2 MB");
     expect(sizeLabel(150 * 1024 * 1024)).toBe("150 MB");
+  });
+
+  it("draws CL1's applicant line, plan picked, waiting time and checks words", async () => {
+    const { applicantLine, planPicked, waitingFor, checksWords } = await import("./clubs");
+    expect(applicantLine({ owner_name: "Devika Suresh", location_name: "Kollam", owner_email: "d@x.in" })).toBe("Devika S. · Kollam");
+    expect(applicantLine({ owner_name: null, location_name: "Kollam", owner_email: "d@x.in" })).toBe("d@x.in · Kollam");
+    expect(planPicked({ plan: { name: "Growth", source: "free_trial" }, requested_plan: null, requested_cycle: null })).toBe("Growth trial");
+    expect(planPicked({ plan: null, requested_plan: "pro", requested_cycle: null })).toBe("Pro");
+    const now = Date.parse("2026-12-07T04:00:00Z");
+    expect(waitingFor("2026-12-07T03:00:00Z", now)).toBe("1 hour");
+    expect(waitingFor("2026-12-06T23:00:00Z", now)).toBe("5 hours");
+    expect(waitingFor("2026-12-04T02:00:00Z", now)).toBe("3 days");
+    const base = { email_confirmed: true, known_organisation: true, web_address_free: true, similar_name: false };
+    expect(checksWords({ all_clear: true, checks: base }).text).toBe("All clear");
+    expect(checksWords({ all_clear: false, checks: { ...base, email_confirmed: false } }).text).toBe("Email not confirmed");
+    expect(checksWords({ all_clear: false, checks: { ...base, similar_name: true } }).text).toBe("1 to look at");
   });
 });

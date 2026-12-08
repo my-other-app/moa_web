@@ -20,7 +20,7 @@ export function initialsOf(name: string | null | undefined, fallback = "?"): str
 export function ListPanel({ eyebrow, meta, children, footer, className }: { eyebrow: string; meta?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
     <section className={cn("overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg", className)}>
-      <header className="flex items-center gap-3 px-5 py-3.5">
+      <header className="flex h-[50px] items-center gap-3 border-b border-dc-line px-5">
         <p className="dc-eyebrow flex-1 text-dc-muted">{eyebrow}</p>
         {meta ? <p className="dc-caption text-dc-muted">{meta}</p> : null}
       </header>
@@ -38,7 +38,7 @@ export function ListHead({ grid, children }: { grid: string; children: React.Rea
   );
 }
 
-export function ListRow({ grid, onOpen, label, children }: { grid: string; onOpen?: () => void; label?: string; children: React.ReactNode }) {
+export function ListRow({ grid, onOpen, label, children, className }: { grid: string; onOpen?: () => void; label?: string; children: React.ReactNode; className?: string }) {
   return (
     <div
       role="row"
@@ -54,7 +54,8 @@ export function ListRow({ grid, onOpen, label, children }: { grid: string; onOpe
       className={cn(
         "dc-small grid items-center gap-4 border-b border-dc-line px-5 py-2.5 text-dc-ink last:border-b-0",
         onOpen && "cursor-pointer hover:bg-dc-subtle focus-visible:bg-dc-subtle focus-visible:outline-none",
-        grid
+        grid,
+        className
       )}
     >
       {children}

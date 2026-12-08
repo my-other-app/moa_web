@@ -112,7 +112,7 @@ export function Announcements() {
   const total = page.data?.total ?? null;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader title="Club announcements" subtitle="Every push clubs sent to their followers’ phones. They can’t be recalled; a club that overdoes it can be paused from its page." />
       <KpiRow>
         <DcKpiCard label="Announcements" value={total != null ? num(total) : "—"} caption={RANGES.find((r) => r.id === range)!.label.toLowerCase()} />

@@ -93,7 +93,7 @@ export function Topics() {
   }
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Topics"
         subtitle="What people pick at sign-up and what events and clubs are filed under"

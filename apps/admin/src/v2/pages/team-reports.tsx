@@ -69,7 +69,7 @@ export function TeamReports() {
   const reasons = d ? (Array.isArray(d.leads.won_lost.by_reason) ? d.leads.won_lost.by_reason : Object.entries(d.leads.won_lost.by_reason).map(([reason, count]) => ({ reason, count }))) : [];
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Team reports"
         subtitle="How Support and Sales are doing"

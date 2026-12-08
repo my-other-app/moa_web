@@ -93,7 +93,7 @@ export function Notifications() {
   const kinds = [...new Set([...NOTIFICATION_KINDS, "owner_asked", ...(prefs.data?.kinds.map((k) => k.kind) ?? [])])];
 
   return (
-    <div className="flex flex-col gap-5 p-4 sm:p-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Notifications"
         subtitle={first ? `${first.unread.toLocaleString("en-IN")} unread${first.mode === "shared" ? " · read state is shared by every admin on this server" : " · only changes your own bell"}` : "What the platform told the team"}

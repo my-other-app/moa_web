@@ -169,7 +169,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
         const b = s.badge;
         const isClub = b.badge_type === "club";
         return (
-          <div className="flex flex-col gap-5 p-6">
+          <div className="flex flex-col gap-5">
             <DetailHeader
               back={{ href: "/v2/badges", label: "Badges" }}
               title={
