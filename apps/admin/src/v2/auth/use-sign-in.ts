@@ -5,17 +5,18 @@
  * TOTP_REQUIRED, the code step. Backup codes go in the same `totp_code`
  * field. The same rules and words as today's LoginForm (app-kit).
  *
- * "Trust this computer for 30 days" (O4: yes) needs the backend (G20): no
- * field exists for it on /auth/token. The box is drawn only once
- * TRUST_DEVICE is on (and app-kit's login() sends the new field), so it
- * never pretends to work.
+ * "Trust this computer for 30 days" (O4: yes; backend batch 2, waits on
+ * deploy): `trust_device` goes with the code on /auth/token and
+ * /auth/google/dashboard. The server sets an httpOnly cookie (path
+ * /api/v1/auth, re-rooted by the gateway) and skips the code step on this
+ * computer for 30 days. An older server ignores the field.
  */
 
 import * as React from "react";
 import { ApiError } from "@moa/api";
 import { credentialEmail, googleCredentialExpired, markGoogleSignInMissing, useGoogleLogin, useLogin } from "@moa/app-kit";
 
-export const TRUST_DEVICE = false;
+export const TRUST_DEVICE = true;
 
 export type Step = "password" | "code";
 export type CodeMode = "app" | "backup";
@@ -38,10 +39,10 @@ export function useSignIn(onDone: () => void, initialMode: CodeMode = "app") {
     setProblem({ tone: warn ? "warn" : "bad", text: error.message });
   }
 
-  async function withPassword(username: string, password: string, code?: string) {
+  async function withPassword(username: string, password: string, code?: string, trust = false) {
     setProblem(null);
     try {
-      await login.mutateAsync({ username, password, ...(code ? { totp_code: code } : {}) });
+      await login.mutateAsync({ username, password, ...(code ? { totp_code: code, trust_device: trust } : {}) });
       onDone();
     } catch (e) {
       if (e instanceof ApiError && e.errorCode === "TOTP_REQUIRED") {
@@ -54,14 +55,14 @@ export function useSignIn(onDone: () => void, initialMode: CodeMode = "app") {
     }
   }
 
-  async function withGoogle(credential: string, code?: string) {
+  async function withGoogle(credential: string, code?: string, trust = false) {
     setProblem(null);
     if (code !== undefined && googleCredentialExpired(credential)) {
       setStep("password");
       return setProblem({ tone: "warn", text: "Your Google sign-in timed out. Continue with Google again." });
     }
     try {
-      const tokens = await google.mutateAsync({ idToken: credential, scope: "admin", totpCode: code });
+      const tokens = await google.mutateAsync({ idToken: credential, scope: "admin", totpCode: code, trustDevice: trust });
       if (tokens === null) {
         markGoogleSignInMissing();
         return setProblem({ tone: "warn", text: "Sign-in with Google isn’t available yet. Use your email and password." });

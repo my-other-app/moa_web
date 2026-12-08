@@ -30,8 +30,8 @@ export function CodeStep({ flow, email, password }: { flow: ReturnType<typeof us
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!ready || flow.busy) return;
-    if (flow.second.via === "google") void flow.withGoogle(flow.second.credential, value);
-    else void flow.withPassword(email.trim(), password, value);
+    if (flow.second.via === "google") void flow.withGoogle(flow.second.credential, value, trust);
+    else void flow.withPassword(email.trim(), password, value, trust);
   }
 
   return (
