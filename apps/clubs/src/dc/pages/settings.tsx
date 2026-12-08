@@ -25,6 +25,7 @@ import { cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle
 import { useAccess, useAccessList, useMyAccess, type MemberRow } from "@/features/access";
 import { useChangeMyPassword, useChangeRole, useInvite, useRemoveMember, useResendInvite } from "@/features/access/queries";
 import { MEMBER_ROLES, MIN_PASSWORD, type MemberRole } from "@/features/access/schemas";
+import { useTeamActions, useTeams, type Team } from "@/features/access/teams";
 import { FREE_PLAN, LIMIT_FIELDS, trialView, useEntitlements, usePlans } from "@/features/billing";
 import { BRAND_PRESETS, changePasswordSchema, clubProfileFormSchema, clubProfileValues, useChangePassword, useMyClub, useUpdateMyClub, type ClubSelf } from "@/features/club";
 import { useHelpAnswers, useHelpOnServer, useRequests } from "@/features/help";
@@ -361,6 +362,14 @@ function People() {
   const change = useChangeRole();
   const remove = useRemoveMember();
   const [inviting, setInviting] = React.useState(false);
+  // O26 (BATCH6 E6): teams, when the server has them; owners and admins move people between them.
+  const teamList = useTeams(Boolean(can.see_access));
+  const teams: Team[] | null = teamList.data?.pages[0] === null || teamList.isError ? null : (teamList.data?.pages ?? []).flatMap((p) => p?.items ?? []);
+  const teamActs = useTeamActions();
+  const teamMoves = (current: number | null, go: (id: number | null) => void) =>
+    can.manage_access && teams?.length
+      ? [...teams.filter((t) => t.id !== current).map((t) => ({ label: `Put in ${t.name}`, onSelect: () => go(t.id) })), ...(current !== null ? [{ label: "Take off their team", onSelect: () => go(null) }] : [])]
+      : [];
   const [removing, setRemoving] = React.useState<MemberRow | null>(null);
   if (!can.see_access) return <DcNoAccess what="the club’s team" />;
   if (list.isError) return <DcErrorState onRetry={() => void list.refetch()} />;
@@ -452,6 +461,7 @@ function People() {
                           <RowMenu
                             items={[
                               ...others.map((r) => ({ label: `Make ${data.roles.find((x) => x.key === r)?.label.toLowerCase() ?? r}`, onSelect: () => change.mutate({ id: m.id, role: r }) })),
+                              ...teamMoves(m.team_id, (team_id) => teamActs.assign.mutate({ member_id: m.id, team_id })),
                               ...(invited ? [{ label: "Send the invite again", onSelect: () => resend.mutate(m.id) }] : []),
                               { label: invited ? "Cancel invite" : "Remove from the team", onSelect: () => setRemoving(m), bad: true },
                             ]}
@@ -466,6 +476,7 @@ function People() {
           </div>
         )}
       </DcPanel>
+      {teams ? <Teams teams={teams} canEdit={Boolean(can.manage_access)} ownerTeam={data?.owner_team ?? null} onOwner={(team_id) => teamActs.assign.mutate({ member_id: null, team_id })} /> : null}
       <Notice title="One club account, named team logins">
         The owner is the club’s own login. Everyone else signs in as themselves with a role, so nobody shares a password.
       </Notice>
@@ -482,6 +493,85 @@ function People() {
         />
       ) : null}
     </>
+  );
+}
+
+/** O26: named teams (labels, no permissions). The line under a name reads "Owner · Core team". */
+function Teams({ teams, canEdit, ownerTeam, onOwner }: { teams: Team[]; canEdit: boolean; ownerTeam: { id: number; name: string } | null; onOwner: (teamId: number | null) => void }) {
+  const acts = useTeamActions();
+  const [name, setName] = React.useState("");
+  const [renaming, setRenaming] = React.useState<Team | null>(null);
+  const [newName, setNewName] = React.useState("");
+  const [deleting, setDeleting] = React.useState<Team | null>(null);
+  return (
+    <DcPanel className="overflow-hidden">
+      <DcPanelHeader eyebrow="Teams" meta={ownerTeam ? `The owner is in ${ownerTeam.name}` : teams.length ? `${teams.length} ${teams.length === 1 ? "team" : "teams"}` : "None yet"} />
+      <p className="dc-caption border-t border-dc-line px-4 py-2.5 text-dc-text">Teams are names for groups (Core team, Volunteers). They don’t change what anyone can do; roles do.</p>
+      {teams.length ? (
+        <ul className="divide-y divide-dc-line border-t border-dc-line">
+          {teams.map((t) => (
+            <li key={t.id}>
+              <Row title={t.name} body={`${t.members} ${t.members === 1 ? "person" : "people"}${t.has_owner ? " · the owner" : ""}`}>
+                {canEdit ? (
+                  <RowMenu
+                    items={[
+                      ...(ownerTeam?.id === t.id ? [] : [{ label: "Put the owner in it", onSelect: () => onOwner(t.id) }]),
+                      { label: "Rename", onSelect: () => { setRenaming(t); setNewName(t.name); } },
+                      { label: "Delete", onSelect: () => setDeleting(t), bad: true },
+                    ]}
+                  />
+                ) : null}
+              </Row>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {canEdit ? (
+        <form
+          className="flex gap-2 border-t border-dc-line px-4 py-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim()) acts.add.mutate(name, { onSuccess: () => setName("") });
+          }}
+        >
+          <input aria-label="New team name" placeholder="New team, e.g. Core team" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={dcInput} />
+          <DcButton type="submit" disabled={!name.trim() || acts.add.isPending}>
+            Add team
+          </DcButton>
+        </form>
+      ) : null}
+      {renaming ? (
+        <Dialog open onOpenChange={(o) => !o && setRenaming(null)}>
+          <DialogContent className="dc gap-0 overflow-hidden border-dc-line bg-dc-bg p-0 text-dc-ink sm:max-w-[420px]">
+            <DialogHeader className="gap-1 px-6 pt-6 pb-4 text-left">
+              <DialogTitle className="dc-title-m text-dc-ink">Rename {renaming.name}</DialogTitle>
+              <DialogDescription className="dc-small text-dc-text">Everyone in it keeps their place.</DialogDescription>
+            </DialogHeader>
+            <div className="px-6 pb-5">
+              <input aria-label="Team name" value={newName} maxLength={60} onChange={(e) => setNewName(e.target.value)} className={dcInput} />
+            </div>
+            <div className="flex justify-end gap-2 border-t border-dc-line px-6 py-4">
+              <DcButton tone="ghost" onClick={() => setRenaming(null)}>
+                Cancel
+              </DcButton>
+              <DcButton tone="accent" disabled={!newName.trim() || acts.rename.isPending} onClick={() => acts.rename.mutate({ id: renaming.id, name: newName }, { onSuccess: () => setRenaming(null) })}>
+                Save
+              </DcButton>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+      {deleting ? (
+        <Confirm
+          title={`Delete ${deleting.name}?`}
+          body="Its people stay at the club, on no team. Nobody’s role changes."
+          action="Delete"
+          busy={acts.remove.isPending}
+          onConfirm={() => acts.remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+          onClose={() => setDeleting(null)}
+        />
+      ) : null}
+    </DcPanel>
   );
 }
 

@@ -23,6 +23,9 @@ export const memberRowSchema = z.object({
   whatsapp: z.boolean().catch(false),
   /** The Mail permission: reads, answers and sends from the club's mailbox, whatever the role. A server without it: false. */
   mail: z.boolean().catch(false),
+  /** O26 (BATCH6 E6): their team; null on no team, and from a server before it. */
+  team_id: z.number().nullish().catch(null).transform((v) => v ?? null),
+  team_name: z.string().nullish().catch(null).transform((v) => v ?? null),
 });
 export type MemberRow = z.infer<typeof memberRowSchema>;
 
@@ -38,6 +41,8 @@ export const accessListSchema = z.object({
   members: z.array(memberRowSchema),
   roles: z.array(roleOptionSchema),
   can_manage: z.boolean(),
+  /** O26: the owner's team ({id, name}); null when none or before BATCH6. */
+  owner_team: z.object({ id: z.number(), name: z.string() }).nullish().catch(null).transform((v) => v ?? null),
 });
 export type AccessList = z.infer<typeof accessListSchema>;
 
