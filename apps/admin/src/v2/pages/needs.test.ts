@@ -51,3 +51,13 @@ describe("N3 mail", () => {
     expect(inboxLine(addresses, 3)).toBe("Shared inbox for admin@, info@ and developers@ · 3 unread");
   });
 });
+
+describe("N4 maskPhone", () => {
+  it("hides the middle of an Indian number", async () => {
+    const { maskPhone } = await import("./whatsapp");
+    expect(maskPhone("+919812345432")).toBe("+91 98••• ••432");
+    expect(maskPhone("+91 98123 45432")).toBe("+91 98••• ••432");
+    expect(maskPhone(null)).toBe("");
+    expect(maskPhone("12")).toBe("12");
+  });
+});

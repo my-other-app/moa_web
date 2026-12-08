@@ -195,7 +195,7 @@ function Composer({ id, can }: { id: number; can: CanSend }) {
   );
 }
 
-function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
+export function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
   const thread = useThread(id);
   const read = useMarkRead();
   const conv = thread.data?.conversation;
