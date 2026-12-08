@@ -77,6 +77,9 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   const items = (messages.data?.items ?? []).filter((m) => m.kind !== "TEST");
   const sends = items.reduce((a, m) => a + m.recipients, 0);
   const sent = items.reduce((a, m) => a + m.sentCount, 0);
+  // BATCH6 E4: delivered of sent when every message carries it; else sent of the sends.
+  const heard = items.length > 0 && items.every((m) => m.deliveredCount !== null);
+  const delivered = heard ? items.reduce((a, m) => a + (m.deliveredCount ?? 0), 0) : sent;
   const failed = items.reduce((a, m) => a + m.failedCount, 0);
   const journey = templates.data?.journey ?? [];
   const coming = journey.filter((j) => (after ? j.stage === "POST_EVENT" : j.stage !== "INVITE") && (!j.lastMessage || !j.template.enabled) && (!j.dueAt || new Date(j.dueAt).getTime() > now));
@@ -85,7 +88,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   const wide = useMedia("(min-width: 1280px)");
 
   const subtitle = items.length
-    ? `${n(items.length)} sent · ${n(sends)} sends · ${pct(sent, sends)}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
+    ? `${n(items.length)} sent · ${n(sends)} sends · ${heard ? pct(delivered, sent) : pct(sent, sends)}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
     : "Nothing sent yet";
 
   const side = composing && wide;
@@ -231,7 +234,9 @@ function JourneyRow({ eventId, j, canEdit }: { eventId: number; j: JourneyStage;
 }
 
 function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: number; composing: boolean }) {
-  const p = pct(m.sentCount, m.recipients);
+  // BATCH6 E4: a server that hears back says what arrived (delivered of sent); before it, sent of the audience.
+  const p = m.deliveredCount !== null ? pct(m.deliveredCount, m.sentCount) : pct(m.sentCount, m.recipients);
+  const bounced = m.bouncedCount ?? 0;
   const created = new Date(m.createdAt);
   const today = new Date(now).toDateString() === created.toDateString();
   const how = m.kind === "TEMPLATE" ? `Journey · ${j ? (JOURNEY_WHEN[j.stage] ?? j.label.toLowerCase()) : "automatic"}` : `Written here${m.createdByName ? ` by ${m.createdByName}` : ""}`;
@@ -244,7 +249,7 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
       <td className={cn("dc-small py-3 pr-3 text-dc-ink", composing ? "hidden" : "max-xl:hidden")}>{WHO_LABEL[m.audience] ?? "Picked guests"}</td>
       <td className="py-3 pr-3 max-sm:hidden">
         <p className="dc-mono truncate text-[12px] text-dc-text">
-          {m.status === "SENDING" ? `sending · ${n(m.sentCount)} of ${n(m.recipients)}` : `${n(m.sentCount)} of ${n(m.recipients)} · ${p}% delivered`}
+          {m.status === "SENDING" ? `sending · ${n(m.sentCount)} of ${n(m.recipients)}` : `${n(m.sentCount)} of ${n(m.recipients)} · ${p}% delivered${bounced ? ` · ${n(bounced)} bounced` : ""}`}
         </p>
         <div className="mt-1.5 h-1 rounded-full bg-dc-sunken">
           <div className="h-1 rounded-full bg-dc-chart" style={{ width: `${p}%` }} />

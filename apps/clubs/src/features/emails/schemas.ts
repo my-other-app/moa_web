@@ -333,6 +333,9 @@ export const messageSchema = z.object({
   sentCount: z.number(),
   failedCount: z.number(),
   skippedCount: z.number(),
+  /** BATCH6 E4 (waits on deploy): delivered or read, and bounced or complained; null from a server before it. */
+  deliveredCount: z.number().nullish().catch(null).transform((v) => v ?? null),
+  bouncedCount: z.number().nullish().catch(null).transform((v) => v ?? null),
   createdAt: z.string(),
   createdByName: z.string().nullish(),
 });
