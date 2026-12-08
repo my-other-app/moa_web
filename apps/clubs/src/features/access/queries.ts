@@ -34,6 +34,8 @@ export function useMyAccess() {
 export interface Access {
   role: Role;
   roleLabel: string;
+  /** O26: "Owner · Core team" from a server with teams (BATCH6 E6); null otherwise. */
+  roleLine: string | null;
   can: Caps;
   member: Me["member"];
   /** True once the server has said who is signed in. */
@@ -48,8 +50,8 @@ export interface Access {
  */
 export function useAccess(): Access {
   const q = useMyAccess();
-  if (!q.data) return { role: "owner", roleLabel: "Owner", can: OWNER_CAN, member: null, known: false };
-  return { role: q.data.role, roleLabel: q.data.role_label, can: q.data.can, member: q.data.member, known: true };
+  if (!q.data) return { role: "owner", roleLabel: "Owner", roleLine: null, can: OWNER_CAN, member: null, known: false };
+  return { role: q.data.role, roleLabel: q.data.role_label, roleLine: q.data.role_line, can: q.data.can, member: q.data.member, known: true };
 }
 
 function useRefresh() {

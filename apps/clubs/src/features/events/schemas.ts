@@ -96,6 +96,8 @@ const attentionRef = z.object({
   places: z.number().nullish(),
   checked_in: z.number().nullish(),
   missing: z.array(z.string()).nullish(),
+  /** doors_open: the door that is open ("Gate 2"), F42.1; a backend ask (not in a batch yet), null until then. */
+  door: z.string().nullish().catch(null),
 });
 
 /** GET /clubs/events/figures — the season above the list. */

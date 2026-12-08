@@ -16,6 +16,8 @@ export interface DcSidebarAccount {
   initials: string;
   onSignOut: () => void;
   signingOut?: boolean;
+  /** The sign-out icon in the muted grey (the club's Figma sidebar); ink otherwise. */
+  signOutMuted?: boolean;
 }
 
 /**
@@ -99,7 +101,7 @@ export function DcSidebar({
             <span className="dc-caption truncate text-dc-muted">{account.role}</span>
           </span>
         ) : null}
-        <DcIconButton icon={LogOutIcon} label="Sign out" tone="plain" onClick={account.onSignOut} disabled={account.signingOut} />
+        <DcIconButton icon={LogOutIcon} label="Sign out" tone="plain" className={account.signOutMuted ? "text-dc-muted" : undefined} onClick={account.onSignOut} disabled={account.signingOut} />
       </div>
     </nav>
   );

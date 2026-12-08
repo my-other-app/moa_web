@@ -60,7 +60,7 @@ export const myClub = { id: 1, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-tv
 export const previewUser = {
   id: 1,
   email: "club@example.com",
-  full_name: "Rahul P.", // Figma rail avatar "RP"
+  full_name: "Rahul P", // Figma's sidebar footer "Rahul P" (rail avatar "RP")
   username: "gdgcloudtvm",
   user_type: "club",
 };
@@ -1234,24 +1234,24 @@ const seasonRow = (o: object) => ({ ...geminiRow, has_prize: false, requires_app
 
 export const seasonRows = () => [
   seasonRow({ id: 211, name: "DevJam Kochi", event_datetime: istAt(0, 10, 0), ends_at: istAt(0, 17, 0), status: "live", door_open: true, location_name: "Infopark Kochi", category: { id: 4, name: "Meetup" }, page_views: 1104, registration_count: 96, checked_in: 41, club: { id: 7, name: "Tinkerhub CET", slug: "tinkerhub-cet", logo: null }, viewer_role: "cohost" }),
-  seasonRow({ id: 202, name: "Build with AI: Gemini Hackathon", event_datetime: istAt(8, 9, 30), ends_at: istAt(8, 18, 0), status: "published", location_name: "DevSpace, Technopark", has_fee: true, reg_fee: 299, category: { id: 3, name: "Hackathon" }, page_views: 4212, registration_count: 268, max_participants: 333, collected: 80132 }),
-  seasonRow({ id: 205, name: "Flutter Forward Kochi", event_datetime: istAt(28, 10, 0), ends_at: istAt(28, 17, 0), status: "draft", location_name: null, category: { id: 1, name: "Workshop" }, page_views: 0, registration_count: 0, registration_open: false }),
-  seasonRow({ id: 212, name: "Cloud Next Extended", event_datetime: istAt(64, 9, 0), ends_at: istAt(64, 17, 0), status: "published", location_name: "CET Trivandrum", has_fee: true, reg_fee: 149, category: { id: 5, name: "Conference" }, page_views: 812, registration_count: 248, collected: 36952, cohosts: [{ club_id: 8, name: "IEEE CET", slug: "ieee-cet", logo: null }] }),
+  seasonRow({ id: 202, name: "Build with AI: Gemini Hackathon", event_datetime: istAt(13, 9, 30), ends_at: istAt(13, 18, 0), status: "published", location_name: "DevSpace, Technopark", has_fee: true, reg_fee: 299, category: { id: 3, name: "Hackathon" }, page_views: 4212, registration_count: 268, max_participants: 333, collected: 80132 }),
+  seasonRow({ id: 205, name: "Flutter Forward Kochi", event_datetime: istAt(34, 10, 0), ends_at: istAt(34, 17, 0), status: "draft", location_name: null, category: { id: 1, name: "Workshop" }, page_views: 0, registration_count: 0, registration_open: false }),
+  seasonRow({ id: 212, name: "Cloud Next Extended", event_datetime: istAt(69, 9, 0), ends_at: istAt(69, 17, 0), status: "published", location_name: "CET Trivandrum", has_fee: true, reg_fee: 149, category: { id: 5, name: "Conference" }, page_views: 812, registration_count: 248, collected: 36952, cohosts: [{ club_id: 8, name: "IEEE CET", slug: "ieee-cet", logo: null }] }),
 ];
 
 export const seasonFigures = () => ({
   upcoming: 4,
-  next_event: { id: 202, name: "Build with AI: Gemini Hackathon", starts_at: istAt(8, 9, 30) },
+  next_event: { id: 202, name: "Build with AI: Gemini Hackathon", starts_at: istAt(13, 9, 30) },
   registered: 612,
   capacity: 940,
   collected: 234000,
   outstanding: 12000,
   attention: {
-    doors_open: [{ id: 211, name: "DevJam Kochi", at: istAt(0, 10, 0), checked_in: 41, registered: 96 }],
+    doors_open: [{ id: 211, name: "DevJam Kochi", at: istAt(0, 10, 0), checked_in: 41, registered: 96, door: "Gate 2" }],
     requests_pending: [{ id: 202, name: "Build with AI: Gemini Hackathon", count: 23 }],
-    closing_soon: [{ id: 202, name: "Gemini Hackathon", at: istAt(6, 23, 59), registered: 268, places: 333 }],
+    closing_soon: [{ id: 202, name: "Gemini Hackathon", at: istAt(5, 23, 59), registered: 268, places: 333 }],
     unmarked: [],
-    stale_drafts: [{ id: 205, name: "Flutter Forward Kochi", at: istAt(28, 10, 0), missing: ["price", "venue"] }],
+    stale_drafts: [{ id: 205, name: "Flutter Forward Kochi", at: istAt(34, 10, 0), missing: ["price", "venue"] }],
   },
   past: 9,
   drafts: 1,

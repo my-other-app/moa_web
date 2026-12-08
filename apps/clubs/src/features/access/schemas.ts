@@ -127,6 +127,9 @@ export const meSchema = z.object({
   club_id: z.number(),
   club_name: z.string(),
   member: memberRowSchema.nullable(),
+  /** O26 (BATCH6 E6, waits on deploy): the signed-in person's team, and the line under their name ("Owner · Core team"); null before it. */
+  team_name: z.string().nullish().catch(null).transform((v) => v ?? null),
+  role_line: z.string().nullish().catch(null).transform((v) => v ?? null),
 });
 export type Me = z.infer<typeof meSchema>;
 

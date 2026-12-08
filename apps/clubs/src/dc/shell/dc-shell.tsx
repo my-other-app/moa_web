@@ -52,7 +52,8 @@ function ClubSidebar({ clubName, rail, onToggle, onNavigate, inEvent }: { clubNa
   const logout = useLogout();
   const access = useAccess();
   const who = access.member ? `${access.member.full_name ?? access.member.email}` : clubName;
-  const role = access.member ? access.roleLabel : "Owner · club account";
+  // O26: the server's "Owner · Core team" when the club has teams (BATCH6 E6); else the role, or the club's own login.
+  const role = access.roleLine ?? (access.member ? access.roleLabel : "Owner · club account");
 
   async function signOut() {
     await logout.mutateAsync();
@@ -78,7 +79,7 @@ function ClubSidebar({ clubName, rail, onToggle, onNavigate, inEvent }: { clubNa
       // Inside an event the folded rail marks nothing: the event menu carries the place (Figma F1–F9).
       highlight={!inEvent}
       footer={CLUB_SETTINGS}
-      account={{ name: who, role, initials: initials(who), onSignOut: () => void signOut(), signingOut: logout.isPending }}
+      account={{ name: who, role, initials: initials(who), onSignOut: () => void signOut(), signingOut: logout.isPending, signOutMuted: true }}
     />
   );
 }

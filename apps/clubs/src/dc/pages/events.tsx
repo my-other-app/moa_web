@@ -179,7 +179,7 @@ function draftMissing(missing: string[] | null | undefined): string | undefined 
 export function waitingItems(f: EventsFigures, now: number): WaitItem[] {
   const out: WaitItem[] = [];
   const ev = (id: number) => `${V2}/events/${id}`;
-  for (const e of f.attention.doors_open) out.push({ key: `d${e.id}`, tone: "bad", tag: "Now", title: `Doors are open at ${e.name}`, detail: e.checked_in != null ? `${plainCount.format(e.checked_in)} checked in so far` : undefined, href: `/gate/${e.id}`, action: "Open gate" });
+  for (const e of f.attention.doors_open) out.push({ key: `d${e.id}`, tone: "bad", tag: "Now", title: `Doors are open at ${e.name}`, detail: [e.door, e.checked_in != null ? `${plainCount.format(e.checked_in)} checked in so far` : null].filter(Boolean).join(" · ") || undefined, href: `/gate/${e.id}`, action: "Open gate" });
   for (const e of f.attention.requests_pending)
     out.push({ key: `r${e.id}`, tone: "warn", tag: "Review", title: `${plural(e.count, "registration", "registrations")} to review`, detail: `${e.name} · approval needed`, href: `${ev(e.id)}/guests/review`, action: "Open review" });
   for (const e of f.attention.closing_soon) {

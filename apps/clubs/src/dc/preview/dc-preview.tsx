@@ -48,7 +48,7 @@ import { eventPartnerSchema, eventPartnersKey } from "@/features/event-partners"
 import { agendaSchema } from "@/features/agenda";
 import { answersKey, answersSummarySchema } from "@/features/answers";
 import { GATEWAY_KEY } from "@/features/payments";
-import { accessListSchema } from "@/features/access/schemas";
+import { OWNER_CAN, accessListSchema } from "@/features/access/schemas";
 import { discountCodeSchema, salesSchema, ticketTypesSchema } from "@/features/ticketing";
 import { waitlistSchema } from "@/features/ticketing/schemas";
 import { offersKey } from "@/features/catalogue";
@@ -425,6 +425,8 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
     qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
+    // O26 (BATCH6 E6): the club's own login on a server with teams: "Owner · Core team" under the name.
+    qc.setQueryData(["club-access", "me"], { role: "owner", role_label: "Owner", role_description: "", can: OWNER_CAN, club_id: 1, club_name: myClub.name, member: null, team_name: "Core team", role_line: "Owner · Core team" }, forever);
     // F8.2 draws a club with its own Razorpay; F8.6 (tickets-money) and every other frame, one without.
     qc.setQueryData(GATEWAY_KEY, screen === "tickets-paid" ? { ...gatewayNotConnected, connected: true, status: "active", mode: "live", key_id: "rzp_live_preview" } : gatewayNotConnected, forever);
     // Every Figma frame draws the bell with its unread dot, so every preview has unread alerts.

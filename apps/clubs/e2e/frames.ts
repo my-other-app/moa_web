@@ -40,7 +40,8 @@ export const PILOT: DcFrame[] = [
  * each row's baseline is written only once it matches its Figma frame.
  */
 export const SCREENS: DcFrame[] = [
-  { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, window: 1499, light: "620:100259", dark: "620:100958" },
+  // F42.1 is drawn on Sun 7 Dec in a 2025 calendar ("Sat 20 Dec", "Sat 10 Jan"): the frame's clock is that day; the rows sit 0/13/34/69 days on.
+  { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, window: 1499, light: "620:100259", dark: "620:100958", now: new Date("2025-12-07T10:15:00+05:30") },
 ];
 
 /** Event › Overview, one page drawn per stage (F1.1–F1.6); e2e/overview.spec.ts. */
