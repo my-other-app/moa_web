@@ -136,13 +136,13 @@ export function DcSelect<T extends string | number>({
 
 /* ── App Avatar ───────────────────────────────────────────────────────── */
 
-export function DcAvatar({ text, size = 32, className }: { text: string; size?: 24 | 32 | 36; className?: string }) {
+export function DcAvatar({ text, size = 32, className }: { text: string; size?: 24 | 32 | 36 | 40; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
         "grid shrink-0 place-items-center rounded-full border-dc-bg bg-dc-accent-soft text-dc-ink",
-        size === 24 ? "dc-caption size-6 border-[1.5px]" : size === 36 ? "dc-small-medium size-9 border-2" : "dc-small-medium size-8 border-2",
+        size === 24 ? "dc-caption size-6 border-[1.5px]" : size === 40 ? "dc-small-medium size-10 border-2" : size === 36 ? "dc-small-medium size-9 border-2" : "dc-small-medium size-8 border-2",
         className
       )}
     >

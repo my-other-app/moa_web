@@ -86,7 +86,7 @@ export function DcTabs<T extends string>({
  */
 export function DcChip({ on, label, count, href, onClick, className }: { on: boolean; label: string; count?: React.ReactNode; href?: string; onClick?: () => void; className?: string }) {
   const cls = cn(
-    "dc-small-medium inline-flex h-8 shrink-0 items-center gap-1.5 rounded-dc-xl border px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link",
+    "dc-small-medium inline-flex h-8 shrink-0 items-center gap-2 rounded-dc-xl border px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-link",
     on ? "border-dc-ink bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover",
     className
   );
