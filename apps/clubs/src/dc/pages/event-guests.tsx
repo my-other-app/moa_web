@@ -705,7 +705,7 @@ function BulkBar({ eventId, eventName, rows, after, filter, canEdit, canExport, 
     URL.revokeObjectURL(a.href);
   };
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-dc-ink px-4 py-2.5 text-dc-bg">
+    <div className="flex flex-wrap items-center gap-2 bg-dc-hero px-4 py-2.5 text-dc-on-dark">
       <Check on={false} some label="Clear the selection" onChange={onClear} />
       <span className="dc-small-medium mr-1">{n(rows.length)} selected</span>
       <DcButton size="sm" icon={SendIcon} onClick={onMessage}>

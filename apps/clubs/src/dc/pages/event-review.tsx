@@ -21,7 +21,7 @@
  */
 
 import * as React from "react";
-import { ArrowLeftIcon, CheckIcon, DownloadIcon, KeyboardIcon, SearchIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, CommandIcon, DownloadIcon, KeyboardIcon } from "lucide-react";
 import { cn } from "@moa/ui";
 
 import { useAccess } from "@/features/access";
@@ -48,7 +48,7 @@ import {
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcBars, dcInput, DcAvatar, DcButton, DcKpiCard, DcPanel, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { DcBars, DcAvatar, DcButton, DcCheckbox, DcChip, DcKpiCard, DcPanel, DcSearchField, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const initials = (name: string) =>
@@ -74,7 +74,8 @@ function fieldsOf(d: EventDetail): Fields {
 }
 const flat = (v: string | string[]) => (Array.isArray(v) ? v.join(", ") : v);
 
-export function DcEventReview({ eventId, mode }: { eventId: number; mode?: "one" }) {
+/** `preselect` (preview only): tick the first N waiting rows, as Figma F3.1 draws the bulk bar. */
+export function DcEventReview({ eventId, mode, preselect }: { eventId: number; mode?: "one"; preselect?: number }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
   const [now] = React.useState(() => Date.now());
@@ -102,25 +103,25 @@ export function DcEventReview({ eventId, mode }: { eventId: number; mode?: "one"
           <p className="dc-small mt-1 text-dc-text">It comes with the next update of MyOtherApp.</p>
         </DcPanel>
       ) : (
-        <Body detail={d} stage={stage} now={now} counts={counts!} placesLeft={head.data.pages[0]?.places_left ?? null} initialOne={mode === "one"} />
+        <Body detail={d} stage={stage} now={now} counts={counts!} placesLeft={head.data.pages[0]?.places_left ?? null} initialOne={mode === "one"} preselect={preselect} />
       )}
     </div>
   );
 }
 
-function Body({ detail: d, stage, now, counts, placesLeft, initialOne }: { detail: EventDetail; stage: StageKey; now: number; counts: RequestCounts; placesLeft: number | null; initialOne: boolean }) {
+function Body({ detail: d, stage, now, counts, placesLeft, initialOne, preselect }: { detail: EventDetail; stage: StageKey; now: number; counts: RequestCounts; placesLeft: number | null; initialOne: boolean; preselect?: number }) {
   const [one, setOne] = React.useState(initialOne && counts.pending > 0);
   const regClosed = Boolean(d.reg_enddate && Date.parse(d.reg_enddate) < now) || stage === "live" || stage === "closed";
   const done = stage === "closed" && counts.pending === 0;
   if (one && counts.pending > 0) return <OneByOne detail={d} now={now} counts={counts} placesLeft={placesLeft} onBack={() => setOne(false)} />;
-  return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} regClosed={regClosed} done={done} onOne={() => setOne(true)} />;
+  return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} regClosed={regClosed} done={done} onOne={() => setOne(true)} preselect={preselect} />;
 }
 
 // ─── The queue (F3.1, F3.4) ──────────────────────────────────────────────
 
 type Dialog = null | { kind: "confirm"; ids: string[]; name?: string } | { kind: "confirm-all" } | { kind: "decline"; ids: string[]; name?: string } | { kind: "decline-all" };
 
-function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; regClosed: boolean; done: boolean; onOne: () => void }) {
+function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, preselect }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; regClosed: boolean; done: boolean; onOne: () => void; preselect?: number }) {
   const eventId = d.id;
   const { can } = useAccess();
   const canDecide = Boolean(can.edit_events);
@@ -136,7 +137,18 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne }: {
   const [picks, setPicks] = React.useState<{ view: string; ids: Set<string> }>({ view: "", ids: new Set() });
   const view = `${tab}|${q}`;
   const selected = picks.view === view ? picks.ids : new Set<string>();
-  const setSelected = (ids: Set<string>) => setPicks({ view, ids });
+  const setSelected = (ids: Set<string>) => {
+    setPicks({ view, ids });
+    setAll(false);
+  };
+  // "Select all N waiting" (F3.1): the bar's Confirm/Decline then act on every waiting person, not just the rows loaded.
+  const [all, setAll] = React.useState(false);
+  const seeded = React.useRef(false);
+  React.useEffect(() => {
+    if (seeded.current || !preselect || !rows.length) return;
+    seeded.current = true;
+    setPicks({ view, ids: new Set(rows.slice(0, preselect).map((r) => r.id)) });
+  }, [preselect, rows, view]);
   const [dialog, setDialog] = React.useState<Dialog>(null);
   const bulk = useBulkDecision(eventId);
   const confirmOne = useConfirmRequest(eventId);
@@ -172,7 +184,7 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne }: {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {counts.pending > 0 && canDecide ? (
-            <DcButton icon={KeyboardIcon} onClick={onOne}>
+            <DcButton icon={CommandIcon} onClick={onOne}>
               Review one by one
             </DcButton>
           ) : null}
@@ -194,121 +206,83 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne }: {
           {canDecide ? <DcButton onClick={() => setDialog({ kind: "decline-all" })}>Decline {n(counts.pending)} and notify</DcButton> : null}
         </div>
       ) : !done && counts.pending > 0 ? (
-        <div className="rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3">
+        <div className="rounded-dc-lg border border-dc-link bg-dc-link-soft px-3.5 py-2.5">
           <p className="dc-small text-dc-ink">Confirming sends their ticket at once (a paid ticket sends a link to pay and holds the place). Declining can tell them, with a short note — or not.</p>
         </div>
       ) : null}
 
       {!done || total > 0 ? (
         <>
+          {/* Figma F3.1 toolbar: App Chips, a spacer, the 240 search field. */}
           <div className="flex flex-wrap items-center gap-2">
-            {tabs.map((t) => {
-              const on = tab === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setTab(t.key)}
-                  className={cn("dc-small-medium inline-flex h-8 items-center gap-1.5 rounded-full border px-3 transition-colors", on ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover")}
-                >
-                  {t.label}
-                  <span className={cn("dc-mono text-[11px]", on ? "opacity-70" : "text-dc-muted")}>{n(t.count)}</span>
-                </button>
-              );
-            })}
+            {tabs.map((t) => (
+              <DcChip key={t.key} on={tab === t.key} label={t.label} count={n(t.count)} onClick={() => setTab(t.key)} />
+            ))}
             <span className="flex-1" />
-            <label className={cn(dcInput, "flex h-9 w-full max-w-[260px] items-center gap-2 rounded-full px-3")}>
-              <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
-              <span className="sr-only">Search</span>
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Name, email or phone" className="dc-body min-w-0 flex-1 bg-transparent text-dc-ink outline-none placeholder:text-dc-muted" />
-              {input ? (
-                <button type="button" onClick={() => setInput("")} aria-label="Clear search" className="text-dc-muted hover:text-dc-ink">
-                  <XIcon className="size-4" />
-                </button>
-              ) : null}
-            </label>
+            <DcSearchField value={input} onChange={setInput} placeholder="Name, email or phone" label="Search" className="w-full max-w-[240px]" />
           </div>
 
-          <DcPanel className="overflow-hidden">
-            {selected.size && canDecide ? (
-              <div className="flex flex-wrap items-center gap-2 bg-dc-ink px-4 py-2.5 text-dc-bg">
-                <span className="dc-small-medium mr-1">{n(selected.size)} selected</span>
-                <DcButton size="sm" icon={CheckIcon} disabled={bulk.running} onClick={() => setDialog({ kind: "confirm", ids: [...selected] })}>
-                  Confirm {n(selected.size)}
+          {/* Figma F3.1 table: rows 63 tall, 16 in, 12 apart; Person 230 · Ticket 90 · answers · Decide 170. */}
+          <DcPanel role="table" aria-label="Registrations">
+            {(selected.size || all) && canDecide ? (
+              <div className="flex flex-wrap items-center gap-2.5 bg-dc-hero px-4 py-2.5">
+                <DcCheckbox checked={false} indeterminate aria-label="Clear the selection" onChange={() => setSelected(new Set())} />
+                <span className="dc-small-medium text-dc-on-dark">{n(all ? counts.pending : selected.size)} selected</span>
+                <DcButton size="sm" icon={CheckIcon} disabled={bulk.running} onClick={() => setDialog(all ? { kind: "confirm-all" } : { kind: "confirm", ids: [...selected] })}>
+                  Confirm {n(all ? counts.pending : selected.size)}
                 </DcButton>
-                <DcButton size="sm" disabled={bulk.running} onClick={() => setDialog({ kind: "decline", ids: [...selected] })}>
-                  Decline {n(selected.size)}
+                <DcButton size="sm" disabled={bulk.running} onClick={() => setDialog(all ? { kind: "decline-all" } : { kind: "decline", ids: [...selected] })}>
+                  Decline {n(all ? counts.pending : selected.size)}
                 </DcButton>
                 <span className="flex-1" />
-                {counts.pending > selected.size ? (
-                  <span className="flex items-center gap-3">
-                    <button type="button" className="dc-small-medium text-dc-accent hover:underline" onClick={() => setDialog({ kind: "confirm-all" })}>
-                      Confirm all {n(counts.pending)} waiting
-                    </button>
-                    <button type="button" className="dc-small-medium text-dc-on-dark-muted hover:text-dc-bg" onClick={() => setSelected(new Set())}>
-                      Clear
-                    </button>
-                  </span>
-                ) : (
-                  <button type="button" className="dc-small-medium text-dc-on-dark-muted hover:text-dc-bg" onClick={() => setSelected(new Set())}>
-                    Clear
+                {!all && counts.pending > selected.size ? (
+                  <button type="button" className="dc-small-medium text-dc-accent hover:underline" onClick={() => setAll(true)}>
+                    Select all {n(counts.pending)} waiting
                   </button>
-                )}
+                ) : null}
               </div>
             ) : null}
-            <table className="w-full table-fixed border-collapse">
-              <thead className="bg-dc-sunken max-md:hidden">
-                <tr className="dc-eyebrow text-left text-dc-muted">
-                  {tab === "pending" && canDecide ? (
-                    <th className="w-12 py-3 pl-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Pick everyone shown"
-                        checked={rows.length > 0 && rows.every((r) => selected.has(r.id))}
-                        onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())}
-                        className="size-[18px] cursor-pointer accent-[var(--color-dc-ink)]"
-                      />
-                    </th>
-                  ) : null}
-                  <th className="py-3 pr-3 pl-4 font-normal xl:w-[260px]">Person</th>
-                  <th className="w-[110px] py-3 pr-3 font-normal max-lg:hidden">Ticket</th>
-                  <th className="py-3 pr-3 font-normal max-xl:hidden">Their answers</th>
-                  <th className="w-[200px] py-3 pr-4 text-right font-normal">{tab === "pending" ? "Decide" : "Outcome"}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-dc-line">
-                {list.isPending ? (
-                  <tr>
-                    <td colSpan={5} className="p-4">
-                      <div className="h-24 animate-pulse rounded-dc bg-dc-sunken" />
-                    </td>
-                  </tr>
-                ) : (
-                  rows.map((r) => (
-                    <Row
-                      key={r.id}
-                      r={r}
-                      now={now}
-                      fields={fields}
-                      pickable={tab === "pending" && canDecide}
-                      picked={selected.has(r.id)}
-                      onPick={(v) => {
-                        const next = new Set(selected);
-                        if (v) next.add(r.id);
-                        else next.delete(r.id);
-                        setSelected(next);
-                      }}
-                      canDecide={canDecide}
-                      confirming={confirmOne.isPending && confirmOne.variables?.id === r.id}
-                      onConfirm={() => confirmOne.mutate(r)}
-                      onDecline={() => setDialog({ kind: "decline", ids: [r.id], name: r.full_name })}
-                      onReopen={() => reopen.mutate(r)}
-                    />
-                  ))
-                )}
-              </tbody>
-            </table>
+            <div role="row" className="flex items-center gap-3 bg-dc-sunken px-4 py-2.5 max-md:hidden">
+              {tab === "pending" && canDecide ? (
+                <DcCheckbox
+                  aria-label="Pick everyone shown"
+                  checked={rows.length > 0 && rows.every((r) => selected.has(r.id))}
+                  indeterminate={selected.size > 0 && !rows.every((r) => selected.has(r.id))}
+                  onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())}
+                />
+              ) : null}
+              <span role="columnheader" className="dc-eyebrow w-[230px] shrink-0 text-dc-muted">Person</span>
+              <span role="columnheader" className="dc-eyebrow w-[90px] shrink-0 text-dc-muted max-lg:hidden">Ticket</span>
+              <span role="columnheader" className="dc-eyebrow min-w-0 flex-1 text-dc-muted max-xl:hidden">Their answers</span>
+              <span role="columnheader" className="dc-eyebrow w-[170px] shrink-0 text-dc-muted max-xl:ml-auto">{tab === "pending" ? "Decide" : "Outcome"}</span>
+            </div>
+            {list.isPending ? (
+              <div className="border-t border-dc-line p-4">
+                <div className="h-24 animate-pulse rounded-dc bg-dc-sunken" />
+              </div>
+            ) : (
+              rows.map((r) => (
+                <Row
+                  key={r.id}
+                  r={r}
+                  now={now}
+                  fields={fields}
+                  pickable={tab === "pending" && canDecide}
+                  picked={all || selected.has(r.id)}
+                  onPick={(v) => {
+                    const next = new Set(all ? rows.map((x) => x.id) : selected);
+                    if (v) next.add(r.id);
+                    else next.delete(r.id);
+                    setSelected(next);
+                  }}
+                  canDecide={canDecide}
+                  confirming={confirmOne.isPending && confirmOne.variables?.id === r.id}
+                  onConfirm={() => confirmOne.mutate(r)}
+                  onDecline={() => setDialog({ kind: "decline", ids: [r.id], name: r.full_name })}
+                  onReopen={() => reopen.mutate(r)}
+                />
+              ))
+            )}
             {list.isSuccess && rows.length === 0 ? (
               <p className="dc-small border-t border-dc-line px-5 py-10 text-center text-dc-text">
                 {q ? `Nobody matches “${q}”.` : tab === "pending" ? "Nobody is waiting. New registrations land here first." : `No one is ${(TAB_WORD[tab] ?? "here").toLowerCase()}.`}
@@ -388,58 +362,53 @@ function Row({
   onReopen: () => void;
 }) {
   const answers = answerRows(r.answers, fields).filter((a) => flat(a.value));
-  const short = answers.filter((a) => flat(a.value).length <= 40).slice(0, 3).map((a) => flat(a.value));
-  const long = answers.find((a) => flat(a.value).length > 40);
+  // The quoted line is the free-text answer (a sentence or anything long); the short answers sit above it.
+  const long = [...answers].reverse().find((a) => flat(a.value).length > 40 || /[.!?]$/.test(flat(a.value).trim()));
+  const short = answers.filter((a) => a !== long && flat(a.value).length <= 40).slice(0, 3).map((a) => flat(a.value));
   const age = waited(r.submitted_at, now);
   const late = now - Date.parse(r.submitted_at) >= 3 * DAY;
   const pending = r.status === "pending";
   return (
-    <tr className={cn("align-middle max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-3 max-md:px-4 max-md:py-3", picked && "bg-dc-accent-soft")}>
-      {pickable ? (
-        <td className="py-3 pl-4 max-md:p-0">
-          <input type="checkbox" aria-label={`Pick ${r.full_name}`} checked={picked} onChange={(e) => onPick(e.target.checked)} className="size-[18px] cursor-pointer accent-[var(--color-dc-ink)]" />
-        </td>
-      ) : null}
-      <td className="py-3 pr-3 pl-4 max-md:flex-1 max-md:p-0">
-        <span className="flex min-w-0 items-center gap-3">
-          <DcAvatar text={initials(r.full_name)} />
-          <span className="flex min-w-0 flex-col">
-            <span className="dc-small-medium truncate text-dc-ink">{r.full_name}</span>
-            <span className={cn("dc-caption truncate", pending && late ? "text-dc-warn-ink" : "text-dc-muted")}>
-              {pending ? `waiting ${age}` : r.decided_at ? `${STATUS_LABEL[r.status].toLowerCase()} ${indiaTime(r.decided_at)}${r.decided_by ? ` by ${r.decided_by}` : ""}` : (r.email ?? "")}
-            </span>
+    <div role="row" className={cn("flex min-h-[63px] items-center gap-3 border-t border-dc-line px-4 py-3 max-md:flex-wrap", picked && "bg-dc-accent-soft")}>
+      {pickable ? <DcCheckbox aria-label={`Pick ${r.full_name}`} checked={picked} onChange={(e) => onPick(e.target.checked)} /> : null}
+      <span role="cell" className="flex w-[230px] min-w-0 shrink-0 items-center gap-2.5 max-md:flex-1">
+        <DcAvatar text={initials(r.full_name)} />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="dc-small-medium truncate text-dc-ink">{r.full_name}</span>
+          <span className={cn("dc-caption truncate", pending && late ? "text-dc-warn-ink" : "text-dc-muted")}>
+            {pending ? `waiting ${age}` : r.decided_at ? `${STATUS_LABEL[r.status].toLowerCase()} ${indiaTime(r.decided_at)}${r.decided_by ? ` by ${r.decided_by}` : ""}` : (r.email ?? "")}
           </span>
         </span>
-      </td>
-      <td className="dc-small truncate py-3 pr-3 text-dc-text max-lg:hidden">{r.ticket_type?.name ?? "—"}</td>
-      <td className="py-3 pr-3 max-xl:hidden">
+      </span>
+      <span role="cell" className="dc-small w-[90px] shrink-0 truncate text-dc-text max-lg:hidden">{r.ticket_type?.name ?? "—"}</span>
+      <span role="cell" className="flex min-w-0 flex-1 flex-col gap-0.5 max-xl:hidden">
         {answers.length ? (
-          <span className="flex min-w-0 flex-col">
+          <>
             {short.length ? <span className="dc-small truncate text-dc-ink">{short.join(" · ")}</span> : null}
             {long ? <span className="dc-small truncate text-dc-text">“{flat(long.value)}”</span> : null}
-          </span>
+          </>
         ) : (
           <span className="dc-small text-dc-muted">No answers</span>
         )}
-      </td>
-      <td className="py-3 pr-4 text-right max-md:p-0">
+      </span>
+      <span role="cell" className="flex w-[170px] shrink-0 items-center justify-end gap-1.5 max-xl:ml-auto">
         {pending ? (
           canDecide ? (
-            <span className="inline-flex items-center gap-2">
+            <>
               <DcButton size="sm" icon={CheckIcon} disabled={confirming} onClick={onConfirm}>
                 {confirming ? "Confirming…" : "Confirm"}
               </DcButton>
               <DcButton size="sm" tone="ghost" onClick={onDecline}>
                 Decline
               </DcButton>
-            </span>
+            </>
           ) : (
             <DcTag tone="warn" size="sm">
               Waiting
             </DcTag>
           )
         ) : (
-          <span className="inline-flex items-center gap-3">
+          <>
             <DcTag tone={OUTCOME_TONE[r.status]} size="sm">
               {STATUS_LABEL[r.status]}
             </DcTag>
@@ -448,10 +417,10 @@ function Row({
                 Back to review
               </button>
             ) : null}
-          </span>
+          </>
         )}
-      </td>
-    </tr>
+      </span>
+    </div>
   );
 }
 

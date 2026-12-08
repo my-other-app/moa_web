@@ -133,7 +133,9 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
   const line = [when, place, tail].filter(Boolean).join(" · ");
 
   const ended = stage === "closed" && isEnded(detail, summary, now);
-  const badge: EventStage = ended ? "Ended" : stage === "draft" ? "Draft" : stage === "live" ? "Live" : stage === "closed" ? "Closed" : stage === "cancelled" ? "Cancelled" : "Upcoming";
+  // F1.6: an event an integration made with a test key reads "Hidden" and offers a guest preview (waits on the API's `is_test`).
+  const test = Boolean((detail as EventDetail & { is_test?: boolean | null }).is_test);
+  const badge: EventStage = test ? "Test" : ended ? "Ended" : stage === "draft" ? "Draft" : stage === "live" ? "Live" : stage === "closed" ? "Closed" : stage === "cancelled" ? "Cancelled" : "Upcoming";
   const src = posterSrc(detail.poster);
 
   async function share() {
@@ -146,8 +148,11 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
   }
 
   const tone = quiet ? "secondary" : "accent";
-  const primary =
-    stage === "draft" ? (
+  const primary = test ? (
+    <DcButton tone="secondary" onClick={() => window.open(publicUrl(detail), "_blank", "noopener,noreferrer")}>
+      Preview as a guest
+    </DcButton>
+  ) : stage === "draft" ? (
       can.edit_events && !cohost ? (
         <DcButton tone={tone} disabled={publish.isPending} onClick={() => setPublishOpen(true)}>
           {publish.isPending ? "Publishing…" : "Publish"}

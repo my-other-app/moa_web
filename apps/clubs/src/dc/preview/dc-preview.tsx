@@ -318,7 +318,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "guests-nomatch": () => <DcEventGuests eventId={203} />,
   "guests-bulk": () => <DcEventGuests eventId={101} picked={["g1", "g2", "g3"]} />,
   "guests-panel": () => <DcEventGuests eventId={101} open="g1" />,
-  review: () => <DcEventReview eventId={202} />,
+  review: () => <DcEventReview eventId={202} preselect={2} />,
   "review-one": () => <DcEventReview eventId={202} mode="one" />,
   "review-closed": () => <DcEventReview eventId={203} />,
   "review-done": () => <DcEventReview eventId={101} />,
@@ -544,12 +544,12 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
       for (const [kind, l] of Object.entries(LAYOUTS)) qc.setQueryData([...qk.eventDesigns.detail(o.id, kind, "event_default"), "layout"], l, forever);
       // Registrations under review: 202 open with 7 waiting, 203 live with 3 still waiting, 101 all decided.
-      const rc: Record<number, Record<string, number>> = { 202: { pending: 7, approved: 41, declined: 6 }, 203: { pending: 3, approved: 389, declined: 52, withdrawn: 4 }, 101: { pending: 0, approved: 389, declined: 996, withdrawn: 12, closed: 0 } };
+      const rc: Record<number, Record<string, number>> = { 202: { pending: 41, approved: 141, declined: 12 }, 203: { pending: 3, approved: 389, declined: 52, withdrawn: 4 }, 101: { pending: 0, approved: 389, declined: 996, withdrawn: 12, closed: 0 } };
       const c = rc[o.id] ?? { pending: 0 };
-      const places = o.id === 202 ? 18 : null;
+      const places = null; // F3.1: "no cap on places"
       const rq = (status: string, n: number) => qc.setQueryData(["registration-requests", o.id, "list", status, "", "", ""], { pages: [requestPageSchema.parse(requestPage(status, n, c, o.id, places))], pageParams: [null] }, forever);
       qc.setQueryData(["registration-requests", o.id, "counts"], requestPageSchema.parse(requestPage("pending", 0, c, o.id, places)), forever);
-      rq("pending", Math.min(7, c.pending ?? 0));
+      rq("pending", Math.min(o.id === 202 ? 6 : 7, c.pending ?? 0));
       rq("approved", (c.approved ?? 0) ? 6 : 0);
       rq("declined", (c.declined ?? 0) ? 4 : 0);
       rq("withdrawn", (c.withdrawn ?? 0) ? 2 : 0);

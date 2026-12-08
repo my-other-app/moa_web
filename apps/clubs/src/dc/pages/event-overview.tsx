@@ -553,7 +553,7 @@ export function DcEventOverview({ eventId }: { eventId: number }) {
       {test ? (
         // F1.6: an event an integration made with a test key. Waits on the API sending `is_test` (and `test_source`).
         <DcNoticeBand
-          className="py-[13px]"
+          className="border-transparent py-[13px]"
           title="This is a test event"
           body={`Made by ${test.source ?? "an app"} with a test key. Only your team sees it, no emails or WhatsApp go out, and it never counts in club numbers.`}
           action={

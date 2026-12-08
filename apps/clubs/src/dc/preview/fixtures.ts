@@ -729,8 +729,33 @@ export const requestRow = (i: number, status: string, eventId = 202) => {
     missing_answers: [],
   };
 };
+/** Figma F3.1's waiting people, word for word (name, hours waited at Mon 14 Dec 09:00, ticket, short answers, the quote). */
+const FIGMA_WAITING: [string, number, string, string[], string][] = [
+  ["Nikhil K.", 80, "App Track", ["Student", "B.Tech CSE 3rd yr"], "I want to build an agent that triages GitHub issues."],
+  ["Shruthi A.", 76, "General", ["Working", "2 yrs", "Flutter dev"], "Ship a Gemini feature in our app before Jan."],
+  ["Abdul R.", 60, "General", ["Student", "MCA 1st yr"], "First hackathon — want a team."],
+  ["Devika V.", 50, "App Track", ["Student", "B.Tech ECE 4th yr"], "Multimodal demo for our final-year project."],
+  ["Tom J.", 30, "General", ["Working", "5 yrs", "backend"], "Mentor if you need one, hack if not."],
+  ["Hiba S.", 6, "General", ["Student", "B.Sc CS 2nd yr"], "Learn prompting properly."],
+];
+export const figmaWaitingRow = (i: number, eventId = 202) => {
+  const [full_name, h, ticket, short, why] = FIGMA_WAITING[i % FIGMA_WAITING.length]!;
+  const keys = ["you_are", "college_and_year", "role"];
+  const answers: Record<string, { label: string; value: string }> = Object.fromEntries(short.map((v, k) => [keys[k]!, { label: keys[k]!, value: v }]));
+  answers.why_come = { label: "Why do you want to come?", value: why };
+  return {
+    ...requestRow(i, "pending", eventId),
+    full_name,
+    email: `${full_name.split(" ")[0]!.toLowerCase()}@example.com`,
+    ticket_type: { id: ticket === "App Track" ? 2 : 1, name: ticket },
+    answers,
+    submitted_at: new Date(Date.parse("2026-12-14T09:00:00+05:30") - h * 3_600_000).toISOString(),
+  };
+};
 export const requestPage = (status: string, n: number, counts: Record<string, number>, eventId = 202, placesLeft: number | null = 18) => ({
-  items: Array.from({ length: n }, (_, i) => requestRow(i, status === "all" ? (i < 3 ? "pending" : i < 5 ? "approved" : "declined") : status, eventId)),
+  items: Array.from({ length: n }, (_, i) =>
+    eventId === 202 && status === "pending" ? figmaWaitingRow(i, eventId) : requestRow(i, status === "all" ? (i < 3 ? "pending" : i < 5 ? "approved" : "declined") : status, eventId)
+  ),
   next: null,
   counts: { ...counts, total: Object.values(counts).reduce((a, b) => a + b, 0) },
   places_left: placesLeft,
