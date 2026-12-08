@@ -9,7 +9,8 @@ export const SETUP_PATH = "/setup-2fa";
 
 /** Whether an error is the API refusing an admin who must set up two-factor first. */
 export function isTwoFactorRequired(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 403 && error.errorCode === TWO_FACTOR_REQUIRED;
+  // TWO_FACTOR_REQUIRED: an owner reset this admin's two-factor ("Lost both", backend batch 2).
+  return error instanceof ApiError && error.status === 403 && (error.errorCode === TWO_FACTOR_REQUIRED || error.errorCode === "TWO_FACTOR_REQUIRED");
 }
 
 /**

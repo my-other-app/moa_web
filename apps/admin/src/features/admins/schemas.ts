@@ -15,7 +15,8 @@ export const adminAccountSchema = z.object({
   id: z.number(),
   full_name: z.string().nullish(),
   email: z.string().nullish(),
-  role: z.string(),
+  // Null since backend batch 2 for an admin with no role yet (O1): "none".
+  role: z.string().nullish().transform((v) => v ?? "none"),
   two_factor: z.boolean().catch(false),
   is_active: z.boolean().catch(true),
   is_you: z.boolean().catch(false),

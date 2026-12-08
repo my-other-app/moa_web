@@ -22,6 +22,7 @@ import {
 
 import { useCan } from "@/hooks/use-can";
 import { ConfirmAction } from "@/features/ops";
+import { ResetTwoFactorDialog } from "@/v2/security/reset-two-factor";
 
 import { useAdmins, useInviteAdmin, useRemoveAdmin, useResendInvite } from "../queries";
 import { ADMIN_ROLES, ROLE_WORDS, inviteInputSchema, inviteLabel, type AdminAccount, type AdminRoleName } from "../schemas";
@@ -99,6 +100,7 @@ function RowActions({ account, canManage }: { account: AdminAccount; canManage: 
   const remove = useRemoveAdmin();
   const resend = useResendInvite();
   const [confirm, setConfirm] = React.useState(false);
+  const [resetting, setResetting] = React.useState(false);
   if (!canManage) return null;
   const name = account.full_name || account.email || `#${account.id}`;
   return (
@@ -108,6 +110,12 @@ function RowActions({ account, canManage }: { account: AdminAccount; canManage: 
           <MailIcon /> Resend link
         </Button>
       ) : null}
+      {account.two_factor && !account.is_you ? (
+        <Button size="xs" variant="ghost" onClick={() => setResetting(true)} title="They lost their phone and backup codes">
+          Reset two-factor…
+        </Button>
+      ) : null}
+      <ResetTwoFactorDialog open={resetting} onOpenChange={setResetting} admin={{ id: account.id, name }} />
       <Button
         size="xs"
         variant="ghost"
