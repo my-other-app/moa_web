@@ -6,7 +6,9 @@
  *   codes to app accounts (and a code, not Figma's link), so the button is
  *   drawn disabled with the reason rather than pretending to send.
  * - Lost my phone: a backup code on the sign-in page (works today).
- * - Lost both: waits on O5 (what proof an owner asks for) and G21.
+ * - Lost both (owner decision, 8 Dec): another owner resets two-factor
+ *   after their own step-up, with a reason; it is logged. Waits on the
+ *   backend reset (G21), so the button stays disabled.
  */
 
 import * as React from "react";
@@ -56,7 +58,7 @@ export function GetBackIn() {
       />
       <Case
         title="Lost both"
-        body="An owner checks it’s you, then resets your two-factor."
+        body="Another owner checks it’s you, confirms with their own code, and resets your two-factor. It’s logged with their reason."
         action={
           <DcButton size="sm" disabled>
             Ask an owner

@@ -21,10 +21,10 @@ import { api } from "@moa/app-kit";
 export const TOTP_KEY = ["2fa"] as const;
 export const OVERVIEW_KEY = ["auth", "security", "overview"] as const;
 
-/** The backend's RECOVERY_CODE_COUNT (app/api/auth/totp.py). */
-export const RECOVERY_CODE_COUNT = 8;
-/** The backend's MIN_ADMIN_PASSWORD (app/api/admin_ops/admins.py). */
-export const MIN_ADMIN_PASSWORD = 10;
+/** Owner decision (8 Dec): 10 backup codes. The backend makes 8 until its change lands (app/api/auth/totp.py). */
+export const RECOVERY_CODE_COUNT = 10;
+/** Owner decision (8 Dec): at least 12 characters (Figma). The backend's MIN_ADMIN_PASSWORD moves from 10. */
+export const MIN_ADMIN_PASSWORD = 12;
 
 /** No defaults on purpose: a status that failed to parse is an error, never "off" (audit defect). */
 export const totpStatusSchema = z.object({ enabled: z.boolean(), recovery_codes_remaining: z.number() });

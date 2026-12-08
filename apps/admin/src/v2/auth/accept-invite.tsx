@@ -5,7 +5,7 @@
  * and role; POST /admin/invites/accept {token, password} sets the password;
  * then a sign-in with both and on to A0.3. Waits on backend: the inviter's
  * name (not in the check) and a name field (not in the accept body), so
- * neither is drawn. The rule is the server's 10 characters, not Figma's 12.
+ * neither is drawn. The rule is 12 characters (owner decision, 8 Dec).
  */
 
 import * as React from "react";

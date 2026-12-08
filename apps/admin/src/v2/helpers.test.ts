@@ -63,7 +63,7 @@ describe("my security (SEC1)", () => {
     expect(sessionMeta(s, now)).toBe("Kochi, IN · now · this device");
   });
   it("holds a new password to the server's rule", () => {
-    expect(newPasswordProblem("short", "", "old")).toMatch(/at least 10/);
+    expect(newPasswordProblem("short", "", "old")).toMatch(/at least 12/);
     expect(newPasswordProblem("same-as-before", "", "same-as-before")).toMatch(/haven’t used/);
     expect(newPasswordProblem("a-long-password", "a-long-passwore", "old")).toMatch(/don’t match/);
     expect(newPasswordProblem("a-long-password", "a-long-password", "old")).toBeNull();
