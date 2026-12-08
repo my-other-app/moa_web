@@ -289,7 +289,7 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
   },
   "event-live": {
     id: 203,
-    detail: detailOf(203, "live", { event_datetime: at(-2 * H), max_participants: null, reg_enddate: at(-3 * H) }),
+    detail: detailOf(203, "live", { event_datetime: at(-2 * H), max_participants: null, reg_enddate: at(-17 * H) }),
     summary: summaryOf(203, "live", {
       door_open: true,
       starts_at: at(-2 * H),
@@ -757,7 +757,7 @@ export const figmaWaitingRow = (i: number, eventId = 202) => {
 };
 export const requestPage = (status: string, n: number, counts: Record<string, number>, eventId = 202, placesLeft: number | null = 18) => ({
   items: Array.from({ length: n }, (_, i) =>
-    eventId === 202 && status === "pending" ? figmaWaitingRow(i, eventId) : requestRow(i, status === "all" ? (i < 3 ? "pending" : i < 5 ? "approved" : "declined") : status, eventId)
+    eventId === 202 && status === "pending" ? figmaWaitingRow(i, eventId) : eventId === 203 && status === "pending" ? { ...figmaWaitingRow(i, eventId), submitted_at: at(-[149, 145, 125][i % 3]! * H) } : requestRow(i, status === "all" ? (i < 3 ? "pending" : i < 5 ? "approved" : "declined") : status, eventId)
   ),
   next: null,
   counts: { ...counts, total: Object.values(counts).reduce((a, b) => a + b, 0) },

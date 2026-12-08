@@ -547,7 +547,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(qk.events.volunteers(o.id), o.id === 202 ? volunteers : [], forever);
       for (const [kind, l] of Object.entries(LAYOUTS)) qc.setQueryData([...qk.eventDesigns.detail(o.id, kind, "event_default"), "layout"], l, forever);
       // Registrations under review: 202 open with 7 waiting, 203 live with 3 still waiting, 101 all decided.
-      const rc: Record<number, Record<string, number>> = { 202: { pending: 41, approved: 141, declined: 12 }, 203: { pending: 3, approved: 389, declined: 52, withdrawn: 4 }, 101: { pending: 0, approved: 389, declined: 996, withdrawn: 12, closed: 0 } };
+      const rc: Record<number, Record<string, number>> = { 202: { pending: 41, approved: 141, declined: 12 }, 203: { pending: 3, approved: 158, declined: 14 }, 101: { pending: 0, approved: 389, declined: 996, withdrawn: 12, closed: 0 } };
       const c = rc[o.id] ?? { pending: 0 };
       const places = null; // F3.1: "no cap on places"
       const rq = (status: string, n: number) => qc.setQueryData(["registration-requests", o.id, "list", status, "", "", ""], { pages: [requestPageSchema.parse(requestPage(status, n, c, o.id, places))], pageParams: [null] }, forever);

@@ -125,6 +125,9 @@ function Body({ detail: d, stage, now, counts, placesLeft, hold, initialOne, pre
 
 type Dialog = null | { kind: "confirm"; ids: string[]; name?: string } | { kind: "confirm-all" } | { kind: "decline"; ids: string[]; name?: string } | { kind: "decline-all" };
 
+/** F3.4: "Sat 19 Dec, 18:00", India time. */
+const closedFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" });
+
 function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOne, preselect }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; regClosed: boolean; done: boolean; onOne: () => void; preselect?: number }) {
   const eventId = d.id;
   const { can } = useAccess();
@@ -181,7 +184,7 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
   const subtitle = done
     ? "Closed — read-only. Every registration got an answer."
     : regClosed && counts.pending
-      ? `Registrations closed${d.reg_enddate ? ` ${indiaTime(d.reg_enddate)}` : ""} · ${n(counts.pending)} still waiting · ${n(counts.approved)} confirmed`
+      ? `Registrations closed${d.reg_enddate ? ` ${closedFmt.format(new Date(d.reg_enddate))}` : ""} · ${n(counts.pending)} still waiting · ${n(counts.approved)} confirmed`
       : unsent
         ? `${n(undecided)} waiting · ${n(unsent)} decided but not told yet · ${n(counts.approved)} confirmed earlier`
         : [`${n(counts.pending)} waiting`, oldest ? `oldest ${waited(oldest, now)}` : null, `${n(counts.approved)} confirmed`, placesLeft === null ? "no cap on places" : `${n(placesLeft)} places left`].filter(Boolean).join(" · ");
@@ -193,7 +196,7 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
           <h2 className="dc-title-l text-dc-ink">Review queue</h2>
           <p className="dc-small text-dc-text">{subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn("flex flex-wrap items-center gap-2", !done && regClosed && counts.pending > 0 && "hidden")}>
           {counts.pending > 0 && canDecide ? (
             <DcButton size="header" icon={CommandIcon} onClick={onOne}>
               Review one by one
@@ -210,11 +213,11 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
       {done ? <Summary eventId={eventId} counts={counts} /> : null}
 
       {!done && regClosed && counts.pending > 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-dc-lg border border-dc-warn-line bg-dc-warn-bg px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-dc-lg border border-dc-warn-line bg-dc-warn-bg px-4 py-2.5">
           <p className="dc-small min-w-0 flex-1 text-dc-ink">
-            {n(counts.pending)} {counts.pending === 1 ? "person was" : "people were"} never answered before registrations closed. Decide now — or decline them all with one kind note.
+            {n(counts.pending)} {counts.pending === 1 ? "person was" : "people were"} never answered before registrations closed. Decide now — or decline them all with one kind note. People who turn up without a ticket are added as walk-ups at the desk.
           </p>
-          {canDecide ? <DcButton onClick={() => setDialog({ kind: "decline-all" })}>Decline {n(counts.pending)} and notify</DcButton> : null}
+          {canDecide ? <DcButton size="sm" onClick={() => setDialog({ kind: "decline-all" })}>Decline {n(counts.pending)} and notify</DcButton> : null}
         </div>
       ) : !done && unsent > 0 ? (
         // Figma F3.3: the kept decisions, and the one button that tells everyone.

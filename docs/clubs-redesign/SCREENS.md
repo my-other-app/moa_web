@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 3 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 31 · Pixel light yes: 5 · Pixel dark yes: 5 · Scale (FE) yes: 36 · rows waiting on backend/deploy: 28.
+**Done in code 3 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 31 · Pixel light yes: 6 · Pixel dark yes: 6 · Scale (FE) yes: 36 · rows waiting on backend/deploy: 28.
 
 ## Screens
 
@@ -35,7 +35,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
 | F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no (1.98, 17 edges: decide row sits 40 higher — the G71 team note field is missing) | no (2.36, 17 edges, same) | — | — | no | no |
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | no (2.28, 4 edges: the "Decided, not told" chip) | no (3.15, 4 edges: same chip) | yes | yes (a `decided` list filter for the chip; confirmed/declined split of `unsent` for the bar's second line) + deploy (O22) | no | no |
-| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no (3.84, 41 edges) | no (3.62, 42 edges) | — | — | no | no |
+| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | yes (1.56, 0 edges) | yes (1.47, 0 edges) | — | — | no | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.79, 25 edges) | no (8.6, 26 edges) | — | — | no | no |
 | F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (5.28, 31 edges) | no (5.97, 32 edges) | yes | waits on backend deploy | no | no |
 | F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (6.94, 53 edges) | no (7.0, 54 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
@@ -302,6 +302,7 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O24 | F1.2 | **Decided 9 Dec: preview fixtures carry Figma's caption numbers and Figma's bar heights as independent values; live data stays real.** Built: `FIGMA_FIGURES` (week 23, today 25, pace ~210) through `PreviewFiguresContext` (dc/preview/figures.tsx, provided only by /dc-preview); bars = Figma's heights. | Done |
 | O25 | F1.1 | **Open.** Figma's draft preview says "myotherapp.in/e/gemini-hackathon"; the site's address is `/events/{slug}` (no `/e/` route). The longer address wraps a third line, so the button and the panel's bottom move 18px. Add a short `/e/{slug}` redirect on the site (and show it), or keep `/events/` (approved difference, masked)? | `/events/{slug}` |
 | O26 | F42.1 (every club-level page) | **Open.** Figma's sidebar footer is a person: "Rahul P" · "Owner · Core team". We show the signed-in member and the API's role label ("Owner"), or "Owner · club account" for the club login. There is no team name ("Core team") anywhere in the product. Drop "· Core team" (approved difference) or add team names? | API name + role |
+| O27 | F3.4 | **Open.** Figma's sidebar shows Guest list 182 and Review queue 41 while the page says 3 still waiting and 158 confirmed (other frames of the same event show 389). We show the event's real counts. Approve a mask on the two sidebar counts? | real counts |
 
 ## Log
 
@@ -404,7 +405,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - Tools: pixel_all.sh runs Pillow with `-E` (user-site Pillow; `-I` hid it). Baselines for overview/closeout/guests regenerated.
 - F3.5 (final outcomes) is a different composition in Figma: KPI captions ("21 Nov – 20 Dec", "390 approved · 1 cancelled later", "96 cancelled · 10 never reviewed"), a **Decisions per day** chart (not registrations) beside a "For next time" insight ("Applicants waited ~12 days for an answer"), and no list or Export below. Needs decisions-per-day + wait-time figures from the approvals API (not in BATCH2/3) — waits on backend.
 - F3.2 (9 Dec): O22 ticks in the list, starts at the first undecided, header/panel spacing to Figma; blocked by G71 (private team note) + request source ("came from Instagram") — backend; "12 of 41" vs ours "3 of 41" is Figma's sample slip.
-- Next: F3.4 fixtures + geometry, F2.x copy, then door, messages, tickets; O17/O18/O13 when reached. Q&A KPI (F1.3 "Q&A to review"): read `/live/questions?limit=1` `counts.to_review` (batch-3 field, optional).
+- F3.4 (9 Dec): passes L/D. Closed-with-waiting header carries no actions (Figma); banner adds the walk-ups line, sm button, 10 padding; date "Sat 19 Dec, 18:00". Copy: only the sidebar counts differ — Figma 182/41 vs this event's 389/3 (Figma slip; 41 contradicts "3 still waiting") → O27 asks to approve a mask.
+- Next: F3.5, + geometry, F2.x copy, then door, messages, tickets; O17/O18/O13 when reached. Q&A KPI (F1.3 "Q&A to review"): read `/live/questions?limit=1` `counts.to_review` (batch-3 field, optional).
 
 ### 9 Dec (cont.): pass rule applied, document scroll, F1.3
 
