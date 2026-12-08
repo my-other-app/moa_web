@@ -58,7 +58,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | BA1 Blocked addresses | 726:21906 | yes (`/v2/delivery`) | yes | not checked yet | not checked yet | code | — | no |
 | WT1 WhatsApp templates | 726:22302 | yes (`/v2/delivery?view=templates`) | yes (Check with Meta now) | not checked yet | not checked yet | code | per-template resubmit (G18) | no |
 | L1 Leads — board | 707:10541 | yes (`/v2/leads`) | yes (board + table + Mine + Follow-up due, stage moves via today's mover, Import, New lead; lead contact remove now confirms) | not checked yet | not checked yet | code + unit tests | ₹ per stage column and pipeline total (by_stage is counts only); board shows the first 100 by stage, rest in Table | no |
-| TR1 Team reports | 715:18518 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| TR1 Team reports | 715:18518 | yes (`/v2/team-reports`) | yes (3 periods, KPIs, by person/topic/stage, lost reasons, Excel; Teamwork settings deletes now confirm) | not checked yet | not checked yet | code + unit tests | — | no |
 | LD1 Lead page | 726:22702 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | TS1 Team settings | 726:23296 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | X1 Person page as Support | 711:11835 | yes | yes | not checked yet | not checked yet | code | waits on deploy: Finance/Content roles (batch 2); role map = server's; viewers get "Ask an owner" without names | no |

@@ -10,3 +10,15 @@ describe("L1 leads", () => {
     expect(leadsQuery("table", null, "", undefined, "value", 1, 25)).toMatchObject({ sort: "value", order: "desc" });
   });
 });
+
+describe("TR1 team reports", () => {
+  it("turns a period into dates", async () => {
+    const { periodRange, rowName, rowFigures } = await import("./team-reports");
+    const now = new Date("2026-12-08T06:00:00Z");
+    expect(periodRange("this", now)).toEqual({ from: "2026-12-01", to: "2026-12-08" });
+    expect(periodRange("last", now)).toEqual({ from: "2026-11-01", to: "2026-11-30" });
+    expect(periodRange("three", now)).toEqual({ from: "2026-10-01", to: "2026-12-08" });
+    expect(rowName({ name: "Kavya", cases: 3 })).toBe("Kavya");
+    expect(rowFigures({ id: 4, cases: 3 })).toBe("3 cases");
+  });
+});

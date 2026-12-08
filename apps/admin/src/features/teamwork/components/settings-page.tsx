@@ -62,6 +62,8 @@ import {
   type TeamKey,
   type Topic,
 } from "../schemas";
+import { ConfirmAction } from "@/features/ops";
+
 import { AwaySwitch } from "./away-switch";
 
 const SECTIONS = [
@@ -89,15 +91,31 @@ function EditDialog({ open, onOpenChange, title, children }: { open: boolean; on
   );
 }
 
-function RowActions({ label, onEdit, onDelete, busy }: { label: string; onEdit: () => void; onDelete: () => void; busy?: boolean }) {
+/**
+ * Edit and Remove for one row. Remove asks first (audit: deletes on this page
+ * went straight through); the dialog stays open while the delete runs and
+ * closes when it lands. The mutation toasts a refusal.
+ */
+function RowActions({ label, onEdit, onDelete, busy }: { label: string; onEdit: () => void; onDelete: (done: () => void) => void; busy?: boolean }) {
+  const [asking, setAsking] = React.useState(false);
   return (
     <div className="flex shrink-0 gap-1">
       <Button size="icon-sm" variant="ghost" onClick={onEdit} aria-label={`Edit ${label}`}>
         <PencilIcon />
       </Button>
-      <Button size="icon-sm" variant="ghost" className="text-refuse" disabled={busy} onClick={onDelete} aria-label={`Remove ${label}`}>
+      <Button size="icon-sm" variant="ghost" className="text-refuse" disabled={busy} onClick={() => setAsking(true)} aria-label={`Remove ${label}`}>
         <Trash2Icon />
       </Button>
+      <ConfirmAction
+        open={asking}
+        onOpenChange={setAsking}
+        title={`Remove “${label}”?`}
+        description="It goes for everyone on the team. Cases and leads that used it keep their history."
+        confirmLabel="Remove"
+        destructive
+        pending={busy}
+        onConfirm={() => onDelete(() => setAsking(false))}
+      />
     </div>
   );
 }
@@ -310,7 +328,7 @@ function TopicsSection({ owner }: { owner: boolean }) {
                 {t.assign === "person" ? `To ${nameOf(t)}` : "Round robin across the Support team"} · {priorityLabel(t.default_priority)} priority
               </p>
             </div>
-            {owner ? <RowActions label={t.label} onEdit={() => setEditing(t)} onDelete={() => remove.mutate(t.key)} busy={remove.isPending} /> : null}
+            {owner ? <RowActions label={t.label} onEdit={() => setEditing(t)} onDelete={(done) => remove.mutate(t.key, { onSuccess: done })} busy={remove.isPending} /> : null}
           </li>
         ))}
       </ul>
@@ -388,7 +406,7 @@ function SavedRepliesSection({ owner }: { owner: boolean }) {
               <p className="m-0 text-[13.5px] font-medium">{r.title}</p>
               <p className="text-ink-3 m-0 line-clamp-2 text-[12px] whitespace-pre-wrap">{r.body}</p>
             </div>
-            {owner ? <RowActions label={r.title} onEdit={() => setEditing(r)} onDelete={() => remove.mutate(r.id)} busy={remove.isPending} /> : null}
+            {owner ? <RowActions label={r.title} onEdit={() => setEditing(r)} onDelete={(done) => remove.mutate(r.id, { onSuccess: done })} busy={remove.isPending} /> : null}
           </li>
         ))}
       </ul>
@@ -479,7 +497,7 @@ function HelpAnswersSection({ owner }: { owner: boolean }) {
               <p className="text-ink-3 m-0 line-clamp-2 text-[12px]">{a.answer}</p>
             </div>
             {!a.published ? <StatusBadge label="Draft" /> : null}
-            {owner ? <RowActions label={a.question} onEdit={() => setEditing(a)} onDelete={() => remove.mutate(a.id)} busy={remove.isPending} /> : null}
+            {owner ? <RowActions label={a.question} onEdit={() => setEditing(a)} onDelete={(done) => remove.mutate(a.id, { onSuccess: done })} busy={remove.isPending} /> : null}
           </li>
         ))}
       </ul>
@@ -519,7 +537,7 @@ function LostReasonsSection({ owner }: { owner: boolean }) {
           ) : (
             <li key={r.id} className="border-line-soft bg-surface flex items-center gap-3 rounded-xl border px-3.5 py-2">
               <span className="flex-1 text-[13.5px]">{r.label}</span>
-              {owner ? <RowActions label={r.label} onEdit={() => setEditing(r)} onDelete={() => remove.mutate(r.id)} busy={remove.isPending} /> : null}
+              {owner ? <RowActions label={r.label} onEdit={() => setEditing(r)} onDelete={(done) => remove.mutate(r.id, { onSuccess: done })} busy={remove.isPending} /> : null}
             </li>
           )
         )}
