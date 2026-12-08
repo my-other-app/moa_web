@@ -3,6 +3,7 @@ import { usageTotals } from "./developers";
 import { reportClub } from "./flagged";
 import { rangeOf } from "./money";
 import { leftPaise, parseRefund } from "./plan-refund";
+import { daysLeftLabel } from "./plans";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -173,5 +174,13 @@ describe("M2 plan refund", () => {
     expect(parseRefund("401", 40000)).toBeNull();
     expect(parseRefund("0.5", 40000)).toBeNull();
     expect(parseRefund("1.234", 40000)).toBeNull();
+  });
+});
+
+describe("M3 trials", () => {
+  it("says the days left", () => {
+    expect(daysLeftLabel(0)).toBe("ends today");
+    expect(daysLeftLabel(1)).toBe("1 day left");
+    expect(daysLeftLabel(5)).toBe("5 days left");
   });
 });

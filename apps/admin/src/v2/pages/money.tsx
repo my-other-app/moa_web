@@ -112,10 +112,10 @@ export function Money() {
         <DcPanel>
           <DcPanelHeader eyebrow="Needs action" />
           <ActionRow title="Open disputes" meta="Razorpay holds the money until they close" count={disputes.data?.total ?? (disputes.isError ? null : undefined)} href="/v2/disputes" tone="bad" />
-          <ActionRow title="Failed plan charges" meta="Past due; Retry from Plans & subscribers" count={d?.counts.past_due} href="/v2/plans?view=past_due" tone="bad" />
-          <ActionRow title="Clubs in grace" meta="Plan kept on after a failed charge" count={d?.counts.in_grace} href="/v2/plans?view=past_due" />
+          <ActionRow title="Failed plan charges" meta="Past due; Retry from Plans & subscribers" count={d?.counts.past_due} href="/v2/plans" tone="bad" />
+          <ActionRow title="Clubs in grace" meta="Plan kept on after a failed charge" count={d?.counts.in_grace} href="/v2/plans" />
           <ActionRow title="Payouts to record" meta="Clubs we owe ticket money" count={payouts.data?.owing_clubs} href="/v2/payouts" />
-          <ActionRow title="Trials ending this week" meta={trials.data === null ? "not on this server yet" : undefined} count={trials.data?.count} href="/v2/plans?view=trials" tone="info" />
+          <ActionRow title="Trials ending this week" meta={trials.data === null ? "not on this server yet" : undefined} count={trials.data?.count} href="/v2/plans?tab=trials" tone="info" />
         </DcPanel>
         <DcPanel>
           <DcPanelHeader eyebrow="Where the money is" meta="Ticket money, all time" />

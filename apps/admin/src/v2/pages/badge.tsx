@@ -52,7 +52,7 @@ function TrialsTile() {
       label="Trials ending this week"
       value={trials.isError ? "—" : trials.data === null ? "—" : count == null ? "…" : num(count)}
       caption={trials.data === null ? "not on this server yet" : trials.isError ? "couldn’t load" : "club trials, next 7 days"}
-      href={trials.data ? "/v2/plans?view=trials" : undefined}
+      href={trials.data ? "/v2/plans?tab=trials" : undefined}
     />
   );
 }
