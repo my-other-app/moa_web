@@ -73,7 +73,7 @@ export function BellPanel() {
       <PopoverTrigger asChild>
         <DcIconButton icon={BellIcon} label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"} badge={unread > 0} />
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-[min(420px,calc(100vw-24px))] overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg p-0">
+      <PopoverContent align="end" sideOffset={8} className="dc w-[min(420px,calc(100vw-24px))] overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg p-0">
         <div className="flex items-center gap-2 px-4 pt-3">
           <p className="dc-small-medium flex-1 text-dc-ink">Notifications{unread ? ` · ${unread} unread` : ""}</p>
           <button type="button" disabled={unread === 0 || actions.readAll.isPending} onClick={() => actions.readAll.mutate(kind)} className="dc-caption text-dc-muted hover:text-dc-ink hover:underline disabled:opacity-45">

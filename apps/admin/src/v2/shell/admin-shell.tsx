@@ -17,7 +17,6 @@ import type { SessionUser } from "@moa/auth";
 import { initials, useLogout } from "@moa/app-kit";
 import { DcCrumbs, DcFrame, DcTopBar, useDcPath, type Crumb } from "@moa/dc/shell";
 
-import { CommandPalette } from "@/components/command-palette";
 import { OpsBanners } from "@/features/ops";
 
 import { V2, V2_PAGES, locate, type V2Group } from "../nav";
@@ -26,6 +25,7 @@ import { NoRoleYet } from "../ui/role-limit";
 import { AccountMenu } from "./account-menu";
 import { AdminSidebar } from "./admin-sidebar";
 import { BellPanel } from "./bell-panel";
+import { CommandK } from "./command-k";
 import { useAdminNav } from "./use-admin-nav";
 
 const CrumbsContext = React.createContext<{ set: (c: Crumb[] | null) => void } | null>(null);
@@ -103,7 +103,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
             bell={<BellPanel />}
           />
         )}
-        overlays={<CommandPalette open={searchOpen} onOpenChange={setSearchOpen} hideTrigger />}
+        overlays={<CommandK open={searchOpen} onOpenChange={setSearchOpen} role={shownRole} groups={groups} />}
       >
         <OpsBanners />
         {role === "none" ? <NoRoleYet /> : children}

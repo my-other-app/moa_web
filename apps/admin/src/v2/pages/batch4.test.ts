@@ -163,3 +163,23 @@ describe("NT1 / NT2 bell", () => {
     expect(g.map((x) => [x.day, x.items.length])).toEqual([["Today", 2], ["Yesterday", 1], ["Sun, 6 Dec", 1]]);
   });
 });
+
+describe("K1 ⌘K", () => {
+  it("turns the one search into rows in K1's order", async () => {
+    const { hitsFromSearch } = await import("../shell/command-k");
+    const hits = hitsFromSearch({ groups: { people: [{ id: 1, full_name: "Asha", email: "a@x.in" }], clubs: [{ id: 2, name: "GDG", slug: "gdg", is_verified: true }], payments: [{ id: "u", razorpay_payment_id: "pay_1", amount: 500, status: "captured" }] } });
+    expect(hits.map((h) => [h.group, h.href])).toEqual([
+      ["Clubs", "/v2/clubs/2"],
+      ["People", "/v2/people/1"],
+      ["Payments", "/v2/payments?q=pay_1"],
+    ]);
+  });
+  it("lists only actions after >, and only those the role may start", async () => {
+    const { localHits } = await import("../shell/command-k");
+    const groups = [{ id: "home", label: "Home", icon: () => null, href: "/v2", items: [] }] as never;
+    const owner = localHits("> push", "owner", groups);
+    expect(owner.map((h) => h.label)).toEqual(["Write a push to everyone"]);
+    expect(localHits("> push", "support", groups)).toEqual([]);
+    expect(localHits("home", "viewer", groups).map((h) => h.group)).toEqual(["Go to"]);
+  });
+});
