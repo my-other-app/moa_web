@@ -321,7 +321,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "guests-bulk": () => <DcEventGuests eventId={101} picked={["g1", "g2", "g3"]} />,
   "guests-panel": () => <DcEventGuests eventId={101} open="g1" />,
   review: () => <DcEventReview eventId={202} preselect={2} />,
-  "review-decided": () => <DcEventReview eventId={202} />,
+  "review-decided": () => <DcEventReview eventId={202} tab="decided" />,
   "review-one": () => <DcEventReview eventId={202} mode="one" />,
   "review-closed": () => <DcEventReview eventId={203} />,
   "review-done": () => <DcEventReview eventId={101} />,
@@ -673,7 +673,9 @@ export function DcPreview({ screen }: { screen: string }) {
     }
     if (screen === "review-decided") {
       const c = { pending: 41, approved: 141, declined: 12 };
-      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", "", ""], { pages: [requestPageSchema.parse(figmaDecidedPage(c))], pageParams: [null] }, forever);
+      const page = { pages: [requestPageSchema.parse(figmaDecidedPage(c))], pageParams: [null] };
+      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", "", ""], page, forever);
+      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", "", "any"], page, forever);
     }
     // O21: the closeout frames (F8.5, F9.3–F9.7) are drawn "Ended" (closeout not done), not Closed.
     const endedId = ENDED[screen];

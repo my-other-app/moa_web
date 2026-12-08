@@ -155,13 +155,16 @@ export const requestPageSchema = z
     /** Places the event has left for someone new; null: no cap. */
     places_left: z.number().nullish().transform((v) => (v === null || v === undefined ? null : Math.max(0, v))),
     /** O22: confirms and declines are kept until "Send outcomes" (false from a server before it). */
-    hold_outcomes: z.boolean().catch(false).default(false),
+    hold_outcomes: z.boolean().nullish().catch(null),
   })
   .transform(({ counts: raw, ...page }) => {
     const counts = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === "number")) as Record<string, number>;
     return {
     ...page,
     counts: statusCounts(counts),
+    hold_outcomes: page.hold_outcomes ?? false,
+    /** The server has decide-then-send (BATCH4 3a): it sends `hold_outcomes`. */
+    holdKnown: page.hold_outcomes !== null && page.hold_outcomes !== undefined,
     /** BATCH6 E1 (waits on deploy): `counts.unsent_by_outcome`; null from a server before it. */
     unsentByOutcome: unsentByOutcomeSchema.parse(raw.unsent_by_outcome),
     /** O22: waiting requests with a decision kept, not sent yet (`counts.unsent`; 0 from a server before it). */

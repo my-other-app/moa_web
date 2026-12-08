@@ -23,7 +23,7 @@ import { cn } from "@moa/ui";
 import { useAccess } from "@/features/access";
 import { useGateway } from "@/features/payments";
 import { useEventPlan, useFeatureGate } from "@/features/plan";
-import { useRequestCounts, useRequestsOnServer } from "@/features/requests";
+import { useHoldOutcomes, useRequestCounts, useRequestsOnServer } from "@/features/requests";
 import { useWaitlist, useWaitlistSettings } from "@/features/ticketing";
 
 import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
@@ -68,6 +68,7 @@ function Body() {
 
       <Group title="Sign-up">
         <ReviewRow />
+        <HoldRow />
         <WaitlistRow />
         <PaidRow />
         <FlagRow name="allow_self_cancel" title="Guests can give a ticket back" body="A link in their emails cancels a free ticket before the event starts, so the place frees up" adds="Frees places for the waiting list" />
@@ -169,6 +170,31 @@ function ReviewRow() {
       </p>
     ) : null;
   return <FlagRow name="requires_approval" title="Review each sign-up" body="You confirm each registration before they get a ticket" adds="Adds Guests › Review" note={note} />;
+}
+
+/**
+ * O22 decide-then-send (BATCH4 3a, waits on deploy): with review on, a
+ * confirm or decline is kept private until "Send outcomes" on the Review
+ * queue. Saves straight away. Hidden on a server without the setting.
+ */
+function HoldRow() {
+  const { eventId, form } = useDcEventForm();
+  const { can } = useAccess();
+  const counts = useRequestCounts(eventId);
+  const hold = useHoldOutcomes(eventId);
+  const { defaultValues } = useFormState({ control: form.control });
+  const page = counts.data;
+  if (!page || !page.holdKnown || defaultValues?.requires_approval !== true) return null;
+  const on = page.hold_outcomes;
+  const unsent = page.unsent;
+  return (
+    <Row
+      title="Decide first, tell people later"
+      body={on ? "Confirms and declines stay private until you press Send outcomes on the Review queue" : "Each confirm or decline tells the person at once"}
+      adds={unsent ? `Saves straight away · ${unsent} ${unsent === 1 ? "decision" : "decisions"} not sent yet` : "Saves straight away"}
+      control={can.edit_events ? <DcSwitch on={on} label="Decide first, tell people later" disabled={hold.isPending} onChange={(v) => hold.mutate(v)} /> : null}
+    />
+  );
 }
 
 function WaitlistRow() {

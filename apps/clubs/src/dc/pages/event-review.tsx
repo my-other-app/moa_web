@@ -77,7 +77,7 @@ function fieldsOf(d: EventDetail): Fields {
 const flat = (v: string | string[]) => (Array.isArray(v) ? v.join(", ") : v);
 
 /** `preselect` (preview only): tick the first N waiting rows, as Figma F3.1 draws the bulk bar. */
-export function DcEventReview({ eventId, mode, preselect }: { eventId: number; mode?: "one"; preselect?: number }) {
+export function DcEventReview({ eventId, mode, preselect, tab }: { eventId: number; mode?: "one"; preselect?: number; tab?: "decided" }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
   const [now] = React.useState(() => Date.now());
@@ -94,7 +94,7 @@ export function DcEventReview({ eventId, mode, preselect }: { eventId: number; m
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={(head.data?.pages[0]?.unsent ?? 0) > 0} />
       {head.isError ? (
         <DcErrorState onRetry={() => head.refetch()} />
       ) : head.data === undefined ? (
@@ -105,21 +105,35 @@ export function DcEventReview({ eventId, mode, preselect }: { eventId: number; m
           <p className="dc-small mt-1 text-dc-text">It comes with the next update of MyOtherApp.</p>
         </DcPanel>
       ) : (
-        <Body detail={d} stage={stage} now={now} counts={counts!} placesLeft={head.data.pages[0]?.places_left ?? null} hold={{ on: Boolean(head.data.pages[0]?.hold_outcomes), unsent: head.data.pages[0]?.unsent ?? 0 }} initialOne={mode === "one"} preselect={preselect} />
+        <Body detail={d} stage={stage} now={now} counts={counts!} placesLeft={head.data.pages[0]?.places_left ?? null} hold={{ on: Boolean(head.data.pages[0]?.hold_outcomes), unsent: head.data.pages[0]?.unsent ?? 0, byOutcome: head.data.pages[0]?.unsentByOutcome ?? null }} initialOne={mode === "one"} preselect={preselect} initialTab={tab} />
       )}
     </div>
   );
 }
 
 /** O22 decide-then-send (BATCH4 3a, waits on deploy): decisions kept until "Send outcomes"; off (and on older servers) each goes out at once. */
-type Hold = { on: boolean; unsent: number };
+type Hold = { on: boolean; unsent: number; byOutcome: { confirmed: number; declined: number; declined_quietly: number } | null };
+/** The queue's chips: a status, or (BATCH6 E1) the waiting people with a decision kept and not sent. */
+type QueueTab = RequestTab | "decided";
 
-function Body({ detail: d, stage, now, counts, placesLeft, hold, initialOne, preselect }: { detail: EventDetail; stage: StageKey; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; initialOne: boolean; preselect?: number }) {
+function Body({ detail: d, stage, now, counts, placesLeft, hold, initialOne, preselect, initialTab }: { detail: EventDetail; stage: StageKey; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; initialOne: boolean; preselect?: number; initialTab?: "decided" }) {
   const [one, setOne] = React.useState(initialOne && counts.pending > 0);
   const regClosed = Boolean(d.reg_enddate && Date.parse(d.reg_enddate) < now) || stage === "live" || stage === "closed";
   const done = stage === "closed" && counts.pending === 0;
   if (one && counts.pending > 0) return <OneByOne detail={d} now={now} counts={counts} placesLeft={placesLeft} hold={hold} onBack={() => setOne(false)} />;
-  return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} hold={hold} regClosed={regClosed} done={done} onOne={() => setOne(true)} preselect={preselect} />;
+  return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} hold={hold} regClosed={regClosed} done={done} onOne={() => setOne(true)} preselect={preselect} initialTab={initialTab} />;
+}
+
+/** F3.3's second line: "18 confirmed get their ticket · 5 declined get a kind note you can edit" (BATCH6 E1); words alone before it. */
+function outcomeLine(by: Hold["byOutcome"]): string {
+  if (!by) return "Confirmed people get their ticket · declined people get a kind note you can edit";
+  return [
+    by.confirmed ? `${n(by.confirmed)} confirmed get their ticket` : null,
+    by.declined ? `${n(by.declined)} declined get a kind note you can edit` : null,
+    by.declined_quietly ? `${n(by.declined_quietly)} declined quietly ${by.declined_quietly === 1 ? "isn’t" : "aren’t"} told` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 // ─── The queue (F3.1, F3.4) ──────────────────────────────────────────────
@@ -129,18 +143,22 @@ type Dialog = null | { kind: "confirm"; ids: string[]; name?: string } | { kind:
 /** F3.4: "Sat 19 Dec, 18:00", India time. */
 const closedFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" });
 
-function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOne, preselect }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; regClosed: boolean; done: boolean; onOne: () => void; preselect?: number }) {
+function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOne, preselect, initialTab }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; regClosed: boolean; done: boolean; onOne: () => void; preselect?: number; initialTab?: "decided" }) {
   const eventId = d.id;
   const { can } = useAccess();
   const canDecide = Boolean(can.edit_events);
-  const [tab, setTab] = React.useState<RequestTab>(counts.pending || !done ? "pending" : "approved");
+  // "decided" needs a server with the filter (BATCH6 E1, waits on deploy): it sends the split with it.
+  const canFilterDecided = hold.unsent > 0 && hold.byOutcome !== null;
+  const [chosen, setTab] = React.useState<QueueTab>(initialTab ?? (counts.pending || !done ? "pending" : "approved"));
+  const tab: QueueTab = chosen === "decided" && !canFilterDecided ? "pending" : chosen;
+  const status: RequestTab = tab === "decided" ? "pending" : tab;
   const [input, setInput] = React.useState("");
   const [q, setQ] = React.useState("");
   React.useEffect(() => {
     const t = window.setTimeout(() => setQ(input.trim()), 350);
     return () => window.clearTimeout(t);
   }, [input]);
-  const list = useRequestList(eventId, tab, q);
+  const list = useRequestList(eventId, status, q, "", "", tab === "decided" ? "any" : "");
   const rows = (list.data?.pages ?? []).flatMap((p) => p?.items ?? []);
   const [picks, setPicks] = React.useState<{ view: string; ids: Set<string> }>({ view: "", ids: new Set() });
   const view = `${tab}|${q}`;
@@ -168,14 +186,16 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
   const undecided = Math.max(0, counts.pending - unsent);
   const exporter = useExportRequests(eventId);
   const fields = React.useMemo(() => fieldsOf(d), [d]);
-  const pendingRows = tab === "pending" ? rows : [];
+  const pendingRows = status === "pending" ? rows : [];
   const oldest = pendingRows[0]?.submitted_at;
   const total = totalOf(counts);
 
-  const tabs: { key: RequestTab; label: string; count: number }[] = [
+  // Figma F3.3: with decisions kept, "Decided, not told" takes Declined's place (declined people stay under All).
+  const tabs: { key: QueueTab; label: string; count: number }[] = [
     { key: "pending", label: regClosed && counts.pending ? "Still waiting" : "Waiting", count: unsent ? undecided : counts.pending },
+    ...(canFilterDecided ? [{ key: "decided" as const, label: "Decided, not told", count: unsent }] : []),
     { key: "approved", label: "Confirmed", count: counts.approved },
-    { key: "declined", label: "Declined", count: counts.declined },
+    ...(canFilterDecided ? [] : [{ key: "declined" as const, label: "Declined", count: counts.declined }]),
     ...(counts.withdrawn ? [{ key: "withdrawn" as const, label: "Cancelled", count: counts.withdrawn }] : []),
     ...(counts.lapsed ? [{ key: "lapsed" as const, label: "Expired", count: counts.lapsed }] : []),
     ...(counts.closed ? [{ key: "closed" as const, label: "Closed", count: counts.closed }] : []),
@@ -227,7 +247,7 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
             <p className="dc-small-medium text-dc-on-dark">
               {n(unsent)} {unsent === 1 ? "decision is" : "decisions are"} not sent yet
             </p>
-            <p className="dc-small text-dc-on-dark-muted">Confirmed people get their ticket · declined people get a kind note you can edit</p>
+            <p className="dc-small text-dc-on-dark-muted">{outcomeLine(hold.byOutcome)}</p>
           </div>
           <div className="flex items-center gap-2.5">
             <DcButton size="sm" icon={EyeIcon} href={`${V2}/events/${eventId}/messages/automatic`}>
@@ -282,7 +302,7 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
               </div>
             ) : null}
             <div role="row" className="flex items-center gap-3 bg-dc-sunken px-4 py-2.5 max-md:hidden">
-              {tab === "pending" && canDecide ? (
+              {status === "pending" && canDecide ? (
                 <DcCheckbox
                   aria-label="Pick everyone shown"
                   checked={rows.length > 0 && rows.every((r) => selected.has(r.id))}
@@ -306,7 +326,7 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
                   r={r}
                   now={now}
                   fields={fields}
-                  pickable={tab === "pending" && canDecide}
+                  pickable={status === "pending" && canDecide}
                   picked={all || selected.has(r.id)}
                   onPick={(v) => {
                     const next = new Set(all ? rows.map((x) => x.id) : selected);
@@ -326,7 +346,7 @@ function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOn
             )}
             {list.isSuccess && rows.length === 0 ? (
               <p className="dc-small border-t border-dc-line px-5 py-10 text-center text-dc-text">
-                {q ? `Nobody matches “${q}”.` : tab === "pending" ? "Nobody is waiting. New registrations land here first." : `No one is ${(TAB_WORD[tab] ?? "here").toLowerCase()}.`}
+                {q ? `Nobody matches “${q}”.` : tab === "decided" ? "Every decision has been sent." : tab === "pending" ? "Nobody is waiting. New registrations land here first." : `No one is ${(TAB_WORD[tab] ?? "here").toLowerCase()}.`}
               </p>
             ) : null}
             {list.hasNextPage ? (
