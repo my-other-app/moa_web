@@ -109,7 +109,7 @@ export function Speakers() {
               Export
             </DcButton>
           ) : null}
-          <DcButton size="sm" href="/speakers/duplicates">
+          <DcButton size="sm" href="/v2/speakers/duplicates">
             Merge queue{open ? ` · ${num(open)}` : ""}
           </DcButton>
         </>

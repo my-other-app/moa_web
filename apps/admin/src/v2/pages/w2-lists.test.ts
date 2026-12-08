@@ -83,3 +83,11 @@ describe("W2 lists", () => {
     expect(actionLabel("platform_setting.update")).toBe("Platform setting update");
   });
 });
+
+describe("SP1 speaker duplicates", () => {
+  it("names the claimed side on its keep button", async () => {
+    const { keepLabel } = await import("./speaker-duplicates");
+    expect(keepLabel("left", { claimed: true })).toBe("Keep left (claimed)");
+    expect(keepLabel("right", { claimed: false })).toBe("Keep right");
+  });
+});
