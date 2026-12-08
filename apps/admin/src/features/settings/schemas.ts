@@ -6,8 +6,11 @@ export const settingSchema = z.object({
   key: z.string(),
   label: z.string(),
   help: z.string().catch(""),
-  kind: z.enum(["bool", "text", "choice"]).catch("text"),
+  kind: z.enum(["bool", "text", "choice", "int"]).catch("text"),
   choices: z.array(z.string()).catch([]),
+  /* Backend batch 3: bounds of an `int` setting (422 INVALID_SETTING outside). */
+  min: z.number().nullish().catch(null),
+  max: z.number().nullish().catch(null),
   group: z.string().catch("Platform"),
   env: z.boolean().catch(false),
   env_name: z.string().nullish(),

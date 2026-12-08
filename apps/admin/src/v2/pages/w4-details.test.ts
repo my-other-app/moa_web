@@ -126,3 +126,15 @@ describe("SPD1", () => {
     expect(clubsOfTalks([{ club: { id: 1 } }, { club: { id: 1 } }, { club: { id: 2 } }, { club: null }])).toBe(2);
   });
 });
+
+describe("S4 settings", () => {
+  it("files groups into sections and checks limits", async () => {
+    const { sectionOfGroup, parseLimit } = await import("./settings");
+    expect(sectionOfGroup("Delivery")).toBe("delivery");
+    expect(sectionOfGroup("Whatever")).toBe("platform");
+    expect(parseLimit("3", 0, 20)).toBe(3);
+    expect(parseLimit("21", 0, 20)).toBeNull();
+    expect(parseLimit("2.5", 0, 20)).toBeNull();
+    expect(parseLimit("", 0, 20)).toBeNull();
+  });
+});
