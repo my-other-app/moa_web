@@ -39,6 +39,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - T1: interests edited inside a topic (no more trip to /interests).
 - TS1 `/v2/team-settings` (nav item under Sales, O3).
 - S4 `/v2/settings` (batch-3 keys incl. int limits; O18 keys "waits on backend").
+- S3 `/v2/jobs` (batch-3 queue figures).
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
