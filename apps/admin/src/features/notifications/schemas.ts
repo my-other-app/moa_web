@@ -103,6 +103,8 @@ export function displayKind(n: Pick<AdminNotification, "kind" | "data">): string
 const DISPLAY_META: Record<string, { label: string; tone: KindTone }> = {
   ...KIND_META,
   [FREE_PLAN_GIVEN]: { label: "Free plan given", tone: "change" },
+  /* Backend batch 4 A: a support admin asked this owner about a case (only that owner's bell). */
+  owner_asked: { label: "Asked of you", tone: "application" },
 };
 
 /** A kind this build has a word for, else the server's own, readable. */

@@ -13,21 +13,19 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { BellIcon } from "lucide-react";
 import type { SessionUser } from "@moa/auth";
 import { initials, useLogout } from "@moa/app-kit";
-import { DcIconButton } from "@moa/dc";
 import { DcCrumbs, DcFrame, DcTopBar, useDcPath, type Crumb } from "@moa/dc/shell";
 
 import { CommandPalette } from "@/components/command-palette";
 import { OpsBanners } from "@/features/ops";
-import { useUnreadCount } from "@/features/notifications";
 
 import { V2, V2_PAGES, locate, type V2Group } from "../nav";
 import { ROLE_NAME } from "../roles";
 import { NoRoleYet } from "../ui/role-limit";
 import { AccountMenu } from "./account-menu";
 import { AdminSidebar } from "./admin-sidebar";
+import { BellPanel } from "./bell-panel";
 import { useAdminNav } from "./use-admin-nav";
 
 const CrumbsContext = React.createContext<{ set: (c: Crumb[] | null) => void } | null>(null);
@@ -55,12 +53,6 @@ export function navCrumbs(pathname: string, groups: V2Group[]): Crumb[] {
   return i ? [{ label: g.label }, { label: i.label }] : [{ label: g.label }];
 }
 
-/** The bell slot: unread alerts as a dot; opens the notifications page (NT1's panel comes in W3). */
-function Bell() {
-  const router = useRouter();
-  const count = useUnreadCount().data?.unread ?? 0;
-  return <DcIconButton icon={BellIcon} label={count > 0 ? `Notifications, ${count} unread` : "Notifications"} badge={count > 0} onClick={() => router.push("/notifications")} />;
-}
 
 export function AdminShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
   const router = useRouter();
@@ -108,7 +100,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
             onMenu={onMenu}
             onSearch={() => setSearchOpen(true)}
             searchPlaceholder="Search people, clubs, events, payments…"
-            bell={<Bell />}
+            bell={<BellPanel />}
           />
         )}
         overlays={<CommandPalette open={searchOpen} onOpenChange={setSearchOpen} hideTrigger />}

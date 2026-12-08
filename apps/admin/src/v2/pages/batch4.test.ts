@@ -142,3 +142,24 @@ describe("H1 Home", () => {
     expect(healthDetail("mail", null)).toBeNull();
   });
 });
+
+describe("NT1 / NT2 bell", () => {
+  it("leads an owner's ask to its case and moves today's links under /v2", async () => {
+    const { alertHref, alertAction } = await import("../data/alerts");
+    expect(alertHref({ kind: "owner_asked", club: null, subscription_id: null, data: { case_id: 42 } })).toBe("/v2/support/42");
+    expect(alertHref({ kind: "content_reported", club: null, subscription_id: null, data: null })).toBe("/v2/flagged");
+    expect(alertHref({ kind: "job_dead", club: null, subscription_id: null, data: null })).toBe("/v2/jobs");
+    expect(alertHref({ kind: "club_applied", club: { id: 7, name: "X" }, subscription_id: null, data: null })).toBe("/v2/clubs/7");
+    expect(alertAction("owner_asked")).toBe("Respond");
+    expect(alertAction("job_dead")).toBe("View job");
+    expect(alertAction("club_applied")).toBe("Review");
+    expect(alertAction("payment_received")).toBe("Open");
+  });
+  it("groups by India day", async () => {
+    const { groupByDay } = await import("./notifications");
+    const now = new Date("2026-12-09T12:00:00Z");
+    const a = (id: string, at: string) => ({ id, kind: "job_dead", title: "t", created_at: at, read: false }) as never;
+    const g = groupByDay([a("1", "2026-12-09T10:00:00Z"), a("2", "2026-12-08T20:00:00Z"), a("3", "2026-12-08T10:00:00Z"), a("4", "2026-12-06T10:00:00Z")], now);
+    expect(g.map((x) => [x.day, x.items.length])).toEqual([["Today", 2], ["Yesterday", 1], ["Sun, 6 Dec", 1]]);
+  });
+});
