@@ -219,3 +219,47 @@ A state **passes** when all four hold:
 
 Text-width drift of **up to 2px along a long line** is allowed: DM Sans advances in Chrome differ from Figma's by about 0.3%, so a 300px line can end 1–2px off while its box is exact. Nothing else is loosened.
 Check: `e2e/tools/pixel_compare.py --edges` lists ref box edges (straight runs ≥ 48px) with no capture edge within ±1px; a pass needs mean ≤ 2.0 and no unmatched edge. Tile offsets of 2px that sit only on text are drift, not failures.
+
+## 6. Text-width calibration (owner, 8 Dec; measured 9 Dec)
+
+**Result: the drift was the optical size, not the spacing.** Figma draws DM Sans with its `opsz` axis equal to the font size in px (12px text at opsz 12, 30px at opsz 30). We pinned `"opsz" 14` on every style, so 12–13px text came out narrower than Figma and 16–30px text came out wider. Now `tokens.json` `font.sans-variation` is `normal` and `.dc` sets `font-optical-sizing: auto` (Chrome then uses opsz = px, like Figma). With that, every text style matches Figma within **0.2px over up to 516px**. The letter-spacing correction is **0 for every style**. The tokens keep Figma's own tracking unchanged.
+
+**Method.**
+1. **Figma widths.** Sample strings come from text nodes in nine club frames (F1.2, F1.6, F2.1, F3.2, F4.1, F5.2, F8.2, F9.6, F42.1), plus F-frames on page 165:11891 for the eyebrow, Metric L and Title XL. For each style we took the longest single-line, auto-width, single-style nodes (3–6 each). Their ink width is max x − min x over the glyph outlines in Figma's `exportAsync({format: "SVG_STRING", svgOutlineText: true})`. The node `width` can't be used because Figma rounds it to whole px. Strings and widths are in `apps/clubs/src/dc/preview/type-calibration.json`.
+2. **Browser widths.** The dev-only page `/dc-preview/type-calibration` draws each string in its `dc-<style>` class. `e2e/tools/type_calibrate.mjs OUT [overrides.json]` shoots each row at 8x in one chrome-headless-shell; overrides set `--dc-type-<style>-tracking`, or any `--var`, on the root to try a value. `e2e/tools/type_ink.py OUT` then measures each row's ink width (sub-pixel edges from the edge columns' coverage). It prints the difference from Figma and the least-squares letter-spacing that would close it: d / (characters − 1).
+3. **Rule.** ±0.5px over about 300px of text.
+
+**Per style: browser vs Figma ink width.** + means the browser was narrower. The table gives the fitted correction per character, with the worst sample in brackets.
+
+| Style | Figma | `opsz` 14 pinned (before) | opsz auto (now) | Letter-spacing in tokens |
+|---|---|---|---|---|
+| title-xl | DM Sans SemiBold 30, −1% | −0.523px (−20.3 / 510px) | 0.000px (0.01) | −0.3px (Figma) + 0 |
+| title-l | SemiBold 22, −0.5% | −0.031px (−0.69 / 174px) | −0.002px (0.07) | −0.11px (Figma) + 0 |
+| title-m | SemiBold 16 | −0.007px (−0.26 / 242px) | 0.000px (0.05) | 0 + 0 |
+| body | Regular 14 | 0.000px (0.06) | 0.000px (0.06) | 0 + 0 |
+| body-medium | Medium 14 | +0.001px (0.08) | +0.001px (0.08) | 0 + 0 |
+| small | Regular 13 | +0.015px (+1.32 / 305px) | +0.002px (0.20) | 0 + 0 |
+| small-medium | Medium 13 | +0.014px (+0.95 / 303px) | −0.001px (0.08) | 0 + 0 |
+| caption | Regular 12 | +0.020px (+1.06 / 186px) | 0.000px (0.07) | 0 + 0 |
+| eyebrow | IBM Plex Mono Medium 11, 8%, upper | −0.004px (0.17) | same | 0.88px (Figma) + 0 |
+| mono | Plex Mono Regular 12 | −0.003px (0.07) | same | 0 + 0 |
+| mono-medium | Plex Mono Medium 13 | +0.003px (0.07) | same | 0 + 0 |
+| metric-m | Plex Mono Medium 18 | +0.001px (0.05) | same | 0 + 0 |
+| metric-l | Plex Mono Regular 28, −1% | −0.002px (0.04) | same | −0.28px (Figma) + 0 |
+| metric-xl | Plex Mono Regular 40, −2% | +0.009px (0.05) | same | −0.8px (Figma) + 0 |
+
+IBM Plex Mono has no optical axis and already matched. A letter-spacing per style, the original plan, would have needed +0.015 to +0.020px at 12–13px and −0.52px at 30px. It would still leave every glyph at the wrong optical shape, and sizes outside the 14 styles (`text-[12.5px]` and others) would still drift. Optical size fixes every size at once.
+
+**Re-measure (every club frame with a ref, 39 × light/dark, `pixel_all.sh`, `PX_EDGES=1`, same server and browser, before vs after):**
+- **Passes:** 23 of 78 before and 23 after, then 25 with the O28 mask on F1.1. Nothing that passed fails.
+- **Means:** all 78 are equal or lower. The biggest drops: F2.6 5.6 → 4.21 (edges 51 → 24), F3.1 1.67 → 1.26, F3.3 1.79 → 1.49, F42.1 1.36 → 1.03.
+- **Text-drift tiles:** tiles whose best shift is 2px, over the frames that pass. Before: 11, on F1.1 L, F1.6 L/D, F3.4 L/D and F42.1 L/D. After: 0 on F1.1, F1.6 and F42.1.
+- **Watch:** F3.4's status-chip row now shows 6 tiles at dx 2, up from 1, and F2.4 shows 1, up from 0. Edges still pass and the means fell. The chips hug their text, so with the text now Figma-exact this points to chip padding or rounding, not text width. Check DcChip against Figma.
+- **e2e baselines:** refreshed (88 passed). The font probe test now expects `normal` variation and `auto` optical sizing.
+
+**Other users of the tokens:**
+- **Website (moa_events):** `scripts/sync-tokens.mjs` copies `tokens.css` byte for byte, and its `index.css` reads `--dc-font-sans-variation`. The next sync therefore brings opsz auto to the site, which loads DM Sans with its `opsz` axis. The comment in its `src/app/layout.jsx` ("optical size 14 as Figma sets it") goes stale and should be changed in that repo. Not edited here.
+- **Admin (feat/admin-redesign):** reads the same `@moa/dc`. Its "values render 2–4px narrower" note (C1) is probably this cause; re-measure after it picks up this commit.
+- **App (Flutter):** needs its own calibration. Flutter only applies `opsz` if the bundled DM Sans is the variable font and each style passes `FontVariation('opsz', size)`. A static DM Sans instance is fixed at one optical size, so it drifts the same way. Measure it with the same strings and Figma widths (`type-calibration.json`).
+
+The §5 allowance (2px of text drift along a long line) stays in the rule for other fonts and engines. For DM Sans in Chrome the measured drift is now below 0.2px.

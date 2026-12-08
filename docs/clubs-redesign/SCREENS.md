@@ -20,34 +20,34 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | E1 | Events — upcoming (empty) | 166:12646 / 184:4360 | 1440x1024 | `/v2/events` | events | yes | — | no | no | — | — | no | no |
 | E2 | Events — past | 166:12956 / 184:4382 | 1440x1024 | `/v2/events` | — | no | — | no | no | — | — | no | no |
 | V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | partial | — | no | no | — | — | no | no |
-| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | no (1.23, 0 edges; copy: Figma’s card says SUN 21 DEC under a header on Sun 20 Dec, O28) | no (1.16, 0 edges; same) | yes | waits on deploy (short_url, BATCH6 E5) | no | no |
+| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | yes (1.02, 0 edges; O28: Figma’s card date SUN 21 DEC masked as a Figma slip) | yes (0.98, 0 edges; same) | yes | waits on deploy (short_url, BATCH6 E5) | no | no |
 | F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | yes | yes | yes | waits on deploy (O5 volunteers/reminder, BATCH2) | yes | no |
 | F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | yes | yes | yes | yes | yes (door volunteers, Q&A count) | no | no |
-| F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | no (2.58, 15 edges) | no (2.49, 21 edges) | yes | yes (feedback themes) | no | no |
-| F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | no (1.46, 8 edges) | no (1.34, 8 edges) | yes | yes (notice delivery counts) | no | no |
+| F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | no (2.47, 15 edges) | no (2.4, 21 edges) | yes | yes (feedback themes) | no | no |
+| F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | no (1.34, 8 edges) | no (1.24, 8 edges) | yes | yes (notice delivery counts) | no | no |
 | F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | yes | yes (every box within 1px; the checker flags the Check button's top line, a 47 vs 48px run, the button 1px narrow from its text) | yes | yes (`is_test`, `test_source`) | no | no |
-| F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | no (3.03, 9 edges) | no (2.79, 10 edges) | yes | — | no | no |
-| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | yes (0.70) | yes (0.68) | yes | yes (`published_at` on /events/info: batch 6 put it on event cards only) | no | no |
-| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (3.13, 41 edges) | no (2.88, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
-| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | yes (1.01) | yes (0.96) | yes | waits on deploy (Walk-ups count/filter, BATCH6 E4) | yes | no |
-| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.74, 25 edges) | no (2.96, 35 edges) | yes | yes (delivered/bounced split) | no | no |
-| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (5.6, 51 edges) | no (5.33, 53 edges) | yes | — | no | no |
+| F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | no (2.99, 9 edges) | no (2.75, 10 edges) | yes | — | no | no |
+| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | yes (0.61) | yes (0.6) | yes | yes (`published_at` on /events/info: batch 6 put it on event cards only) | no | no |
+| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (3.05, 41 edges) | no (2.81, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
+| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | yes (0.96) | yes (0.92) | yes | waits on deploy (Walk-ups count/filter, BATCH6 E4) | yes | no |
+| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.68, 25 edges) | no (2.91, 35 edges) | yes | yes (delivered/bounced split) | no | no |
+| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (4.21, 24 edges) | no (4.1, 24 edges) | yes | — | no | no |
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
-| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | yes | yes (1.14; O27: sidebar Guest list 141 vs 182, Figma’s “12 of 41” beside two ticks) | yes (1.07; same) | yes | waits on deploy (G71 note + source, BATCH6 E2/E3; O22, BATCH4) | yes | no |
-| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | yes (1.79; O27 sidebar count) | yes (1.56; same) | yes | waits on deploy (`decided`, `unsent_by_outcome`, BATCH6 E1; O22, BATCH4) | yes | no |
-| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | yes (1.56, 0 edges) | yes (1.47, 0 edges) | — | — | no | no |
-| F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.79, 25 edges) | no (8.6, 26 edges) | — | — | no | no |
-| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (5.28, 31 edges) | no (5.97, 32 edges) | yes | waits on backend deploy | no | no |
-| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (6.94, 53 edges) | no (7.0, 54 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
-| F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | no (5.04, 57 edges) | no (5.56, 57 edges) | yes | waits on backend deploy | no | no |
-| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | yes | no (4.94, 53 edges) | no (5.54, 56 edges) | yes | waits on backend deploy | no | no |
-| F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.26, 46 edges) | no (6.41, 52 edges) | yes | waits on backend deploy | no | no |
+| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | yes | yes (1.1; O27: sidebar Guest list 141 vs 182, Figma’s “12 of 41” beside two ticks) | yes (1.5; same) | yes | waits on deploy (G71 note + source, BATCH6 E2/E3; O22, BATCH4) | yes | no |
+| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | yes (1.49; O27 sidebar count) | yes (1.31; same) | yes | waits on deploy (`decided`, `unsent_by_outcome`, BATCH6 E1; O22, BATCH4) | yes | no |
+| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | yes (1.48, 0 edges) | yes (1.41, 0 edges) | — | — | no | no |
+| F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.65, 25 edges) | no (8.46, 26 edges) | — | — | no | no |
+| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (5.25, 31 edges) | no (5.94, 32 edges) | yes | waits on backend deploy | no | no |
+| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (6.93, 53 edges) | no (6.99, 54 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
+| F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | no (4.99, 57 edges) | no (5.52, 57 edges) | yes | waits on backend deploy | no | no |
+| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | yes | no (4.87, 53 edges) | no (5.47, 56 edges) | yes | waits on backend deploy | no | no |
+| F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.2, 46 edges) | no (6.36, 52 edges) | yes | waits on backend deploy | no | no |
 | F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no | no |
 | F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no | no |
-| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | no (3.78, 55 edges) | no (3.56, 55 edges) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at) | no | no |
-| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (2.35, 17 edges) | no (2.37, 15 edges) | yes | waits on backend deploy | no | no |
+| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | no (3.68, 55 edges) | no (3.47, 55 edges) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at) | no | no |
+| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (2.29, 17 edges) | no (2.32, 15 edges) | yes | waits on backend deploy | no | no |
 | F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no | no |
-| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (4.45, 54 edges) | no (4.55, 54 edges) | yes | waits on backend deploy | no | no |
+| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (4.42, 54 edges) | no (4.53, 54 edges) | yes | waits on backend deploy | no | no |
 | F6.1 | Live room — Prepare | 229:17201 / 230:19355 | 1440x963 | `/v2/events/[id]/day/live` | live-prepare | yes | — | no | no | — | — | no | no |
 | F6.2 | Live room — Run | 229:17913 / 230:19466 | 1440x1086 | `/v2/events/[id]/day/live` | live-run | yes | — | no | no | — | — | no | no |
 | F6.3 | Live room — Nothing on air yet | 230:17784 / 230:19571 | 1440x1036 | `/v2/events/[id]/day/live` | live-empty | yes | — | no | no | — | — | no | no |
@@ -58,19 +58,19 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F7.4 | Links — New link | 232:20207 / 232:22533 | 1440x963 | `/v2/events/[id]/promotion/links` | links-new | yes | — | no | no | — | — | no | no |
 | F7.5 | Links — On the day | 232:20879 / 232:22635 | 1440x1025 | `—` | — | no | — | no | no | — | — | no | no |
 | F7.6 | Links — Who each link brought | 232:21519 / 232:22739 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
-| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | no (4.61, 26 edges) | no (6.16, 25 edges) | yes | — | no | no |
-| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | no (3.4, 25 edges) | no (3.83, 31 edges) | yes | — | no | no |
-| F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | yes | no (3.6, 28 edges) | no (3.84, 28 edges) | yes | — | no | no |
-| F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | no (3.27, 10 edges) | no (3.97, 10 edges) | yes | yes (door sales per type) | no | no |
-| F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | no (3.25, 20 edges) | no (3.32, 22 edges) | yes | — | no | no |
-| F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | no (5.61, 70 edges) | no (5.61, 79 edges) | yes | — | no | no |
-| F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | yes | no (4.36, 35 edges) | no (4.83, 35 edges) | yes | waits on backend deploy | no | no |
-| F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | yes | no (2.51, 15 edges) | no (2.7, 17 edges) | yes | waits on backend deploy | no | no |
-| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | no (4.17, 21 edges) | no (7.55, 22 edges) | yes | waits on backend deploy | no | no |
-| F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | yes | no (4.18, 55 edges) | no (4.04, 56 edges) | yes | waits on backend deploy | no | no |
-| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | no (4.13, 39 edges) | no (4.44, 39 edges) | yes | waits on backend deploy | no | no |
+| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | no (4.51, 26 edges) | no (6.08, 25 edges) | yes | — | no | no |
+| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | no (3.25, 25 edges) | no (3.7, 31 edges) | yes | — | no | no |
+| F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | yes | no (3.54, 28 edges) | no (3.8, 28 edges) | yes | — | no | no |
+| F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | no (3.23, 10 edges) | no (3.94, 10 edges) | yes | yes (door sales per type) | no | no |
+| F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | no (3.21, 20 edges) | no (3.28, 22 edges) | yes | — | no | no |
+| F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | no (5.45, 70 edges) | no (5.47, 79 edges) | yes | — | no | no |
+| F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | yes | no (4.3, 35 edges) | no (4.77, 35 edges) | yes | waits on backend deploy | no | no |
+| F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | yes | no (2.47, 15 edges) | no (2.67, 17 edges) | yes | waits on backend deploy | no | no |
+| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | no (4.12, 21 edges) | no (7.49, 22 edges) | yes | waits on backend deploy | no | no |
+| F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | yes | no (4.16, 55 edges) | no (4.02, 56 edges) | yes | waits on backend deploy | no | no |
+| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | no (4.07, 39 edges) | no (4.38, 39 edges) | yes | waits on backend deploy | no | no |
 | F9.6 | Money — After a paid event | 238:27237 / 253:42282 | 1440x963 | `/v2/events/[id]/closeout/money` | money | yes | yes | yes | yes | yes | — (O16 ledger kept) | yes | no |
-| F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | yes | no (4.04, 39 edges) | no (5.64, 39 edges) | yes | waits on backend deploy | no | no |
+| F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | yes | no (3.94, 39 edges) | no (5.56, 39 edges) | yes | waits on backend deploy | no | no |
 | F10.1 | Automatic emails — Before the event | 240:28180 / 253:42465 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic | yes | — | no | no | — | — | no | no |
 | F10.2 | Automatic emails — Edit an email | 240:28906 / 253:42592 | 1440x963 | `/v2/events/[id]/messages/automatic/review/[stage]` | email-edit | yes | — | no | no | — | — | no | no |
 | F10.3 | Automatic emails — Send to people who missed it | 241:28717 / 253:42708 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic-resend | yes | — | no | no | — | — | no | no |
@@ -229,7 +229,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F41.5 | Settings — Security | 619:98362 / 619:99974 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
 | F41.6 | Security — Turn on two-factor | 619:98763 / 619:100106 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
 | F41.7 | Security — Recovery codes | 619:99388 / 619:100486 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
-| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | yes (1.36, copy identical) | yes (1.23) | yes | yes (doors_open `door` name, not in a batch) + deploy (BATCH2, O26 role_line BATCH6 E6) | no | no |
+| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | yes (1.03, copy identical) | yes (0.94) | yes | yes (doors_open `door` name, not in a batch) + deploy (BATCH2, O26 role_line BATCH6 E6) | no | no |
 | F42.2 | Events — invitations, past included | 620:100653 / 620:101035 | 1440x1139 | `—` | — | no | — | no | no | — | — | no | no |
 | F43.1 | Quest — Tasks, milestones and rewards | 624:103435 / 624:105722 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
 | F43.2 | Quest — Add a task | 624:104032 / 624:105888 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
@@ -300,9 +300,9 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O22 | F3.1 | **Decided 9 Dec: BUILD decide-then-send** — confirm/decline stays private until the club presses "Send outcomes" (backend contract in BATCH4; FE optional until deployed, then "waits on deploy"). Was: Figma's note reads "Decide now, tell people later — decisions stay private until you send outcomes, so you can change your mind" (with F3.3 "Decided, ready to notify"). The product sends the ticket the moment a person is confirmed. Copying the line would describe behaviour we don't have. Build Figma's decide-then-send model (backend), or keep the product's note (approved diff)? | Product note kept, drawn in Figma's box (link border); the only text left between F3.1 and its frame |
 | O23 | F3.1 | **Decided 9 Dec: ADD answer search;** placeholder "Name, email or answer" (backend adding it). Was: Figma's search says "Name, email or answer"; the review search (approvals `_search`) matches name, email and phone, not answers. Add answer search (backend) or keep "Name, email or phone"? | "Name, email or phone" |
 | O24 | F1.2 | **Decided 9 Dec: preview fixtures carry Figma's caption numbers and Figma's bar heights as independent values; live data stays real.** Built: `FIGMA_FIGURES` (week 23, today 25, pace ~210) through `PreviewFiguresContext` (dc/preview/figures.tsx, provided only by /dc-preview); bars = Figma's heights. | Done |
-| O25 | F1.1 | **Built against BATCH6 E5 (waits on deploy).** The draft card shows `/events/info` `short_url` (wraps after each "/" like Figma). Left for the owner: the API answers `short_url` on the API host (`api.myotherapp.in/e/…`, three lines on the card); Figma’s `myotherapp.in/e/…` needs the site’s own `/e/[slug]` redirect and `short_url` pointed at the site. Preview carries Figma’s address. | `/events/{slug}` before deploy |
+| O25 | F1.1 | **Built against BATCH6 E5 (waits on deploy).** The draft card shows `/events/info` `short_url` (wraps after each "/" like Figma). Left for the owner: the API answers `short_url` on the API host (`api.myotherapp.in/e/…`, three lines on the card); Figma’s `myotherapp.in/e/…` needs the site’s own `/e/[slug]` redirect and `short_url` pointed at the site. Preview carries Figma’s address. **Decided 8 Dec: the backend moves `short_url` to the site host (batch 8)**, so the card reads Figma’s `myotherapp.in/e/…` once batch 8 deploys. | `/events/{slug}` before deploy |
 | O26 | F42.1 (every club-level page) | **Built: team names (BATCH6 E6, waits on deploy).** The sidebar shows `/me` `role_line` ("Owner · Core team"); Settings › People has a Teams panel and per-member moves. | API role label until deploy |
-| O27 | F3.4 | **Open.** Figma's sidebar shows Guest list 182 and Review queue 41 while the page says 3 still waiting and 158 confirmed (other frames of the same event show 389). We show the event's real counts. Approve a mask on the two sidebar counts? | real counts |
+| O27 | F3.4 | **Decided 8 Dec (owner, “copy Figma exactly”): no masks.** Preview fixtures carry Figma’s sample numbers (sidebar Guest list 182, Review queue 41) as independent values, like O24; live data stays real. Was: Figma's sidebar shows Guest list 182 and Review queue 41 while the page says 3 still waiting and 158 confirmed (other frames of the same event show 389). | real counts until the fixtures carry Figma’s numbers |
 
 ## Log
 
@@ -380,8 +380,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - Pixel (light): means 4.9 / 6.6 / 4.9 / 5.2 / 5.2 (fixture copy, O19). Baselines `F4-{1..5}-*`, spec `e2e/messages.spec.ts`. F4.6 (AI draft) not built; F4.7 (update by channel, mean 13.8) waits on backend.
 - **Waits on backend:** read rate (app + WhatsApp) for "This month"/"read 71%"; pushes left today (quota); update kinds "Food & breaks"; update audience "not in yet"; update channels WhatsApp/email (F4.7); bounced count per update; compose "Save draft".
 
-| O28 | F1.1, F42.1 | **Open.** Figma’s dates follow a 2025 calendar in places and contradict themselves: F1.1’s card says SUN 21 DEC under a header on Sun 20 Dec; F42.1 says Sat 20 Dec / Sat 10 Jan / Sat 14 Feb (2026 makes them Sun / Sun / Sun). F42.1 now captures on Sun 7 Dec 2025 so its copy is identical; F1.1 can’t match both lines. Approve a mask on F1.1’s card date (the one edge-clean frame left failing only on copy)? | event’s real date |
-| O29 | F3.x | **Open (extends O27).** F3.2/F3.3 also show Figma’s sidebar Guest list 182 against the event’s 141 confirmed (the frames’ own “141 confirmed earlier”), and F3.2 says “12 of 41” beside two ticks. Marked pass on edges and mean; approve masking these sample-count slips with O27? | real counts |
+| O28 | F1.1, F42.1 | **Decided 8 Dec: mask F1.1’s card date as a Figma slip** (the frame contradicts itself). Done: `pixel_masks.txt` F1.1 1100,510,1240,524 (both themes); F1.1 passes light + dark. Was: Figma’s dates follow a 2025 calendar in places: F1.1’s card says SUN 21 DEC under a header on Sun 20 Dec; F42.1 captures on Sun 7 Dec 2025 so its copy is identical. | Done |
+| O29 | F3.x | **Decided 8 Dec: no masks (with O27).** Preview fixtures carry Figma’s sample numbers (sidebar Guest list 182, F3.2’s “12 of 41”) independently, like O24; live data stays real. Was: F3.2/F3.3 show Figma’s sidebar Guest list 182 against the event’s 141 confirmed, and F3.2 says “12 of 41” beside two ticks. | real counts until the fixtures carry Figma’s numbers |
 
 ### Pixel check against Figma, light and dark (8 Dec)
 
@@ -448,4 +448,20 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - Backend asks (not in any batch): `published_at` on `/events/info` (F2.2); `doors_open[].door` on the season figures (F42.1 "Gate 2").
 - Not reached this session: O17, O18, O13; messages F4.x (means 5–7: fixtures and This month/Read panels), guests F2.1/F2.3/F2.5/F2.6, door, tickets.
 - Text-width drift (for the letter-spacing calibration; shared letter-spacing untouched): F1.6 long text runs end 2px short over ~300px; F42.1 DcTabs labels 1–2px narrower each before the whole-pixel boxes; F1.6 dark "Check" button 1px narrow from its label; F3.2’s right-aligned "Nobody is told until you send outcomes" and F3.3’s Change links sit within 1px (no drift recorded).
+
+### 9 Dec (session 4): text-width calibration, O25/O27/O28/O29
+
+- **The cause:** the text-width drift came from DM Sans's optical size, not its spacing. Figma draws `opsz` = font size; we pinned `"opsz" 14`. `@moa/dc` now leaves optical sizing on auto (`tokens.json` `font.sans-variation: normal`). Every text style matches Figma's ink widths within 0.2px over up to 516px. The letter-spacing correction is 0 for every style. Method and the per-style table are in QUALITY_BAR_PIXEL §6.
+- **Re-measured every frame with a ref** (39 × L/D). Passes went 23 → 23, then 25 with the O28 mask. No regressions, and every mean is equal or lower. The pixel columns above carry the new numbers.
+- **Drift entries:**
+  - **Fixed:** F1.6 long text runs (2px tiles gone, light and dark); F42.1 DcTabs labels (tiles gone). The DcTabs whole-pixel text boxes stay; they still pass.
+  - **Not fixed:** F1.6 dark "Check" button 1px narrow. It is a box width, not text; the same 2 runs are flagged.
+  - **Unchanged:** F3.2/F3.3, still within 1px.
+  - **New to watch:** F3.4 status chips. 2px tiles went 1 → 6 and edges still pass. With the text now exact, suspect DcChip padding or rounding.
+- **Website:** `moa_events` `scripts/sync-tokens.mjs` copies `tokens.css`, so the next sync brings opsz auto. Its `layout.jsx` comment about opsz 14 goes stale. Not edited here.
+- **Admin:** shares `@moa/dc`; its C1 "2–4px narrower" note should be re-measured after it picks this up.
+- **Owner decisions recorded (8 Dec, "copy Figma exactly"):**
+  - **O27 and O29:** no masks. Preview fixtures carry Figma's sample numbers independently, like O24. Not built yet.
+  - **O28:** F1.1's card date is masked as a Figma slip. F1.1 passes light and dark.
+  - **O25:** the backend is moving `short_url` to the site host in batch 8.
 
