@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { usageTotals } from "./developers";
 import { reportClub } from "./flagged";
+import { rangeOf } from "./money";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -150,5 +151,15 @@ describe("S6 and N5 helpers", () => {
     expect(reportClub({ target_type: "club", target_id: "7", club: null, target_preview: "Chess" })).toEqual({ id: 7, name: "Chess" });
     expect(reportClub({ target_type: "thread", target_id: "uuid", club: { id: 3, name: "Run" }, target_preview: "" })).toEqual({ id: 3, name: "Run" });
     expect(reportClub({ target_type: "user", target_id: "9", club: null, target_preview: "Asha" })).toBeNull();
+  });
+});
+
+describe("M1 range", () => {
+  const pt = (month: string, c: number, r = 0) => ({ month, collected_paise: c, refunded_paise: r, new_paying: 1, new_trials: 0, cancelled: 0, new_complimentary: 0 });
+  it("sums the last months only", () => {
+    const s = [pt("2026-10", 100), pt("2026-11", 200, 50), pt("2026-12", 300)];
+    expect(rangeOf(s, 1)).toMatchObject({ collected: 300, refunded: 0, newPaying: 1 });
+    expect(rangeOf(s, 3)).toMatchObject({ collected: 600, refunded: 50, newPaying: 3 });
+    expect(rangeOf([], 12).collected).toBe(0);
   });
 });
