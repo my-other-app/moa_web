@@ -33,14 +33,18 @@ export function PaymentRefundDialog({
   paymentId,
   open,
   onOpenChange,
+  note,
 }: {
   paymentId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A line above the form (admin M2: "Taken from the club's next payout"). */
+  note?: React.ReactNode;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
+        {note ? <Notice>{note}</Notice> : null}
         <PaymentRefundForm
           paymentId={paymentId}
           onDone={() => onOpenChange(false)}

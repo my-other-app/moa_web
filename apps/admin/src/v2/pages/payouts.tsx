@@ -6,10 +6,10 @@
  * totals, search and sort on the server, Fetch fees from Razorpay, and the
  * record-a-payout dialog per row. A row opens MS1, the club's statement.
  *
- * Approved difference (owner, 9 Dec): no "Next payout run" tile; clubs
- * collect into their own Razorpay, so there are no platform payout runs.
- * This page is for ticket money taken on the platform account before that.
- * Tiles are all time. The overview sums every club's totals in Python
+ * PAYOUTS REVERSED (owner, 8 Dec): clubs on the platform's Razorpay are paid
+ * out per event, 7 days after it ends; refunds after payout come off the
+ * next payout. Next payout run is back (backend batch 7, waits on deploy;
+ * "—" before). Tiles are all time. The overview sums every club's totals in Python
  * before paging (scale; small and shrinking).
  */
 
@@ -42,6 +42,15 @@ type View = "owed" | "all";
 export function payoutQuery(view: View, q: string, sort: string | undefined, offset: number, limit: number): OverviewQuery {
   const known = PAYOUT_SORTS.some((s) => s.value === sort) ? sort || undefined : undefined;
   return { q: q.trim() || undefined, owing: view === "owed" ? true : undefined, sort: known, order: known === "club" ? "asc" : known ? "desc" : undefined, offset, limit };
+}
+
+/** "Mon 14 Dec" for the next payout run, else what the server can't say yet. */
+export function nextRunWords(o: { next_run?: { on?: string | null; clubs?: number | null; amount?: number | null } | null } | undefined): { value: string; caption: string } {
+  if (!o) return { value: "—", caption: "" };
+  if (!o.next_run) return { value: "—", caption: "waits on deploy (batch 7)" };
+  const on = o.next_run.on ? new Date(o.next_run.on).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).replace(",", "") : "Not scheduled";
+  const parts = [o.next_run.amount != null ? rupees(o.next_run.amount) : null, o.next_run.clubs != null ? `${num(o.next_run.clubs)} clubs` : null].filter(Boolean);
+  return { value: on, caption: parts.join(" to ") };
 }
 
 export function Payouts() {
@@ -100,6 +109,7 @@ export function Payouts() {
             <DcKpiCard label="Owed to clubs" value={rupees(totals?.outstanding ?? null)} caption={page.data ? `${num(page.data.owing_clubs)} clubs` : undefined} />
             <DcKpiCard label="Paid out" value={rupees(totals?.paid_out ?? null)} caption={totals ? `${num(totals.payouts ?? 0)} payouts, all time` : undefined} />
             <DcKpiCard label="Fees" value={rupees(totals?.fees ?? null)} caption="Razorpay, all time" />
+            <DcKpiCard label="Next payout run" value={nextRunWords(page.data).value} caption={nextRunWords(page.data).caption || undefined} />
           </div>
         </div>
       }

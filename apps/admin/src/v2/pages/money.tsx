@@ -13,9 +13,11 @@
  * (credit packs, Razorpay fees, refunded, chargebacks, ticket sales this
  * month).
  *
- * Approved difference (owner, 9 Dec; D18/D20): no "Fees held", "Payouts" or
- * "Next payout run" tiles. Clubs collect into their own Razorpay accounts,
- * so the platform holds no fees and runs no payouts.
+ * PAYOUTS REVERSED (owner, 8 Dec): clubs without their own Razorpay keys
+ * sell through the platform's account and are paid out per event, 7 days
+ * after it ends; refunds after payout come off the next payout. So Owed to
+ * clubs, Held for clubs, Paid out and Next payout run are back (D18/D20).
+ * Held + next run wait on deploy (backend batch 7); "—" before.
  */
 
 import * as React from "react";
@@ -30,6 +32,7 @@ import { useTrialsEnding } from "../data/console";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { KpiRow } from "../ui/detail";
 import { num, rupees } from "../ui/list-screen";
+import { nextRunWords } from "./payouts";
 import { AdminPageHeader } from "../ui/page-header";
 import { Section, SectionError, SectionLoading, SectionRow } from "../ui/section";
 import { ListEmpty } from "../ui/table";
@@ -92,7 +95,7 @@ export function Money() {
         <KpiRow>
           <DcKpiCard label="MRR" value={d ? formatPaise(d.mrr_paise) : "—"} caption={d ? `${formatPaise(d.arr_paise)} a year` : undefined} />
           <DcKpiCard label="Collected" value={r ? formatPaise(r.collected) : "—"} caption={r ? `plans, ${rangeWord}${r.refunded ? ` · ${formatPaise(r.refunded)} refunded` : ""}` : undefined} />
-          <DcKpiCard label="Credit packs" value={d?.credit_packs ? formatPaise(d.credit_packs.this_month_paise) : "—"} caption={d ? (d.credit_packs ? `${num(d.credit_packs.packs_this_month)} bought this month` : "not on this server yet") : undefined} />
+          <DcKpiCard label="Owed to clubs" value={pay ? rupees(pay.outstanding ?? 0) : "—"} caption={payouts.data ? `${num(payouts.data.owing_clubs)} clubs to pay` : payouts.isError ? "couldn’t load" : undefined} />
           <DcKpiCard label="Paying clubs" value={d ? num(d.counts.paying) : "—"} caption={r ? `${num(r.newPaying)} new, ${rangeWord}` : undefined} />
         </KpiRow>
       )}
@@ -114,7 +117,7 @@ export function Money() {
           <ActionRow title="Open disputes" meta="Razorpay holds the money until they close" count={disputes.data?.total ?? (disputes.isError ? null : undefined)} href="/v2/disputes" tone="bad" />
           <ActionRow title="Failed plan charges" meta="Past due; Retry from Plans & subscribers" count={d?.counts.past_due} href="/v2/plans" tone="bad" />
           <ActionRow title="Clubs in grace" meta="Plan kept on after a failed charge" count={d?.counts.in_grace} href="/v2/plans" />
-          {payouts.data?.owing_clubs ? <ActionRow title="Old payouts to record" meta="Ticket money taken on the platform account before clubs had their own" count={payouts.data.owing_clubs} href="/v2/payouts" /> : null}
+          <ActionRow title="Payouts to record" meta="Clubs we owe ticket money" count={payouts.data?.owing_clubs} href="/v2/payouts" />
           <ActionRow title="Trials ending this week" meta={trials.data === null ? "not on this server yet" : undefined} count={trials.data?.count} href="/v2/plans?tab=trials" tone="info" />
         </DcPanel>
         <DcPanel>
@@ -125,6 +128,15 @@ export function Money() {
             <SectionLoading rows={4} />
           ) : (
             <>
+              <SectionRow title="Held for clubs" meta="Events not yet 7 days past their end">
+                <span className={payouts.data?.held != null ? "dc-mono text-dc-ink" : "dc-caption text-dc-muted"}>{payouts.data?.held != null ? rupees(payouts.data.held) : "waits on deploy"}</span>
+              </SectionRow>
+              <SectionRow title="Paid out" meta={pay.last_payout_on ? `last on ${pay.last_payout_on}` : undefined}>
+                <span className="dc-mono text-dc-ink">{rupees(pay.paid_out ?? 0)}</span>
+              </SectionRow>
+              <SectionRow title="Next payout run" meta={nextRunWords(payouts.data).caption || undefined}>
+                <span className={payouts.data?.next_run ? "dc-mono text-dc-ink" : "dc-caption text-dc-muted"}>{nextRunWords(payouts.data).value}</span>
+              </SectionRow>
               {d?.credit_packs ? (
                 <SectionRow title="Credit packs" meta={`${formatPaise(d.credit_packs.year_to_date_paise)} this year${d.credit_packs.refunded_paise ? ` · ${formatPaise(d.credit_packs.refunded_paise)} refunded` : ""}`}>
                   <span className="dc-mono text-dc-ink">{formatPaise(d.credit_packs.all_time_paise)}</span>

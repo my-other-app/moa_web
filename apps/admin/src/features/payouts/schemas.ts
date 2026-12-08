@@ -33,6 +33,11 @@ export const overviewSchema = z.object({
   total: z.number().catch(0),
   totals: figuresSchema.partial().catch({}),
   owing_clubs: z.number().catch(0),
+  /* Backend batch 7 (waits on deploy): platform payouts per event, 7 days after it ends.
+     `held` = ticket money of events not yet 7 days past their end; `next_run` = the next
+     payout run (date, clubs, amount). Null on an older server: the tiles say so. */
+  held: z.coerce.number().nullish().catch(null),
+  next_run: z.object({ on: z.string().nullish(), clubs: z.number().nullish(), amount: z.coerce.number().nullish() }).nullish().catch(null),
   fee_rate_estimate: z.number().catch(0.0236),
   offset: z.number().catch(0),
   limit: z.number().catch(50),
@@ -72,6 +77,8 @@ export const payoutSchema = z.object({
 export type Payout = z.infer<typeof payoutSchema>;
 
 export const statementSchema = z.object({
+  /* Backend batch 7 (waits on deploy): when this club's owed money is next paid out. */
+  next_run_on: z.string().nullish(),
   club: payoutClubSchema,
   summary: figuresSchema,
   period: z.object({ from: z.string().nullish(), to: z.string().nullish() }).catch({}),

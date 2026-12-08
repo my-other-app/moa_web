@@ -238,9 +238,9 @@ Each keeps working at its old route until it has a frame or a decision.
 | D15 | E1, E2 | Live now / today / drafts / with games / closed without attendance filters; sign-ups per day; refunds count this week |
 | D16 | OR1, OR2 | Events and followers per organisation; students signed in with a college email |
 | D17 | PL1 | Counts per tab (suspended, club logins, admins, this week) |
-| D18 | M1 | Razorpay fees total, disputed money held back, paid out this month |
-| D19 | M2 | Payment source (ticket / store / plan / credits); refund method ("UPI ••21"); ~~clawback from next payout~~ (dropped, O13) |
-| D20 | M1, M4 | Next payout run date |
+| D18 | M1 | Razorpay fees total, disputed money held back, paid out this month — un-skipped (PAYOUTS REVERSED, 8 Dec): backend batch 7; frontend wired optional (`held`, `next_run`, statement `next_run_on`), waits on deploy |
+| D19 | M2 | Payment source (ticket / store / plan / credits); refund method ("UPI ••21"); clawback from next payout: BACK for platform-gateway clubs (PAYOUTS REVERSED, 8 Dec; ticket Refund… on `gateway: "platform"` rows, drawer line wired) |
+| D20 | M1, M4 | Next payout run date — un-skipped (PAYOUTS REVERSED, 8 Dec): backend batch 7; frontend wired optional (`held`, `next_run`, statement `next_run_on`), waits on deploy |
 | D21 | S1 | Last active per admin; two-factor grace date per admin |
 | D22 | S3, H1 | Waiting / running / stuck / failed-today counts; per-queue table; tries x of 5 |
 | D23 | S5 | Deleted by; removed-for-good date |
@@ -425,7 +425,7 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | O10 | **Decided 8 Dec:** both in scope: per-person export (DPDP) + hide event from discovery. (was: Per-person data export (DPDP) and hide-event-from-discovery: in scope?) |
 | O11 | **Decided 8 Dec:** new 'Extend trial' action, separate from extend grace. (was: Extend **trial** as a new action, or reuse extend **grace**) |
 | O12 | **Decided 8 Dec:** add Warned (visible note, club still works) and Blocked (pages hidden, no new events, reversible, audited). (was: Club "Warned" / "Blocked" states — new moderation states or not) |
-| O13 | **Decided 8 Dec:** no clawback. Ticket refunds go through the club's own Razorpay; admin refunds cover only platform plan payments. The "taken from the club's next payout" line is dropped (approved copy difference) |
+| O13 | **Decided 8 Dec:** no clawback. Ticket refunds go through the club's own Razorpay; admin refunds cover only platform plan payments. The "taken from the club's next payout" line is dropped (approved copy difference) **Reversed 8 Dec (owner):** platform-gateway clubs are paid out by the platform, so ticket refunds on those payments come back with the "taken from the club's next payout" line. |
 | O14 | Font: the design uses **DM Sans**; admin uses Inter today and clubs v2 never loads DM Sans (falls back to the system font). Load DM Sans in both? |
 | O15 | Switch-over: new admin at `/v2` beside the old one and switch per section, or all at once |
 | O16 | **Decided 8 Dec (later):** in "Ask an owner", Support-role admins **see the owners' names and pick whom to ask** (X1). Built: `RoleReason` names the owners and an "Ask [owner] · Write to …" picker under it. Support can't read `/admin/admins` (System), so the names need `owners: [{id, name, email}]` on `GET /admin/ops/me` for every role (**backend, not built**); until then Support sees "Ask an owner." with no names |
@@ -445,7 +445,7 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 - No admin ticket refunds; clubs refund their own (Q-refund, batch 4 H).
 - Push to everyone needs a typed SEND; the backend requires `confirm: "SEND"` (Q-push, batch 4 B).
 - "Ask an owner" = the chosen owner's admin bell + email, linked to the case (Q-ask, batch 4 A).
-- **Approved difference:** drop the **Fees held**, **Payouts** and **Next payout run** tiles (D18/D20): clubs collect into their own Razorpay, there are no platform payouts.
+- ~~**Approved difference:** drop the **Fees held**, **Payouts** and **Next payout run** tiles~~ — **withdrawn 8 Dec (PAYOUTS REVERSED)**: the platform pays out clubs without their own keys (per event, 7 days after it ends), so the tiles are back (M1, M4, MS1), wired to batch 7.
 - Tickets vs Store: **split each payment** (O17; batch 4 item 2: `source=ticket|store`, `sums`, `ticket_amount` / `merch_amount`).
 - Settings: **free event size** and **refund window** (O18; batch 4 item 3: `free_event_size`, `refund_window_days`).
 

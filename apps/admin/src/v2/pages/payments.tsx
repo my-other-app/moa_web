@@ -7,9 +7,11 @@
  * /admin/revenue/charges, server-paged, month filter) where M2's refund
  * drawer lives.
  *
- * O13 (owner): admins refund platform plan payments only; ticket and store
- * payments are the clubs' to refund, so their rows carry no Refund here, and
- * there is no clawback or "next payout" line anywhere.
+ * O13 (owner): admins refund platform plan payments (Plan charges). PAYOUTS
+ * REVERSED (owner, 8 Dec): a ticket or store payment taken on the platform's
+ * Razorpay (`gateway: "platform"`) can be refunded here too, and the drawer
+ * says it is taken from the club's next payout (a negative balance carries
+ * forward). Clubs on their own keys refund in their own Razorpay: no Refund.
  *
  * O17 (owner) on backend batch 4 item 2 (waits on deploy): Tickets and Store
  * views (`source=ticket|store`); a payment that bought both is in both, each
@@ -35,6 +37,7 @@ import { ListExport } from "../ui/export";
 import { ListScreen, ViewChips, countEyebrow, dayLabel, rupees } from "../ui/list-screen";
 import { LimitedButton } from "../ui/role-limit";
 import { PlanRefundDrawer } from "./plan-refund";
+import { PaymentRefundDialog } from "@/features/refunds";
 import { chargeTag, refundable } from "./revenue";
 import { ListRow, PersonCell } from "../ui/table";
 import { Gateways } from "./gateways";
@@ -105,6 +108,7 @@ function useCount(view: PaymentView): number | null {
 
 export function Payments() {
   const router = useRouter();
+  const [ticketRefund, setTicketRefund] = React.useState<string | null>(null);
   const params = useListParams({ pageSize: 25 });
   const view = paymentViewOf(params.param("view"));
   const sort = params.param("sort");
@@ -192,10 +196,25 @@ export function Payments() {
             <DcTag tone={TONE[p.status] ?? "neutral"}>{LABEL[p.status] ?? p.status}</DcTag>
           </span>
           <span>{gatewayLabel(p.gateway) ?? "—"}</span>
-          <span />
+          <span className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+            {p.gateway === "platform" && p.status === "captured" ? (
+              <LimitedButton cap="manage_money" tone="ghost" danger onClick={() => setTicketRefund(p.id)}>
+                Refund…
+              </LimitedButton>
+            ) : null}
+          </span>
         </ListRow>
       )}
-    />
+    >
+      {ticketRefund ? (
+        <PaymentRefundDialog
+          paymentId={ticketRefund}
+          open
+          onOpenChange={(v) => (v ? undefined : setTicketRefund(null))}
+          note="Paid through MyOtherApp’s Razorpay: the refund is taken from the club’s next payout. If they’ve been paid out already, the next payout is short by this much (a negative balance carries forward)."
+        />
+      ) : null}
+    </ListScreen>
   );
 }
 

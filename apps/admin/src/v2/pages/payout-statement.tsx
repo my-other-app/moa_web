@@ -9,8 +9,8 @@
  *
  * Waits on backend: the statement returns the newest 500 payments in the
  * range with no offset, so they are paged here 25 at a time and the panel
- * says when the range holds more. No "due {next run}" (approved difference,
- * 9 Dec: no platform payout runs).
+ * says when the range holds more. "Owed now" says "due {next run}" from the
+ * statement's `next_run_on` (backend batch 7, waits on deploy).
  */
 
 import * as React from "react";
@@ -86,7 +86,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
         <DcKpiCard label="Net ticket money" value={rupees(s?.net ?? null)} caption="after fees and refunds" />
         <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}` : undefined} />
         <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${dayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
-        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} />
+        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={data?.next_run_on ? `due ${dayLabel(data.next_run_on)}` : data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
