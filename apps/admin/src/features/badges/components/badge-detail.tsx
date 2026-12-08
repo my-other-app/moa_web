@@ -39,6 +39,8 @@ import {
 } from "@moa/ui";
 import { enter, hoverLift, pressable, stagger } from "@moa/ui/motion";
 
+import { ConfirmAction } from "@/features/ops";
+
 import {
   useAwardBadge,
   useBadgeRecipients,
@@ -105,6 +107,9 @@ function RecipientRow({
   index: number;
 }) {
   const revoke = useRevokeBadge(badgeId);
+  // Audit defect: revoke used to fire on the first click. It asks first now.
+  const [confirmRevoke, setConfirmRevoke] = React.useState(false);
+  const who = recipient.entity_name || `#${recipient.entity_id}`;
   const href = isClub ? `/clubs/${recipient.entity_id}` : `/users/${recipient.entity_id}`;
 
   return (
@@ -142,10 +147,20 @@ function RecipientRow({
         className={cn("text-destructive hover:text-destructive", pressable)}
         disabled={revoke.isPending}
         aria-label={`Revoke from ${recipient.entity_name ?? recipient.entity_id}`}
-        onClick={() => revoke.mutate(recipient.entity_id)}
+        onClick={() => setConfirmRevoke(true)}
       >
         {revoke.isPending ? <Loader2Icon className="animate-spin" /> : <XIcon />}
       </Button>
+      <ConfirmAction
+        open={confirmRevoke}
+        onOpenChange={setConfirmRevoke}
+        title={`Take the badge back from ${who}?`}
+        description="It leaves their profile straight away. You can give it again by hand."
+        confirmLabel="Take back"
+        destructive
+        pending={revoke.isPending}
+        onConfirm={() => revoke.mutate(recipient.entity_id, { onSuccess: () => setConfirmRevoke(false) })}
+      />
     </div>
   );
 }
