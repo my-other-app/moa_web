@@ -18,7 +18,9 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Audit defects fixed: Speakers error state; badge revoke confirms (old B1 page).
 - Rows open today's detail pages until W4 builds them.
 - Built (9 Dec batch): M4 `/v2/payouts` + MS1 `/v2/payouts/[clubId]` (record dialog, over-balance 'Record anyway', void with reason), M5 `/v2/disputes` (list + reader, notes), RV1 `/v2/revenue` (Money › Overview opens it until M1), L1 `/v2/leads` (board + table), TR1 `/v2/team-reports`, GM1 `/v2/games` (linked from E1), SP1 `/v2/speakers/duplicates`, S7 `/v2/backups`.
-- Audit defects fixed: lead contact remove confirms; Teamwork settings deletes confirm.
+- Audit defects fixed: lead contact remove confirms; Teamwork settings deletes confirm; admin role change confirms (user drawer); club message limits 'Back to the plan's' confirms; Subscriptions totals / Plans / Compare show an error, never ₹0 or empty; support-case tag changes no longer race.
+
+## W3 Needs you — in progress
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
 - Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Support has no see_internal (owner, 8 Dec later; server tightened in batch 3): no Sales or System, as X1 draws it.
