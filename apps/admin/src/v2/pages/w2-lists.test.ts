@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { countEyebrow, localPage, matchesSearch, rupees } from "../ui/list-screen";
+import { confirmReady } from "../ui/confirm";
+import { avatarNameProblem } from "./avatars";
 import { inBadgeView } from "./badges";
 import { paymentQuery, paymentViewOf } from "./payments";
 import { clubQuery, clubSortOf, clubViewOf } from "./clubs";
@@ -61,5 +63,13 @@ describe("W2 lists", () => {
     expect(paymentQuery("gateways", "amount", "", undefined, 0, 25)).toMatchObject({ status: undefined, sort: "amount", order: "desc" });
     expect(paymentQuery("all", "oldest", "", undefined, 0, 25)).toMatchObject({ sort: "date", order: "asc" });
     expect(paymentViewOf("tickets")).toBe("all");
+  });
+  it("checks avatar names and a confirm's own fields", () => {
+    expect(avatarNameProblem("  ")).toMatch(/name/);
+    expect(avatarNameProblem("x".repeat(21))).toMatch(/20/);
+    expect(avatarNameProblem("Fox")).toBeNull();
+    const blank = { reason: "", typed: "", field: "" };
+    expect(confirmReady({ title: "t", confirmLabel: "c", valid: false }, blank)).toBe(false);
+    expect(confirmReady({ title: "t", confirmLabel: "c" }, blank)).toBe(true);
   });
 });

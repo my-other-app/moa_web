@@ -28,6 +28,10 @@ export interface ConfirmSpec {
   typed?: { label: string; value: string };
   /** An extra field the action needs (a 6-digit code). */
   field?: { label: string; placeholder?: string; inputMode?: "numeric" | "text"; autoComplete?: string; valid: (v: string) => boolean };
+  /** Fields the caller owns (a name and a file), drawn under the body. */
+  content?: React.ReactNode;
+  /** The caller's own fields are complete (default true). */
+  valid?: boolean;
 }
 
 export interface ConfirmInput {
@@ -40,7 +44,7 @@ export function confirmReady(spec: ConfirmSpec, input: { reason: string; typed: 
   if (spec.reason && input.reason.trim().length < (spec.reason.min ?? 3)) return false;
   if (spec.typed && input.typed.trim() !== spec.typed.value) return false;
   if (spec.field && !spec.field.valid(input.field.trim())) return false;
-  return true;
+  return spec.valid !== false;
 }
 
 export function AdminConfirm({
@@ -102,6 +106,7 @@ export function AdminConfirm({
             <DialogTitle className="dc-title-m text-dc-ink">{spec.title}</DialogTitle>
             {spec.body ? <DialogDescription className="dc-small text-dc-text">{spec.body}</DialogDescription> : <DialogDescription className="sr-only">{spec.title}</DialogDescription>}
           </DialogHeader>
+          {spec.content}
           {spec.field ? (
             <AdminTextField label={spec.field.label} value={field} onChange={setField} placeholder={spec.field.placeholder} inputMode={spec.field.inputMode} autoComplete={spec.field.autoComplete} disabled={pending} autoFocus />
           ) : null}
