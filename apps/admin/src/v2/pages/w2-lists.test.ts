@@ -4,6 +4,7 @@ import { countEyebrow, localPage, matchesSearch, rupees } from "../ui/list-scree
 import { confirmReady } from "../ui/confirm";
 import { avatarNameProblem } from "./avatars";
 import { inBadgeView } from "./badges";
+import { topicProblem } from "./topics";
 import { paymentQuery, paymentViewOf } from "./payments";
 import { clubQuery, clubSortOf, clubViewOf } from "./clubs";
 import { eventDay, eventQuery, eventStage } from "./events";
@@ -71,5 +72,9 @@ describe("W2 lists", () => {
     const blank = { reason: "", typed: "", field: "" };
     expect(confirmReady({ title: "t", confirmLabel: "c", valid: false }, blank)).toBe(false);
     expect(confirmReady({ title: "t", confirmLabel: "c" }, blank)).toBe(true);
+  });
+  it("checks a topic before saving", () => {
+    expect(topicProblem({ name: "T", slug: "t", icon: "", color: "", description: "" })).toMatch(/2 characters/);
+    expect(topicProblem({ name: "Tech", slug: "tech", icon: "💻", color: "", description: "" })).toBeNull();
   });
 });
