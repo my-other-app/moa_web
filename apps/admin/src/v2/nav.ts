@@ -85,7 +85,7 @@ export const V2_NAV: V2Group[] = [
     label: "Money",
     icon: WalletIcon,
     items: [
-      it("money-overview", "Overview", "/money", "/revenue"),
+      it("money-overview", "Overview", "/money", "/v2/revenue"),
       it("payments", "Payments", "/payments", "/payments"),
       it("plans", "Plans & subscribers", "/plans", "/subscriptions"),
       it("payouts", "Payouts", "/payouts", "/payouts", { feature: "payouts" }),

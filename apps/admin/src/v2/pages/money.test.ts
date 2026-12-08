@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import type { Dispute } from "@/features/disputes";
+import { daysLeft, disputeQuery, dueTag } from "./disputes";
+import { chargeTag, refundable } from "./revenue";
+
 import { shortId } from "./payout-statement";
 import { payoutQuery } from "./payouts";
 import { parseRupees, todayIst } from "./record-payout";
@@ -33,8 +37,6 @@ describe("MS1 statement", () => {
   });
 });
 
-import { daysLeft, disputeQuery, dueTag } from "./disputes";
-import type { Dispute } from "@/features/disputes";
 
 describe("M5 disputes", () => {
   const now = new Date("2026-12-07T06:00:00Z");
@@ -49,5 +51,15 @@ describe("M5 disputes", () => {
   it("sends the view as the server's status", () => {
     expect(disputeQuery("open", " pay_1 ", undefined, 0, 20)).toEqual({ status: "open", q: "pay_1", sort: undefined, order: undefined, offset: 0, limit: 20 });
     expect(disputeQuery("closed", "", "amount", 20, 20)).toMatchObject({ status: "closed", sort: "amount", order: "desc" });
+  });
+});
+
+describe("RV1 revenue", () => {
+  it("tags charges and offers a refund only with money left", () => {
+    expect(chargeTag("failed")).toEqual({ label: "Failed", tone: "bad" });
+    expect(chargeTag("captured").label).toBe("Paid");
+    expect(refundable({ status: "captured", amount_paise: 499000, refunded_paise: 0 })).toBe(true);
+    expect(refundable({ status: "refunded", amount_paise: 499000, refunded_paise: 499000 })).toBe(false);
+    expect(refundable({ status: "failed", amount_paise: 499000, refunded_paise: 0 })).toBe(false);
   });
 });
