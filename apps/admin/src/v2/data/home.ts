@@ -235,3 +235,33 @@ export function healthTag(key: string, p: { status: HealthState } & Record<strin
 }
 
 export const HEALTH_WORD: Record<HealthState, string> = { ok: "Working", warn: "Look", down: "Down", off: "Off" };
+
+/** Today's money by kind (D1, batch 6), as the server sends it. */
+export interface CollectedToday {
+  collected_tickets?: number | null;
+  collected_plans?: number | null;
+  collected_split?: { tickets?: number | null; store?: number | null; plans?: number | null; credit_packs?: number | null } | null;
+}
+
+/**
+ * The caption under "Collected today" (exported for tests):
+ *   - batch 6 `collected_split`: "Tickets ₹500 · store ₹200 · plans ₹999 · packs ₹250",
+ *     store and packs only when there were any;
+ *   - batch 3 tickets + plans: "Tickets ₹39,700 · plans ₹8,500";
+ *   - neither: "tickets and plans".
+ */
+export function collectedCaption(t: CollectedToday, money: (n: number) => string): string {
+  const s = t.collected_split;
+  if (s && s.tickets != null && s.plans != null) {
+    return [
+      `Tickets ${money(s.tickets)}`,
+      s.store ? `store ${money(s.store)}` : null,
+      `plans ${money(s.plans)}`,
+      s.credit_packs ? `packs ${money(s.credit_packs)}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  if (t.collected_tickets != null && t.collected_plans != null) return `Tickets ${money(t.collected_tickets)} · plans ${money(t.collected_plans)}`;
+  return "tickets and plans";
+}

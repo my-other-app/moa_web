@@ -11,6 +11,9 @@ export const badgeSchema = z.object({
   trigger_metric: z.string().nullish(),
   threshold: z.number().nullish(),
   claimed_count: z.number().nullish(),
+  /* D27 (backend batch 6): awards in the last 7 / 30 days; undefined on an older server (column not drawn). */
+  given_last_7_days: z.coerce.number().nullish().catch(null),
+  given_last_30_days: z.coerce.number().nullish().catch(null),
 });
 
 export const badgeListSchema = z

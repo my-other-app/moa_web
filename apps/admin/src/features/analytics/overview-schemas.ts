@@ -45,8 +45,19 @@ export const adminOverviewSchema = z.object({
     /* H1 (D1/D2, backend batch 3; null on an older server). */
     check_ins_last_week: z.number().nullish(),
     new_users_week: z.number().nullish(),
-    collected_tickets: z.number().nullish(),
-    collected_plans: z.number().nullish(),
+    /* Batch 6 sends these as Decimal strings ("500.00"): coerce, never fail the page. */
+    collected_tickets: z.coerce.number().nullish().catch(null),
+    collected_plans: z.coerce.number().nullish().catch(null),
+    /* D1 (backend batch 6; null on an older server): today's money by kind. */
+    collected_split: z
+      .object({
+        tickets: z.coerce.number().nullish().catch(null),
+        store: z.coerce.number().nullish().catch(null),
+        plans: z.coerce.number().nullish().catch(null),
+        credit_packs: z.coerce.number().nullish().catch(null),
+      })
+      .nullish()
+      .catch(null),
   }),
 
   running: z

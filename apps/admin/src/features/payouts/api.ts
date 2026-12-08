@@ -24,10 +24,16 @@ export async function fetchPayoutOverview(query: OverviewQuery) {
 export interface StatementQuery {
   from?: string | undefined;
   to?: string | undefined;
+  /** Batch 6 MS1 (an older server ignores them): payments per page (≤500), the page before's `payments_next_cursor`, and a `pay_…` id or event-name words (3+ letters). */
+  limit?: number | undefined;
+  after?: string | null | undefined;
+  q?: string | undefined;
 }
 
 export async function fetchStatement(clubId: number, query: StatementQuery = {}) {
-  return statementSchema.parse(await api.get<unknown>(`${BASE}/clubs/${clubId}`, { query: { from: query.from, to: query.to } }));
+  return statementSchema.parse(
+    await api.get<unknown>(`${BASE}/clubs/${clubId}`, { query: { from: query.from, to: query.to, limit: query.limit || undefined, after: query.after || undefined, q: query.q || undefined } }),
+  );
 }
 
 export async function recordPayout(clubId: number, input: PayoutInput) {

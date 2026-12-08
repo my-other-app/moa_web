@@ -7,8 +7,10 @@
  * profile and photo, Invite to claim (today's dialogs), Move to Trash
  * (backend batch 3, G28; Owner).
  *
- * Waits on backend: people reached (checked in to their talks) and rating
- * (D29): those tiles are left out. Waits on deploy: Move to Trash.
+ * Waits on deploy (batch 6 D29): "People reached" (checked in at their
+ * talks' events, also per talk) and "Rating" (those events' average; no
+ * per-talk rating exists); an older server sends neither and those tiles
+ * are left out. Waits on deploy: Move to Trash.
  */
 
 import * as React from "react";
@@ -63,7 +65,9 @@ function Talks({ s }: { s: SpeakerDetail }) {
               <Link href={`/v2/events/${t.event_id}`} className="dc-small-medium text-dc-ink hover:underline">
                 {t.event_name}
               </Link>
-              <span className="dc-caption text-dc-muted">{[t.club?.name, t.date ? dayLabel(t.date) : null, t.talk_title ? `“${t.talk_title}”` : null, t.status && t.status !== "published" ? t.status : null].filter(Boolean).join(" · ")}</span>
+              <span className="dc-caption text-dc-muted">
+                {[t.club?.name, t.date ? dayLabel(t.date) : null, t.talk_title ? `“${t.talk_title}”` : null, t.status && t.status !== "published" ? t.status : null, t.people_reached != null ? `${num(t.people_reached)} checked in` : null].filter(Boolean).join(" · ")}
+              </span>
             </li>
           ))}
         </ul>
@@ -148,6 +152,8 @@ export function Speaker({ speakerId }: { speakerId: number }) {
               <DcKpiCard label="Talks" value={num(s.talks_count)} />
               <DcKpiCard label="Clubs" value={num(clubsOfTalks(s.talks))} caption="they spoke at" />
               <DcKpiCard label="Following" value={num(s.followers_count)} />
+              {s.people_reached != null ? <DcKpiCard label="People reached" value={num(s.people_reached)} caption="checked in at their talks" /> : null}
+              {s.people_reached != null ? <DcKpiCard label="Rating" value={s.rating != null ? s.rating.toFixed(1) : "—"} caption={s.ratings_count ? `events’ average · ${num(s.ratings_count)} ratings` : "no ratings yet"} /> : null}
             </KpiRow>
             <TwoColumns
               main={

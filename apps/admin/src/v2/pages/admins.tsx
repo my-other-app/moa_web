@@ -11,8 +11,8 @@
  *
  * Waits on deploy (backend batch 2): Finance and Content roles (an older
  * server refuses them with its own words), Reset two-factor, the no-role
- * state. Waits on backend: last active and the two-factor due date per
- * admin (D21: the list sends neither).
+ * state. Waits on deploy (batch 6 D21): "Last active" and two-factor
+ * "Due by 14 Dec" (an older server sends neither: "—" and On / Off).
  *
  * The admin list is one small whole list (a handful of accounts), searched
  * in the browser. Viewers and roles without System get 403: X1's line.
@@ -27,6 +27,7 @@ import { api } from "@moa/app-kit";
 
 import { useAdmins, useRemoveAdmin, useResendInvite, type AdminAccount } from "@/features/admins";
 import { setAdminRole } from "@/features/users/api";
+import { lastActiveWord, twoFactorDue } from "../data/batch6";
 import { ResetTwoFactorDialog } from "../security/reset-two-factor";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { ADMIN_ROLES_V2, ROLE_NAME, ROLE_REACH, type AdminRoleV2 } from "../roles";
@@ -37,16 +38,18 @@ import { useAdminRole } from "../shell/use-admin-nav";
 import { RoleReason } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 
-const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.8fr)]";
+const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.8fr)]";
 const KEY = ["admin", "admins"] as const;
 
-/** Two-factor and invite in one word (exported for tests). */
-export function accessWord(a: Pick<AdminAccount, "two_factor" | "invite">): { label: string; tone: "good" | "warn" | "bad" | "neutral" } {
+/** Two-factor and invite in one word; "Due by 14 Dec" when batch 6 sends the date (exported for tests). */
+export function accessWord(a: Pick<AdminAccount, "two_factor" | "invite"> & Partial<Pick<AdminAccount, "two_factor_due_by" | "two_factor_blocked">>): { label: string; tone: "good" | "warn" | "bad" | "neutral" } {
   if (a.invite && a.invite.state !== "accepted") {
     if (a.invite.state === "expired") return { label: "Invite ran out", tone: "bad" };
     if (a.invite.state === "revoked") return { label: "Invite taken back", tone: "neutral" };
     return { label: "Invite sent", tone: "warn" };
   }
+  const due = twoFactorDue(a);
+  if (due) return due;
   return a.two_factor ? { label: "Two-factor on", tone: "good" } : { label: "Two-factor off", tone: "bad" };
 }
 
@@ -187,7 +190,7 @@ export function Admins() {
       filters={<DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Name or email…" label="Search admins" className="min-w-60 flex-1" />}
       eyebrow={data ? `${num(data.total)} ${data.total === 1 ? "admin" : "admins"}` : ""}
       grid={GRID}
-      head={["Admin", "Role", "Access", "Joined", ""]}
+      head={["Admin", "Role", "Access", "Last active", "Joined", ""]}
       query={forbidden ? { ...list, isError: false, data: { items: [], total: 0 } } : { ...list, data }}
       what="Admins"
       empty={forbidden ? "—" : params.search || roleFilter ? "No admin matches." : "No admins yet."}
@@ -225,6 +228,7 @@ export function Admins() {
             <span>
               <DcTag tone={access.tone}>{access.label}</DcTag>
             </span>
+            <span>{lastActiveWord(a.last_active_at)}</span>
             <span>{dayLabel(a.created_at ?? null)}</span>
             <span className="flex flex-wrap justify-end gap-2">
               {manage && pending ? (

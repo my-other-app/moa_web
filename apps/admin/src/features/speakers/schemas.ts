@@ -61,6 +61,8 @@ export const talkSchema = z.object({
   status: z.string().nullish(),
   club: clubRefSchema.nullish(),
   sessions: z.array(sessionSchema).catch([]),
+  /* D29 (backend batch 6): distinct people checked in at this talk's event; undefined on an older server. */
+  people_reached: z.coerce.number().nullish().catch(null),
 });
 export type Talk = z.infer<typeof talkSchema>;
 
@@ -116,6 +118,11 @@ export const speakerDetailSchema = z.object({
     .array(z.object({ email_masked: z.string().nullish(), created_at: z.string().nullish(), expires_at: z.string().nullish(), used_at: z.string().nullish(), revoked_at: z.string().nullish() }))
     .catch([]),
   page_url: z.string().nullish(),
+  /* D29 (backend batch 6; undefined on an older server, so those tiles stay away): people checked in
+     at their talks' events, and those events' average rating (no per-talk rating is collected). */
+  people_reached: z.coerce.number().nullish().catch(null),
+  rating: z.coerce.number().nullish().catch(null),
+  ratings_count: z.coerce.number().nullish().catch(null),
 });
 export type SpeakerDetail = z.infer<typeof speakerDetailSchema>;
 

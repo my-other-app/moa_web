@@ -1,3 +1,3 @@
 export { BackupsPanel } from "./components/backups-panel";
-export { useBackups, useCreateBackup, useDeleteBackup } from "./queries";
-export { backupListSchema, type Backup, type BackupList } from "./schemas";
+export { useBackups, useCreateBackup, useDeleteBackup, useSetBackupPin } from "./queries";
+export { backupListSchema, nightlySchema, type Backup, type BackupList, type Nightly, type NightlyState } from "./schemas";

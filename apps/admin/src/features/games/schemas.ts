@@ -71,6 +71,10 @@ export const gamesOverviewSchema = z.object({
     ),
   /** Clubs whose plan includes each game. */
   clubs_with: z.object({ game_cards: count, game_hunt: count }).catch({ game_cards: 0, game_hunt: 0 }),
+  /* Batch 6 GM1 server paging: `limit` is a number only when the server paged the rows (undefined on an older server, which sends every row). */
+  q: z.string().nullish().catch(null),
+  limit: z.number().nullish().catch(null),
+  next_cursor: z.string().nullish().catch(null),
 });
 export type GamesOverview = z.infer<typeof gamesOverviewSchema>;
 
@@ -78,6 +82,10 @@ export type GamesOverview = z.infer<typeof gamesOverviewSchema>;
 export interface GamesRange {
   from: string;
   to: string;
+  /** Batch 6: words of 3+ letters (422 QUERY_TOO_SHORT otherwise), a page size (1–100) and the cursor of the page before. An older server ignores them. */
+  q?: string | undefined;
+  limit?: number | undefined;
+  after?: string | null | undefined;
 }
 
 /** Players connected anywhere right now: totals.connected_now, else the sum of the rows. */

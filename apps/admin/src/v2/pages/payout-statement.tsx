@@ -7,15 +7,18 @@
  * payouts with Void… (reason, confirm), Export CSV / Excel (the server's
  * statement file), Record payout.
  *
- * Waits on backend: the statement returns the newest 500 payments in the
- * range with no offset, so they are paged here 25 at a time and the panel
- * says when the range holds more. "Owed now" says "due {next run}" from the
+ * Batch 6 MS1 (waits on deploy): the server pages the payments (`limit`
+ * 25, `after` = `payments_next_cursor`) and finds them (`q`: an exact
+ * `pay_…` id, or event-name words of 3+ letters); `payments_total` covers
+ * the whole period and the KPIs stay all-time. An older server sends the
+ * newest 500 unpaged (no `payments_next_cursor`): they are searched and
+ * paged here 25 at a time and the panel says when the range holds more. "Owed now" says "due {next run}" from the
  * statement's `next_run_on` (backend batch 7, waits on deploy).
  */
 
 import * as React from "react";
 import { useListParams, withFormat } from "@moa/app-kit";
-import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
+import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSearchField, DcTag } from "@moa/dc";
 
 import { statementCsvUrl, useStatement, useVoidPayout, type Payout, type StatementPayment } from "@/features/payouts";
 import { useAdminCrumbs } from "../shell/admin-shell";
@@ -26,6 +29,7 @@ import { LimitedButton, useCanV2 } from "../ui/role-limit";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty, ListHead, ListPager, ListRow } from "../ui/table";
 import { RecordPayoutDialog } from "./record-payout";
+import { searchable, useCursorPages } from "../data/batch6";
 
 const PAY_GRID = "grid-cols-[minmax(0,1.6fr)_minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]";
 const OUT_GRID = "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)]";
@@ -37,13 +41,28 @@ export function shortId(id: string | null | undefined): string {
   return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-2)}` : id;
 }
 
+/** Every word of the search is in the event's name (an older server's statement, searched here; exported for tests). */
+export function matchesWords(term: string, name: string | null | undefined): boolean {
+  const hay = (name ?? "").toLowerCase();
+  return term
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => hay.includes(w));
+}
+
 const dash = (n: number) => (n > 0 ? rupees(n) : "—");
 
 export function PayoutStatement({ clubId }: { clubId: number }) {
   const params = useListParams({ pageSize: PAGE });
   const from = params.param("from");
   const to = params.param("to");
-  const statement = useStatement(clubId, { from, to });
+  /* Whether the server pages the payments (batch 6): its last reply had `payments_next_cursor`. */
+  const [paged, setPaged] = React.useState(false);
+  const term = params.search.trim();
+  const find = term.startsWith("pay_") || searchable(term) ? term : undefined;
+  const cursor = useCursorPages(`${from ?? ""}|${to ?? ""}|${find ?? ""}`, params.page, params.setPage, paged);
+  const statement = useStatement(clubId, { from, to, limit: PAGE, after: cursor.after, q: find });
   const voider = useVoidPayout();
   const canExport = useCanV2("export_data");
   const [recording, setRecording] = React.useState(false);
@@ -53,7 +72,15 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
   const name = data?.club.name ?? "Club";
   useAdminCrumbs([{ label: "Money" }, { label: "Payouts", href: "/v2/payouts" }, { label: name }]);
 
-  const payments = localPage<StatementPayment>(data?.payments, () => true, params.offset, params.pageSize);
+  if (data != null && (data.payments_next_cursor !== undefined) !== paged) setPaged(data.payments_next_cursor !== undefined);
+  const { remember } = cursor;
+  React.useEffect(() => {
+    if (paged && !statement.isPlaceholderData) remember(params.page, data?.payments_next_cursor);
+  }, [paged, statement.isPlaceholderData, data?.payments_next_cursor, params.page, remember]);
+  const payments = paged && data
+    ? { items: data.payments, total: data.payments_total }
+    : localPage<StatementPayment>(data?.payments, (p) => !term || p.razorpay_payment_id === term || matchesWords(term, p.event?.name), params.offset, params.pageSize);
+  const tooShort = paged && term !== "" && find == null;
   const badRange = Boolean(from && to && from > to);
 
   return (
@@ -92,10 +119,11 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
       <div className="flex flex-wrap items-end gap-2">
         <AdminTextField label="From" type="date" value={from ?? ""} onChange={(v) => params.setParam("from", v || undefined)} className="w-48" />
         <AdminTextField label="To" type="date" value={to ?? ""} onChange={(v) => params.setParam("to", v || undefined)} className="w-48" error={badRange ? "Ends before it starts" : null} />
+        <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="pay_… or event name" label="Find a payment" className="min-w-60 flex-1" />
       </div>
 
       <DcPanel>
-        <DcPanelHeader eyebrow="Payments on our Razorpay" meta={data ? `${num(data.payments_total)} in range${data.payments_total > data.payments.length ? ` · newest ${num(data.payments.length)} shown` : ""}` : undefined} />
+        <DcPanelHeader eyebrow="Payments on our Razorpay" meta={tooShort ? "Type 3 letters or more to find" : data ? (paged ? `${num(data.payments_total)} in range${find ? " matching" : ""}` : `${num(data.payments_total)} in range${data.payments_total > data.payments.length ? ` · newest ${num(data.payments.length)} shown` : ""}`) : undefined} />
         <ListHead grid={PAY_GRID}>
           <span>Payment</span>
           <span>Event</span>
@@ -109,7 +137,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
         ) : !payments ? (
           <SectionLoading rows={5} />
         ) : payments.items.length === 0 ? (
-          <ListEmpty>{from || to ? "No payments in these dates." : "No payments on our Razorpay yet."}</ListEmpty>
+          <ListEmpty>{term ? "No payment matches that." : from || to ? "No payments in these dates." : "No payments on our Razorpay yet."}</ListEmpty>
         ) : (
           payments.items.map((p) => (
             <ListRow key={p.payment_log_id} grid={PAY_GRID}>

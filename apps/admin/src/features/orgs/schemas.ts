@@ -43,6 +43,10 @@ export const orgAnalyticsSchema = z.object({
   total_clubs: z.number().default(0),
   total_events: z.number().default(0),
   total_followers: z.number().default(0),
+  /* D16 (backend batch 6; undefined on an older server, so the tile stays away rather than read 0). */
+  students: z.coerce.number().nullish().catch(null),
+  students_with_college_email: z.coerce.number().nullish().catch(null),
+  college_domain: z.string().nullish().catch(null),
 });
 
 /**

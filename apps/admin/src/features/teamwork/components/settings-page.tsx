@@ -56,6 +56,7 @@ import {
   encodeDays,
   membersOf,
   priorityLabel,
+  savedReplyUsage,
   workingHoursSchema,
   type HelpAnswer,
   type SavedReply,
@@ -405,6 +406,7 @@ export function SavedRepliesSection({ owner }: { owner: boolean }) {
             <div className="min-w-0 flex-1">
               <p className="m-0 text-[13.5px] font-medium">{r.title}</p>
               <p className="text-ink-3 m-0 line-clamp-2 text-[12px] whitespace-pre-wrap">{r.body}</p>
+              {savedReplyUsage(r) ? <p className="text-ink-3 m-0 mt-1 text-[12px]">{savedReplyUsage(r)}</p> : null}
             </div>
             {owner ? <RowActions label={r.title} onEdit={() => setEditing(r)} onDelete={(done) => remove.mutate(r.id, { onSuccess: done })} busy={remove.isPending} /> : null}
           </li>

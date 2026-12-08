@@ -7,18 +7,27 @@
  * Reply / Forward / New email from a platform address. Owners and Support
  * only (X1); an older server says Mail isn't on it yet.
  *
- * Waits on backend: Turn into a case (thread → case, batch 3), Turn into a
- * lead and "already a lead" from the sender's domain.
+ * Batch 6 N3 / D9 (waits on deploy): above the open thread, "Already a
+ * lead: X (same contact / same email domain) — Open" from GET
+ * …/lead-match, and "Make a lead" (POST …/to-lead: the thread's case, then
+ * the lead; a likely repeat lists the leads with "Create anyway"). An older
+ * server answers 404: the bar stays away. Waits on deploy: Turn into a case
+ * (thread → case, batch 3).
  */
 
 import * as React from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LockIcon, ServerOffIcon } from "lucide-react";
 import { ApiError } from "@moa/api";
 import { Composer, MailProvider, ThreadRow, ThreadView, threadsOf, useDebounced, useThreads, type ComposeMode, type ComposeTarget, type Folder, type MailMessage, type MailThread } from "@moa/mail-ui";
-import { DcButton, DcEmptyState, DcPanel, DcSearchField } from "@moa/dc";
+import { DcButton, DcEmptyState, DcPanel, DcSearchField, DcSelect, DcTag } from "@moa/dc";
 
 import { PLATFORM_MAIL, addressOf, defaultFrom, useMailOverview, useMayReadMail, type MailAddress } from "@/features/platform-mail";
+import { DuplicateLeadError, type DuplicateMatch } from "@/features/leads/schemas";
+import { LEAD_TYPES, LEAD_TYPE_LABEL } from "@/features/teamwork/schemas";
+import { LEAD_VIA_WORD, useThreadLeadMatch, useThreadToLead } from "../data/batch6";
+import { AdminConfirm } from "../ui/confirm";
 import { useCanV2 } from "../ui/role-limit";
 import { ViewChips } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
@@ -40,6 +49,86 @@ export function inboxLine(addresses: MailAddress[], unread: number): string {
   const names = addresses.map((a) => `${a.mailbox}@`);
   const list = names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   return `Shared inbox for ${list || "the platform’s addresses"}${unread ? ` · ${unread.toLocaleString("en-IN")} unread` : ""}`;
+}
+
+const LEAD_TYPE_OPTIONS = LEAD_TYPES.map((t) => ({ value: t, label: LEAD_TYPE_LABEL[t] }));
+
+/** N3 / D9: "Already a lead" and "Make a lead" over the open thread (batch 6; nothing on an older server). */
+function LeadBar({ threadId }: { threadId: number }) {
+  const router = useRouter();
+  const match = useThreadLeadMatch(threadId);
+  const toLead = useThreadToLead(threadId);
+  const [making, setMaking] = React.useState(false);
+  const [type, setType] = React.useState<string>("sponsor");
+  const [repeats, setRepeats] = React.useState<DuplicateMatch[] | null>(null);
+  const m = match.data;
+  if (!m) return null;
+  const first = m.leads[0];
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-dc-line px-5 py-2.5">
+      {first ? (
+        <>
+          <DcTag tone="info">Already a lead</DcTag>
+          <span className="dc-small min-w-0 flex-1 truncate text-dc-text">
+            {first.name}
+            {first.via ? ` · ${LEAD_VIA_WORD[first.via] ?? first.via}` : ""}
+            {m.leads.length > 1 ? ` · and ${m.leads.length - 1} more` : ""}
+          </span>
+          <DcButton size="sm" tone="ghost" href={`/v2/leads/${first.id}`}>
+            Open
+          </DcButton>
+        </>
+      ) : (
+        <span className="dc-small min-w-0 flex-1 text-dc-muted">{m.email ? `${m.email} isn’t a lead yet.` : "The sender isn’t a lead yet."}</span>
+      )}
+      <DcButton size="sm" tone="secondary" onClick={() => setMaking(true)}>
+        Make a lead
+      </DcButton>
+      <AdminConfirm
+        open={making}
+        onOpenChange={(v) => {
+          setMaking(v);
+          if (!v) setRepeats(null);
+        }}
+        spec={{
+          title: repeats ? "This may already be a lead" : "Make a lead from this email",
+          body: repeats ? "Sales may have it already (the same name, or the same email domain). Open one of these, or create a new lead anyway." : "Sales gets the sender as a lead. The email becomes a support case linked to it.",
+          confirmLabel: repeats ? "Create anyway" : "Make a lead",
+          content: repeats ? (
+            <ul className="flex flex-col gap-1">
+              {repeats.map((r) => (
+                <li key={r.id} className="dc-small">
+                  <Link href={`/v2/leads/${r.id}`} className="text-dc-link hover:underline">
+                    {r.name}
+                  </Link>
+                  {r.city ? ` · ${r.city}` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <DcSelect label="What kind of lead" value={type} options={LEAD_TYPE_OPTIONS} onChange={setType} />
+          ),
+        }}
+        onConfirm={async () => {
+          try {
+            const lead = await toLead.mutateAsync({ type, force: repeats != null });
+            router.push(`/v2/leads/${lead.id}`);
+          } catch (e) {
+            const existing = e instanceof ApiError && e.errorCode === "ALREADY_A_LEAD" ? Number((e.fieldErrors as Record<string, unknown> | null)?.lead_id) : NaN;
+            if (Number.isInteger(existing) && existing > 0) {
+              router.push(`/v2/leads/${existing}`);
+              return;
+            }
+            if (e instanceof DuplicateLeadError) {
+              setRepeats(e.matches);
+              throw new Error("Pick one to open, or press Create anyway.");
+            }
+            throw e;
+          }
+        }}
+      />
+    </div>
+  );
 }
 
 function Inbox({ addresses, total, canDelete }: { addresses: MailAddress[]; total: number; canDelete: boolean }) {
@@ -99,17 +188,20 @@ function Inbox({ addresses, total, canDelete }: { addresses: MailAddress[]; tota
           {openId === null ? (
             <p className="dc-small m-auto p-6 text-dc-muted">Pick a conversation.</p>
           ) : (
-            <ThreadView
-              key={openId}
-              threadId={openId}
-              poll={THREAD_POLL_MS}
-              canSend
-              canDelete={canDelete}
-              onBack={() => setOpenId(null)}
-              onAnswer={(mode, original, own, thread) => answer(mode, original, own, thread)}
-              onGone={() => setOpenId(null)}
-              tag={(t) => addressOf(t.mailbox, addresses)}
-            />
+            <>
+              <LeadBar key={`lead-${openId}`} threadId={openId} />
+              <ThreadView
+                key={openId}
+                threadId={openId}
+                poll={THREAD_POLL_MS}
+                canSend
+                canDelete={canDelete}
+                onBack={() => setOpenId(null)}
+                onAnswer={(mode, original, own, thread) => answer(mode, original, own, thread)}
+                onGone={() => setOpenId(null)}
+                tag={(t) => addressOf(t.mailbox, addresses)}
+              />
+            </>
           )}
         </DcPanel>
       </div>

@@ -7,7 +7,8 @@
  * today's tested part (owner edits; every delete confirms since W2) inside
  * the new frame; only an owner changes them, anyone on a team can read.
  *
- * Waits on backend: saved-reply usage this month (D33). G31: the frame
+ * Waits on deploy (batch 6 D33): saved-reply usage ("Used 4 times this
+ * month · 31 in all"; an older server sends none and the line stays away). G31: the frame
  * lights "Team reports" in the sidebar; here Team settings has its own item.
  */
 

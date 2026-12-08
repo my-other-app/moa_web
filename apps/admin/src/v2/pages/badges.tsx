@@ -5,8 +5,9 @@
  * with counts, search, sort; New badge; Delete… with a typed confirm. A row
  * opens today's badge page (B1, W4). The endpoint returns the whole
  * catalogue (tens of rows), so it is filtered and paged here.
- * Waits on backend: "last 7 days" per badge (D27), so that column isn't
- * drawn; counts grow with users (cache, §11.1).
+ * Waits on deploy (batch 6 D27): "Last 7 days" per badge (with the 30-day
+ * count beside it); an older server sends neither and the column isn't
+ * drawn. Counts grow with users (cache, §11.1).
  */
 
 import * as React from "react";
@@ -43,6 +44,7 @@ export function inBadgeView(view: BadgeView, b: Badge): boolean {
 }
 
 const GRID = "grid-cols-[minmax(0,2.6fr)_minmax(0,0.8fr)_minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]";
+const RECENT_GRID = "grid-cols-[minmax(0,2.6fr)_minmax(0,0.8fr)_minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,0.8fr)]";
 const PAGE = 25;
 
 function rule(b: Badge): string {
@@ -62,6 +64,9 @@ export function Badges() {
   const keep = (b: Badge) => inBadgeView(view, b) && matchesSearch(params.search, b.name, b.slug, b.description);
   const compare = sort === "name" ? (a: Badge, b: Badge) => a.name.localeCompare(b.name) : (a: Badge, b: Badge) => (b.claimed_count ?? 0) - (a.claimed_count ?? 0);
   const data = localPage(list.data, keep, params.offset, params.pageSize, compare);
+  /* Batch 6 sends the recent counts on every row; an older server on none. */
+  const recent = list.data?.some((b) => b.given_last_7_days != null) === true;
+  const grid = recent ? RECENT_GRID : GRID;
   const count = (v: BadgeView) => (list.data ? list.data.filter((b) => inBadgeView(v, b)).length : null);
 
   return (
@@ -77,6 +82,7 @@ export function Badges() {
               { header: "For", value: (b) => (b.badge_type === "club" ? "Clubs" : "People") },
               { header: "How", value: rule },
               { header: "Given", value: (b) => b.claimed_count ?? 0 },
+              ...(recent ? [{ header: "Last 7 days", value: (b: Badge) => b.given_last_7_days ?? "" }, { header: "Last 30 days", value: (b: Badge) => b.given_last_30_days ?? "" }] : []),
             ]}
             fetchPage={async (offset, limit) => localPage(list.data, keep, offset, limit, compare) ?? { items: [], total: 0 }}
             disabled={!list.data}
@@ -93,8 +99,8 @@ export function Badges() {
       }
       eyebrow={countEyebrow(data?.total, "badge", "badges")}
       meta={SORTS.find((s) => s.value === sort)!.label}
-      grid={GRID}
-      head={["Badge", "For", "How it’s given", "Given", ""]}
+      grid={grid}
+      head={["Badge", "For", "How it’s given", "Given", ...(recent ? ["Last 7 days"] : []), ""]}
       query={{ ...list, data }}
       what="Badges"
       empty={params.search ? "No badge matches that search." : "No badges here yet."}
@@ -103,11 +109,17 @@ export function Badges() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(b) => (
-        <ListRow key={b.id} grid={GRID} onOpen={() => router.push(`/v2/badges/${b.id}`)} label={`Open ${b.name}`}>
+        <ListRow key={b.id} grid={grid} onOpen={() => router.push(`/v2/badges/${b.id}`)} label={`Open ${b.name}`}>
           <PersonCell name={b.name} sub={b.description} initials={b.emoji || undefined} />
           <span>{b.badge_type === "club" ? "Clubs" : "People"}</span>
           <span className="truncate">{isAutomatic(b) ? rule(b) : <DcTag tone="neutral">By hand</DcTag>}</span>
           <span className="dc-mono">{num(b.claimed_count ?? 0)}</span>
+          {recent ? (
+            <span className="flex flex-col">
+              <span className="dc-mono">{num(b.given_last_7_days)}</span>
+              <span className="dc-caption text-dc-muted">{num(b.given_last_30_days)} in 30 days</span>
+            </span>
+          ) : null}
           <span className="flex justify-end" onClick={(e) => e.stopPropagation()}>
             <LimitedButton cap="destroy" tone="ghost" danger onClick={() => act.open(b, "delete")}>
               Delete…

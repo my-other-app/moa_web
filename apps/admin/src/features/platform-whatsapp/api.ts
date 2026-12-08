@@ -10,6 +10,8 @@ export interface ConversationFilters {
   club_id?: number | null;
   event_id?: number | null;
   unread?: boolean;
+  /** The "Wrote STOP" view (batch 6 D10); an older server ignores it. */
+  opted_out?: boolean;
   q?: string;
   page?: number;
 }
@@ -24,6 +26,7 @@ export async function fetchConversations(f: ConversationFilters) {
   if (f.club_id) query.club_id = f.club_id;
   if (f.event_id) query.event_id = f.event_id;
   if (f.unread) query.unread = true;
+  if (f.opted_out) query.opted_out = true;
   if (f.q?.trim()) query.q = f.q.trim();
   return conversationsSchema.parse(await api.get<unknown>(ADMIN_WHATSAPP_INBOX, { query }));
 }

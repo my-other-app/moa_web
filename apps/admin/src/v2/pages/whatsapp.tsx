@@ -7,7 +7,10 @@
  * 24-hour window note, free text inside it, approved templates outside it,
  * marking read), already wired and tested. Owners and Support only.
  *
- * Waits on backend: Wrote STOP view (no opted-out filter), Any event picker
+ * Batch 6 D10 (waits on deploy): the "Wrote STOP" view (`opted_out=true`)
+ * with when they wrote it; an older server ignores the filter, so the view
+ * keeps only the page's opted-out chats and says it can't filter yet.
+ * Waits on backend: Any event picker
  * (the server takes event_id; no event picker for it yet), Turn into a case
  * (thread → case, batch 3), "also case #…" on the header.
  */
@@ -25,6 +28,7 @@ import { AdminPageHeader } from "../ui/page-header";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty, ListPager } from "../ui/table";
 import { whenLabel } from "./support-list";
+import { shortDay } from "../data/batch6";
 
 const PAGE = 30;
 
@@ -34,6 +38,17 @@ export function maskPhone(phone: string | null | undefined): string {
   const d = phone.replace(/\s+/g, "");
   const m = /^(\+\d{2})(\d{2})\d+(\d{3})$/.exec(d);
   return m ? `${m[1]} ${m[2]}••• ••${m[3]}` : phone;
+}
+
+/** The STOP view got every chat back: the server ignored `opted_out` (exported for tests). */
+export function stopFilterIgnored(view: string, rows: readonly Pick<Conversation, "opted_out">[]): boolean {
+  return view === "stop" && rows.some((c) => !c.opted_out);
+}
+
+/** "Wrote STOP 7 Dec" (batch 6), else today's "Unsubscribed" (exported for tests). */
+export function stopTag(at: string | null | undefined): string {
+  const day = shortDay(at);
+  return day ? `Wrote STOP ${day}` : "Unsubscribed";
 }
 
 function Row({ c, active, onPick, now }: { c: Conversation; active: boolean; onPick: () => void; now: Date }) {
@@ -48,7 +63,7 @@ function Row({ c, active, onPick, now }: { c: Conversation; active: boolean; onP
         {c.last_preview ? <span className="dc-small truncate text-dc-text">{c.last_direction === "in" ? `“${c.last_preview}”` : c.last_preview}</span> : null}
         <span className="flex flex-wrap gap-1.5">
           {c.about.event_name || c.about.club_name ? <DcTag tone="neutral" dot={false}>{c.about.event_name ?? c.about.club_name}</DcTag> : null}
-          {c.opted_out ? <DcTag tone="bad">Unsubscribed</DcTag> : left ? <DcTag tone="info">{left}</DcTag> : null}
+          {c.opted_out ? <DcTag tone="bad">{stopTag(c.opted_out_at)}</DcTag> : left ? <DcTag tone="info">{left}</DcTag> : null}
           {c.unread_count > 0 ? <DcTag tone="warn">{c.unread_count} new</DcTag> : null}
         </span>
       </button>
@@ -59,14 +74,17 @@ function Row({ c, active, onPick, now }: { c: Conversation; active: boolean; onP
 export function WhatsApp() {
   const may = useMayReadWhatsApp();
   const unread = useWhatsAppUnread(may === true);
-  const [view, setView] = React.useState<"waiting" | "all">("waiting");
+  const [view, setView] = React.useState<"waiting" | "all" | "stop">("waiting");
   const [search, setSearch] = React.useState("");
   const [club, setClub] = React.useState<{ id: number; name: string } | null>(null);
   const [page, setPage] = React.useState(1);
   const [open, setOpen] = React.useState<number | null>(null);
   const [now] = React.useState(() => new Date());
-  const list = useConversations({ unread: view === "waiting", q: search, club_id: club?.id ?? null, page });
-  const rows = list.data?.items ?? [];
+  const list = useConversations({ unread: view === "waiting", opted_out: view === "stop", q: search, club_id: club?.id ?? null, page });
+  const all = list.data?.items ?? [];
+  /* An older server ignores opted_out=true and sends every chat: keep the STOP ones, and say so. */
+  const ignored = stopFilterIgnored(view, all);
+  const rows = ignored ? all.filter((c) => c.opted_out) : all;
   const total = list.data?.total ?? 0;
   const reset = () => {
     setPage(1);
@@ -80,23 +98,24 @@ export function WhatsApp() {
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader title="WhatsApp" subtitle={`Platform number${waiting != null ? ` · ${waiting} chat${waiting === 1 ? "" : "s"} waiting` : ""} · automatic messages show here too`} />
-      <ViewChips views={[{ id: "waiting", label: "Waiting", count: waiting ?? null }, { id: "all", label: "All chats" }]} value={view} onPick={(v) => { setView(v); reset(); }} />
+      <ViewChips views={[{ id: "waiting", label: "Waiting", count: waiting ?? null }, { id: "all", label: "All chats" }, { id: "stop", label: "Wrote STOP" }]} value={view} onPick={(v) => { setView(v); reset(); }} />
       <div className="flex flex-col items-start gap-4 lg:flex-row">
         <DcPanel className="w-full lg:w-[380px] lg:shrink-0">
           <div className="flex flex-col gap-2 p-3">
             <DcSearchField value={search} onChange={(v) => { setSearch(v); reset(); }} placeholder="Name or phone number" label="Search chats" />
             <ClubPicker label="Club" value={club} onChange={(c) => { setClub(c ? { id: c.id, name: c.name } : null); reset(); }} />
           </div>
+          {ignored ? <p className="dc-caption px-4 pb-2 text-dc-muted">This server can’t list STOP chats yet; showing the ones on this page.</p> : null}
           {list.isError && !list.data ? (
             <SectionError what="Chats" error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
           ) : !list.data ? (
             <SectionLoading rows={5} />
           ) : rows.length === 0 ? (
-            <ListEmpty>{search ? "No chat matches that." : view === "waiting" ? "No chat is waiting for an answer." : "No chats yet."}</ListEmpty>
+            <ListEmpty>{search ? "No chat matches that." : view === "waiting" ? "No chat is waiting for an answer." : view === "stop" ? "Nobody has written STOP." : "No chats yet."}</ListEmpty>
           ) : (
             <ul aria-label="Chats">{rows.map((c) => <Row key={c.id} c={c} active={open === c.id} onPick={() => setOpen(c.id)} now={now} />)}</ul>
           )}
-          {list.data && rows.length > 0 ? (
+          {list.data && rows.length > 0 && !ignored ? (
             <ListPager offset={(page - 1) * PAGE} shown={rows.length} total={total} hasPrev={page > 1} hasNext={(page - 1) * PAGE + rows.length < total} onPrev={() => setPage(page - 1)} onNext={() => setPage(page + 1)} busy={list.isPlaceholderData} />
           ) : null}
         </DcPanel>

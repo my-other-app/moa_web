@@ -21,6 +21,10 @@ export const adminAccountSchema = z.object({
   is_active: z.boolean().catch(true),
   is_you: z.boolean().catch(false),
   created_at: z.string().nullish(),
+  /* D21 (backend batch 6): undefined on an older server, null = never / not due. */
+  last_active_at: z.string().nullish().catch(null),
+  two_factor_due_by: z.string().nullish().catch(null),
+  two_factor_blocked: z.boolean().nullish().catch(null),
   invite: z
     .object({
       state: inviteStateSchema,

@@ -84,6 +84,8 @@ export const statementSchema = z.object({
   period: z.object({ from: z.string().nullish(), to: z.string().nullish() }).catch({}),
   payments: z.array(statementPaymentSchema),
   payments_total: z.number().catch(0),
+  /* Batch 6 MS1: the next page's cursor (null on the last page); undefined on an older server, which sends the newest 500 unpaged. */
+  payments_next_cursor: z.string().nullish().catch(null),
   payouts: z.array(payoutSchema),
   fee_rate_estimate: z.number().catch(0.0236),
 });

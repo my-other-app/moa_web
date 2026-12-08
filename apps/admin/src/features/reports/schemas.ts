@@ -123,6 +123,11 @@ export const reportSchema = z.object({
   held: z.boolean().nullish().catch(null),
   /** Batch 4 C: reports on the author's things made before this one; upheld = removed or suspended. */
   author_earlier: z.object({ reports: z.coerce.number().catch(0), upheld: z.coerce.number().catch(0) }).nullish().catch(null),
+  /** D11 (batch 6, waits on deploy): when the club's bell was told, and what its moderators did ("removed"), when and by whom (a user id). */
+  club_told_at: z.string().nullish().catch(null),
+  club_action: z.string().nullish().catch(null),
+  club_action_at: z.string().nullish().catch(null),
+  club_action_by: z.coerce.number().nullish().catch(null),
 });
 export type Report = z.infer<typeof reportSchema>;
 

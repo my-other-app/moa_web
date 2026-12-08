@@ -4,6 +4,8 @@ import { gamesOverviewSchema, type GamesRange } from "./schemas";
 
 export async function fetchGamesOverview(range: GamesRange) {
   return gamesOverviewSchema.parse(
-    await api.get<unknown>("/api/v1/admin/games/overview", { query: { from: range.from || undefined, to: range.to || undefined } }),
+    await api.get<unknown>("/api/v1/admin/games/overview", {
+      query: { from: range.from || undefined, to: range.to || undefined, q: range.q || undefined, limit: range.limit || undefined, after: range.after || undefined },
+    }),
   );
 }

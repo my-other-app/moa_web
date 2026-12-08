@@ -19,7 +19,9 @@
  * → every report on the author's things (`author_id`), `held` on each row and
  * `author_earlier {reports, upheld}`. An older server ignores the filters:
  * the list then says it can't filter yet rather than pass the rows off as
- * filtered. Still waits on backend: the club moderators' action (D11).
+ * filtered. Batch 6 D11 (waits on deploy): "Club told 7 Dec" and "Club
+ * removed it 8 Dec · person #12" under the report (an older server sends
+ * neither and the lines stay away).
  */
 
 import * as React from "react";
@@ -33,6 +35,7 @@ import { ReportRow, TARGET_TYPES, isTargetType, reasonLabel, reasonTone, reportC
 import { REPORTS_KEY } from "@/features/reports/queries";
 import { REPORT_REASONS, earlierReportsLabel } from "../data/batch4";
 import { holdReport, holdable } from "../data/console";
+import { clubSideLines } from "../data/batch6";
 import { AdminConfirm } from "../ui/confirm";
 import { ViewChips } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
@@ -127,6 +130,7 @@ function Reader({ r, now, canModerate, onAuthor }: { r: Report; now: Date; canMo
   const club = reportClub(r);
   const open = r.status === "open";
   const earlier = earlierReportsLabel(r.author_earlier);
+  const side = clubSideLines(r);
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       {earlier && r.target_author ? (
@@ -143,6 +147,24 @@ function Reader({ r, now, canModerate, onAuthor }: { r: Report; now: Date; canMo
         <ul aria-label="Report">
           <ReportRow key={r.id} report={r} now={now} canModerate={canModerate} />
         </ul>
+        {side.told || side.action ? (
+          <div className="flex flex-col gap-0.5 border-t border-dc-line px-5 py-3">
+            {side.told ? <p className="dc-caption text-dc-muted">{side.told}</p> : null}
+            {side.action ? (
+              <p className="dc-caption text-dc-text">
+                {side.action}
+                {r.club_action_by != null ? (
+                  <>
+                    {" · "}
+                    <Link href={`/v2/people/${r.club_action_by}`} className="underline-offset-4 hover:underline">
+                      person #{r.club_action_by}
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </DcPanel>
       {open && holdable(r.target_type) && !r.target_removed ? <HoldPanel key={r.id} r={r} /> : null}
       {club ? (

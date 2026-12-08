@@ -7,8 +7,10 @@
  * The parts are today's tested lead-page parts (each already confirms its
  * deletes) inside the new frame; their pixel restyle is in the pixel pass.
  *
- * Waits on backend: "Already an organisation — Open" (D35: no lead ↔
- * organisation match). Sales only (Support and Viewer don't see Sales).
+ * Batch 6 D35 (waits on deploy): "Already an organisation — Open" from
+ * the lead's `linked.organisations` (same name, or the same email domain:
+ * `via`); an older server sends no such key and the banner stays away.
+ * Sales only (Support and Viewer don't see Sales).
  */
 
 import * as React from "react";
@@ -20,6 +22,7 @@ import { leadTypeLabel, memberLabel, membersOf, useLostReasons, useTeamRights, u
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { DetailBanner, DetailGate, DetailHeader, TwoColumns } from "../ui/detail";
 import { dayLabel, rupees } from "../ui/list-screen";
+import { LEAD_VIA_WORD, splitLeadOrgs } from "../data/batch6";
 
 export function Lead({ leadId }: { leadId: number }) {
   const lead = useLead(leadId);
@@ -42,6 +45,7 @@ export function Lead({ leadId }: { leadId: number }) {
           ...sales.map((m) => ({ value: String(m.user_id), label: memberLabel(m) })),
           ...(l.owner && !sales.some((m) => m.user_id === l.owner?.id) ? [{ value: String(l.owner.id), label: l.owner.name ?? "Owner" }] : []),
         ];
+        const { orgs, rest: linked } = splitLeadOrgs(l.linked);
         const lostReason = reasons.data?.find((r) => r.key === l.lost_reason || r.label === l.lost_reason)?.label ?? l.lost_reason;
         return (
           <div className="flex flex-col gap-5">
@@ -93,6 +97,23 @@ export function Lead({ leadId }: { leadId: number }) {
               </DetailBanner>
             ) : null}
             {l.stage === "won" && l.renewal_on ? <DetailBanner tone="accent" title="Won">Renewal on {dayLabel(l.renewal_on)}</DetailBanner> : null}
+            {orgs?.length ? (
+              <DetailBanner tone="accent" title="Already an organisation">
+                <span className="flex flex-col gap-1">
+                  {orgs.map((o) => (
+                    <span key={o.id}>
+                      {o.name}
+                      {o.via ? ` · ${LEAD_VIA_WORD[o.via] ?? o.via}` : ""}
+                      {o.is_blocked ? " · blocked" : ""}
+                      {" — "}
+                      <Link href={`/v2/organisations/${o.id}`} className="text-dc-link hover:underline">
+                        Open
+                      </Link>
+                    </span>
+                  ))}
+                </span>
+              </DetailBanner>
+            ) : null}
             {l.case_id ? (
               <p className="dc-small text-dc-muted">
                 Came from{" "}
@@ -109,7 +130,7 @@ export function Lead({ leadId }: { leadId: number }) {
                   <LeadFollowUps lead={l} editable={editable} />
                   <LeadContacts lead={l} editable={editable} />
                   <LeadFiles lead={l} editable={editable} />
-                  <LeadLinked linked={l.linked} />
+                  <LeadLinked linked={linked} />
                   {l.website && /^https?:\/\//i.test(l.website) ? (
                     <a href={l.website} target="_blank" rel="noreferrer" className="dc-small-medium text-dc-link hover:underline">
                       {l.website.replace(/^https?:\/\//i, "")}

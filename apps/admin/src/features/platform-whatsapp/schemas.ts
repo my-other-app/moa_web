@@ -36,6 +36,9 @@ export const conversationSchema = z.object({
   unread_count: z.coerce.number().catch(0),
   about: aboutSchema,
   opted_out: z.boolean().catch(false),
+  /* D10 (backend batch 6): when they wrote STOP, and the 24-hour window's end; absent on an older server. */
+  opted_out_at: z.string().nullish().catch(null),
+  window_expires_at: z.string().nullish().catch(null),
   can_send: canSendSchema.catch({ text: false, template: false, window_expires_at: null, reason: "" }),
 });
 export type Conversation = z.infer<typeof conversationSchema>;

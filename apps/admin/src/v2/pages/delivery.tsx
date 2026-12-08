@@ -16,7 +16,10 @@
  * club" on a failing webhook (batch 4 F: club bell + mail to the owner, once
  * a day; `club_told_at` shown). On an older server each says "not on this
  * server yet" in its row.
- * Waits on backend: the provider's words per blocked address (D31).
+ * Waits on deploy (batch 6 D31): the provider's own message per blocked
+ * address (an older server shows the stored detail) and the "Blocked
+ * domain" reason filter (an older server refuses it: "not on this server
+ * yet").
  */
 
 import * as React from "react";
@@ -24,10 +27,10 @@ import { useListParams } from "@moa/app-kit";
 import Link from "next/link";
 import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSearchField, DcSelect, DcTag, type TagTone } from "@moa/dc";
 
-import { fetchSuppressions, reasonWords, useSuppressions, useUnblockAddress, type Suppression } from "@/features/suppressions";
+import { fetchSuppressions, providerWords, reasonWords, useSuppressions, useUnblockAddress, type Suppression } from "@/features/suppressions";
 import { usePlatformTemplates, useRefreshTemplates, type WhatsAppTemplate } from "@/features/whatsapp-templates";
 import { useSetEndpointEnabled } from "@/features/integrations/queries";
-import { isRouteMissing } from "@moa/api";
+import { ApiError, isRouteMissing } from "@moa/api";
 import { toldRecently, useRecheckTemplate, useTellClub } from "../data/batch4";
 import { useDeliveryHealth, type DeliveryHealth } from "../data/console";
 import { AdminConfirm } from "../ui/confirm";
@@ -50,6 +53,7 @@ const REASONS = [
   { value: "", label: "Any reason" },
   { value: "bounce", label: "Bounced" },
   { value: "complaint", label: "Marked as spam" },
+  { value: "domain", label: "Blocked domain" },
 ];
 
 const B_GRID = "grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,2.4fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]";
@@ -208,6 +212,8 @@ function Blocked({ chips }: { chips: React.ReactNode }) {
   const unblock = useUnblockAddress();
   const act = useRowAction<Suppression, "unblock">();
   const c = page.data?.counts;
+  /* An older server refuses reason=domain (422): say so instead of an error. */
+  const noDomainYet = reason === "domain" && page.error instanceof ApiError && page.error.status === 422;
 
   return (
     <ListScreen<Suppression>
@@ -220,7 +226,7 @@ function Blocked({ chips }: { chips: React.ReactNode }) {
           columns={[
             { header: "Email", value: (s) => s.email },
             { header: "Why", value: (s) => reasonWords(s.reason) },
-            { header: "Provider said", value: (s) => s.detail ?? "" },
+            { header: "Provider said", value: (s) => s.provider_message ?? s.detail ?? "" },
             { header: "Since", value: (s) => s.created_at ?? "" },
           ]}
           fetchPage={(offset, limit) => fetchSuppressions({ ...query, offset, limit })}
@@ -238,9 +244,9 @@ function Blocked({ chips }: { chips: React.ReactNode }) {
       meta="Newest first"
       grid={B_GRID}
       head={["Address", "Why", "What the provider said", "Since", ""]}
-      query={page}
+      query={noDomainYet ? { ...page, isError: false, error: null, data: { items: [], total: 0 } } : page}
       what="Blocked addresses"
-      empty={params.search || reason ? "No blocked address matches." : "No address is blocked. Every email is going out."}
+      empty={noDomainYet ? "The blocked-domain filter isn’t on this server yet." : params.search || reason ? "No blocked address matches." : "No address is blocked. Every email is going out."}
       offset={params.offset}
       page={params.page}
       pageSize={params.pageSize}
@@ -249,9 +255,11 @@ function Blocked({ chips }: { chips: React.ReactNode }) {
         <ListRow key={s.email} grid={B_GRID}>
           <span className="dc-mono truncate">{s.email}</span>
           <span>
-            <DcTag tone={s.reason === "complaint" ? "bad" : "warn"}>{reasonWords(s.reason)}</DcTag>
+            <DcTag tone={s.reason === "complaint" ? "bad" : s.reason === "domain" ? "neutral" : "warn"}>{reasonWords(s.reason)}</DcTag>
           </span>
-          <span className="dc-caption truncate text-dc-text">{s.detail || "—"}</span>
+          <span className="dc-caption truncate text-dc-text" title={providerWords(s)}>
+            {providerWords(s)}
+          </span>
           <span>{dayLabel(s.created_at)}</span>
           <span className="flex justify-end">
             <LimitedButton cap="moderate" tone="ghost" onClick={() => act.open(s, "unblock")}>

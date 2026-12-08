@@ -5,15 +5,20 @@
  * Take a snapshot now (confirmed), the list with Download / Delete… (typed
  * confirm). export_data only: one file holds every user's details.
  *
- * Waits on backend: the nightly-backup banner (status, size, last run) and
- * pinned snapshots (D24). The list is the snapshot folder, a handful of
- * files, so it comes whole.
+ * Waits on deploy (batch 6 D24): the "Last night’s backup" card (ok /
+ * failed / late / never, size, last run), Pin / Unpin per snapshot and a
+ * pinned snapshot's Delete refused (409 BACKUP_PINNED: the dialog says to
+ * unpin first). An older server sends no `nightly` and no `pinned`: the
+ * card and the pin buttons stay away. The list is the snapshot folder, a
+ * handful of files, so it comes whole.
  */
 
 import * as React from "react";
 import { DcButton, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
+import { ApiError } from "@moa/api";
 
-import { useBackups, useCreateBackup, useDeleteBackup, type Backup } from "@/features/backups";
+import { useBackups, useCreateBackup, useDeleteBackup, useSetBackupPin, type Backup } from "@/features/backups";
+import { nightlyLine } from "../data/batch6";
 import { backupDownloadUrl } from "@/features/backups/api";
 import { AdminConfirm } from "../ui/confirm";
 import { dayLabel, num } from "../ui/list-screen";
@@ -42,9 +47,11 @@ export function Backups() {
   const list = useBackups();
   const take = useCreateBackup();
   const remove = useDeleteBackup();
+  const pin = useSetBackupPin();
   const [taking, setTaking] = React.useState(false);
   const [deleting, setDeleting] = React.useState<Backup | null>(null);
   const items = list.data?.items ?? [];
+  const nightly = list.data?.nightly ? nightlyLine(list.data.nightly, sizeLabel) : null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -61,6 +68,13 @@ export function Backups() {
         <div className="flex flex-wrap items-center gap-2 rounded-dc-xl border border-dc-line bg-dc-subtle px-5 py-3">
           <DcTag tone={list.data.is_offsite ? "good" : "warn"}>{list.data.is_offsite ? "Kept off this server" : "Kept on this server only"}</DcTag>
           <span className="dc-small text-dc-text">{list.data.directory}</span>
+        </div>
+      ) : null}
+      {nightly ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-dc-xl border border-dc-line bg-dc-bg px-5 py-3">
+          <span className="dc-small-medium text-dc-ink">Last night’s backup</span>
+          <DcTag tone={nightly.tone}>{nightly.tag}</DcTag>
+          <span className="dc-small min-w-0 flex-1 text-dc-text">{nightly.line}</span>
         </div>
       ) : null}
       <DcPanel>
@@ -80,7 +94,14 @@ export function Backups() {
         ) : (
           items.map((b) => (
             <ListRow key={b.name} grid={GRID}>
-              <span className="dc-mono truncate">{b.name}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="dc-mono truncate">{b.name}</span>
+                {b.pinned ? (
+                  <DcTag tone="info" dot={false}>
+                    Pinned
+                  </DcTag>
+                ) : null}
+              </span>
               <span className="dc-mono">{sizeLabel(b.size_bytes)}</span>
               <span>{dayLabel(b.created_at)}</span>
               <span className="flex justify-end gap-2">
@@ -88,6 +109,11 @@ export function Backups() {
                   <DcButton size="sm" tone="ghost" href={backupDownloadUrl(b.name)}>
                     Download
                   </DcButton>
+                ) : null}
+                {b.pinned != null ? (
+                  <LimitedButton cap="export_data" tone="ghost" disabled={pin.isPending} onClick={() => pin.mutate({ name: b.name, pinned: !b.pinned })}>
+                    {b.pinned ? "Unpin" : "Pin"}
+                  </LimitedButton>
                 ) : null}
                 <LimitedButton cap="export_data" tone="ghost" danger onClick={() => setDeleting(b)}>
                   Delete…
@@ -108,12 +134,19 @@ export function Backups() {
         onOpenChange={(v) => (v ? undefined : setDeleting(null))}
         spec={{
           title: "Delete this snapshot?",
-          body: `${deleting?.name ?? ""} is removed for good. Other snapshots stay.`,
+          body: deleting?.pinned ? `${deleting.name} is pinned. Unpin it first, then delete it.` : `${deleting?.name ?? ""} is removed for good. Other snapshots stay.`,
           confirmLabel: "Delete",
           danger: true,
           typed: { label: "Type DELETE to confirm", value: "DELETE" },
         }}
-        onConfirm={() => remove.mutateAsync(deleting!.name)}
+        onConfirm={async () => {
+          try {
+            await remove.mutateAsync(deleting!.name);
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 409) throw new Error("This snapshot is pinned, so it can’t be deleted. Unpin it first.");
+            throw e;
+          }
+        }}
       />
     </div>
   );

@@ -6,8 +6,10 @@
  * KPIs clubs / events / followers; tabs Clubs and Events (server-paged by
  * org_id), History; details; Delete → Trash for 30 days.
  *
- * Waits on backend: "students signed in with a college email" (D16) and
- * clubs paying / events this term; those tiles are left out, not zero.
+ * Waits on deploy (batch 6 D16): the Students tile (profiles naming the
+ * organisation, of them those signed in at its college domain) and the
+ * "College domain" fact; an older server sends neither and they are left
+ * out. Waits on backend: clubs paying / events this term (left out, not zero).
  */
 
 import * as React from "react";
@@ -28,6 +30,7 @@ import { PagedPanel, RecordHistory } from "../ui/record-lists";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { ORG_TYPE_LABEL } from "./orgs-data";
+import { studentsCaption } from "../data/batch6";
 
 const TABS = ["clubs", "events", "history"] as const;
 type Tab = (typeof TABS)[number];
@@ -87,6 +90,7 @@ export function Organisation({ orgId }: { orgId: number }) {
               <DcKpiCard label="Clubs" value={a ? num(a.total_clubs) : "—"} />
               <DcKpiCard label="Events" value={a ? num(a.total_events) : "—"} caption="all time" />
               <DcKpiCard label="Followers" value={a ? num(a.total_followers) : "—"} caption="across its clubs" />
+              {a?.students != null ? <DcKpiCard label="Students" value={num(a.students)} caption={studentsCaption(a)} /> : null}
             </KpiRow>
             <div className="flex flex-col items-start gap-4 lg:flex-row">
               <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
@@ -156,6 +160,7 @@ export function Organisation({ orgId }: { orgId: number }) {
                     ["Phone", o.phone || null],
                     ["Website", o.website ? <Link href={o.website} className="text-dc-link hover:underline">{o.website}</Link> : null],
                     ["Address", o.address || null],
+                    ...(a?.students != null ? [["College domain", a.college_domain || null] as [string, React.ReactNode]] : []),
                   ]}
                 />
                 <ActionsPanel eyebrow="Owner actions">

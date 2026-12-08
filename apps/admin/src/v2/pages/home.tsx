@@ -14,8 +14,9 @@
  * Waits on deploy: needs-you and health (batch 3). On an older server the
  * waiting list falls back to the sidebar's own counts (support, mail,
  * WhatsApp, flagged, my day) and Health says it isn't on this server yet.
- * Waits on backend: "collected today" split tickets / plans (D1) and
- * check-ins vs last week (the overview gives today only).
+ * "Collected today"'s caption splits tickets / store / plans / packs from
+ * `today.collected_split` (batch 6 D1; waits on deploy, falls back to the
+ * batch 3 tickets + plans pair).
  *
  * O2 (owner, 8 Dec): the old analytics overview is dropped, so there is no
  * "Platform in numbers" button.
@@ -34,7 +35,7 @@ import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from
 
 import { useAdminOverview } from "@/features/analytics/queries";
 import { formatPaise, useRevenue } from "@/features/revenue";
-import { HEALTH_ROWS, QUEUE_TARGET, healthDetail, healthTag, queueLines, useNeedsYou, usePlatformHealth, type HealthState, type NeedsQueue, type QueueLine } from "../data/home";
+import { HEALTH_ROWS, QUEUE_TARGET, collectedCaption, healthDetail, healthTag, queueLines, useNeedsYou, usePlatformHealth, type HealthState, type NeedsQueue, type QueueLine } from "../data/home";
 import { locate } from "../nav";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminPageHeader } from "../ui/page-header";
@@ -220,7 +221,7 @@ export function Home() {
           <DcKpiCard label="Events today" value={t ? num(t.events_today) : "—"} caption={overview.data ? `${num(doorsOpen)} with doors open now` : undefined} href="/v2/events?view=today" />
           <DcKpiCard label="Check-ins today" value={t ? num(t.check_ins) : "—"} caption={t ? (vsLastWeek ? `${vsLastWeek} on last ${weekday}` : `${num(t.registrations)} signed up today`) : undefined} />
           <DcKpiCard label="New people" value={t ? num(t.new_users) : "—"} caption={t ? (t.new_users_week != null ? `${num(t.new_users_week)} this week` : "today") : undefined} href="/v2/people" />
-          <DcKpiCard label="Collected today" value={t ? rupees(t.collected) : "—"} caption={t ? (t.collected_tickets != null && t.collected_plans != null ? `Tickets ${rupees(t.collected_tickets)} · plans ${rupees(t.collected_plans)}` : "tickets and plans") : undefined} />
+          <DcKpiCard label="Collected today" value={t ? rupees(t.collected) : "—"} caption={t ? collectedCaption(t, rupees) : undefined} />
         </KpiRow>
       )}
       <div className="flex flex-col items-start gap-4 lg:flex-row">

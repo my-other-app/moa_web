@@ -210,7 +210,23 @@ export const publicTopicSchema = z.object({ key: z.string(), label: z.string() }
 export const publicTopicsSchema = z.array(publicTopicSchema).catch([]);
 export type PublicTopic = z.infer<typeof publicTopicSchema>;
 
-export const savedReplySchema = z.object({ id, title: z.string(), body: text, topic: z.string().nullish() });
+export const savedReplySchema = z.object({
+  id,
+  title: z.string(),
+  body: text,
+  topic: z.string().nullish(),
+  /* D33 (backend batch 6): sends this India month and ever; undefined on an older server. */
+  used_this_month: z.coerce.number().nullish().catch(null),
+  used_total: z.coerce.number().nullish().catch(null),
+});
+
+/** TS1's usage line under a saved reply: "Used 4 times this month · 31 in all"; null on an older server. */
+export function savedReplyUsage(r: { used_this_month?: number | null; used_total?: number | null }): string | null {
+  if (r.used_this_month == null) return null;
+  const m = r.used_this_month;
+  const month = m === 0 ? "Not used this month" : `Used ${m.toLocaleString("en-IN")} time${m === 1 ? "" : "s"} this month`;
+  return r.used_total != null ? `${month} · ${r.used_total.toLocaleString("en-IN")} in all` : month;
+}
 export type SavedReply = z.infer<typeof savedReplySchema>;
 export const savedRepliesSchema = z.array(savedReplySchema).catch([]);
 

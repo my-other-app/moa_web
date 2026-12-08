@@ -11,8 +11,10 @@
  * dialogs: nobody who picked an interest loses it on a move), and
  * "+ Interest" adds one to that topic.
  *
- * Waits on backend (D26): followers per topic; the old address redirecting
- * after a slug change (check).
+ * Waits on deploy (batch 6 D26): followers per topic (GET
+ * /interests/admin/topic-followers; an older server leaves the count out)
+ * and the old address that keeps working after a slug change (server side:
+ * slug_aliases kind topic; renames from before the deploy have no alias).
  */
 
 import * as React from "react";
@@ -21,6 +23,7 @@ import type { Topic } from "@moa/app-kit";
 import { DcButton, DcPanel, DcPanelHeader } from "@moa/dc";
 
 import { DeleteInterestDialog, InterestDialog, MoveInterestDialog, reorderTopic, slugify, topicFormSchema, useCreateTopic, useDeleteTopic, useReorder, useTopicStats, useTopicTree, useUpdateTopic, type TopicFormInput, type TopicInterest } from "@/features/interests";
+import { useTopicFollowers } from "../data/batch6";
 import { AdminConfirm } from "../ui/confirm";
 import { AdminTextField } from "../ui/field";
 import { countEyebrow, num, useRowAction } from "../ui/list-screen";
@@ -77,6 +80,7 @@ function TopicDialog({ open, onOpenChange, topic }: { open: boolean; onOpenChang
 export function Topics() {
   const tree = useTopicTree();
   const stats = useTopicStats();
+  const followers = useTopicFollowers();
   const reorder = useReorder();
   const remove = useDeleteTopic();
   const act = useRowAction<Topic, "edit" | "delete">();
@@ -150,6 +154,12 @@ export function Topics() {
                   </div>
                   <p className="dc-caption hidden w-40 text-right text-dc-muted sm:block">
                     {stats.isError ? "Counts didn’t load" : s ? `${num(s.clubs)} clubs · ${num(s.upcoming_events)} coming up` : ""}
+                    {followers.data?.has(t.id) ? (
+                      <>
+                        <br />
+                        {num(followers.data.get(t.id))} following
+                      </>
+                    ) : null}
                   </p>
                   <div className="flex shrink-0 gap-1">
                     <LimitedButton cap="manage_content" tone="ghost" aria-label={`Move ${t.name} up`} disabled={i === 0 || reorder.isPending} onClick={() => move(t.id, -1)}>

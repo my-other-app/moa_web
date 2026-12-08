@@ -3,8 +3,11 @@
 /**
  * S5 Trash (709:11591): deleted Clubs / Events / Organisations, each a
  * server-paged list with Restore (asks first). People aren't kept in Trash.
- * Waits on backend (D23): Badges and Speakers tabs, Delete now…, deleted
- * by, deleted on and the removed-for-good date.
+ * Waits on deploy (batch 6 D23): "Deleted by X · 7 Dec" per row (one
+ * GET /admin/trash/deleted-by per page and kind; an older server answers
+ * 404 and the column stays away). Nothing is removed for good on a timer,
+ * so there is no removed-for-good date. Waits on backend: Badges and
+ * Speakers tabs, Delete now…
  */
 
 import * as React from "react";
@@ -19,6 +22,7 @@ import { ListScreen, ViewChips, countEyebrow, useRowAction } from "../ui/list-sc
 import { LimitedButton } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { eventDay } from "./events";
+import { deletedByLine, useDeletedBy, type TrashKind } from "../data/batch6";
 
 const VIEWS = [
   { id: "clubs", label: "Clubs" },
@@ -29,6 +33,8 @@ type View = (typeof VIEWS)[number]["id"];
 type Row = { id: number; name: string; sub: string };
 
 const GRID = "grid-cols-[minmax(0,3fr)_minmax(0,1fr)]";
+const BY_GRID = "grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,1fr)]";
+const KIND: Record<View, TrashKind> = { clubs: "club", events: "event", orgs: "org" };
 const SUBTITLE = "Deleted clubs, events and organisations. Restore puts them back as they were. People aren’t kept in Trash.";
 
 function TrashList({ view }: { view: View }) {
@@ -51,6 +57,9 @@ function TrashList({ view }: { view: View }) {
         ? events.data?.items.map((e: AdminEvent) => ({ id: e.id, name: e.name, sub: [e.club?.name, eventDay(e.event_datetime)].filter(Boolean).join(" · ") }))
         : orgs.data?.items.map((o: Org) => ({ id: o.id, name: o.name, sub: o.address ?? "" }));
   const data = rows ? { items: rows, total: counts[view] } : undefined;
+  const by = useDeletedBy(KIND[view], rows?.map((r) => r.id) ?? []);
+  const showBy = by.data != null;
+  const grid = showBy ? BY_GRID : GRID;
   const noun = view === "orgs" ? ["organisation", "organisations"] : view === "events" ? ["event", "events"] : ["club", "clubs"];
 
   function restore(id: number) {
@@ -64,8 +73,8 @@ function TrashList({ view }: { view: View }) {
       views={<ViewChips views={VIEWS.map((v) => ({ ...v, count: counts[v.id] }))} value={view} onPick={(v) => params.setParam("view", v === "clubs" ? undefined : v)} />}
       eyebrow={`${countEyebrow(data?.total, noun[0]!, noun[1]!)} in Trash`}
       meta="Newest first"
-      grid={GRID}
-      head={[noun[0]!.charAt(0).toUpperCase() + noun[0]!.slice(1), ""]}
+      grid={grid}
+      head={[noun[0]!.charAt(0).toUpperCase() + noun[0]!.slice(1), ...(showBy ? ["Deleted"] : []), ""]}
       query={{ ...source, data }}
       what={`Deleted ${noun[1]}`}
       empty={`No deleted ${noun[1]}.`}
@@ -74,8 +83,9 @@ function TrashList({ view }: { view: View }) {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(r) => (
-        <ListRow key={r.id} grid={GRID}>
+        <ListRow key={r.id} grid={grid}>
           <PersonCell name={r.name} sub={r.sub} />
+          {showBy ? <span className="dc-caption truncate text-dc-text">{deletedByLine(by.data?.get(r.id))}</span> : null}
           <span className="flex justify-end">
             <LimitedButton cap="moderate" tone="ghost" onClick={() => act.open(r, "restore")}>
               Restore
