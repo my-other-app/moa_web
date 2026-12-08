@@ -430,6 +430,9 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | O15 | Switch-over: new admin at `/v2` beside the old one and switch per section, or all at once |
 | O16 | **Decided 8 Dec (later):** in "Ask an owner", Support-role admins **see the owners' names and pick whom to ask** (X1). Built: `RoleReason` names the owners and an "Ask [owner] · Write to …" picker under it. Support can't read `/admin/admins` (System), so the names need `owners: [{id, name, email}]` on `GET /admin/ops/me` for every role (**backend, not built**); until then Support sees "Ask an owner." with no names |
 
+| O17 | **Decided 8 Dec (later):** Payments **Tickets vs Store: split each payment**. The ticket part shows under Tickets and the merch part under Store, as two amounts from one payment (one row in All). **Needs backend** (proposed contract: `/payments/admin/list?source=tickets\|store\|plan` and each row `parts: {tickets, store}` in rupees); FE waits on backend |
+| O18 | **Decided 8 Dec (later):** S4 settings: **"free event size"** = the most places a free-plan club may open per event; **"refund window"** = how many days after an event a club may still refund. Both **need backend** (proposed keys `free_event_max_places` int, `refund_window_days` int on `/admin/settings`); S4 shows them as "waits on backend" until the keys exist |
+
 ### 7.6 Owner questions raised while building W4/W5 (safest default in use)
 
 | # | Question | Default built |
