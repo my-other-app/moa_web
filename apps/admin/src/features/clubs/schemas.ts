@@ -28,6 +28,19 @@ export const adminClubSchema = z.object({
      expects to be on. A request only; nothing is granted by it. */
   requested_plan: z.string().nullish(),
   requested_cycle: z.string().nullish(),
+  /* Backend batch 3: the club's current plan (null on an older server). */
+  plan: z
+    .object({
+      key: z.string().nullish(),
+      name: z.string().nullish(),
+      source: z.string().nullish(),
+      status: z.string().nullish(),
+      paying: z.boolean().nullish(),
+      mrr_paise: z.number().nullish(),
+      trial_ends_at: z.string().nullish(),
+    })
+    .nullish()
+    .catch(null),
 });
 
 export const adminClubPageSchema = paginatedSchema(adminClubSchema);

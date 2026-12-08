@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+
+import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
+import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
+import { planCell } from "./clubs";
+import { personName, validExportReason } from "./person";
+
+describe("club checks", () => {
+  it("reads similar_name as a warning when true", () => {
+    expect(checkPassed("similar_name", true)).toBe(false);
+    expect(checkPassed("similar_name", false)).toBe(true);
+    expect(checkPassed("email_confirmed", true)).toBe(true);
+    expect(checkPassed("email_confirmed", null)).toBeNull();
+  });
+  it("counts passed and failed, unknown in neither", () => {
+    expect(checksSummary({ checks: { email_confirmed: true, known_organisation: false, web_address_free: null, similar_name: true } })).toEqual({ passed: 1, failed: 2 });
+  });
+});
+
+describe("club standing", () => {
+  const now = new Date("2026-12-08T10:00:00Z");
+  it("is paused only until a time still ahead", () => {
+    expect(pausedUntil({ pushes_paused_until: "2026-12-09T10:00:00Z" }, now)?.toISOString()).toBe("2026-12-09T10:00:00.000Z");
+    expect(pausedUntil({ pushes_paused_until: "2026-12-07T10:00:00Z" }, now)).toBeNull();
+    expect(pausedUntil({ pushes_paused_until: null }, now)).toBeNull();
+    expect(pausedUntil(null, now)).toBeNull();
+  });
+});
+
+describe("CLL1 plan column", () => {
+  it("shows the current plan, a trial, or the plan asked for", () => {
+    expect(planCell({ plan: { name: "Pro", source: "paid" }, is_verified: true, requested_plan: null, requested_cycle: null })).toBe("Pro");
+    expect(planCell({ plan: { name: "Pro", source: "free_trial" }, is_verified: true, requested_plan: null, requested_cycle: null })).toBe("Pro · trial");
+    expect(planCell({ plan: null, is_verified: false, requested_plan: "pro", requested_cycle: "yearly" })).toBe("Pro · yearly picked");
+    expect(planCell({ plan: null, is_verified: true, requested_plan: "pro", requested_cycle: null })).toBe("—");
+  });
+});
+
+describe("P1 person", () => {
+  it("names a person, else their username", () => {
+    expect(personName({ full_name: " Asha K ", username: "asha" })).toBe("Asha K");
+    expect(personName({ full_name: null, username: "asha" })).toBe("asha");
+  });
+  it("takes an export reason of 3 to 300 characters", () => {
+    expect(validExportReason("ab")).toBe(false);
+    expect(validExportReason("DPDP 12")).toBe(true);
+    expect(validExportReason("x".repeat(301))).toBe(false);
+  });
+});
+
+describe("Ask an owner (O16)", () => {
+  it("keeps active, accepted owners", () => {
+    expect(
+      ownerContacts([
+        { id: 1, role: "owner", is_active: true, full_name: "Nikhil Varma", email: "n@x.in" },
+        { id: 2, role: "owner", is_active: true, full_name: "Pending", email: "p@x.in", invite: { state: "sent" } },
+        { id: 3, role: "support", is_active: true, full_name: "Sam", email: "s@x.in" },
+      ])
+    ).toEqual([{ id: 1, name: "Nikhil Varma", email: "n@x.in" }]);
+    expect(ownerContactsFromOps([{ id: 4, name: null, email: "r@x.in" }])).toEqual([{ id: 4, name: "r@x.in", email: "r@x.in" }]);
+  });
+  it("writes a mail to the picked owner", () => {
+    const href = askOwnerMailto({ id: 1, name: "Nikhil Varma", email: "n@x.in" }, "Asha’s page", "support");
+    expect(href?.startsWith("mailto:n@x.in?subject=")).toBe(true);
+    expect(decodeURIComponent(href!)).toContain("My role is Support");
+    expect(askOwnerMailto({ id: 1, name: "N", email: null }, "x", "support")).toBeNull();
+  });
+});
+
+describe("console helpers", () => {
+  it("says a wait in words", () => {
+    expect(waitLabel(null)).toBe("—");
+    expect(waitLabel(30)).toBe("30 s");
+    expect(waitLabel(600)).toBe("10 min");
+    expect(waitLabel(3 * 3600 + 300)).toBe("3 h 5 min");
+    expect(waitLabel(4 * 86400)).toBe("4 d");
+  });
+  it("checks a push before it goes", () => {
+    expect(validPushLink("")).toBe(true);
+    expect(validPushLink("/events/abc")).toBe(true);
+    expect(validPushLink("https://myotherapp.in")).toBe(true);
+    expect(validPushLink("http://x.in")).toBe(false);
+    expect(pushReady({ title: "Hi", body: "There", link: "" })).toBe(true);
+    expect(pushReady({ title: "x".repeat(51), body: "There" })).toBe(false);
+    expect(pushReady({ title: "Hi", body: "" })).toBe(false);
+  });
+  it("extends only trials we run, by 1 to 90 days", () => {
+    expect(canExtendTrial({ kind: "checkout" })).toBe(false);
+    expect(canExtendTrial({ kind: "free" })).toBe(true);
+    expect(validTrialDays("0")).toBe(false);
+    expect(validTrialDays("14")).toBe(true);
+    expect(validTrialDays("91")).toBe(false);
+    expect(validTrialDays("7.5")).toBe(false);
+  });
+});

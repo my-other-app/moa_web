@@ -159,6 +159,21 @@ export function checkPassed(key: keyof ClubChecks["checks"], value: boolean | nu
   return key === "similar_name" ? !value : value;
 }
 
+/** The order the checks are drawn in. */
+export const CHECK_ORDER = ["email_confirmed", "known_organisation", "web_address_free", "similar_name"] as const;
+
+/** Passed and failed counts (unknown ones in neither). */
+export function checksSummary(c: Pick<ClubChecks, "checks">): { passed: number; failed: number } {
+  let passed = 0;
+  let failed = 0;
+  for (const k of CHECK_ORDER) {
+    const p = checkPassed(k, c.checks[k]);
+    if (p === true) passed += 1;
+    else if (p === false) failed += 1;
+  }
+  return { passed, failed };
+}
+
 export function useClubChecks(clubId: number, { enabled = true } = {}) {
   return useQuery({
     queryKey: consoleKeys.checks(clubId),

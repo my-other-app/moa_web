@@ -14,6 +14,8 @@ export interface ClubListQuery {
   /** Scopes to one organisation. Unverified clubs are included either way. */
   orgId?: number | undefined;
   isVerified?: boolean | undefined;
+  /** Backend batch 3: paying clubs only (an older server ignores it). */
+  paying?: boolean | undefined;
   sort?: string | undefined;
   order?: string | undefined;
   offset: number;
@@ -26,6 +28,7 @@ export async function fetchClubs(query: ClubListQuery): Promise<AdminClubPage> {
       search: query.search,
       org_id: query.orgId,
       is_verified: query.isVerified,
+      paying: query.paying,
       sort: query.sort,
       order: query.order,
       offset: query.offset,
