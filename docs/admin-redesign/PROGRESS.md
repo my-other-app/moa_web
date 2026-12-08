@@ -35,6 +35,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - OR2 `/v2/organisations/[orgId]`; OR1 per-org counts (batch 3).
 - SPD1 `/v2/speakers/[speakerId]` (+ Move to Trash, batch 3).
 - LD1 `/v2/leads/[leadId]` (today's lead parts in the new frame).
+- B1 `/v2/badges/[badgeId]` with the 4th tile Trials ending this week (O8).
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)

@@ -103,7 +103,7 @@ export function Badges() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(b) => (
-        <ListRow key={b.id} grid={GRID} onOpen={() => router.push(`/badges/${b.id}`)} label={`Open ${b.name}`}>
+        <ListRow key={b.id} grid={GRID} onOpen={() => router.push(`/v2/badges/${b.id}`)} label={`Open ${b.name}`}>
           <PersonCell name={b.name} sub={b.description} initials={b.emoji || undefined} />
           <span>{b.badge_type === "club" ? "Clubs" : "People"}</span>
           <span className="truncate">{isAutomatic(b) ? rule(b) : <DcTag tone="neutral">By hand</DcTag>}</span>
