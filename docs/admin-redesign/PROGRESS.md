@@ -17,10 +17,11 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Built: PL1 `/v2/people`; CLL1 + CL1 + CD1 `/v2/clubs` (All / Waiting for checks / Verified / Web addresses; approve, reject with reason, bulk approve, create-club wizard; re-check / remove / check all); E1 `/v2/events` (Coming up / Past / All, club picker, type, fee, sort); OR1 `/v2/organisations` (`/orgs/admin/list`; block / unblock); SPL1 `/v2/speakers`; BL1 `/v2/badges`; payments list + GW1 `/v2/payments`; AV1 `/v2/avatars`; T1 `/v2/topics`; S2 `/v2/activity`; S5 `/v2/trash`; BA1 + WT1 `/v2/delivery`.
 - Audit defects fixed: Speakers error state; badge revoke confirms (old B1 page).
 - Rows open today's detail pages until W4 builds them.
-- Left in W2: M4 payouts, M5 disputes, MS1 statement, RV1 revenue, L1 leads, TR1 team reports, GM1 games, SP1 duplicates, S7 backups page.
+- Built (9 Dec batch): M4 `/v2/payouts` + MS1 `/v2/payouts/[clubId]` (record dialog, over-balance 'Record anyway', void with reason), M5 `/v2/disputes` (list + reader, notes), RV1 `/v2/revenue` (Money › Overview opens it until M1), L1 `/v2/leads` (board + table), TR1 `/v2/team-reports`, GM1 `/v2/games` (linked from E1), SP1 `/v2/speakers/duplicates`, S7 `/v2/backups`.
+- Audit defects fixed: lead contact remove confirms; Teamwork settings deletes confirm.
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
-- Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Sidebar groups still follow the X1 frame (Support sees no Sales/System) although the server lets Support in: owner question.
+- Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Support has no see_internal (owner, 8 Dec later; server tightened in batch 3): no Sales or System, as X1 draws it.
 - Viewers get 403 on `/admin/admins`: X1's line is "Ask an owner." without names for them (no call made).
 - Trust this computer: box on A0.2, `trust_device` sent with the code (app-kit `login` / `googleLogin`, optional field). The gateway now re-roots an API-scoped cookie Path (`/api/v1/auth` → `/api/gateway/api/v1/auth`) so the trusted cookie comes back; Cookie passes up unchanged (`apps/admin/src/app/api/gateway/trusted-cookie.test.ts`).
 - Forgot password: A0.5 sends the link; `/reset-password?token=` (and `/v2/reset-password`) checks and sets; both open in `proxy.ts`.
