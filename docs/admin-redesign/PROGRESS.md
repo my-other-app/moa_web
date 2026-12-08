@@ -91,3 +91,13 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - M1: Credit packs tile + row (G); Fees held / Paid out / Next payout run dropped (approved difference); M4 drops Next payout run.
 - M2: Tickets / Store views split each payment, `sums` as the view total, refund method (item 2); no ticket refunds (H).
 - S4: `free_event_size`, `refund_window_days` (item 3).
+
+## W6 the rest — built (9 Dec, code + unit tests; not pixel-checked)
+- H1 Home `/v2` (nav Home opens it): greeting, today's KPIs (`/admin/overview`), Waiting on the team (`/admin/needs-you`, role-filtered, one action each; older server: the sidebar's counts), Health (`/admin/health`), Money this month. RS1–RS3: same layout narrowed; phone = 2 × 2 KPIs, waiting rows without buttons, no Health / Money (O7).
+- NT1 bell panel in the top bar + NT2 `/v2/notifications` on the per-admin bell (`/admin/my-alerts`, prefs = Choose what I get; `owner_asked` → the case). Older server: shared `/admin/alerts`, no prefs.
+- K1 ⌘K (`v2/shell/command-k.tsx`) on `/admin/search` (5 groups) + Actions by role + Go to; ">" actions only; ⌘Enter new tab. Older server: people / clubs / events lists.
+- S1 `/v2/admins`: role cards (5 roles), role change with confirm, invite (name + role), resend, Reset two-factor, Remove (typed), last owner guarded.
+- MO1 `v2/motion.css`: the admin's §8.3 values over dc's; page cross-fade; Settings rows flash when saved; reduced motion → 120 ms fade.
+- Lists: every list pages and searches on the server except GM1 + MS1 (server sends the range whole / capped) and the bounded BL1, WT1, S1, SP1 (PARITY §11.1, Q-paging).
+- Owner questions raised: Q-tiles, Q-ask-elsewhere, Q-paging, Q-badge-why (PARITY §7.7).
+- Next: the pixel pass (needs the visual lane: `npm run e2e -w @moa/admin`, frames in `apps/admin/e2e/frames.ts`), then deploy batch 3–5 and walk each "waits on deploy" on a real server.

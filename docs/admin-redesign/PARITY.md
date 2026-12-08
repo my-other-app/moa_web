@@ -453,6 +453,10 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 
 | # | Question | Default built |
 |---|---|---|
+| Q-tiles | The approved difference drops "Fees held", "Payouts" and "Next payout run". On M1 I read that as: drop **Held for clubs**, **Paid out** and **Next payout run** in "Where the money is", and replace the **Owed to clubs** KPI with **Credit packs this month**. M4 Payouts keeps Owed / Paid out / Fees (it is the page for old platform-account ticket money) and loses only Next payout run. Right? | As described; "Payouts to record" on M1 shows only when a club is still owed |
+| Q-ask-elsewhere | "Ask an owner" off a support case (e.g. a disabled button on a person page): the backend's ask is tied to a case. Should there be a general ask (bell + email, not linked to a case)? | Owners' names shown; on a case → in-app ask; elsewhere a mail only when the owner's address is known (owners on `/admin/ops/me` carry no address) |
+| Q-paging | GM1 Games and MS1 Payout statement still page in the browser (the server sends the range whole / newest 500). Add server paging (backend) now, or after the switch? | Browser paging as today, with the panel saying when the range holds more |
+| Q-badge-why | Giving a badge by hand now asks "why" (shown with the badge, batch 4 D). Required, or optional? | Required (3+ characters), as it lands in the audit log and on their profile |
 
 ---
 
@@ -594,6 +598,18 @@ Differences from clubs dc motion: toast rise 8 px (clubs 12 px), drawer 240 ms (
 | Badges, topics, avatars, plans, admins, WA templates, docs links, partner apps, integrations clubs, backups, speaker duplicates, teamwork settings | fetched whole, filtered in the browser | small tables — fine, except badge claimed-count aggregate grows with users | cache badge counts |
 | **Home / overview (`/admin/overview`, `/admin/analytics`)** | ~15 unbounded aggregates per load, no cache | full scans per page view | **S3**: rollup table or 60 s cache; the new `/admin/needs-you` and `/admin/health` must be cached |
 | `/admin/moderation-queue` | correlated counts per past event | grows with events | rewrite with one grouped query |
+
+**Lists still paged in the browser (9 Dec audit; every other v2 list pages and searches on the server):**
+the server sends these whole or capped, with no offset or search, so the page slices them. Each needs a
+backend change to page on the server:
+- GM1 Games: `GET /games/admin/overview?from&to` returns every game event in the range (defaults to 90 days). Needs `offset`, `limit`, `q`.
+- MS1 Payout statement: newest 500 payments in the range. Needs `offset` (or keyset) on the statement's payments.
+- BL1 Badges: `GET /badges/admin` returns the whole catalogue (tens of rows; bounded by admins making badges).
+- WT1 WhatsApp templates: Meta's list for the platform (a handful; cached by the server).
+- S1 Admins: `GET /admin/admins` returns every admin (a handful).
+- SP1 Speaker duplicates: the review queue whole (small).
+BL1, WT1, S1 and SP1 are bounded lists (tens of rows at most); GM1 and MS1 grow with use and are the
+two that matter (Q-paging, §7.7).
 
 **Screens whose backend cannot yet handle large numbers:** OR1/OR2 (orgs list), CA1 (announcements),
 H1 and "Platform in numbers" (overview aggregates), PL1 (count + deep offset), E1 (search across join),
