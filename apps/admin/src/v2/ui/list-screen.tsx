@@ -1,0 +1,179 @@
+"use client";
+
+/**
+ * One W2 list screen (PL1's layout, shared by every list): page header,
+ * view chips with counts, the filter row, then the table panel with its
+ * count eyebrow, header row, rows and pager.
+ *
+ * States, per PARITY §5: loading bones, X2's "Couldn't load" (never
+ * "nothing matches" on an error), a plain empty line, and the last page
+ * kept on screen while the next one loads.
+ */
+
+import * as React from "react";
+import { DcChip } from "@moa/dc";
+
+import { AdminPageHeader } from "./page-header";
+import { SectionError, SectionLoading } from "./section";
+import { ListEmpty, ListHead, ListPager, ListPanel } from "./table";
+
+export interface ListQuery<T> {
+  data?: { items: T[]; total?: number | null; capped?: boolean } | undefined;
+  isError: boolean;
+  error: unknown;
+  isFetching: boolean;
+  isPlaceholderData?: boolean;
+  refetch: () => unknown;
+}
+
+export interface ViewChip<V extends string> {
+  id: V;
+  label: string;
+  /** null while loading or when it can't be counted. */
+  count?: number | null;
+}
+
+export function ViewChips<V extends string>({ views, value, onPick }: { views: readonly ViewChip<V>[]; value: V; onPick: (v: V) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Views">
+      {views.map((v) => (
+        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.count == null ? undefined : <span className="dc-mono">{v.count.toLocaleString("en-IN")}</span>} onClick={() => onPick(v.id)} />
+      ))}
+    </div>
+  );
+}
+
+/** "186 clubs" from a total; the bare noun while the count is unknown. */
+export function countEyebrow(total: number | null | undefined, one: string, many: string, capped = false): string {
+  if (total == null) return many.charAt(0).toUpperCase() + many.slice(1);
+  return `${total.toLocaleString("en-IN")}${capped ? "+" : ""} ${total === 1 ? one : many}`;
+}
+
+export function ListScreen<T>({
+  title,
+  subtitle,
+  actions,
+  views,
+  filters,
+  eyebrow,
+  meta,
+  grid,
+  head,
+  query,
+  what,
+  empty,
+  offset,
+  page,
+  pageSize,
+  onPage,
+  renderRow,
+  above,
+  children,
+}: {
+  title: string;
+  subtitle?: React.ReactNode;
+  actions?: React.ReactNode;
+  views?: React.ReactNode;
+  filters?: React.ReactNode;
+  eyebrow: string;
+  meta?: React.ReactNode;
+  grid: string;
+  head: React.ReactNode[];
+  query: ListQuery<T>;
+  /** "Clubs": the subject of "… didn't load". */
+  what: string;
+  empty: React.ReactNode;
+  offset: number;
+  page: number;
+  pageSize: number;
+  onPage: (page: number) => void;
+  renderRow: (row: T) => React.ReactNode;
+  /** A bar between the filters and the table (bulk actions). */
+  above?: React.ReactNode;
+  /** Dialogs and drawers. */
+  children?: React.ReactNode;
+}) {
+  const rows = query.data?.items ?? [];
+  const total = query.data?.total ?? null;
+  const next = total != null ? offset + rows.length < total : rows.length >= pageSize;
+  return (
+    <div className="flex flex-col gap-5 p-6">
+      <AdminPageHeader title={title} subtitle={subtitle} actions={actions} />
+      {views}
+      {filters ? <div className="flex flex-wrap items-center gap-2">{filters}</div> : null}
+      {above}
+      <ListPanel
+        eyebrow={eyebrow}
+        meta={meta}
+        footer={
+          query.data && !query.isError && rows.length > 0 ? (
+            <ListPager
+              offset={offset}
+              shown={rows.length}
+              total={total}
+              capped={query.data.capped}
+              hasPrev={page > 1}
+              hasNext={next}
+              onPrev={() => onPage(page - 1)}
+              onNext={() => onPage(page + 1)}
+              busy={query.isPlaceholderData}
+            />
+          ) : null
+        }
+      >
+        <ListHead grid={grid}>
+          {head.map((h, i) => (
+            <span key={i}>{h}</span>
+          ))}
+        </ListHead>
+        {query.isError ? (
+          <SectionError what={what} error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />
+        ) : !query.data ? (
+          <SectionLoading rows={6} />
+        ) : rows.length === 0 ? (
+          <ListEmpty>{empty}</ListEmpty>
+        ) : (
+          rows.map(renderRow)
+        )}
+      </ListPanel>
+      {children}
+    </div>
+  );
+}
+
+/** "12 Mar 2025" in India time; "—" when missing or unreadable. */
+export function dayLabel(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+}
+
+/** "Jan 2025" (Figma's "since Jan 2025"). */
+export function monthLabel(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", month: "short", year: "numeric" });
+}
+
+export const num = (n: number | null | undefined): string => (n == null ? "—" : n.toLocaleString("en-IN"));
+
+/** "₹1,23,456" (whole rupees; paise shown only when there are some). */
+export function rupees(n: number | null | undefined): string {
+  if (n == null) return "—";
+  const whole = Math.round(n * 100) % 100 === 0;
+  return `₹${n.toLocaleString("en-IN", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 })}`;
+}
+
+/** The open-confirm state most rows need: which row, and which action. */
+export function useRowAction<T, A extends string>() {
+  const [state, setState] = React.useState<{ row: T; action: A } | null>(null);
+  return {
+    row: state?.row ?? null,
+    action: state?.action ?? null,
+    open: (row: T, action: A) => setState({ row, action }),
+    close: () => setState(null),
+    isOpen: (action: A) => state?.action === action,
+  };
+}
