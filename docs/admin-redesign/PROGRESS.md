@@ -77,3 +77,17 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 ## Pixel exceptions
 - Google button is Google's own (GSI), not the App Button.
 - Ops banners above the shell still use the old style.
+
+## Backend batch 4 + 5 wired (9 Dec; feat/scale-clubs-v2, not deployed)
+- New clients in `v2/data/batch4.ts`; each read degrades to "not on this server yet" and each filter an older server ignores is detected from the rows (never passed off as filtered).
+- O1: typed SEND → `confirm: "SEND"`; opened % / turned off per push and on the KPI (B).
+- N1: Ask an owner… on a case → owner's bell + email + internal note (A); owners from `/admin/ops/me` for every role (X1).
+- N5: Reason filter, Earlier reports (`author_id`), held tag, author's earlier reports (C).
+- CL1/CLL1: Warned / Blocked views + standing on rows (D); Verified tag on rows (batch 5).
+- C1: Verified tag switch (batch 5 item 2) and Email owner… (G). M3: Email owner on Needs attention rows (G).
+- B1: Give asks why (`reason`), shown on recent awards (D).
+- CA1: per-send club link, opened %, Big / At limit, open reports → Flagged content, Big sends view (E).
+- O2/WT1: Ask Meta again per template; Tell the club on failing webhooks (F).
+- M1: Credit packs tile + row (G); Fees held / Paid out / Next payout run dropped (approved difference); M4 drops Next payout run.
+- M2: Tickets / Store views split each payment, `sums` as the view total, refund method (item 2); no ticket refunds (H).
+- S4: `free_event_size`, `refund_window_days` (item 3).
