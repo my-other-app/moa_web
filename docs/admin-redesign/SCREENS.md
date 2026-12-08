@@ -24,7 +24,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | E1 Events | 704:7979 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | E2 Event page | 704:8436 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | OR1 Organisations | 715:17215 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| PL1 People | 723:19624 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| PL1 People | 723:19624 | yes | yes | not checked yet | not checked yet | code + unit tests | 'Signed up this week' view (no joined-since filter); one counts call (D17) | no |
 | CLL1 Clubs — all | 723:20106 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | OR2 Organisation page | 723:20572 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | CD1 Club web addresses | 723:21076 | no | — | not checked yet | not checked yet | — | see PARITY | no |
@@ -70,4 +70,4 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | RS4 Phone — menu open | 727:23251 | yes | yes | not checked yet | not checked yet | code | — | no |
 | MO1 Motion & transitions | 727:23529 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 
-Counts (W0+W1): 9 built in full, 6 in part, 0 pixel-checked, 0 done.
+Counts (W0+W1+W2 so far): 10 built in full, 6 in part, 0 pixel-checked, 0 done.

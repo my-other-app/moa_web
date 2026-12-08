@@ -12,7 +12,13 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - A0.1 + A0.2 `/v2/login`, A0.3 `/v2/setup-2fa`, A0.4 `/v2/accept-invite`, A0.5 `/v2/get-back-in`, SEC1 `/v2/security`.
 - Audit defects fixed: a two-factor status that fails to load shows "Couldn't load", never "Off"; each session's Sign out has its own spinner.
 
+## W2 restyled lists — started
+- Shared list table (`v2/ui/table.tsx`): panel with count eyebrow + sort, header row, person cell, pager "1–6 of N · Previous · Next".
+- PL1 People at `/v2/people` (sidebar now opens it): views with counts, search, type / sign-in / sort, export, row opens today's person drawer until P1.
+- Next: CLL1, CD1, E1, OR1, GM1, BL1, SPL1, SP1, AV1, S2, S5, S7, BA1, WT1, GW1, MS1, RV1, M4, M5, L1, TR1.
+
 ## Waits on backend
+- PL1: "Signed up this week" needs a joined-since filter on `/user/admin/list`; view counts are one call each (D17).
 - G13: Finance and Content roles; an admin with no role gets no access (O1 yes). Frontend already draws both and the no-role page.
 - G20: "Trust this computer for 30 days" (O4 yes): no field on `/auth/token`; the box is hidden until there is.
 - Admin forgot-password: `/auth/password/forgot` serves app accounts only, and sends a code, not Figma's link. A0.5 button drawn disabled.

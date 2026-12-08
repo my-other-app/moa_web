@@ -57,8 +57,8 @@ describe("nav", () => {
 
   it("opens today's page until the v2 page is built", () => {
     const people = V2_NAV[2]!.items[0]!;
-    expect(target(people)).toBe("/users");
-    expect(target({ ...people, built: true })).toBe("/v2/people");
+    expect(target({ ...people, id: "not-built-yet" })).toBe("/users");
+    expect(target(people)).toBe("/v2/people");
   });
 
   it("finds the open group from a v2 or a legacy path", () => {
