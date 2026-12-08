@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { pagerLabel } from "../ui/table";
 import { joinedLabel } from "./people";
-import { peopleFilters, sortOf, viewOf } from "./people-data";
+import { countOf, peopleFilters, sortOf, viewOf } from "./people-data";
 
 describe("PL1 People", () => {
   it("lets a view's preset win over the type dropdown", () => {
@@ -20,5 +20,13 @@ describe("PL1 People", () => {
     const now = new Date("2026-12-12T10:15:00+05:30");
     expect(joinedLabel("2026-12-12T09:14:00+05:30", now)).toBe("Today 09:14");
     expect(joinedLabel("2025-03-12T09:14:00+05:30", now)).toBe("12 Mar 2025");
+  });
+  it("filters the week view by the counts' own cutoff and reads every count from one call", () => {
+    const since = "2026-12-01T18:30:00Z";
+    expect(peopleFilters("week", undefined, undefined, "newest", "", since)).toMatchObject({ joinedSince: since });
+    expect(peopleFilters("all", undefined, undefined, "newest", "", since).joinedSince).toBeUndefined();
+    const c = { all: 31486, suspended: 12, clubs: 186, admins: 6, joined_this_week: 412, joined_since: since };
+    expect(countOf("week", c)).toBe(412);
+    expect(countOf("clubs", c)).toBe(186);
   });
 });

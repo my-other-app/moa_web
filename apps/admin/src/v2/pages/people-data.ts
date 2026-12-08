@@ -2,21 +2,24 @@
 
 /**
  * PL1 People: views, filters and paging over GET /user/admin/list.
- * Views are URL presets (`view=`), counts are one `limit=1` call each (D17:
- * no single counts call yet). "Signed up this week" waits on backend: the
- * list takes no joined-since filter, so that chip is not drawn.
+ * Views are URL presets (`view=`). Counts come from one GET
+ * /user/admin/counts (backend batch 2, waits on deploy); on an older server,
+ * one `limit=1` call each. "Signed up this week" filters with the counts'
+ * own `joined_since` and is drawn only when that call exists.
  */
 
 import * as React from "react";
 import { useListParams } from "@moa/app-kit";
 
 import { useUsers, type UserFilters } from "@/features/users";
+import { usePeopleCounts, type PeopleCounts } from "./people-counts";
 
 export const PEOPLE_VIEWS = [
   { id: "all", label: "All", filters: {} },
   { id: "suspended", label: "Suspended", filters: { isActive: false } },
   { id: "clubs", label: "Club logins", filters: { userType: "club" } },
   { id: "admins", label: "Admins", filters: { userType: "admin" } },
+  { id: "week", label: "Signed up this week", filters: {} },
 ] as const satisfies readonly { id: string; label: string; filters: UserFilters }[];
 export type PeopleView = (typeof PEOPLE_VIEWS)[number]["id"];
 
@@ -60,13 +63,14 @@ export function sortOf(v: string | undefined): PeopleSort {
 }
 
 /** The view's preset, then the dropdowns on top (a dropdown never widens a view). */
-export function peopleFilters(view: PeopleView, type: string | undefined, signIn: string | undefined, sort: PeopleSort, search: string): UserFilters {
+export function peopleFilters(view: PeopleView, type: string | undefined, signIn: string | undefined, sort: PeopleSort, search: string, joinedSince?: string): UserFilters {
   const preset: UserFilters = PEOPLE_VIEWS.find((v) => v.id === view)!.filters;
   return {
     search: search.trim() || undefined,
     userType: preset.userType ?? (type || undefined),
     provider: signIn || undefined,
     isActive: preset.isActive,
+    ...(view === "week" && joinedSince ? { joinedSince } : {}),
     ...SORTS[sort],
   };
 }
@@ -76,17 +80,31 @@ export const PEOPLE_PAGE_SIZE = 25;
 /** The page and the four view counts. */
 export function usePeople() {
   const params = useListParams({ pageSize: PEOPLE_PAGE_SIZE });
-  const view = viewOf(params.param("view"));
+  const counts = usePeopleCounts();
+  // The week view needs the server's cutoff; without it (older server, or still loading) it reads as All.
+  const asked = viewOf(params.param("view"));
+  const view = asked === "week" && !counts.data ? "all" : asked;
   const sort = sortOf(params.param("sort"));
   const type = params.param("type");
   const signIn = params.param("signin");
-  const filters = peopleFilters(view, type, signIn, sort, params.search);
+  const filters = peopleFilters(view, type, signIn, sort, params.search, counts.data?.joined_since);
   const page = useUsers({ ...filters, offset: params.offset, limit: params.pageSize });
-  return { params, view, sort, type, signIn, filters, page };
+  return { params, view, sort, type, signIn, filters, page, hasCounts: Boolean(counts.data) };
+}
+
+/** A view's number from the one counts call. */
+export function countOf(view: PeopleView, c: PeopleCounts): number {
+  return { all: c.all, suspended: c.suspended, clubs: c.clubs, admins: c.admins, week: c.joined_this_week }[view];
 }
 
 export function useViewCount(view: PeopleView): number | null {
+  const counts = usePeopleCounts();
+  // Fallback for a server without /counts: one limit=1 list call per view.
+  const fallback = counts.data === null && view !== "week";
   const filters = peopleFilters(view, undefined, undefined, "newest", "");
-  const q = useUsers({ ...filters, offset: 0, limit: 1 });
-  return React.useMemo(() => (q.data ? q.data.total ?? null : null), [q.data]);
+  const q = useUsers({ ...filters, offset: 0, limit: 1 }, { enabled: fallback });
+  return React.useMemo(() => {
+    if (counts.data) return countOf(view, counts.data);
+    return fallback && q.data ? (q.data.total ?? null) : null;
+  }, [counts.data, fallback, q.data, view]);
 }

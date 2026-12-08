@@ -20,6 +20,8 @@ export interface UserFilters {
   order?: string | undefined;
   /** true for active only, false for suspended only, omitted for both. */
   isActive?: boolean | undefined;
+  /** ISO time: only people who joined at or after it (backend batch 2). */
+  joinedSince?: string | undefined;
 }
 
 export interface UserListQuery extends UserFilters {
@@ -67,6 +69,7 @@ function filterParams(filters: UserFilters) {
     sort: filters.sort,
     order: filters.order,
     is_active: filters.isActive,
+    joined_since: filters.joinedSince,
   };
 }
 

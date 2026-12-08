@@ -48,7 +48,7 @@ function Row({ user, onOpen }: { user: AdminUser; onOpen: () => void }) {
 }
 
 export function People() {
-  const { params, view, sort, type, signIn, filters, page } = usePeople();
+  const { params, view, sort, type, signIn, filters, page, hasCounts } = usePeople();
   const canExport = useCanV2("export_data");
   const exportUsers = useExportUsers();
   const [open, setOpen] = React.useState<AdminUser | null>(null);
@@ -65,7 +65,7 @@ export function People() {
         actions={canExport ? <ExportMenu variant="ghost" busy={exportUsers.isPending} disabled={total === 0} onExport={(format) => exportUsers.mutate({ filters, format })} /> : null}
       />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Views">
-        {PEOPLE_VIEWS.map((v) => (
+        {PEOPLE_VIEWS.filter((v) => v.id !== "week" || hasCounts).map((v) => (
           <ViewChip key={v.id} view={v} on={v.id === view} onPick={(id) => params.setParam("view", id === "all" ? undefined : id)} />
         ))}
       </div>
