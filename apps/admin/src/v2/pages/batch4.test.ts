@@ -183,3 +183,26 @@ describe("K1 ⌘K", () => {
     expect(localHits("home", "viewer", groups).map((h) => h.group)).toEqual(["Go to"]);
   });
 });
+
+describe("S1 Admins & roles", () => {
+  it("words access from the invite and two-factor", async () => {
+    const { accessWord } = await import("./admins");
+    expect(accessWord({ two_factor: true, invite: null }).label).toBe("Two-factor on");
+    expect(accessWord({ two_factor: false, invite: { state: "accepted", promoted: false } }).label).toBe("Two-factor off");
+    expect(accessWord({ two_factor: false, invite: { state: "pending", promoted: false } }).label).toBe("Invite sent");
+    expect(accessWord({ two_factor: false, invite: { state: "expired", promoted: false } }).label).toBe("Invite ran out");
+  });
+  it("counts active admins per role, no-role apart, and guards the last owner", async () => {
+    const { roleCounts, lastOwner } = await import("./admins");
+    const c = roleCounts([
+      { role: "owner", is_active: true },
+      { role: "finance", is_active: true },
+      { role: "none", is_active: true },
+      { role: "support", is_active: false },
+    ]);
+    expect(c).toMatchObject({ owner: 1, finance: 1, none: 1, support: 0 });
+    expect(lastOwner({ role: "owner" }, 1)).toBe(true);
+    expect(lastOwner({ role: "owner" }, 2)).toBe(false);
+    expect(lastOwner({ role: "viewer" }, 1)).toBe(false);
+  });
+});
