@@ -46,9 +46,13 @@ export async function fetchAuditActions(): Promise<string[]> {
 export async function fetchSentNotifications(query: {
   offset: number;
   limit: number;
+  /** One club's sends only. */
+  clubId?: number | undefined;
+  /** How far back, 1–3650 days (the server's default is 90). */
+  days?: number | undefined;
 }) {
   const raw = await api.get<unknown>("/api/v1/admin/notifications", {
-    query: { offset: query.offset, limit: query.limit },
+    query: { offset: query.offset, limit: query.limit, club_id: query.clubId, days: query.days },
   });
   return sentNotificationPageSchema.parse(raw);
 }

@@ -6,6 +6,7 @@ import { leftPaise, parseRefund } from "./plan-refund";
 import { daysLeftLabel } from "./plans";
 import { reachLabel, toggleTopic } from "./push";
 import { pctLabel } from "./delivery";
+import { readShare } from "./announcements";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -205,5 +206,12 @@ describe("O2 delivery", () => {
     expect(pctLabel(98.234)).toBe("98.2%");
     expect(pctLabel(100)).toBe("100%");
     expect(pctLabel(null)).toBe("—");
+  });
+});
+
+describe("CA1 announcements", () => {
+  it("gives the read share", () => {
+    expect(readShare({ sent_count: 200, read_count: 50 })).toBe("25%");
+    expect(readShare({ sent_count: 0, read_count: 0 })).toBe("—");
   });
 });

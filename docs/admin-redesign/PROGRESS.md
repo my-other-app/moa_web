@@ -50,6 +50,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - M3 `/v2/plans`: Needs attention (Retry charge, Extend trial), Trials ending (keyset), today's tabs inside; B1 and M1 link to `?tab=trials`.
 - O1 `/v2/push` on the batch-3 broadcast (dry run before send, test to my phone, topics ≤4).
 - O2: health KPIs above Delivery's lists + a Failing webhooks view with Turn off.
+- CA1 `/v2/announcements` (days + club filter on the existing admin notifications route).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
 - Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Support has no see_internal (owner, 8 Dec later; server tightened in batch 3): no Sales or System, as X1 draws it.

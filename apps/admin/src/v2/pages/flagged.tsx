@@ -156,7 +156,6 @@ export function Flagged() {
         views={[{ id: "open", label: "Open", count: open ?? null }, { id: "resolved", label: "Resolved" }]}
         value={status}
         onPick={(v) => {
-          params.setParam("r", undefined);
           params.setParam("status", v === "resolved" ? "resolved" : undefined);
         }}
       />

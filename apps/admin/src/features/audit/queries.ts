@@ -26,7 +26,7 @@ export function useAuditActions() {
   });
 }
 
-export function useSentNotifications(query: { offset: number; limit: number }) {
+export function useSentNotifications(query: { offset: number; limit: number; clubId?: number | undefined; days?: number | undefined }) {
   return useQuery({
     queryKey: ["sent-notifications", query],
     queryFn: () => fetchSentNotifications(query),
