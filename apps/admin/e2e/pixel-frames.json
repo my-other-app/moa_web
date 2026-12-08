@@ -80,7 +80,8 @@
    "width": 1440,
    "height": 1024,
    "light": "700:4221",
-   "dark": "701:5123"
+   "dark": "701:5123",
+   "query": "?view=waiting"
   },
   {
    "name": "C1-club",
