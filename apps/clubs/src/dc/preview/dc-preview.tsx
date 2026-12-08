@@ -571,6 +571,7 @@ export function DcPreview({ screen }: { screen: string }) {
       reg({ limit: 1 }, page(all.slice(0, 1), t0.all, 1));
       reg({ limit: 1, isAttended: true }, page(all.slice(0, 1), t0.inside, 1));
       reg({ limit: 1, delivery: "not_delivered" }, page(all.slice(0, 1), t0.nd, 1));
+      reg({ limit: 1, role: "speaker" }, page(all.slice(0, 1), t0.all ? 6 : 0, 1));
       qc.setQueryData([...qk.events.registrations(o.id), "missing-count"], 0, forever);
       qc.setQueryData([...qk.events.registrations(o.id), "given-back"], o.id === 101 ? [1, 2, 3].map((i) => givenBackSchema.parse({ registration_id: `b${i}`, full_name: ["Nikhil R", "Devika S", "Hari K"][i - 1], email: `guest${i}@example.com`, reason: i === 1 ? "Exam moved to that day" : "", cancelled_at: ago(300 + i), cancelled_by: "attendee" })) : [], forever);
       qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all)), forever);

@@ -41,6 +41,16 @@ export const OVERVIEW: DcFrame[] = [
   { name: "F1.6-overview-test", preview: "event-test", width: 1440, height: 1086, light: "252:37749", dark: "252:39354" },
 ];
 
+/** Event › Guest list (F2.1–F2.6); e2e/guests.spec.ts. Query strings set the list's own URL state. */
+export const GUESTS: DcFrame[] = [
+  { name: "F2.1-guests-coming-in", preview: "guests", width: 1440, height: 1078, light: "220:7836", dark: "221:10209" },
+  { name: "F2.2-guests-none", preview: "guests-empty", width: 1440, height: 963, light: "220:9838", dark: "221:10652" },
+  { name: "F2.3-guests-live", preview: "guests-live", width: 1440, height: 1078, light: "220:8515", dark: "221:10404" },
+  { name: "F2.4-guests-no-match", preview: "guests-nomatch?q=ravi+kumar", width: 1440, height: 963, light: "220:9188", dark: "221:10599" },
+  { name: "F2.5-guests-bulk", preview: "guests-bulk?f=out", width: 1440, height: 1130, light: "213:3850", dark: "221:10680" },
+  { name: "F2.6-guests-panel", preview: "guests-panel", width: 1440, height: 1086, light: "216:4488", dark: "221:10885" },
+];
+
 /**
  * The instant every preview is drawn at: the fixtures' "now"-relative dates
  * (2 days ago, today 09:12) come out the same on every run. A Saturday

@@ -22,7 +22,7 @@
  */
 
 import * as React from "react";
-import { CheckIcon, DownloadIcon, MoreHorizontalIcon, SearchIcon, SendIcon, UserPlusIcon, UsersIcon, XIcon } from "lucide-react";
+import { AwardIcon, CheckIcon, DownloadIcon, MoreHorizontalIcon, SearchIcon, SendIcon, UserPlusIcon, UsersIcon, XIcon } from "lucide-react";
 import { useListParams } from "@moa/app-kit";
 import {
   Dialog,
@@ -71,7 +71,7 @@ import { useGivenBack } from "@/features/ticket-cancel";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@moa/api";
 
-import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
+import { DcEventHeader, dayLabel, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
 import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcCheckbox, DcChip, DcDataBar, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
@@ -152,14 +152,11 @@ export function DcEventGuests({ eventId, open, picked, refund }: { eventId: numb
   if (!d || !client) return <DcSkeletonPage />;
   const stage = stageOf(d, summary.data);
   return (
-    <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
-      <Body detail={d} summary={summary.data} stage={stage} now={now} pending={pending} initialOpen={open ?? null} initialPicked={picked} initialRefund={refund ?? null} />
-    </div>
+    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />} detail={d} summary={summary.data} stage={stage} now={now} pending={pending} initialOpen={open ?? null} initialPicked={picked} initialRefund={refund ?? null} />
   );
 }
 
-function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPicked, initialRefund }: { detail: EventDetail; summary?: EventSummary; stage: StageKey; now: number; pending: number; initialOpen: string | null; initialPicked?: string[]; initialRefund: string | null }) {
+function Body({ head, detail: d, summary, stage, now, pending, initialOpen, initialPicked, initialRefund }: { head: React.ReactNode; detail: EventDetail; summary?: EventSummary; stage: StageKey; now: number; pending: number; initialOpen: string | null; initialPicked?: string[]; initialRefund: string | null }) {
   const eventId = d.id;
   const params = useListParams({ pageSize: 50 });
   const { can } = useAccess();
@@ -185,6 +182,8 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
           { key: "nd", label: "Not delivered" },
           { key: "speakers", label: "Speakers" },
         ];
+  // F2.1's order: Everyone · Waiting for review (the review queue) · Not delivered · Speakers.
+  const reviewChip = !day && !after && pending > 0;
   const missingN = useMissingCount(eventId, true).data ?? 0;
   if (missingN > 0 || params.param("f") === "missing") chips.push({ key: "missing", label: "Missing answers" });
   const waitN = useWaitlistCount(eventId, !after);
@@ -211,6 +210,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
   const everyone = useCount(eventId, {});
   const inHouse = useCount(eventId, { isAttended: true }, day || after);
   const notDelivered = useCount(eventId, { delivery: "not_delivered" });
+  const speakers = useCount(eventId, { role: "speaker" }, !day && !after);
   const given = useGivenBack(eventId);
   const delivery = useDeliverySummary(eventId, "ticket");
 
@@ -235,14 +235,17 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
   }, [d]);
 
   const countOf = (k: Filter): number | null =>
-    k === "all" ? everyone : k === "in" ? inHouse : k === "out" ? (everyone != null && inHouse != null ? everyone - inHouse : null) : k === "nd" ? notDelivered : k === "missing" ? missingN : k === "given" ? (given.data?.length ?? null) : k === "waitlist" ? waitN : k === "refunded" ? money.refunded.length : k === "speakers" ? (filter === "speakers" ? total : null) : null;
+    k === "all" ? everyone : k === "in" ? inHouse : k === "out" ? (everyone != null && inHouse != null ? everyone - inHouse : null) : k === "nd" ? notDelivered : k === "missing" ? missingN : k === "given" ? (given.data?.length ?? null) : k === "waitlist" ? waitN : k === "refunded" ? money.refunded.length : k === "speakers" ? (filter === "speakers" ? total : speakers) : null;
 
   const registered = everyone ?? 0;
   const subtitle = (() => {
-    if (registered === 0 && !params.search) return d.reg_enddate ? `No registrations yet · registrations open until ${dayFmt.format(new Date(d.reg_enddate))}` : "No registrations yet";
-    if (day) return `${n(registered)} confirmed · ${n(inHouse ?? 0)} in the house · ${n(Math.max(0, registered - (inHouse ?? 0)))} not in yet${params.search ? ` · searching “${params.search}”` : " · updates every 15 s"}`;
+    if (registered === 0 && !params.search) return d.reg_enddate ? `No registrations yet · registrations open until ${dayLabel(d.reg_enddate)}` : "No registrations yet";
+    if (day) return `${n(registered)} confirmed · ${n(inHouse ?? 0)} in the house${params.search ? ` · searching “${params.search}”` : ` · ${n(Math.max(0, registered - (inHouse ?? 0)))} not in yet · updates every 15 s`}`;
+    // F2.5: no-shows picked → say what the selection is for.
+    if (after && filter === "out" && selected.size) return `${n(total)} no-shows · ${n(selected.size)} selected — send them the recording and next event`;
     if (after) return `${n(registered)} guests · ${n(inHouse ?? 0)} checked in · ${n(Math.max(0, registered - (inHouse ?? 0)))} no-shows${given.data?.length ? ` · ${n(given.data.length)} gave their ticket back` : ""}`;
-    return `${n(registered)} confirmed${pending ? ` · ${n(pending)} waiting for review` : ""}${notDelivered ? ` · ${n(notDelivered)} not delivered` : ""}`;
+    // F2.1: "182 registered · 141 confirmed · 41 waiting for review" (registered = confirmed + still under review).
+    return pending ? `${n(registered + pending)} registered · ${n(registered)} confirmed · ${n(pending)} waiting for review` : `${n(registered)} registered${notDelivered ? ` · ${n(notDelivered)} not delivered` : ""}`;
   })();
 
   const pageIds = rows.map((r) => r.id);
@@ -262,14 +265,18 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
   const empty = registered === 0 && !params.search && filter === "all" && !role && list.isSuccess;
 
   return (
-    <div className={cn("grid gap-6", panel && "xl:grid-cols-[minmax(0,1fr)_360px]")}>
-      <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    // F2.6: the guest panel is a 400-wide column the full height of the page, beside the event header too;
+    // it bleeds over the content's padding (pt-5 pr-7 pb-8) so the line runs top to bottom.
+    <div className={cn("grid gap-5", panel && "xl:-mt-5 xl:-mr-7 xl:-mb-8 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-0")}>
+      <div className={cn("flex min-w-0 flex-col gap-5", panel && "xl:pt-5 xl:pr-7 xl:pb-8")}>
+        {head}
+        {/* Figma page header (220:7856): 50 tall, the actions centred on it, 16 apart. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="dc-title-l text-dc-ink">Guest list</h2>
             <p className="dc-small text-dc-text">{subtitle}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             {filter === "waitlist" && can.edit_events ? <DcButton size="sm" href={addPlacesHref(eventId)}>Add places</DcButton> : null}
             {can.exports ? (
               <DcButton size="sm" icon={DownloadIcon} href={exportUrl(eventId, filter === "in" ? { isAttended: true } : filter === "out" ? { isAttended: false } : {})}>
@@ -281,12 +288,12 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
         </div>
 
         {empty ? (
-          <div className="flex flex-col items-center gap-3 rounded-dc-lg border border-dashed border-dc-line px-6 py-14 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-dc-xl border border-dashed border-dc-line-hover px-6 py-[47px] text-center">
             <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-text">
               <UsersIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <p className="dc-body-medium text-dc-ink">No guests yet</p>
-            <p className="dc-small max-w-[46ch] text-dc-text">Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand.</p>
+            <p className="dc-title-m text-dc-ink">No guests yet</p>
+            <p className="dc-body max-w-[46ch] text-dc-text">Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand.</p>
             {can.edit_events ? (
               <div className="flex flex-wrap justify-center gap-2 pt-1">
                 <DcButton href={`/events/${eventId}/attendees`}>Import a list</DcButton>
@@ -298,15 +305,16 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
           </div>
         ) : (
           <>
-            <StatusBar eventId={eventId} day={day} registered={registered} inHouse={inHouse ?? 0} delivery={delivery.data ?? null} />
+            <StatusBar eventId={eventId} day={day || after} live={day && !params.search ? { registered, inHouse: inHouse ?? 0, last15: summary?.analytics.arrivals.at(-1)?.admits ?? null } : null} notDelivered={notDelivered} delivery={delivery.data ?? null} />
 
             {/* Figma toolbar (220:7868): chips and selects, then the search 10px under them. */}
-            <div className="flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {chips.map((c) => {
+            {/* With the guest panel open (F2.6) the selects go and the search joins the chips' last row. */}
+            <div className={cn("flex flex-col gap-2.5", panel && "xl:flex-row xl:flex-wrap xl:items-center xl:gap-x-2")}>
+              <div className={cn("flex flex-wrap items-center gap-2", panel && "xl:contents")}>
+                {chips.flatMap((c, i) => {
                   const on = filter === c.key;
                   const count = countOf(c.key);
-                  return (
+                  const chip = (
                     <DcChip
                       key={c.key}
                       on={on}
@@ -318,15 +326,13 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                       }}
                     />
                   );
+                  return i === 0 && reviewChip ? [chip, <DcChip key="review" on={false} href={`${V2}/events/${eventId}/guests/review`} label="Waiting for review" count={n(pending)} />] : [chip];
                 })}
-                {!day && !after && pending > 0 ? (
-                  <DcChip on={false} href={`${V2}/events/${eventId}/guests/review`} label="Waiting for review" count={n(pending)} />
-                ) : null}
                 <span className="flex-1" />
                 {other ? null : (
                   <>
-                    <DcSelect label="Role" value={role ?? ""} options={ROLE_OPTIONS} onChange={(v) => params.setParam("role", v || undefined)} className="w-[150px]" />
-                <DcSelect label="Order" value={sort ?? ""} options={SORT_OPTIONS} onChange={(v) => params.setParam("sort", v || undefined)} className="w-[150px]" />
+                    <DcSelect label="Role" value={role ?? ""} options={ROLE_OPTIONS} onChange={(v) => params.setParam("role", v || undefined)} className={cn("w-[150px]", panel && "xl:hidden")} />
+                    <DcSelect label="Order" value={sort ?? ""} options={SORT_OPTIONS} onChange={(v) => params.setParam("sort", v || undefined)} className={cn("w-[150px]", panel && "xl:hidden")} />
                   </>
                 )}
               </div>
@@ -390,7 +396,7 @@ function Body({ detail: d, summary, stage, now, pending, initialOpen, initialPic
                       <th className="w-[162px] py-2.5 pr-3 font-normal max-lg:hidden">Ticket</th>
                       <th className="w-[104px] py-2.5 pr-3 font-normal">{day || after ? "Delivery" : "Ticket sent"}</th>
                       <th className={cn("w-[116px] py-2.5 pr-3 font-normal", panel && "max-2xl:hidden")}>{day || after ? "Check-in" : "Registered"}</th>
-                      <th className="w-11 py-2.5" aria-label="Actions" />
+                      <th className="w-[42px] py-2.5" aria-label="Actions" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-dc-line">
@@ -493,17 +499,16 @@ function useCount(eventId: number, q: Partial<RegistrationQuery>, enabled = true
 
 // ─── The bar above the chips ─────────────────────────────────────────────
 
-function StatusBar({ eventId, day, registered, inHouse, delivery }: { eventId: number; day: boolean; registered: number; inHouse: number; delivery: { registrations: number; channels: { channel: string; sent: number; failed: number; pending: number; unsent: number }[] } | null }) {
-  if (day) {
-    const share = registered ? Math.min(100, (inHouse / registered) * 100) : 0;
+function StatusBar({ eventId, day, live, notDelivered, delivery }: { eventId: number; day: boolean; live: { registered: number; inHouse: number; last15: number | null } | null; notDelivered: number | null; delivery: { registrations: number; channels: { channel: string; sent: number; failed: number; pending: number; unsent: number }[] } | null }) {
+  // F2.3: on the day the strip counts the house; F2.4 (searching at the desk) and after the day it is the tickets again.
+  if (live) {
+    const share = live.registered ? Math.min(1, live.inHouse / live.registered) : 0;
     return (
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
         <span className="dc-eyebrow text-dc-muted">Live</span>
-        <DcDataBar share={share / 100} track="muted" thin className="w-[220px] max-sm:w-full" />
-        <span className="dc-small min-w-0 flex-1 text-dc-ink">
-          {n(inHouse)} of {n(registered)} in
-        </span>
-        <a href={`/events/${eventId}/check-ins`} className="dc-small-medium text-dc-link hover:underline">
+        <DcDataBar share={share} track="muted" thin className="w-[220px] max-sm:w-full" />
+        <span className="dc-small min-w-0 flex-1 text-dc-ink">{[`${n(live.inHouse)} of ${n(live.registered)} in`, live.last15 != null ? `${n(live.last15)} in the last 15 minutes` : null].filter(Boolean).join(" · ")}</span>
+        <a href={`${V2}/events/${eventId}/day`} className="dc-small-medium text-dc-link hover:underline">
           Door →
         </a>
       </div>
@@ -514,14 +519,15 @@ function StatusBar({ eventId, day, registered, inHouse, delivery }: { eventId: n
   const total = delivery.registrations;
   const sent = email?.sent ?? 0;
   const share = total ? Math.min(100, (sent / total) * 100) : 0;
-  const words = [`${n(sent)} of ${n(total)} sent their ticket`, email?.pending ? `${n(email.pending)} sending` : null, email?.failed ? `${n(email.failed)} failed` : null, email?.unsent ? `${n(email.unsent)} not sent yet` : null].filter(Boolean).join(" · ");
+  // F2.1: "141 of 141 confirmed guests sent their ticket · 3 not delivered" (the count the Not delivered chip shows).
+  const words = [day ? `${n(sent)} of ${n(total)} sent` : `${n(sent)} of ${n(total)} confirmed guests sent their ticket`, email?.pending ? `${n(email.pending)} sending` : null, notDelivered ? `${n(notDelivered)} not delivered` : null].filter(Boolean).join(" · ");
   return (
     <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
       <span className="dc-eyebrow text-dc-muted">Tickets</span>
       {/* Figma "delivery" strip (220:7862): the 6px Data Bar, teal on the chart-muted track. */}
       <DcDataBar share={share / 100} track="muted" thin className="w-[220px] max-sm:w-full" />
       <span className="dc-small min-w-0 flex-1 text-dc-ink">{words}</span>
-      <a href={`/events/${eventId}/deliveries`} className="dc-small-medium text-dc-link hover:underline">
+      <a href={`${V2}/events/${eventId}/messages/log`} className="dc-small-medium text-dc-link hover:underline">
         Delivery log →
       </a>
     </div>
@@ -607,21 +613,25 @@ function GuestRow({
       <td className={cn("dc-small truncate py-3 pr-3 text-dc-text", panel ? "hidden" : "max-xl:hidden")}>{r.institution || "—"}</td>
       <td className={cn("dc-small py-3 pr-3 text-dc-text", panel ? "hidden" : "max-lg:hidden")}>{ROLE[r.role]}</td>
       <td className="py-3 pr-3 max-lg:hidden">
-        <span className="flex min-w-0 flex-col">
+        {/* Figma's ticket frame is 30 tall with its code hanging 6px below; centred the same way here. */}
+        <span className="flex h-[30px] min-w-0 flex-col gap-0.5 [&>*]:shrink-0">
           <span className="dc-small truncate text-dc-ink">{r.ticket_type_name || "Ticket"}</span>
           <span className="dc-mono truncate text-[12px] text-dc-muted">{r.ticket_id || "—"}</span>
         </span>
       </td>
       <td className="py-3 pr-3 max-md:hidden">
-        <DcTag tone={tag.tone} size="sm">
-          {tag.label}
-        </DcTag>
+        {/* Figma row (412:90356): the tag and the time hang from the top of a 24px slot centred in the row. */}
+        <span className="flex h-6 items-start">
+          <DcTag tone={tag.tone} size="sm">
+            {tag.label}
+          </DcTag>
+        </span>
       </td>
-      <td className={cn("py-3 pr-3 max-md:p-0", panel && "max-2xl:hidden")}>{day || after ? checkIn : <span className="dc-mono text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
+      <td className={cn("py-3 pr-3 max-md:p-0", panel && "max-2xl:hidden")}>{day || after ? checkIn : <span className="dc-mono flex h-6 items-start pt-0.5 text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
       <td className="py-3 pr-3 text-right max-md:p-0" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" aria-label={`More for ${name}`} className="grid size-8 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
+            <button type="button" aria-label={`More for ${name}`} className="grid size-9 place-items-center rounded-dc-img text-dc-ink hover:bg-dc-sunken">
               <MoreHorizontalIcon className="size-4" />
             </button>
           </DropdownMenuTrigger>
@@ -696,6 +706,7 @@ function BulkBar({ eventId, eventName, rows, after, filter, canEdit, canExport, 
   };
   return (
     <div className="flex flex-wrap items-center gap-2 bg-dc-ink px-4 py-2.5 text-dc-bg">
+      <Check on={false} some label="Clear the selection" onChange={onClear} />
       <span className="dc-small-medium mr-1">{n(rows.length)} selected</span>
       <DcButton size="sm" icon={SendIcon} onClick={onMessage}>
         Message {n(rows.length)} {who}
@@ -742,7 +753,7 @@ function NoMatch({ search, day, canEdit, onClear, onWalkUp }: { search: string; 
       <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-text">
         <UserPlusIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
       </span>
-      <p className="dc-body-medium text-dc-ink">{search ? `No one called “${search}”` : "Nobody here"}</p>
+      <p className="dc-title-m text-dc-ink">{search ? `No one called “${search}”` : "Nobody here"}</p>
       <p className="dc-small max-w-[46ch] text-dc-text">
         {search
           ? day
@@ -811,10 +822,10 @@ function PageMenu({ eventId, canEdit, onAdd }: { eventId: number; canEdit: boole
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem asChild>
-          <a href={`/events/${eventId}/deliveries`}>Delivery log</a>
+          <a href={`${V2}/events/${eventId}/messages/log`}>Delivery log</a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={`/events/${eventId}/idcards`}>ID cards</a>
+          <a href={`${V2}/events/${eventId}/day/cards`}>ID cards</a>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -838,14 +849,14 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
   const mark = useMarkAttendance(eventId);
   const p = profile.data;
   return (
-    <aside className="flex min-w-0 flex-col gap-5 max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:z-40 max-xl:w-[min(380px,100vw)] max-xl:overflow-y-auto max-xl:bg-dc-bg max-xl:p-5 max-xl:shadow-xl xl:sticky xl:top-5 xl:self-start xl:border-l xl:border-dc-line xl:pl-6" aria-label="Guest">
+    <aside className="flex min-w-0 flex-col gap-5 max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:z-40 max-xl:w-[min(400px,100vw)] max-xl:overflow-y-auto max-xl:bg-dc-bg max-xl:p-5 max-xl:shadow-xl xl:border-l xl:border-dc-line xl:px-6 xl:pt-5 xl:pb-8" aria-label="Guest">
       <div className="flex items-center justify-between gap-3">
         <span className="dc-eyebrow text-dc-muted">Guest</span>
         <span className="flex items-center gap-3">
           <a href={`/events/${eventId}/people/${encodeURIComponent(id)}`} className="dc-small-medium text-dc-link hover:underline">
             Open as page ↗
           </a>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken">
+          <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken">
             <XIcon className="size-4" />
           </button>
         </span>
@@ -859,21 +870,26 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
         </div>
       ) : (
         <>
-          <div className="flex items-start gap-3">
-            <DcAvatar text={initials(p.person.full_name)} size={36} />
+          <div className="flex items-center gap-3">
+            <DcAvatar text={initials(p.person.full_name)} size={40} />
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="dc-body-medium text-dc-ink">{p.person.full_name}</span>
+              <span className="dc-title-m text-dc-ink">{p.person.full_name}</span>
               <span className="dc-small text-dc-text">{[p.ticket?.type_name ? `${p.ticket.type_name} ticket` : null, p.person.institution].filter(Boolean).join(" · ") || ROLE[(p.person.role as RegistrationRole) ?? "attendee"] || "Guest"}</span>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <DcTag tone={STAGE_WORD[p.status.stage].tone}>{STAGE_WORD[p.status.stage].label}</DcTag>
             {p.status.checked_in ? <DcTag tone="good">{p.check_in?.at ? `Checked in ${dayTime.format(new Date(p.check_in.at))}` : "Checked in"}</DcTag> : null}
             {p.status.card_printed ? <DcTag tone="neutral">Card printed</DcTag> : null}
             {p.status.email_bounced ? <DcTag tone="bad">Email bounced</DcTag> : null}
             {p.status.certificate === "issued" ? <DcTag tone="good">Certificate sent</DcTag> : p.status.checked_in ? <DcTag tone="warn">No certificate yet</DcTag> : null}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-h-9 flex-wrap items-start gap-2">
+            {p.status.checked_in && p.status.certificate !== "issued" ? (
+              <DcButton size="sm" icon={AwardIcon} href={`${V2}/events/${eventId}/closeout/certificates`}>
+                Issue certificate
+              </DcButton>
+            ) : null}
             {p.actions.can_check_in && !p.status.checked_in && p.registration_id ? (
               <DcButton size="sm" icon={CheckIcon} disabled={mark.isPending} onClick={() => mark.mutate(p.registration_id!, { onSuccess: () => void profile.refetch() })}>
                 Check in
@@ -887,16 +903,16 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
           </div>
 
           {p.timeline.length ? (
-            <section className="flex flex-col gap-3 border-t border-dc-line pt-4">
+            <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[15px]">
               <h3 className="dc-eyebrow text-dc-muted">Timeline</h3>
-              <ol className="flex flex-col gap-3">
+              <ol className="flex flex-col gap-2.5">
                 {[...p.timeline]
                   .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
                   .slice(0, 12)
                   .map((t, i) => (
-                    <li key={`${t.at}-${i}`} className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-start gap-x-3">
+                    <li key={`${t.at}-${i}`} className="grid grid-cols-[8px_minmax(0,1fr)_auto] items-start gap-x-3">
                       <span aria-hidden="true" className={cn("mt-1.5 size-2 rounded-full", t.tone === "success" ? "bg-dc-good" : t.tone === "danger" ? "bg-dc-bad-ink" : t.tone === "warning" ? "bg-dc-warn" : "bg-dc-line-hover")} />
-                      <span className="flex min-w-0 flex-col">
+                      <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="dc-small-medium text-dc-ink">{t.title}</span>
                         {t.detail || t.by ? <span className="dc-caption text-dc-text">{[t.detail, t.by ? `by ${t.by}` : null].filter(Boolean).join(" · ")}</span> : null}
                       </span>
@@ -908,9 +924,9 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
           ) : null}
 
           {p.answers.length ? (
-            <section className="flex flex-col gap-3 border-t border-dc-line pt-4">
+            <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[15px]">
               <h3 className="dc-eyebrow text-dc-muted">Answers</h3>
-              <dl className="flex flex-col gap-3">
+              <dl className="flex flex-col gap-2.5">
                 {p.answers.map((a) => (
                   <div key={a.key} className="flex flex-col gap-0.5">
                     <dt className="dc-caption text-dc-text">{a.label || a.key}</dt>
@@ -921,7 +937,7 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
             </section>
           ) : null}
 
-          <section className="flex flex-col gap-2 border-t border-dc-line pt-4">
+          <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[15px]">
             <h3 className="dc-eyebrow text-dc-muted">Contact</h3>
             <ContactLine label="Email" value={p.person.email} />
             <ContactLine label="Phone" value={p.person.phone} />

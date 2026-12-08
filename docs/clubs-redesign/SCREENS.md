@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 136 · Working yes: 6 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 7 · rows waiting on backend: 6.
+**Done 0 / 252.** Built yes: 136 · Working yes: 10 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 13 · rows waiting on backend: 9.
 
 ## Screens
 
@@ -26,12 +26,12 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | partial | partial | yes | yes (feedback themes) | no |
 | F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | partial | partial | yes | yes (notice delivery counts) | no |
 | F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | partial | partial | yes | yes (`is_test`, `test_source`) | no |
-| F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | — | no | no | — | — | no |
-| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | — | no | no | — | — | no |
-| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | — | no | no | — | — | no |
-| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch | yes | — | no | no | — | — | no |
-| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk | yes | — | no | no | — | — | no |
-| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | — | no | no | — | — | no |
+| F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | partial | partial | yes | — | no |
+| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | partial | partial | yes | — | no |
+| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | partial | partial | yes | yes (walk-up filter, door-mode phones) | no |
+| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=ravi+kumar | yes | yes | partial | partial | yes | yes (walk-up filter) | no |
+| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | partial | partial | yes | yes (delivered/bounced split) | no |
+| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | partial | partial | yes | — | no |
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | — | no | no | — | — | no |
 | F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no | no | — | — | no |
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | — | no | — | no | no | — | — | no |
@@ -281,6 +281,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O5 | F1.2 | ~~Build volunteers / reminder to-dos?~~ **Decided: yes.** Frontend reads `summary.volunteers {needed, confirmed}` and `summary.reminder {scheduled_at}` (optional; rows appear when the API sends them) | Waits on backend |
 | O6 | F1.2 | ~~"of 120 places · no cap"?~~ **Decided: "of 120 places".** | Done |
 | O7 | F1.5 | "Who was told" rows in the frame squeeze the text to ~40px ("120 of 120 sent · 2 boun ced", rows 143/89 tall): an auto-layout slip? | Rows laid out like every other task row (text full width, tag + action after it); rows 111/71 |
+| O9 | F2.x | The top bar adds a chevron after the event name (switch to another event); Figma has none. Keep the switcher? | Kept |
+| O10 | F2.1 | Figma has a "Confirmed 141" chip next to "Everyone 182". The guest list only holds confirmed guests (people under review are in the review queue), so "Confirmed" would equal "Everyone". Drop it, or make Everyone include people under review? | Not drawn; "Waiting for review" links to the queue |
 | O8 | V1 vs F1.4 | V1 (3678 tall, the older closed overview with Networking etc.) and F1.4 draw the same route and state differently. Is V1 superseded by F1.4? | F1.4 is built; V1's extra panels (networking, arrivals) live on Closeout › Report |
 
 ## Log
@@ -315,6 +317,17 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F1.6 Test event: banner (64) + Delete test event when the detail says `is_test`; preview `event-test`.
 - Pixel (light, frame px, vs the 1024 exports): means 2.5 / 2.2 / 2.1 / 3.0 / 2.6 / 3.1 (F1.1–F1.6); remaining bands are fixture copy. Dark: tokens only (no dark exports on disk) — partial. Baselines `e2e/__screenshots__/F1-{1..6}-overview-*-{light,dark}.png`, spec `e2e/overview.spec.ts` (shared `e2e/shoot.ts`).
 - **Waits on backend:** F1.2 `summary.volunteers {needed, confirmed}`, `summary.reminder {scheduled_at}`; F1.3 per-door volunteer counts ("Kiran V. 156 · …") and the live room's Q&A waiting count on the summary; F1.4 a theme label per survey text answer (the tags "Schedule", "Queues"); F1.5 the cancel notice's email delivered/bounced counts (`notice.email_delivered`, `notice.email_bounced`); F1.6 `is_test` + `test_source` on the event detail (and tests kept out of club numbers). None of these are in CLUBS_V2_SCALE.md.
+
+### F2.x Event › Guest list, every state (8 Dec)
+
+- Correctness: Door →, Delivery log →, ID cards now go to /v2 (were old `/events/{id}/check-ins`, `/deliveries`, `/idcards`). Still old (no /v2 page yet): "Import a list" (`/events/{id}/attendees`) and "Open as page" (`/events/{id}/people/{id}`).
+- F2.1 copy: "N registered · N confirmed · N waiting for review"; strip "N of N confirmed guests sent their ticket · N not delivered"; chips Everyone · Waiting for review · Not delivered · Speakers (with its count, one limit=1 read). Columns exact (actions column 42), row tag/time hang from a 24 slot, ticket code 2px under the type, row menu 36, header actions centred 16 apart.
+- F2.3 live strip "212 of 389 in · 61 in the last 15 minutes" (from the summary's arrivals); searching (F2.4) and after the day the tickets strip shows. No-match title 16/600.
+- F2.5: "101 no-shows · 3 selected — send them the recording and next event"; the bulk bar leads with an indeterminate box that clears the selection.
+- F2.6: the panel is a 400 column the full height of the page (beside the event header), 24 inside; toolbar drops the selects and puts the search on the chips' last row; tags 6 apart, sections 15/10 rhythm, avatar 40 (shared: `DcAvatar` size 40), "Issue certificate" when checked in without one. The identity line wraps in Figma and not here (font metrics) → the panel's lower blocks sit 18px higher.
+- Shared (packages/dc): `DcChip` label–count gap 8 (Figma chip widths 111/123/97 now exact); `DcAvatar` 40.
+- Pixel (light): means 3.2 / 3.2 / 3.4 / 2.6 / 3.9 / 5.7; left column boxes within 1px everywhere; dark tokens only. Baselines `F2-{1..6}-guests-*`, spec `e2e/guests.spec.ts`.
+- **Waits on backend:** a walk-up filter on registrations (F2.3/F2.4 "Walk-ups 4" chip); "door mode on N phones" on the live strip; delivered vs bounced split for the tickets strip after the day (F2.5 "388 delivered · 1 bounced").
 
 ### Next (handover, 8 Dec)
 
