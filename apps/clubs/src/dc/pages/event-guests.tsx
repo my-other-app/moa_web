@@ -74,7 +74,7 @@ import { qk } from "@moa/api";
 import { DcEventHeader, dayLabel, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcCheckbox, DcChip, DcDataBar, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcEmptyState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcCheckbox, DcChip, DcDataBar, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcEmptyInset, DcSkeletonPage, useIsClient } from "@moa/dc";
 import { RefundSheet, RefundedView, UndoToast, WaitlistView, addPlacesHref, useGuestPayments, useUndoableRefund, useWaitlistCount } from "./event-guests-money";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -290,7 +290,7 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
         {empty ? (
           // Figma F2.2: the table's solid 1px frame (radius 16) holds App Empty State.
           <div className="rounded-dc-xl border border-dc-line">
-            <DcEmptyState
+            <DcEmptyInset
               icon={UsersIcon}
               title="No guests yet"
               body="Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand."
@@ -753,7 +753,7 @@ function BulkBar({ eventId, eventName, rows, after, filter, canEdit, canExport, 
 function NoMatch({ search, day, canEdit, onClear, onWalkUp }: { search: string; day: boolean; canEdit: boolean; onClear: () => void; onWalkUp: () => void }) {
   // Figma F2.4: App Empty State under the table head (300 tall with three body lines).
   return (
-    <DcEmptyState
+    <DcEmptyInset
       icon={UserPlusIcon}
       title={search ? `No one called “${search}”` : "Nobody here"}
       body={

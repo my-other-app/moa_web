@@ -74,12 +74,12 @@ export function DcNoAccess({ what, owner = "an owner", who }: { what: string; ow
 }
 
 /**
- * Figma App Empty State (161:11855): a 6-on-6 dashed line inset 1px in its
+ * Figma App Empty State (161:11855) inside a container (DcEmptyState is the standalone box): a 6-on-6 dashed line inset 1px in its
  * container, 49 above and below; a 48 icon tile (24 glyph), title, body (420
  * wide) and actions, 12 apart. Put it inside a solid 1px frame (radius 16) or
  * a table, as Figma does.
  */
-export function DcEmptyState({ icon: Icon, title, body, actions, className }: { icon: LucideIcon; title: React.ReactNode; body?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
+export function DcEmptyInset({ icon: Icon, title, body, actions, className }: { icon: LucideIcon; title: React.ReactNode; body?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("relative flex flex-col items-center gap-3 rounded-[15px] px-6 py-[49px] text-center", className)}>
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
