@@ -126,12 +126,25 @@ export const requestSchema = z.object({
     .catch(null)
     .transform((v) => v ?? null),
   decision_note: optionalText,
+  /** G71 private team note (BATCH6 E2, waits on deploy): never shown to the guest; null from a server before it. */
+  team_note: optionalText,
+  team_note_at: optionalText,
+  team_note_by_name: optionalText,
+  /** Where they came from, one line (BATCH6 E3, waits on deploy): "Instagram", "newsletter / email", "Walk-up at the door"; null when unknown. */
+  source: optionalText,
 });
 export type RegistrationRequest = z.infer<typeof requestSchema>;
 
 export type RequestCounts = Record<RequestStatus, number>;
 
-const rawCountsSchema = z.record(z.string(), z.number()).catch({});
+/** Numbers only: `counts` also carries objects (BATCH6 `unsent_by_outcome`), which must not void the record. */
+const rawCountsSchema = z.record(z.string(), z.unknown()).catch({});
+/** BATCH6 E1: decided-not-sent by outcome; null from a server before it. */
+const unsentByOutcomeSchema = z
+  .object({ confirmed: z.number().catch(0), declined: z.number().catch(0), declined_quietly: z.number().catch(0) })
+  .nullish()
+  .catch(null)
+  .transform((v) => v ?? null);
 const statusCounts = (c: Record<string, number>) => Object.fromEntries(REQUEST_STATUSES.map((s) => [s, Math.max(0, Math.trunc(c[s] ?? 0))])) as RequestCounts;
 
 export const requestPageSchema = z
@@ -144,9 +157,13 @@ export const requestPageSchema = z
     /** O22: confirms and declines are kept until "Send outcomes" (false from a server before it). */
     hold_outcomes: z.boolean().catch(false).default(false),
   })
-  .transform(({ counts, ...page }) => ({
+  .transform(({ counts: raw, ...page }) => {
+    const counts = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === "number")) as Record<string, number>;
+    return {
     ...page,
     counts: statusCounts(counts),
+    /** BATCH6 E1 (waits on deploy): `counts.unsent_by_outcome`; null from a server before it. */
+    unsentByOutcome: unsentByOutcomeSchema.parse(raw.unsent_by_outcome),
     /** O22: waiting requests with a decision kept, not sent yet (`counts.unsent`; 0 from a server before it). */
     unsent: typeof counts.unsent === "number" && Number.isFinite(counts.unsent) ? Math.max(0, Math.trunc(counts.unsent)) : 0,
     /**
@@ -154,7 +171,8 @@ export const requestPageSchema = z
      * from a server before it, which also has no export yet.
      */
     total: typeof counts.total === "number" && Number.isFinite(counts.total) ? Math.max(0, Math.trunc(counts.total)) : null,
-  }));
+  };
+  });
 export type RequestPage = z.infer<typeof requestPageSchema>;
 
 const skippedSchema = z.array(z.object({ id: z.coerce.string(), reason: z.string().catch("unknown") })).catch([]);

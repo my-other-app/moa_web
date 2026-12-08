@@ -8,7 +8,7 @@ import { toast } from "@moa/ui";
 
 import { TICKETING_KEY } from "@/features/ticketing/queries";
 
-import { approveAllPending, approveRequests, correctRequest, declineAllPending, declineRequests, fetchRequests, fetchRequestsExport, reopenRequests, sendOutcomes, undecideRequests } from "./api";
+import { approveAllPending, approveRequests, correctRequest, saveHoldOutcomes, saveTeamNote, declineAllPending, declineRequests, fetchRequests, fetchRequestsExport, reopenRequests, sendOutcomes, undecideRequests } from "./api";
 import { confirmAllWaiting, confirmIds, declineAllWaiting, declineIds, summarise, type BulkOutcome, type BulkProgress } from "./bulk";
 import {
   PAGE_SIZE,
@@ -32,9 +32,9 @@ import {
 export const requestsKey = (eventId: number) => ["registration-requests", eventId] as const;
 const countsKey = (eventId: number) => [...requestsKey(eventId), "counts"] as const;
 const listsKey = (eventId: number) => [...requestsKey(eventId), "list"] as const;
-// [..., "list", status, q, missing, sort]: moveRows reads the status at [3].
-const listKey = (eventId: number, status: RequestTab, q: string, missing: string, sort: RequestSort) =>
-  [...listsKey(eventId), status, q, missing, sort] as const;
+// [..., "list", status, q, missing, sort, decided]: moveRows reads the status at [3].
+const listKey = (eventId: number, status: RequestTab, q: string, missing: string, sort: RequestSort, decided: string) =>
+  [...listsKey(eventId), status, q, missing, sort, decided] as const;
 
 type Pages = InfiniteData<RequestPage | null, string | null>;
 
@@ -62,11 +62,11 @@ export function useRequestsOnServer(eventId: number | undefined): boolean | unde
 }
 
 /** One status's requests (or all of them), a page at a time by the server's cursor ("Load more"); `missing` keeps those missing answers. */
-export function useRequestList(eventId: number, status: RequestTab, q: string, missing = "", sort: RequestSort = "") {
+export function useRequestList(eventId: number, status: RequestTab, q: string, missing = "", sort: RequestSort = "", decided: "" | "any" | "approve" | "decline" = "") {
   return useInfiniteQuery({
-    queryKey: listKey(eventId, status, q, missing, sort),
+    queryKey: listKey(eventId, status, q, missing, sort, decided),
     queryFn: ({ pageParam }) =>
-      nullIfRouteMissing(() => fetchRequests(eventId, { status, q, after: pageParam, limit: PAGE_SIZE, missing: missing || undefined, sort })),
+      nullIfRouteMissing(() => fetchRequests(eventId, { status, q, after: pageParam, limit: PAGE_SIZE, missing: missing || undefined, sort, decided: decided || undefined })),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last?.next ?? undefined,
     // Another tab or search keeps the counts and the toolbar on screen while it loads.
@@ -292,6 +292,29 @@ export function useUndecideRequest(eventId: number) {
       if (!res.undecided.includes(r.id)) toast.error(`${r.full_name}'s decision couldn't be taken back: it was sent already.`);
       void queryClient.invalidateQueries({ queryKey: listsKey(eventId) });
       void queryClient.invalidateQueries({ queryKey: countsKey(eventId) });
+    },
+    onError: (e) => toast.error(e instanceof Error && e.message ? e.message : "That didn't go through. Try again."),
+  });
+}
+
+/** G71 (BATCH6 E2, waits on deploy): save the team's private note; the row takes the server's note. */
+export function useTeamNote(eventId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note: string }) => saveTeamNote(eventId, id, note),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: listsKey(eventId), refetchType: "none" }),
+    onError: (e) => toast.error(e instanceof Error && e.message ? e.message : "The note wasn't saved. Try again."),
+  });
+}
+
+/** O22 (BATCH4 3a): the event's decide-then-send switch. */
+export function useHoldOutcomes(eventId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (hold: boolean) => saveHoldOutcomes(eventId, hold),
+    onSuccess: (_r, hold) => {
+      toast.success(hold ? "Decisions now wait until you send outcomes." : "Confirming and declining now tell people at once.");
+      void queryClient.invalidateQueries({ queryKey: requestsKey(eventId) });
     },
     onError: (e) => toast.error(e instanceof Error && e.message ? e.message : "That didn't go through. Try again."),
   });

@@ -550,7 +550,7 @@ export function DcPreview({ screen }: { screen: string }) {
       const rc: Record<number, Record<string, number>> = { 202: { pending: 41, approved: 141, declined: 12 }, 203: { pending: 3, approved: 158, declined: 14 }, 101: { pending: 0, approved: 389, declined: 996, withdrawn: 12, closed: 0 } };
       const c = rc[o.id] ?? { pending: 0 };
       const places = null; // F3.1: "no cap on places"
-      const rq = (status: string, n: number) => qc.setQueryData(["registration-requests", o.id, "list", status, "", "", ""], { pages: [requestPageSchema.parse(requestPage(status, n, c, o.id, places))], pageParams: [null] }, forever);
+      const rq = (status: string, n: number) => qc.setQueryData(["registration-requests", o.id, "list", status, "", "", "", ""], { pages: [requestPageSchema.parse(requestPage(status, n, c, o.id, places))], pageParams: [null] }, forever);
       qc.setQueryData(["registration-requests", o.id, "counts"], requestPageSchema.parse(requestPage("pending", 0, c, o.id, places)), forever);
       rq("pending", Math.min(o.id === 202 ? 6 : 7, c.pending ?? 0));
       rq("approved", (c.approved ?? 0) ? 6 : 0);
@@ -669,11 +669,11 @@ export function DcPreview({ screen }: { screen: string }) {
     }
     // F3.3 (O22): 23 decisions kept on the Gemini Hackathon's queue, not sent yet.
     if (screen === "review-one") {
-      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", ""], { pages: [requestPageSchema.parse(figmaOneByOnePage({ pending: 41, approved: 141, declined: 12 }))], pageParams: [null] }, forever);
+      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", "", ""], { pages: [requestPageSchema.parse(figmaOneByOnePage({ pending: 41, approved: 141, declined: 12 }))], pageParams: [null] }, forever);
     }
     if (screen === "review-decided") {
       const c = { pending: 41, approved: 141, declined: 12 };
-      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", ""], { pages: [requestPageSchema.parse(figmaDecidedPage(c))], pageParams: [null] }, forever);
+      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", "", ""], { pages: [requestPageSchema.parse(figmaDecidedPage(c))], pageParams: [null] }, forever);
     }
     // O21: the closeout frames (F8.5, F9.3–F9.7) are drawn "Ended" (closeout not done), not Closed.
     const endedId = ENDED[screen];

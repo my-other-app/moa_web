@@ -29,6 +29,8 @@ export interface RequestQuery {
   missing?: string;
   /** "field:direction" (REQUEST_SORTS), or "" for the server's own order. */
   sort?: RequestSort;
+  /** BATCH6 E1 (waits on deploy): only waiting requests with a decision kept, not sent ("any", or one outcome). */
+  decided?: "any" | "approve" | "decline";
 }
 
 /** "name:desc" → { sort: "name", order: "desc" }; "" → nothing (the server's own order). */
@@ -48,6 +50,7 @@ export async function fetchRequests(eventId: number, query: RequestQuery) {
       after: query.after ?? undefined,
       limit: query.limit,
       missing: query.missing || undefined,
+      decided: query.decided || undefined,
       ...sortParams(query.sort),
     },
   });
@@ -130,4 +133,14 @@ export async function sendOutcomes(eventId: number, ids?: readonly string[]) {
 export async function undecideRequests(eventId: number, ids: readonly string[]) {
   guard(ids);
   return undecideResultSchema.parse(await api.post<unknown>(`${base(eventId)}/undecide`, { ids }));
+}
+
+/** G71 (BATCH6 E2): the team's private note on a request; "" clears it. Never shown to the guest or sent. */
+export async function saveTeamNote(eventId: number, requestId: string, note: string) {
+  return api.put<unknown>(`${base(eventId)}/${encodeURIComponent(requestId)}/note`, { note: note.slice(0, 1000) });
+}
+
+/** O22 (BATCH4 3a): the event's decide-then-send switch. */
+export async function saveHoldOutcomes(eventId: number, hold: boolean) {
+  return api.put<unknown>(`${base(eventId)}/settings`, { hold_outcomes: hold });
 }

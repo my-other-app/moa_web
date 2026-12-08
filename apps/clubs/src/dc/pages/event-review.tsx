@@ -40,6 +40,7 @@ import {
   useSendOutcomes,
   useUndecideRequest,
   useRequestList,
+  useTeamNote,
   type RegistrationRequest,
   type RequestCounts,
   type RequestStatus,
@@ -49,7 +50,7 @@ import {
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcBars, DcAvatar, DcButton, DcCheckbox, DcChip, DcKpiCard, DcPanel, DcSearchField, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { dcInput, DcBars, DcAvatar, DcButton, DcCheckbox, DcChip, DcKpiCard, DcPanel, DcSearchField, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const initials = (name: string) =>
@@ -499,29 +500,35 @@ function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail
   const r = rows[index];
   const reviewed = decided.length;
 
-  const doConfirm = React.useCallback(() => {
+  const doConfirm = () => {
     if (!r || confirm.isPending) return;
     // Held (O22): the row stays and shows its tick; sent at once: it leaves the list and joins the decided ones above.
     confirm.mutate(r, { onSuccess: (res) => (res.held?.includes(r.id) ? setAt(index + 1) : setDecided((x) => [...x, { id: r.id, name: r.full_name, outcome: "confirmed" }])) });
-  }, [r, confirm, index]);
-  const move = React.useCallback((step: number) => setAt(Math.max(0, Math.min(rows.length - 1, index + step))), [rows.length, index]);
+  };
+  const move = (step: number) => setAt(Math.max(0, Math.min(rows.length - 1, index + step)));
 
+  // The keys read the latest handlers through a ref, so the listener is bound once.
+  const keys = React.useRef({ move, doConfirm, r, declining });
+  React.useEffect(() => {
+    keys.current = { move, doConfirm, r, declining };
+  });
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const h = keys.current;
       const t = e.target as HTMLElement | null;
-      if (declining || (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (h.declining || (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (k === "j") move(1);
-      else if (k === "k") move(-1);
-      else if (k === "s") move(1);
-      else if (k === "c") doConfirm();
-      else if (k === "d" && r) setDeclining(r);
+      if (k === "j") h.move(1);
+      else if (k === "k") h.move(-1);
+      else if (k === "s") h.move(1);
+      else if (k === "c") h.doConfirm();
+      else if (k === "d" && h.r) setDeclining(h.r);
       else return;
       e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [move, doConfirm, r, declining]);
+  }, []);
 
   const answers = r ? answerRows(r.answers, fields).filter((a) => flat(a.value)) : [];
   return (
@@ -582,7 +589,7 @@ function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail
               <DcAvatar text={initials(r.full_name)} size={40} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="dc-title-m text-dc-ink">{r.full_name}</span>
-                <span className="dc-small text-dc-text">{[r.ticket_type ? `${r.ticket_type.name} ticket` : null, `registered ${waited(r.submitted_at, now)} ago`, r.email].filter(Boolean).join(" · ")}</span>
+                <span className="dc-small text-dc-text">{[r.ticket_type ? `${r.ticket_type.name} ticket` : null, `registered ${waited(r.submitted_at, now)} ago`, sourceLine(r)].filter(Boolean).join(" · ")}</span>
               </div>
               <DcTag tone="warn" className="mt-2">
                 Waiting {waited(r.submitted_at, now)}
@@ -600,13 +607,17 @@ function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail
             ) : (
               <p className="dc-small text-dc-text">They didn&apos;t answer any questions.</p>
             )}
+            {/* G71 (BATCH6 E2, waits on deploy): Figma's note block, 14 under its rule, eyebrow 6 above a 40-tall field. */}
+            <TeamNote key={r.id} eventId={eventId} request={r} />
             <div className="flex flex-wrap items-center gap-2.5 border-t border-dc-line pt-4">
               <DcButton icon={CheckIcon} disabled={confirm.isPending} onClick={doConfirm}>
-                Confirm · C
+                <span className="whitespace-pre">{"Confirm  ·  C"}</span>
               </DcButton>
-              <DcButton onClick={() => setDeclining(r)}>Decline · D</DcButton>
+              <DcButton onClick={() => setDeclining(r)}>
+                <span className="whitespace-pre">{"Decline  ·  D"}</span>
+              </DcButton>
               <DcButton tone="ghost" onClick={() => move(1)}>
-                Skip · S
+                <span className="whitespace-pre">{"Skip  ·  S"}</span>
               </DcButton>
               <span className="dc-caption ml-auto text-dc-muted">{hold.on ? "Nobody is told until you send outcomes" : placesLeft === null ? "Confirming sends their ticket now" : `${n(placesLeft)} places left · confirming sends their ticket now`}</span>
             </div>
@@ -634,6 +645,45 @@ function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail
           }
         />
       ) : null}
+    </div>
+  );
+}
+
+/** "came from Instagram"; a walk-up reads as itself; the email when the server sends no source (before BATCH6 E3). */
+function sourceLine(r: RegistrationRequest): string | null {
+  if (!r.source) return r.email;
+  return /^walk-up/i.test(r.source) ? r.source.toLowerCase() : `came from ${r.source}`;
+}
+
+/** G71: a private note for the team, saved when the field loses focus (or on Enter). Never shown to the guest. */
+function TeamNote({ eventId, request: r }: { eventId: number; request: RegistrationRequest }) {
+  const save = useTeamNote(eventId);
+  const [value, setValue] = React.useState(r.team_note ?? "");
+  const [saved, setSaved] = React.useState(r.team_note ?? "");
+  const commit = () => {
+    const next = value.trim();
+    if (next === saved) return;
+    save.mutate({ id: r.id, note: next }, { onSuccess: () => setSaved(next) });
+  };
+  const by = saved && r.team_note === saved && r.team_note_by_name ? `${r.team_note_by_name}` : null;
+  return (
+    <div className="flex flex-col gap-1.5 border-t border-dc-line pt-3.5">
+      <label htmlFor={`note-${r.id}`} className="dc-eyebrow text-dc-muted">
+        Note for your team (private){by ? ` · ${by}` : ""}
+      </label>
+      <input
+        id={`note-${r.id}`}
+        className={dcInput}
+        value={value}
+        maxLength={1000}
+        placeholder="e.g. pair with a mentor"
+        disabled={save.isPending}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        }}
+      />
     </div>
   );
 }

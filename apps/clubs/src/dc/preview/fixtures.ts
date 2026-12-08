@@ -776,14 +776,14 @@ export const figmaOneByOnePage = (counts: Record<string, number>) => {
     github: { label: "GitHub or portfolio", value: "github.com/abdul-r (4 repos)" },
     tshirt: { label: "T-shirt size", value: "L" },
   };
-  return { ...page, items: page.items.map((r, i) => (i < 2 ? { ...r, decision: "approve" } : i === 2 ? { ...r, answers: abdul } : r)), counts: { ...page.counts, unsent: 11 } };
+  return { ...page, items: page.items.map((r, i) => (i < 2 ? { ...r, decision: "approve" } : i === 2 ? { ...r, answers: abdul, source: "Instagram" } : r)), counts: { ...page.counts, unsent: 11 } };
 };
 
 /** F3.3: the six of F3.1 decided and kept, not told yet; 23 such in all, 18 still waiting. */
 export const figmaDecidedPage = (counts: Record<string, number>) => {
   const page = requestPage("pending", 6, counts, 202, null);
   const decisions = ["approve", "approve", "approve", "decline", "approve", "decline"] as const;
-  return { ...page, items: page.items.map((r, i) => ({ ...r, decision: decisions[i] })), counts: { ...page.counts, unsent: 23 } };
+  return { ...page, items: page.items.map((r, i) => ({ ...r, decision: decisions[i] })), counts: { ...page.counts, unsent: 23, unsent_by_outcome: { confirmed: 18, declined: 5, declined_quietly: 0 } } };
 };
 
 /** Payments on the paid event (205): guests g1–g4 paid; g4 had a part back. */
