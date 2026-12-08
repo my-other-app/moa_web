@@ -4,6 +4,7 @@ import { reportClub } from "./flagged";
 import { rangeOf } from "./money";
 import { leftPaise, parseRefund } from "./plan-refund";
 import { daysLeftLabel } from "./plans";
+import { reachLabel, toggleTopic } from "./push";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -182,5 +183,18 @@ describe("M3 trials", () => {
     expect(daysLeftLabel(0)).toBe("ends today");
     expect(daysLeftLabel(1)).toBe("1 day left");
     expect(daysLeftLabel(5)).toBe("5 days left");
+  });
+});
+
+describe("O1 push", () => {
+  it("keeps at most four topics", () => {
+    expect(toggleTopic([1, 2, 3, 4], 5)).toEqual([1, 2, 3, 4]);
+    expect(toggleTopic([1, 2], 2)).toEqual([1]);
+    expect(toggleTopic([], 7)).toEqual([7]);
+  });
+  it("reads the dry run's reach", () => {
+    expect(reachLabel({ devices: 1200, people: null })).toBe("1,200 phones");
+    expect(reachLabel({ devices: null, people: 1 })).toBe("1 person");
+    expect(reachLabel(undefined)).toBeNull();
   });
 });
