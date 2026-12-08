@@ -42,7 +42,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Viewer sees no Sales or System (already so in `roles.ts`).
 - "Lost both": another owner resets two-factor after their own step-up, with a reason, logged. Copy on A0.5 says so; the button stays disabled until the backend reset lands.
 
-## Owner questions - O2, O3, O6–O13 still open; nothing depending on them is built.
+## Owner questions - O2, O3, O6, O7, O9–O12 still open; nothing depending on them is built. O8 decided (B1 4th tile = Trials ending this week, batch 3) and O13 decided (no clawback; admin refunds only for plan payments; drop the next-payout line) on 8 Dec.
 
 ## Pixel exceptions
 - Google button is Google's own (GSI), not the App Button.

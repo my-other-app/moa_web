@@ -71,7 +71,7 @@ new arrangement or new sections from data we have) · F = new feature.
 | ID | Node | Today | Change | Backend | What changes · states shown | Actions → API |
 |---|---|---|---|---|---|---|
 | M1 Money — Overview | 697:3414 | none (pieces on `/revenue`, `/subscriptions`, `/payouts`) | F | B | This month / 3 / 12 months; MRR, collected (plans vs credits), owed to clubs + payout run, paying clubs; plan revenue per month; by plan; **Needs action** (disputes, failed charges Retry, clubs in grace, payouts to record); **Where the money is** (held, paid out, Razorpay fees, refunded, disputed) | `/admin/revenue`, `/admin/subscriptions/totals`, `/admin/payouts`, `/admin/disputes` ✓ · Razorpay fees total, disputed held, next payout run ✗ (D18, D20) |
-| M2 Payments — refund a ticket | 698:3655 | `/payments` `PaymentsTable` (refund confirm) | L | B | Tabs All / Tickets / Store / Plan charges / Failed / Refunded / Club gateways; refund **drawer**: all or part, why, goes back to, reaches in, **taken from the club's next payout**, they're told | `POST /admin/refunds/payments/{id}` with amount + reason ✓ · `GET` preview ✓ · source tabs (ticket/store/plan) ✗ (D19) · "goes back to UPI ••21" ✗ (D19) |
+| M2 Payments — refund a ticket | 698:3655 | `/payments` `PaymentsTable` (refund confirm) | L | B | Tabs All / Tickets / Store / Plan charges / Failed / Refunded / Club gateways; refund **drawer** (platform plan payments only, O13): all or part, why, goes back to, reaches in, they're told; the "taken from the club's next payout" line is an approved copy difference (dropped) | `POST /admin/refunds/payments/{id}` with amount + reason ✓ · `GET` preview ✓ · source tabs (ticket/store/plan) ✗ (D19) · "goes back to UPI ••21" ✗ (D19) |
 | M3 Plans & subscribers | 705:8196 | `/subscriptions` `SubscriptionsV2` | L | B | Subscribers / Plans / Compare plans / Credit packs; KPIs; **Needs attention** (Retry charge, Email owner, Extend trial); table; Give a plan | `/admin/subscriptions…/retry`, `/extend-grace`, `/cancel`, `PUT …/plan` ✓ · credit packs ✓ (`message_quota`) · extend **trial** ✗, email owner ✗ (G12) |
 | M4 Payouts — record a payout | 705:8701 | `/payouts` `PayoutsOverview` | R | B | Owed money / All clubs / Club accounts; Fetch fees from Razorpay; next payout run; record dialog (amount, date, UTR, told by email) | `GET /admin/payouts`, `POST /clubs/{id}`, `/fees/fetch` ✓ · next payout run ✗ (D20) |
 | M5 Disputes | 705:9196 | `/disputes` `DisputesPage` | L | ✓ | Need an answer / Waiting on bank / Won / Lost; list + detail side by side; notes; Open in Razorpay | `/admin/disputes`, `/{id}`, `/{id}/notes` ✓ |
@@ -97,7 +97,7 @@ new arrangement or new sections from data we have) · F = new feature.
 | ID | Node | Today | Change | Backend | What changes · states shown | Actions → API |
 |---|---|---|---|---|---|---|
 | T1 Topics | 706:8831 | `/interests` `TopicsManager` | L | B | Drag to reorder; topic rows with emoji, interest chips, followers; side edit panel (name, web address that keeps the old link, emoji); Delete topic…; "where topics show" | `/interests/topics`, `/category/create`, `PUT/DELETE /category/{id}`, `POST /reorder` ✓ · followers per topic ✗, old-slug redirect: check (D26) |
-| B1 Badge — award by hand | 706:9472 | `/badges/[badgeId]` `BadgeDetail` | L | ✓ | KPIs total / 7 days / 30 days (+ a 4th tile copied by mistake, see G30); recently given with Take back; Give by hand (person search with "already has it", Why) | `/badges/admin/{id}/stats`, `/recipients`, `/award`, `DELETE /revoke/{id}` ✓ · "why" shown to the person: check award body (D27) |
+| B1 Badge — award by hand | 706:9472 | `/badges/[badgeId]` `BadgeDetail` | L | ✓ | KPIs total / 7 days / 30 days + 4th tile **Trials ending this week** (O8; links to the list); recently given with Take back; Give by hand (person search with "already has it", Why) | `/badges/admin/{id}/stats`, `/recipients`, `/award`, `DELETE /revoke/{id}` ✓ · trials ending in 7 days count + list ✗ (batch 3, O8) · "why" shown to the person: check award body (D27) |
 | SP1 Speakers — duplicates | 706:9947 | `/speakers/duplicates` `DuplicatesPage` | L | ✓ | Side-by-side compare, reason chip, Different people / Skip / Keep right / Keep left, undo for 30 days | `/admin/speakers/duplicates`, `/merge`, `/duplicates/{id}/dismiss`, `/{id}/unmerge` ✓ |
 | AV1 Avatars | 715:17676 | `/avatars` `AvatarGrid` | L | B | Shown / Hidden; KPIs using an avatar, most picked, hidden; drag to reorder (first 12 at sign-up); Replace image / Hide | `/user/avatar/list`, `/create`, `/update/{id}`, `/delete/{id}` ✓ · hide, order, usage counts ✗ (G16) |
 | BL1 Badges | 724:22165 | `/badges` `BadgesTable` | R | ✓ | All / Automatic / By hand; search; given, last 7 days; New badge | `/badges/admin` ✓ (whole list; small table) · last 7 days: check (D27) |
@@ -212,7 +212,7 @@ Each keeps working at its old route until it has a frame or a decision.
 | G27 | **Account menu** with availability toggle | S7 | `PATCH /admin/teams/me` | frontend only |
 | G28 | **Trash for badges and speakers**, Delete now, deleted-by | S5 | clubs/events/orgs only | **needs backend** |
 | G29 | **Jobs queue stats and stuck detection** | S3, H1 | items list, retry, cancel | **needs backend** |
-| G30 | Design fix: B1's 4th KPI "Collected today · Tickets ₹39,700 · plans ₹8,500" is copied from Home | B1 | — | ask design (O8) |
+| G30 | Design fix: B1's 4th KPI "Collected today · Tickets ₹39,700 · plans ₹8,500" is copied from Home | B1 | — | O8 decided: tile = Trials ending this week (count, links to the list); waits on batch 3 |
 | G31 | Design fix: TS1 highlights "Team reports" in the sidebar while on Team settings; Team settings has no nav item | TS1 | — | ask design |
 
 ---
@@ -239,7 +239,7 @@ Each keeps working at its old route until it has a frame or a decision.
 | D16 | OR1, OR2 | Events and followers per organisation; students signed in with a college email |
 | D17 | PL1 | Counts per tab (suspended, club logins, admins, this week) |
 | D18 | M1 | Razorpay fees total, disputed money held back, paid out this month |
-| D19 | M2 | Payment source (ticket / store / plan / credits); refund method ("UPI ••21"); clawback from next payout |
+| D19 | M2 | Payment source (ticket / store / plan / credits); refund method ("UPI ••21"); ~~clawback from next payout~~ (dropped, O13) |
 | D20 | M1, M4 | Next payout run date |
 | D21 | S1 | Last active per admin; two-factor grace date per admin |
 | D22 | S3, H1 | Waiting / running / stuck / failed-today counts; per-queue table; tries x of 5 |
@@ -420,12 +420,12 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | O5 | "Lost both" → another owner turns off two-factor: who may, and what proof |
 | O6 | Moderation: add "Hide while we check", make club pushes reportable, warn/pause a club's pushes |
 | O7 | Phone: only Home is drawn at 390. Phone versions of every page, or Home + Needs you only |
-| O8 | B1's 4th tile (copied by mistake) — what should it show |
+| O8 | **Decided 8 Dec:** B1's 4th tile = **Trials ending this week**: count of club trials ending in the next 7 days, linking to that list. Count + list come in backend batch 3 |
 | O9 | Saved views (today on lists) — keep or drop |
 | O10 | Per-person data export (DPDP) and hide-event-from-discovery: in scope? |
 | O11 | Extend **trial** as a new action, or reuse extend **grace** |
 | O12 | Club "Warned" / "Blocked" states — new moderation states or not |
-| O13 | Refund "taken from the club's next payout" — is that the clawback rule we want |
+| O13 | **Decided 8 Dec:** no clawback. Ticket refunds go through the club's own Razorpay; admin refunds cover only platform plan payments. The "taken from the club's next payout" line is dropped (approved copy difference) |
 | O14 | Font: the design uses **DM Sans**; admin uses Inter today and clubs v2 never loads DM Sans (falls back to the system font). Load DM Sans in both? |
 | O15 | Switch-over: new admin at `/v2` beside the old one and switch per section, or all at once |
 
