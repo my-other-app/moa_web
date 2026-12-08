@@ -276,6 +276,25 @@ const timedOut = () =>
     { status: 504, headers: { "cache-control": "no-store" } },
   );
 
+/**
+ * A cookie the API scopes to one of its own paths (the trusted-computer
+ * cookie: Path=/api/v1/auth) would never come back through this gateway,
+ * whose pages call /api/gateway/api/v1/auth/... on the dashboard's origin.
+ * So a Path under /api/ is re-rooted at the gateway's mount; every other
+ * attribute (HttpOnly, Secure, SameSite=Strict, Max-Age) is kept. Cookies at
+ * "/" (the session) are untouched. Exported for its test.
+ */
+export function rerootCookiePath(cookie: string, mount: string): string {
+  if (!mount) return cookie;
+  return cookie.replace(/(;\s*path=)(\/api\/[^;]*)/i, (_m, attr: string, path: string) => `${attr}${mount.replace(/\/$/, "")}${path}`);
+}
+
+/** "/api/gateway" from the request URL and the API path it carries. */
+export function gatewayMount(requestUrl: string, upstreamPath: string): string {
+  const pathname = new URL(requestUrl).pathname;
+  return pathname.endsWith(upstreamPath) ? pathname.slice(0, pathname.length - upstreamPath.length) : "";
+}
+
 export function createGatewayHandlers(options: GatewayOptions) {
   const stripped = new Set(
     [...DEFAULT_STRIPPED, ...(options.stripRequestHeaders ?? [])].map((h) =>
@@ -405,8 +424,9 @@ export function createGatewayHandlers(options: GatewayOptions) {
       responseHeaders.set(key, value);
     });
     const cookies = upstream.headers.getSetCookie?.() ?? [];
+    const mount = gatewayMount(request.url, upstreamPath);
     for (const cookie of cookies) {
-      responseHeaders.append("set-cookie", cookie);
+      responseHeaders.append("set-cookie", rerootCookiePath(cookie, mount));
     }
 
     // The session stays in the HttpOnly cookies: tokens in the body are dropped.
