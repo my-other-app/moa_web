@@ -1,0 +1,163 @@
+{
+ "_doc": "E2 (704:8436): Figma's Flutter Forward Kochi. confirmed_count / waitlist_count / refunds / payments_to / hosts and /guest-fixes are the E2 data asked of the backend (PARITY 4.2); the bars are Figma's heights.",
+ "GET /api/v1/events/info/1": {
+  "id": 1,
+  "name": "Flutter Forward Kochi",
+  "slug": "flutter-forward-kochi",
+  "event_datetime": "2026-12-20T09:00:00+05:30",
+  "duration": 9,
+  "location_name": "Lulu Convention Centre",
+  "is_online": false,
+  "has_fee": true,
+  "reg_fee": 799,
+  "max_participants": 400,
+  "page_views": 8940,
+  "category": {
+   "id": 1,
+   "name": "Conference"
+  },
+  "club": {
+   "id": 11,
+   "name": "Kochi Devs Collective"
+  },
+  "sponsors": [],
+  "partners": [],
+  "requires_approval": false,
+  "requests_pending": 0,
+  "requests_total": 0,
+  "confirmed_count": 389,
+  "waitlist_count": 23,
+  "refunds": {
+   "count": 7,
+   "amount": 5593,
+   "this_week": 2
+  },
+  "payments_to": "platform",
+  "hosts": [
+   {
+    "club_id": 11,
+    "name": "Kochi Devs Collective",
+    "role": "host",
+    "plan": "Pro",
+    "verified": true
+   },
+   {
+    "club_id": 12,
+    "name": "GDG Cloud Trivandrum",
+    "role": "cohost",
+    "verified": true,
+    "can_see_guests": true
+   }
+  ]
+ },
+ "GET /api/v1/events/registration/1/analytics": {
+  "total_registrations": 412,
+  "total_revenue": 310811,
+  "attendance_rate": 0,
+  "conversion_rate": 4.6,
+  "total_institutions": 40
+ },
+ "GET /api/v1/events/admin/1/signups-by-day": {
+  "event_id": 1,
+  "days": 14,
+  "series": [
+   {
+    "day": "2026-11-24",
+    "signups": 29
+   },
+   {
+    "day": "2026-11-25",
+    "signups": 44
+   },
+   {
+    "day": "2026-11-26",
+    "signups": 22
+   },
+   {
+    "day": "2026-11-27",
+    "signups": 54
+   },
+   {
+    "day": "2026-11-28",
+    "signups": 76
+   },
+   {
+    "day": "2026-11-29",
+    "signups": 66
+   },
+   {
+    "day": "2026-11-30",
+    "signups": 98
+   },
+   {
+    "day": "2026-12-01",
+    "signups": 86
+   },
+   {
+    "day": "2026-12-02",
+    "signups": 54
+   },
+   {
+    "day": "2026-12-03",
+    "signups": 47
+   },
+   {
+    "day": "2026-12-04",
+    "signups": 69
+   },
+   {
+    "day": "2026-12-05",
+    "signups": 108
+   },
+   {
+    "day": "2026-12-06",
+    "signups": 93
+   },
+   {
+    "day": "2026-12-07",
+    "signups": 52
+   }
+  ],
+  "in_range": 898,
+  "total": 412
+ },
+ "GET /api/v1/events/admin/1/guest-fixes": {
+  "total": 3,
+  "items": [
+   {
+    "kind": "bounced_email",
+    "registration_id": "r1",
+    "name": "Sana Joseph",
+    "email": "sana.j@example.cm"
+   },
+   {
+    "kind": "unknown_college",
+    "college": "MEC Kochi",
+    "guests": 2
+   },
+   {
+    "kind": "duplicate",
+    "registration_id": "r3",
+    "name": "Joel Mathew"
+   }
+  ]
+ },
+ "GET /api/v1/events/1/cohosts": {
+  "event_id": 1,
+  "host": {
+   "club_id": 11,
+   "name": "Kochi Devs Collective"
+  },
+  "viewer_role": "admin",
+  "can_manage": false,
+  "limit": 5,
+  "slots_left": 4,
+  "items": []
+ },
+ "GET /api/v1/events/admin/list": {
+  "items": [],
+  "total": 0,
+  "limit": 50,
+  "offset": 0
+ }
+}

@@ -24,14 +24,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrivalCurveCard, EventAnalyticsPanels } from "@moa/app-kit";
-import { DcKpiCard, DcPanel, DcTag } from "@moa/dc";
+import { DcButton, DcKpiCard, DcPanel, DcTag } from "@moa/dc";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@moa/ui";
 
-import { EventCohostsCard, EventEditForm, EventPartnersCard, UnderReviewSection, fetchEvents, useDeleteEvent, useEvent, useEventAnalytics, useEventSummary, type AdminEventDetail } from "@/features/events";
+import { EventEditForm, UnderReviewSection, fetchEvents, useDeleteEvent, useEvent, useEventAnalytics, useEventCohosts, useEventSummary, type AdminEventDetail } from "@/features/events";
+import { CLUBS_APP } from "@/features/users";
 import { fetchEventRegistrations } from "@/features/events/api";
 import { setEventHidden } from "../data/console";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
-import { ActionsPanel, DetailBanner, DetailGate, DetailHeader, DetailTabs, Facts, KpiRow, LegacyTab, TwoColumns, useDetailTab } from "../ui/detail";
+import { DetailBanner, DetailGate, DetailTabs, KpiRow, LegacyTab, PanelHead, RecordRow, TwoColumns, useDetailTab } from "../ui/detail";
+import { AdminPageHeader } from "../ui/page-header";
+import { guestFixRow, useGuestFixes, useSignupsByDay } from "../data/batch6";
 import { dayLabel, num, rupees } from "../ui/list-screen";
 import { PagedPanel, RecordHistory } from "../ui/record-lists";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
@@ -39,7 +43,7 @@ import { SectionError, SectionLoading } from "../ui/section";
 import { ListRow, PersonCell } from "../ui/table";
 import { eventStage } from "./events";
 
-const TABS = ["overview", "guests", "door", "edit", "history"] as const;
+const TABS = ["overview", "guests", "door", "money", "games", "edit", "history"] as const;
 type Tab = (typeof TABS)[number];
 const GUEST_GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]";
 
@@ -119,16 +123,11 @@ function DiscoveryControl({ event }: { event: AdminEventDetail }) {
   const isHidden = hidden.data === true;
   return (
     <>
-      {isHidden ? (
-        <LimitedButton cap="moderate" onClick={() => setOpen("show")}>
-          Show in discovery
+      <RecordRow title={isHidden ? "Hidden from discovery" : "Hide from discovery"} line={hidden.data === null ? "Not on this server yet (backend batch 3)" : isHidden ? "Back in Discover when shown" : "Still reachable by link"}>
+        <LimitedButton cap="moderate" disabled={hidden.data === null} onClick={() => setOpen(isHidden ? "show" : "hide")}>
+          {isHidden ? "Show" : "Hide"}
         </LimitedButton>
-      ) : (
-        <LimitedButton cap="moderate" onClick={() => setOpen("hide")}>
-          Hide from discovery…
-        </LimitedButton>
-      )}
-      {hidden.data === null ? <p className="dc-caption w-full text-dc-muted">Hide from discovery isn’t on this server yet (backend batch 3).</p> : null}
+      </RecordRow>
       <AdminConfirm
         open={open != null}
         onOpenChange={(v) => (v ? undefined : setOpen(null))}
@@ -148,63 +147,169 @@ function DiscoveryControl({ event }: { event: AdminEventDetail }) {
   );
 }
 
-function Overview({ event }: { event: AdminEventDetail }) {
+/** "Sun 20 Dec 2026, 9:00–18:00" (exported for tests). */
+export function whenLine(start: string | null | undefined, hours: number | null | undefined): string | null {
+  if (!start) return null;
+  const d = new Date(start);
+  if (Number.isNaN(d.getTime())) return null;
+  const z = { timeZone: "Asia/Kolkata" } as const;
+  const day = d.toLocaleDateString("en-GB", { ...z, weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(",", "");
+  const t = (x: Date) => x.toLocaleTimeString("en-GB", { ...z, hour: "numeric", minute: "2-digit" });
+  return hours ? `${day}, ${t(d)}–${t(new Date(d.getTime() + hours * 3_600_000))}` : `${day}, ${t(d)}`;
+}
+
+/** "4.6%" under 10, "12%" above (exported for tests). */
+export function pct(v: number): string {
+  return v < 10 ? `${(Math.round(v * 10) / 10).toString()}%` : `${Math.round(v)}%`;
+}
+
+function SignupsChart({ eventId }: { eventId: number }) {
+  const q = useSignupsByDay(eventId, 14);
+  const series = q.data?.series ?? [];
+  const max = Math.max(1, ...series.map((d) => d.signups));
+  return (
+    <DcPanel>
+      <PanelHead eyebrow="Sign-ups per day" meta="Last 14 days" />
+      {q.isError ? (
+        <SectionError what="Sign-ups per day" error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />
+      ) : q.isPending ? (
+        <SectionLoading rows={3} />
+      ) : q.data === null ? (
+        <p className="dc-small px-5 py-4 text-dc-muted">Sign-ups per day aren’t on this server yet (backend batch 6).</p>
+      ) : (
+        <div role="img" aria-label={`Sign-ups per day: ${series.map((d) => `${d.day} ${d.signups}`).join(", ")}`} className="flex h-[140px] items-end gap-1.5 px-5 py-4">
+          {series.map((d) => (
+            <span key={d.day} className="min-w-0 flex-1 bg-dc-chart" style={{ height: `${(d.signups / max) * 100}%` }} />
+          ))}
+        </div>
+      )}
+    </DcPanel>
+  );
+}
+
+function GuestFixes({ eventId, onCorrect }: { eventId: number; onCorrect: () => void }) {
+  const q = useGuestFixes(eventId);
+  if (q.data === null || q.isError) return null; // not on this server yet: the review list on Guests still corrects people
+  return (
+    <DcPanel>
+      <PanelHead eyebrow="Guests who need a fix" meta={q.data ? num(q.data.total) : undefined} />
+      {!q.data ? (
+        <SectionLoading rows={3} />
+      ) : q.data.items.length === 0 ? (
+        <p className="dc-small border-t border-dc-line px-5 py-4 text-dc-muted">Nothing to fix.</p>
+      ) : (
+        q.data.items.map((f, i) => {
+          const r = guestFixRow(f);
+          return (
+            <RecordRow key={`${f.kind}-${f.registration_id ?? i}`} title={r.title} line={r.line}>
+              <LimitedButton cap="moderate" onClick={onCorrect}>
+                {r.button}
+              </LimitedButton>
+            </RecordRow>
+          );
+        })
+      )}
+    </DcPanel>
+  );
+}
+
+function Hosts({ event }: { event: AdminEventDetail }) {
+  const cohosts = useEventCohosts(event.id);
+  const rows =
+    event.hosts ??
+    [
+      ...(event.club ? [{ club_id: event.club.id, name: event.club.name, role: "host" as const, plan: null, verified: null, can_see_guests: null }] : []),
+      ...(cohosts.data?.items ?? []).filter((c) => c.status === "accepted").map((c) => ({ club_id: c.club.club_id, name: c.club.name, role: "cohost" as const, plan: null, verified: null, can_see_guests: true })),
+    ];
+  return (
+    <DcPanel>
+      <PanelHead eyebrow="Hosts" />
+      {rows.map((h) => (
+        <RecordRow
+          key={h.club_id}
+          href={`/v2/clubs/${h.club_id}`}
+          title={h.name}
+          line={h.role === "host" ? ["Host", h.plan ? `${h.plan} plan` : null].filter(Boolean).join(" · ") : ["Co-host", h.can_see_guests ? "can see guests" : null].filter(Boolean).join(" · ")}
+        >
+          {h.verified ? <DcTag tone="good">Verified</DcTag> : null}
+        </RecordRow>
+      ))}
+    </DcPanel>
+  );
+}
+
+function AdminActions({ event, guests, onCorrect }: { event: AdminEventDetail; guests: number | null; onCorrect: () => void }) {
   const router = useRouter();
   const remove = useDeleteEvent();
   const [deleting, setDeleting] = React.useState(false);
-  const reviews = Boolean(event.requires_approval || (event.requests_total ?? 0) > 0);
+  // Deleting an event with tickets out would strand the guests: the club cancels it (refunds and tells everyone).
+  const holders = event.confirmed_count ?? guests ?? 0;
+  const off = holders > 0;
+  return (
+    <DcPanel>
+      <PanelHead eyebrow="Admin actions" meta="Logged" />
+      <RecordRow title="Correct a guest’s details" line="Name, email or phone">
+        <LimitedButton cap="moderate" onClick={onCorrect}>
+          Correct
+        </LimitedButton>
+      </RecordRow>
+      <DiscoveryControl event={event} />
+      <div className="flex flex-col gap-2 border-t border-dc-line px-5 pt-[13px] pb-3">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="dc-small-medium truncate text-dc-ink">Delete event</p>
+            <p className="dc-caption truncate text-dc-muted">{off ? `Off · ${num(holders)} ${holders === 1 ? "guest holds a ticket" : "guests hold tickets"}` : "Goes to Trash for 30 days"}</p>
+          </div>
+          <LimitedButton cap="destroy" danger disabled={off} className={off ? "disabled:opacity-45" : undefined} onClick={() => setDeleting(true)}>
+            Delete
+          </LimitedButton>
+        </div>
+        {off ? <p className="dc-caption text-dc-muted">Cancel it from the club dashboard so every guest is refunded and told.</p> : null}
+      </div>
+      <AdminConfirm
+        open={deleting}
+        onOpenChange={setDeleting}
+        spec={{ title: `Delete ${event.name}?`, body: "It goes to Trash for 30 days. People waiting for review are told it was called off.", confirmLabel: "Delete", danger: true, typed: { label: "Type DELETE to confirm", value: "DELETE" } }}
+        onConfirm={async () => {
+          await remove.mutateAsync(event.id);
+          router.push("/v2/events");
+        }}
+      />
+    </DcPanel>
+  );
+}
+
+function Overview({ event, guests, onCorrect }: { event: AdminEventDetail; guests: number | null; onCorrect: () => void }) {
   return (
     <TwoColumns
       main={
         <>
-          {reviews ? (
-            <LegacyTab note="Guests who need a fix: correct a person’s details (bounced email, unknown college, duplicate).">
-              <UnderReviewSection eventId={event.id} />
-            </LegacyTab>
-          ) : null}
-          <EventCohostsCard eventId={event.id} />
-          <EventPartnersCard sponsors={event.sponsors} partners={event.partners} />
+          <SignupsChart eventId={event.id} />
+          <GuestFixes eventId={event.id} onCorrect={onCorrect} />
         </>
       }
       side={
         <>
-          <Facts
-            rows={[
-              ["Club", event.club ? <Link href={`/v2/clubs/${event.club.id}`} className="text-dc-link hover:underline">{event.club.name}</Link> : "—"],
-              ["When", dayLabel(event.event_datetime)],
-              ["Where", event.is_online ? "Online" : event.location_name || "—"],
-              ["Type", event.category?.name || null],
-              ["Fee", event.has_fee && event.reg_fee ? rupees(event.reg_fee) : "Free"],
-              ["Places", event.max_participants ? num(event.max_participants) : "No limit"],
-              ["Sign-ups close", event.reg_enddate ? dayLabel(event.reg_enddate) : null],
-              ["Contact", [event.contact_name, event.contact_email, event.contact_phone].filter(Boolean).join(" · ") || null],
-              ["Web address", event.slug ? `myotherapp.in/events/${event.slug}` : null],
-            ]}
-          />
-          <ActionsPanel eyebrow="Actions">
-            <DiscoveryControl event={event} />
-            <LimitedButton cap="destroy" danger onClick={() => setDeleting(true)}>
-              Delete…
-            </LimitedButton>
-          </ActionsPanel>
-          <AdminConfirm
-            open={deleting}
-            onOpenChange={setDeleting}
-            spec={{
-              title: `Delete ${event.name}?`,
-              body: "It goes to Trash for 30 days. People waiting for review are told it was called off.",
-              confirmLabel: "Delete",
-              danger: true,
-              typed: { label: "Type DELETE to confirm", value: "DELETE" },
-            }}
-            onConfirm={async () => {
-              await remove.mutateAsync(event.id);
-              router.push("/v2/events");
-            }}
-          />
+          <Hosts event={event} />
+          <AdminActions event={event} guests={guests} onCorrect={onCorrect} />
         </>
       }
     />
+  );
+}
+
+function MoreActions({ event, onTab }: { event: AdminEventDetail; onTab: (t: Tab) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <DcButton tone="ghost">More actions</DcButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="dc rounded-dc-xl border border-dc-line bg-dc-bg p-1 text-dc-ink">
+        {event.slug ? <DropdownMenuItem onSelect={() => void navigator.clipboard?.writeText(`https://myotherapp.in/events/${event.slug}`)}>Copy the event’s link</DropdownMenuItem> : null}
+        <DropdownMenuItem onSelect={() => onTab("edit")}>Edit details</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onTab("history")}>See history</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -215,48 +320,84 @@ export function Event({ eventId }: { eventId: number }) {
   const seesHistory = useCanV2("see_internal");
   const [tab, setTab] = useDetailTab<Tab>(TABS);
   const name = event.data?.name ?? "Event";
-  useAdminCrumbs([{ label: "Platform" }, { label: "Events", href: "/v2/events" }, { label: name }]);
+  useAdminCrumbs([{ label: "Events", href: "/v2/events" }, { label: name }]);
 
   return (
     <DetailGate query={event} what="Event" back={{ href: "/v2/events", label: "Events" }}>
       {(e) => {
         const a = analytics.data;
-        const stage = eventStage(e.event_datetime, e.duration);
         const waiting = e.requests_pending ?? 0;
+        const signed = a ? a.total_registrations : null;
+        const r = e.refunds;
         return (
-          <div className="flex flex-col gap-5">
-            <DetailHeader
-              back={{ href: "/v2/events", label: "Events" }}
+          <div className="flex flex-col gap-6">
+            <AdminPageHeader
               title={e.name}
-              tags={<DcTag tone={stage === "Live" ? "bad" : stage === "Closed" ? "neutral" : "info"}>{stage === "Upcoming" ? "Coming up" : stage}</DcTag>}
-              subtitle={[e.club?.name, dayLabel(e.event_datetime), e.is_online ? "Online" : e.location_name].filter(Boolean).join(" · ")}
+              subtitle={[e.club?.name, whenLine(e.event_datetime, e.duration), e.is_online ? "Online" : e.location_name, e.has_fee && e.reg_fee ? `paid ${rupees(e.reg_fee)}` : "free"].filter(Boolean).join(" · ")}
+              actions={
+                <>
+                  <MoreActions event={e} onTab={setTab} />
+                  <DcButton href={`${CLUBS_APP}/events/${e.id}`}>Open in club dashboard</DcButton>
+                </>
+              }
             />
             {waiting > 0 ? (
               <DetailBanner tone="warn" title={`${num(waiting)} waiting for review`}>
                 The club confirms each registration. If the event is deleted they’re told politely.
               </DetailBanner>
             ) : null}
-            <KpiRow>
-              <DcKpiCard label="Signed up" value={a ? num(a.total_registrations) : "—"} caption={waiting ? `${num(waiting)} waiting for review` : e.max_participants ? `of ${num(e.max_participants)} places` : undefined} />
-              <DcKpiCard label="Ticket money" value={a ? rupees(a.total_revenue) : "—"} caption={e.has_fee ? undefined : "free event"} />
-              <DcKpiCard label="Came" value={a ? `${Math.round(a.attendance_rate)}%` : "—"} caption="of sign-ups" />
-              <DcKpiCard label="Page views" value={num(e.page_views)} caption={a ? `${Math.round(a.conversion_rate)}% signed up` : undefined} />
-            </KpiRow>
             <DetailTabs
               label="Event"
               value={tab}
               onChange={setTab}
               items={[
                 { value: "overview", label: "Overview" },
-                { value: "guests", label: "Guests", count: a?.total_registrations ?? null },
+                { value: "guests", label: "Guests", count: signed },
                 { value: "door", label: "Door" },
+                { value: "money", label: "Money" },
+                { value: "games", label: "Games" },
                 ...(canEdit ? [{ value: "edit" as const, label: "Edit" }] : []),
                 ...(seesHistory ? [{ value: "history" as const, label: "History" }] : []),
               ]}
             />
-            {tab === "overview" ? <Overview event={e} /> : null}
-            {tab === "guests" ? <GuestsPanel eventId={e.id} /> : null}
+            <KpiRow>
+              <DcKpiCard
+                label="Signed up"
+                value={signed != null ? num(signed) : "—"}
+                caption={e.confirmed_count != null ? [`${num(e.confirmed_count)} confirmed`, e.waitlist_count ? `${num(e.waitlist_count)} on waitlist` : null].filter(Boolean).join(" · ") : waiting ? `${num(waiting)} waiting for review` : e.max_participants ? `of ${num(e.max_participants)} places` : undefined}
+              />
+              <DcKpiCard label="Ticket money" value={a ? rupees(a.total_revenue) : "—"} caption={!e.has_fee ? "free event" : e.payments_to === "platform" ? "Held for the club" : e.payments_to === "club" ? "Paid to the club’s Razorpay" : undefined} />
+              <DcKpiCard label="Refunds" value={r ? num(r.count) : "—"} caption={r ? [rupees(r.amount), r.this_week ? `${num(r.this_week)} this week` : null].filter(Boolean).join(" · ") : "not on this server yet"} />
+              <DcKpiCard label="Page views" value={num(e.page_views)} caption={a ? `${pct(a.conversion_rate)} signed up` : undefined} />
+            </KpiRow>
+            {tab === "overview" ? <Overview event={e} guests={signed} onCorrect={() => setTab("guests")} /> : null}
+            {tab === "guests" ? (
+              <div className="flex flex-col gap-4">
+                {e.requires_approval || (e.requests_total ?? 0) > 0 ? (
+                  <LegacyTab note="Correct a person’s details (bounced email, unknown college, duplicate).">
+                    <UnderReviewSection eventId={e.id} />
+                  </LegacyTab>
+                ) : null}
+                <GuestsPanel eventId={e.id} />
+              </div>
+            ) : null}
             {tab === "door" ? <Door eventId={e.id} /> : null}
+            {tab === "money" ? (
+              <LegacyTab note="Ticket money per club is on its payout statement.">
+                {e.club ? (
+                  <Link href={`/v2/payouts/${e.club.id}`} className="dc-small-medium text-dc-link hover:underline">
+                    {e.club.name}’s payout statement →
+                  </Link>
+                ) : null}
+              </LegacyTab>
+            ) : null}
+            {tab === "games" ? (
+              <LegacyTab note="Games run at this event (Hero Cards, Scavenger Hunt) are on Games at events.">
+                <Link href={`/v2/games?event=${e.id}`} className="dc-small-medium text-dc-link hover:underline">
+                  Open Games at events →
+                </Link>
+              </LegacyTab>
+            ) : null}
             {tab === "edit" && canEdit ? (
               <LegacyTab>
                 <EventEditForm event={e} />

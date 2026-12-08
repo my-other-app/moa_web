@@ -32,7 +32,7 @@ import { CLUBS_APP, ResetPasswordDialog, useSetUserActive, fetchUserClubs, fetch
 import { personExportUrl } from "../data/console";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
-import { DetailBanner, DetailGate, DetailTabs, Facts, KpiRow, PanelHead, TwoColumns, useDetailTab } from "../ui/detail";
+import { DetailBanner, DetailGate, DetailTabs, Facts, KpiRow, PanelHead, RecordRow, TwoColumns, useDetailTab } from "../ui/detail";
 import { AdminPageHeader } from "../ui/page-header";
 import { dayLabel, num, rupees } from "../ui/list-screen";
 import { PagedPanel, RecordHistory } from "../ui/record-lists";
@@ -263,28 +263,6 @@ function caseTag(status: string): { label: string; tone: "warn" | "good" | "info
   if (status === "resolved" || status === "closed") return { label: "Solved", tone: "good" };
   if (status === "waiting") return { label: "Waiting on them", tone: "info" };
   return { label: "Open", tone: "warn" };
-}
-
-/** A 61px record row: title over a caption, something on the right (C1 / P1). */
-function RecordRow({ title, line, href, children }: { title: React.ReactNode; line?: React.ReactNode; href?: string; children?: React.ReactNode }) {
-  const text = (
-    <>
-      <p className="dc-small-medium truncate text-dc-ink">{title}</p>
-      {line ? <p className="dc-caption truncate text-dc-muted">{line}</p> : null}
-    </>
-  );
-  return (
-    <div className="flex h-[61px] items-center gap-3 border-t border-dc-line px-5">
-      {href ? (
-        <Link href={href} className="min-w-0 flex-1 hover:underline">
-          {text}
-        </Link>
-      ) : (
-        <div className="min-w-0 flex-1">{text}</div>
-      )}
-      {children}
-    </div>
-  );
 }
 
 function OverviewEvents({ userId, total, onAll }: { userId: number; total: number; onAll: () => void }) {

@@ -301,3 +301,56 @@ export function useCursorPages(filterKey: string, page: number, setPage: (p: num
   const remember = React.useCallback((p: number, next: string | null | undefined) => setKnown((k) => rememberCursor(k, filterKey, p, next)), [filterKey]);
   return { after: after ?? null, remember };
 }
+
+/* ── D15: an event's sign-ups per India day (E2's chart) ───────────────── */
+
+export const signupsByDaySchema = z.object({
+  days: z.number().catch(14),
+  series: z.array(z.object({ day: z.string(), signups: z.number().catch(0) })).catch([]),
+  in_range: z.number().catch(0),
+  total: z.number().catch(0),
+});
+export type SignupsByDay = z.infer<typeof signupsByDaySchema>;
+
+/** GET /events/admin/{id}/signups-by-day?days= ; null on an older server. */
+export function useSignupsByDay(eventId: number, days = 14) {
+  return useQuery({
+    queryKey: ["admin-v2", "events", "detail", String(eventId), "signups-by-day", days],
+    queryFn: async () => {
+      const raw = await nullIfRouteMissing(() => api.get<unknown>(`/api/v1/events/admin/${eventId}/signups-by-day`, { query: { days } }));
+      return raw == null ? null : signupsByDaySchema.parse(raw);
+    },
+    staleTime: 60_000,
+  });
+}
+
+/* ── E2 "Guests who need a fix" (asked of the backend; proposed names, PARITY §4.2) ── */
+
+export const guestFixSchema = z.object({
+  kind: z.enum(["bounced_email", "unknown_college", "duplicate"]).catch("bounced_email"),
+  registration_id: z.string().nullish(),
+  name: z.string().nullish(),
+  email: z.string().nullish(),
+  college: z.string().nullish(),
+  guests: z.number().nullish(),
+});
+export type GuestFix = z.infer<typeof guestFixSchema>;
+
+export function useGuestFixes(eventId: number) {
+  return useQuery({
+    queryKey: ["admin-v2", "events", "detail", String(eventId), "guest-fixes"],
+    queryFn: async () => {
+      const raw = await nullIfRouteMissing(() => api.get<unknown>(`/api/v1/events/admin/${eventId}/guest-fixes`));
+      return raw == null ? null : z.object({ items: z.array(guestFixSchema).catch([]), total: z.number().catch(0) }).parse(raw);
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+/** A fix row's words and button (exported for tests). */
+export function guestFixRow(f: GuestFix): { title: string; line: string; button: string } {
+  if (f.kind === "unknown_college") return { title: "Unknown college", line: `${f.guests ?? 1} ${(f.guests ?? 1) === 1 ? "guest" : "guests"} typed “${f.college ?? ""}”`, button: "Match college" };
+  if (f.kind === "duplicate") return { title: "Duplicate sign-up", line: `${f.name ?? "Someone"} signed up twice`, button: "Merge" };
+  return { title: f.name ?? "A guest", line: ["Email bounced", f.email].filter(Boolean).join(" · "), button: "Fix email" };
+}

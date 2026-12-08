@@ -123,6 +123,28 @@ export function PanelHead({ eyebrow, meta, action, href, onAction }: { eyebrow: 
   );
 }
 
+export /** A 61px record row: title over a caption, something on the right (C1 / P1). */
+function RecordRow({ title, line, href, children }: { title: React.ReactNode; line?: React.ReactNode; href?: string; children?: React.ReactNode }) {
+  const text = (
+    <>
+      <p className="dc-small-medium truncate text-dc-ink">{title}</p>
+      {line ? <p className="dc-caption truncate text-dc-muted">{line}</p> : null}
+    </>
+  );
+  return (
+    <div className="flex h-[61px] items-center gap-3 border-t border-dc-line px-5">
+      {href ? (
+        <Link href={href} className="min-w-0 flex-1 hover:underline">
+          {text}
+        </Link>
+      ) : (
+        <div className="min-w-0 flex-1">{text}</div>
+      )}
+      {children}
+    </div>
+  );
+}
+
 /** A "Details" panel (P1, C1): label left, value right, 41px rows ruled above; `after` closes the panel (C1's "Why they want a club"). */
 export function Facts({ eyebrow = "Details", rows, action, onAction, after }: { eyebrow?: string; rows: [React.ReactNode, React.ReactNode][]; action?: string; onAction?: () => void; after?: React.ReactNode }) {
   const shown = rows.filter(([, v]) => v !== null && v !== undefined && v !== "");

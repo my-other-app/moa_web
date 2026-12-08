@@ -268,6 +268,12 @@ left out or replaced by a figure we do have, and this table says which.
 - Without them the captions are left out and the tags fall back to Signed up / Came.
 - Product calls (P1): the phone shows masked ("+91 98••• ••210"); "Sign in as…" opens a dialog that says only club accounts can be opened (the hand-off lands on the clubs dashboard); "More actions" holds Copy person ID / Copy email / See history; "Give a role" opens Admins & roles with the email.
 
+### 4.2 E2 data (asked of the backend, 9 Dec; wired optional, names are PROPOSED: adjust to the real contract)
+- `GET /events/info/{id}` gains `confirmed_count`, `waitlist_count` ("389 confirmed · 23 on waitlist"), `refunds {count, amount, this_week}` (the Refunds KPI; D15's refunds-this-week is platform-wide), `payments_to` (platform → "Held for the club"), `hosts [{club_id, name, role host|cohost, plan, verified, can_see_guests}]`.
+- `GET /events/admin/{id}/guest-fixes` → `{items: [{kind: bounced_email|unknown_college|duplicate, registration_id, name, email, college, guests}], total}` ("Guests who need a fix"; the panel stays away on a server without it).
+- D15 `signups-by-day?days=14` drives the chart (bars all in the chart colour, as Figma).
+- Product calls (E2): "Open in club dashboard" opens the clubs dashboard's event page in a new tab (the admin signs in there or uses Sign in as); Delete is off while guests hold tickets ("Cancel it from the club dashboard…"); Money / Games tabs link to the payout statement and Games at events (G51 has no frame); Correct / Fix buttons open the Guests tab's review list.
+
 ## 5. Behaviour to keep (the frames leave these out)
 
 - **Confirm dialogs**: the shared `ConfirmAction` with a reason box of at least 3 characters
