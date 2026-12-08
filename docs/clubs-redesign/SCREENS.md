@@ -33,7 +33,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.74, 25 edges) | no (2.96, 35 edges) | yes | yes (delivered/bounced split) | no | no |
 | F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (5.6, 51 edges) | no (5.33, 53 edges) | yes | — | no | no |
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
-| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no (3.81, 30 edges) | no (4.67, 30 edges) | — | — | no | no |
+| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no (1.98, 17 edges: decide row sits 40 higher — the G71 team note field is missing) | no (2.36, 17 edges, same) | — | — | no | no |
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | no (2.28, 4 edges: the "Decided, not told" chip) | no (3.15, 4 edges: same chip) | yes | yes (a `decided` list filter for the chip; confirmed/declined split of `unsent` for the bar's second line) + deploy (O22) | no | no |
 | F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no (3.84, 41 edges) | no (3.62, 42 edges) | — | — | no | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.79, 25 edges) | no (8.6, 26 edges) | — | — | no | no |
@@ -403,7 +403,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - Bulk bars (review, guests) on `bg-dc-hero` (dark in both themes, as Figma); was `bg-dc-ink`, which turned light in dark mode.
 - Tools: pixel_all.sh runs Pillow with `-E` (user-site Pillow; `-I` hid it). Baselines for overview/closeout/guests regenerated.
 - F3.5 (final outcomes) is a different composition in Figma: KPI captions ("21 Nov – 20 Dec", "390 approved · 1 cancelled later", "96 cancelled · 10 never reviewed"), a **Decisions per day** chart (not registrations) beside a "For next time" insight ("Applicants waited ~12 days for an answer"), and no list or Export below. Needs decisions-per-day + wait-time figures from the approvals API (not in BATCH2/3) — waits on backend.
-- Next: F3.2/F3.4 fixtures + geometry, F2.x copy, then door, messages, tickets; O17/O18/O13 when reached. Q&A KPI (F1.3 "Q&A to review"): read `/live/questions?limit=1` `counts.to_review` (batch-3 field, optional).
+- F3.2 (9 Dec): O22 ticks in the list, starts at the first undecided, header/panel spacing to Figma; blocked by G71 (private team note) + request source ("came from Instagram") — backend; "12 of 41" vs ours "3 of 41" is Figma's sample slip.
+- Next: F3.4 fixtures + geometry, F2.x copy, then door, messages, tickets; O17/O18/O13 when reached. Q&A KPI (F1.3 "Q&A to review"): read `/live/questions?limit=1` `counts.to_review` (batch-3 field, optional).
 
 ### 9 Dec (cont.): pass rule applied, document scroll, F1.3
 

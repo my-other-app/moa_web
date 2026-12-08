@@ -766,6 +766,19 @@ export const requestPage = (status: string, n: number, counts: Record<string, nu
   hold_outcomes: eventId === 202,
 });
 
+/** F3.2: one by one, decisions held; Nikhil and Shruthi ticked, Abdul up next with the frame's five answers. */
+export const figmaOneByOnePage = (counts: Record<string, number>) => {
+  const page = requestPage("pending", 6, counts, 202, null);
+  const abdul = {
+    student_or_working: { label: "Student or working?", value: "Student · MCA 1st year, CUSAT" },
+    llm_api: { label: "Have you used Gemini or another LLM API?", value: "Only the chat app, not the API yet" },
+    build: { label: "What do you want to build?", value: "A study-planner agent for my hostel; first hackathon, looking for a team" },
+    github: { label: "GitHub or portfolio", value: "github.com/abdul-r (4 repos)" },
+    tshirt: { label: "T-shirt size", value: "L" },
+  };
+  return { ...page, items: page.items.map((r, i) => (i < 2 ? { ...r, decision: "approve" } : i === 2 ? { ...r, answers: abdul } : r)), counts: { ...page.counts, unsent: 11 } };
+};
+
 /** F3.3: the six of F3.1 decided and kept, not told yet; 23 such in all, 18 still waiting. */
 export const figmaDecidedPage = (counts: Record<string, number>) => {
   const page = requestPage("pending", 6, counts, 202, null);

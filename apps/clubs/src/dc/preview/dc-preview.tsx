@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -668,6 +668,9 @@ export function DcPreview({ screen }: { screen: string }) {
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
     }
     // F3.3 (O22): 23 decisions kept on the Gemini Hackathon's queue, not sent yet.
+    if (screen === "review-one") {
+      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", ""], { pages: [requestPageSchema.parse(figmaOneByOnePage({ pending: 41, approved: 141, declined: 12 }))], pageParams: [null] }, forever);
+    }
     if (screen === "review-decided") {
       const c = { pending: 41, approved: 141, declined: 12 };
       qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", ""], { pages: [requestPageSchema.parse(figmaDecidedPage(c))], pageParams: [null] }, forever);

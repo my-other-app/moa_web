@@ -12,12 +12,11 @@
  * decline them all with a note (F3.4); once the event is over and nobody
  * waits, the page sums up what was received and decided (F3.5).
  *
- * It's the current requests API, whose rule differs from the design's on
- * one point (PARITY G70): a decision is sent at once — confirming emails the
- * ticket (or a pay link), declining emails them when asked to. There is no
- * "decided, not told yet" stage, so no "Send outcomes" (F3.3). Not in the
- * product either: a private team note per person (G71), and the
- * "For next time" tips (G72).
+ * Decide-then-send (O22, BATCH4 3a): on an event that holds outcomes a
+ * decision is kept on the waiting request ("not told yet", Change) until
+ * "Send outcomes" (F3.3); otherwise, and on a server before it, a decision
+ * is sent at once. Not in the product: a private team note per person
+ * (G71), and the "For next time" tips (G72).
  */
 
 import * as React from "react";
@@ -118,7 +117,7 @@ function Body({ detail: d, stage, now, counts, placesLeft, hold, initialOne, pre
   const [one, setOne] = React.useState(initialOne && counts.pending > 0);
   const regClosed = Boolean(d.reg_enddate && Date.parse(d.reg_enddate) < now) || stage === "live" || stage === "closed";
   const done = stage === "closed" && counts.pending === 0;
-  if (one && counts.pending > 0) return <OneByOne detail={d} now={now} counts={counts} placesLeft={placesLeft} onBack={() => setOne(false)} />;
+  if (one && counts.pending > 0) return <OneByOne detail={d} now={now} counts={counts} placesLeft={placesLeft} hold={hold} onBack={() => setOne(false)} />;
   return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} hold={hold} regClosed={regClosed} done={done} onOne={() => setOne(true)} preselect={preselect} />;
 }
 
@@ -481,25 +480,28 @@ function Row({
 
 // ─── One by one (F3.2) ───────────────────────────────────────────────────
 
-function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; onBack: () => void }) {
+function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; onBack: () => void }) {
   const eventId = d.id;
   const list = useRequestList(eventId, "pending", "");
   const rows = (list.data?.pages ?? []).flatMap((p) => p?.items ?? []);
   const [decided, setDecided] = React.useState<{ id: string; name: string; outcome: "confirmed" | "declined" }[]>([]);
-  const [at, setAt] = React.useState(0);
+  const [at, setAt] = React.useState<number | null>(null);
   const [declining, setDeclining] = React.useState<RegistrationRequest | null>(null);
   const confirm = useConfirmRequest(eventId);
   const bulk = useBulkDecision(eventId);
   const fields = React.useMemo(() => fieldsOf(d), [d]);
-  const index = Math.min(at, Math.max(0, rows.length - 1));
+  // O22: held decisions stay on the waiting list (F3.2 ticks them); start at the first one still undecided.
+  const firstOpen = Math.max(0, rows.findIndex((x) => !x.decision));
+  const index = Math.min(at ?? firstOpen, Math.max(0, rows.length - 1));
   const r = rows[index];
   const reviewed = decided.length;
 
   const doConfirm = React.useCallback(() => {
     if (!r || confirm.isPending) return;
-    confirm.mutate(r, { onSuccess: () => setDecided((x) => [...x, { id: r.id, name: r.full_name, outcome: "confirmed" }]) });
-  }, [r, confirm]);
-  const move = React.useCallback((step: number) => setAt((i) => Math.max(0, Math.min(rows.length - 1, i + step))), [rows.length]);
+    // Held (O22): the row stays and shows its tick; sent at once: it leaves the list and joins the decided ones above.
+    confirm.mutate(r, { onSuccess: (res) => (res.held?.includes(r.id) ? setAt(index + 1) : setDecided((x) => [...x, { id: r.id, name: r.full_name, outcome: "confirmed" }])) });
+  }, [r, confirm, index]);
+  const move = React.useCallback((step: number) => setAt(Math.max(0, Math.min(rows.length - 1, index + step))), [rows.length, index]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -521,7 +523,7 @@ function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: Even
   const answers = r ? answerRows(r.answers, fields).filter((a) => flat(a.value)) : [];
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-h-[50px] flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="dc-title-l text-dc-ink">Review one by one</h2>
           <p className="dc-small text-dc-text">
@@ -529,16 +531,17 @@ function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: Even
             {reviewed ? ` · ${n(reviewed)} decided` : ""} · J / K to move · C confirm · D decline · S skip
           </p>
         </div>
-        <DcButton icon={ArrowLeftIcon} onClick={onBack}>
+        <DcButton size="header" icon={ArrowLeftIcon} onClick={onBack}>
           Back to the list
         </DcButton>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      {/* Figma F3.2: queue 280, applicant beside it 16 apart; rows 44 (+1 line), avatar 24 at 14, name 10 after. */}
+      <div className="grid items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <DcPanel className="overflow-hidden max-lg:hidden">
           <ul className="flex flex-col divide-y divide-dc-line">
             {decided.map((x) => (
-              <li key={x.id} className="flex items-center gap-3 px-4 py-2.5 opacity-70">
+              <li key={x.id} className="flex items-center gap-2.5 px-3.5 py-2.5 opacity-70">
                 <DcAvatar text={initials(x.name)} size={24} />
                 <span className="dc-small min-w-0 flex-1 truncate text-dc-ink">{x.name}</span>
                 <span className={cn("dc-caption", x.outcome === "confirmed" ? "text-dc-good-ink" : "text-dc-muted")}>{x.outcome === "confirmed" ? "✓" : "✕"}</span>
@@ -546,10 +549,16 @@ function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: Even
             ))}
             {rows.map((x, i) => (
               <li key={x.id}>
-                <button type="button" onClick={() => setAt(i)} className={cn("flex w-full items-center gap-3 px-4 py-2.5 text-left", i === index ? "bg-dc-accent-soft" : "hover:bg-dc-subtle")}>
+                <button type="button" onClick={() => setAt(i)} className={cn("flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left", i === index ? "bg-dc-accent-soft" : "hover:bg-dc-subtle")}>
                   <DcAvatar text={initials(x.full_name)} size={24} />
                   <span className="dc-small min-w-0 flex-1 truncate text-dc-ink">{x.full_name}</span>
-                  <span className="dc-mono text-[12px] text-dc-muted">{waited(x.submitted_at, now)}</span>
+                  {x.decision ? (
+                    <span className={cn("dc-caption", x.decision === "approve" ? "text-dc-good-ink" : "text-dc-muted")} aria-label={x.decision === "approve" ? "marked confirmed" : "marked declined"}>
+                      {x.decision === "approve" ? "✓" : "✕"}
+                    </span>
+                  ) : (
+                    <span className="dc-mono text-[12px] text-dc-muted">{waited(x.submitted_at, now)}</span>
+                  )}
                 </button>
               </li>
             ))}
@@ -564,19 +573,22 @@ function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: Even
         </DcPanel>
 
         {r ? (
-          <DcPanel className="flex flex-col gap-5 p-6">
-            <div className="flex flex-wrap items-start gap-3">
-              <DcAvatar text={initials(r.full_name)} size={36} />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          // Figma F3.2 applicant: 28 in (24 at the top and bottom), blocks 16 apart; avatar 40, 14 to the name.
+          <DcPanel className="flex flex-col gap-4 px-7 pt-6 pb-6">
+            <div className="flex flex-wrap items-start gap-3.5">
+              <DcAvatar text={initials(r.full_name)} size={40} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="dc-title-m text-dc-ink">{r.full_name}</span>
                 <span className="dc-small text-dc-text">{[r.ticket_type ? `${r.ticket_type.name} ticket` : null, `registered ${waited(r.submitted_at, now)} ago`, r.email].filter(Boolean).join(" · ")}</span>
               </div>
-              <DcTag tone="warn">Waiting {waited(r.submitted_at, now)}</DcTag>
+              <DcTag tone="warn" className="mt-2">
+                Waiting {waited(r.submitted_at, now)}
+              </DcTag>
             </div>
             {answers.length ? (
               <dl className="flex flex-col gap-4">
                 {answers.map((a) => (
-                  <div key={a.key} className="flex flex-col gap-0.5">
+                  <div key={a.key} className="flex flex-col gap-1">
                     <dt className="dc-caption text-dc-text">{a.label || a.key}</dt>
                     <dd className="dc-body text-dc-ink">{flat(a.value)}</dd>
                   </div>
@@ -585,7 +597,7 @@ function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: Even
             ) : (
               <p className="dc-small text-dc-text">They didn&apos;t answer any questions.</p>
             )}
-            <div className="flex flex-wrap items-center gap-2 border-t border-dc-line pt-5">
+            <div className="flex flex-wrap items-center gap-2.5 border-t border-dc-line pt-4">
               <DcButton icon={CheckIcon} disabled={confirm.isPending} onClick={doConfirm}>
                 Confirm · C
               </DcButton>
@@ -593,7 +605,7 @@ function OneByOne({ detail: d, now, counts, placesLeft, onBack }: { detail: Even
               <DcButton tone="ghost" onClick={() => move(1)}>
                 Skip · S
               </DcButton>
-              <span className="dc-caption ml-auto text-dc-muted">{placesLeft === null ? "Confirming sends their ticket now" : `${n(placesLeft)} places left · confirming sends their ticket now`}</span>
+              <span className="dc-caption ml-auto text-dc-muted">{hold.on ? "Nobody is told until you send outcomes" : placesLeft === null ? "Confirming sends their ticket now" : `${n(placesLeft)} places left · confirming sends their ticket now`}</span>
             </div>
           </DcPanel>
         ) : (
