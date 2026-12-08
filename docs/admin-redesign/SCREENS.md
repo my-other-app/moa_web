@@ -68,6 +68,6 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | RS2 Home at 1024 | 727:22909 | yes | yes (shell rail + Home stacks the side column under the list below lg) | not checked yet | not checked yet | code | — (as H1) | no |
 | RS3 Home at 390 | 727:23169 | yes | yes (KPIs 2 × 2, waiting list rows open the page (action buttons hidden), Health and Money left out (O7)) | not checked yet | not checked yet | code | — (as H1) | no |
 | RS4 Phone — menu open | 727:23251 | yes | yes | not checked yet | not checked yet | code | — | no |
-| MO1 Motion & transitions | 727:23529 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| MO1 Motion & transitions | 727:23529 | yes (`v2/motion.css`, loaded after dc.css) | yes (page cross-fade 200 ms with the shell still; drawers 240 / 180 ms; dialogs fade + 96→100 % 180 ms; ⌘K 98→100 % 160 ms, results still; bell / menus fade + drop 4 px 140 ms; toast rises 8 px; row saved flash 600 ms on Settings rows; light ↔ dark instant; reduced motion → 120 ms fade) | not checked yet | not checked yet | code | — (bulk approve is a loop with words, no progress bar yet: the only long job) | no |
 
 Counts (W0–W5, 8 Dec): 56 built (code; many wait on the batch-3 deploy), 2 slot only (K1, NT1), 1 old page patched (S1), 3 shell only (RS1–RS3), 3 not started (H1, NT2, MO1), 0 pixel-checked, 0 done (of 65). "waits on deploy" = built in backend batch 2 or 3 (feat/scale-clubs-v2, not deployed).

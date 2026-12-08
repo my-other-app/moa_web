@@ -175,7 +175,7 @@ export function CommandK({ open, onOpenChange, role, groups }: { open: boolean; 
   let last = "";
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="dc overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg p-0 sm:max-w-[640px]">
+      <DialogContent className="dc dc-admin-k overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg p-0 sm:max-w-[640px]">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">Find people, clubs, events, organisations and payments, or start an action. Type &gt; for actions only.</DialogDescription>
         <div className="flex items-center gap-2 border-b border-dc-line px-4">

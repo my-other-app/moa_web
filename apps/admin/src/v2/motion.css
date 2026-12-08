@@ -1,0 +1,69 @@
+/*
+ * MO1 Motion & transitions (727:23529), the admin's own values over the
+ * shared dc motion (PARITY §8.3: overrides, not new tokens). Loaded by the
+ * admin app only, after @moa/dc/dc.css. Light ↔ dark is instant
+ * (next-themes disableTransitionOnChange). Reduced motion: every movement
+ * becomes a 120 ms fade.
+ */
+
+/* Change page: the content cross-fades, the shell stays (200 ms, ease out). */
+.dc-admin-page {
+  animation: dc-admin-fade 200ms var(--dc-ease-enter) both;
+}
+@keyframes dc-admin-fade { from { opacity: 0; } }
+
+/* Drawer (refund, person, phone menu): 240 ms in, 180 ms out. */
+.dc[data-slot="sheet-content"][data-state="open"] { animation-duration: 240ms; }
+.dc[data-slot="sheet-content"][data-state="closed"] { animation-duration: 180ms; }
+
+/* Dialog: fade + 96 → 100 %, 180 ms ease out. */
+.dc[data-slot="dialog-content"][data-state="open"] { animation-duration: 180ms; }
+.dc[data-slot="dialog-content"][data-state="closed"] { animation-duration: 130ms; }
+
+/* ⌘K: fade + 98 → 100 %, 160 ms; its results are not animated. */
+.dc.dc-admin-k[data-slot="dialog-content"][data-state="open"] {
+  animation: dc-admin-k 160ms var(--dc-ease-enter) both;
+}
+@keyframes dc-admin-k { from { scale: 0.98; opacity: 0; } }
+
+/* Dropdowns, the bell, the account menu: fade + drop 4 px, 140 ms. */
+.dc[data-slot="popover-content"][data-state="open"],
+.dc[data-slot="dropdown-menu-content"][data-state="open"],
+[data-slot="dropdown-menu-content"].dc-admin-menu[data-state="open"] {
+  animation: dc-admin-drop 140ms var(--dc-ease-enter) both;
+}
+@keyframes dc-admin-drop { from { translate: 0 -4px; opacity: 0; } }
+
+/* Toast: rises 8 px (clubs: 12), shown 5 s. */
+body:has(.dc) [data-sonner-toast][data-mounted="true"] {
+  animation-name: dc-admin-toast;
+  animation-duration: 200ms;
+}
+@keyframes dc-admin-toast { from { translate: 0 8px; opacity: 0; } }
+
+/* Row saved: the row's background flashes accent-soft once, 600 ms. */
+.dc-admin-saved {
+  animation: dc-admin-saved 600ms ease-in-out 1 both;
+}
+@keyframes dc-admin-saved {
+  0%, 100% { background-color: transparent; }
+  35% { background-color: var(--dc-accent-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-admin-page,
+  .dc[data-slot="sheet-content"][data-state="open"],
+  .dc[data-slot="dialog-content"][data-state="open"],
+  .dc.dc-admin-k[data-slot="dialog-content"][data-state="open"],
+  .dc[data-slot="popover-content"][data-state="open"],
+  .dc[data-slot="dropdown-menu-content"][data-state="open"],
+  body:has(.dc) [data-sonner-toast][data-mounted="true"],
+  .dc-admin-saved {
+    animation: dc-admin-fade 120ms linear both;
+  }
+  .dc[data-slot="sheet-content"][data-state="closed"],
+  .dc[data-slot="dialog-content"][data-state="closed"] {
+    animation: dc-admin-fade-out 120ms linear both;
+  }
+}
+@keyframes dc-admin-fade-out { to { opacity: 0; } }

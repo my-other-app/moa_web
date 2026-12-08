@@ -61,7 +61,7 @@ export function parseLimit(text: string, min: number | null | undefined, max: nu
   return n;
 }
 
-function ChangeDialog({ setting, onClose }: { setting: PlatformSetting; onClose: () => void }) {
+function ChangeDialog({ setting, onClose, onSaved }: { setting: PlatformSetting; onClose: () => void; onSaved: () => void }) {
   const update = useUpdateSetting();
   const [text, setText] = React.useState(String(setting.value ?? ""));
   const isInt = setting.kind === "int";
@@ -78,7 +78,7 @@ function ChangeDialog({ setting, onClose }: { setting: PlatformSetting; onClose:
         content: <AdminTextField label={bounds ? `${setting.label} (${bounds})` : setting.label} value={text} onChange={setText} inputMode={isInt ? "numeric" : "text"} error={isInt && text && n == null ? `A whole number${bounds ? `, ${bounds}` : ""}` : null} />,
         valid: isInt ? n != null : text.length <= 300,
       }}
-      onConfirm={() => update.mutateAsync({ key: setting.key, value: isInt ? n : text })}
+      onConfirm={() => update.mutateAsync({ key: setting.key, value: isInt ? n : text }).then(onSaved)}
     />
   );
 }
@@ -87,10 +87,13 @@ function SettingRow({ setting, editable }: { setting: PlatformSetting; editable:
   const update = useUpdateSetting();
   const reset = useResetSetting();
   const [changing, setChanging] = React.useState(false);
+  // MO1 "Row saved": the row flashes accent-soft once after a save (remounted by its key).
+  const [savedAt, setSavedAt] = React.useState(0);
+  const saved = { onSuccess: () => setSavedAt(Date.now()) };
   const busy = update.isPending || reset.isPending;
   const can = editable && !setting.env;
   return (
-    <li className="flex flex-col gap-2 border-t border-dc-line px-5 py-3 first:border-t-0 sm:flex-row sm:items-center">
+    <li key={savedAt} className={cn("flex flex-col gap-2 border-t border-dc-line px-5 py-3 first:border-t-0 sm:flex-row sm:items-center", savedAt > 0 && "dc-admin-saved")}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="dc-small-medium text-dc-ink">
           {setting.label} {setting.overridden ? <DcTag tone="info" dot={false} className="ml-1 h-5">Changed</DcTag> : null}
@@ -101,9 +104,9 @@ function SettingRow({ setting, editable }: { setting: PlatformSetting; editable:
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {setting.kind === "bool" ? (
-          <DcSwitch label={setting.label} on={setting.value === true} disabled={!can || busy} onChange={(v) => update.mutate({ key: setting.key, value: v })} />
+          <DcSwitch label={setting.label} on={setting.value === true} disabled={!can || busy} onChange={(v) => update.mutate({ key: setting.key, value: v }, saved)} />
         ) : setting.kind === "choice" ? (
-          <DcSelect label={setting.label} value={String(setting.value ?? "")} options={setting.choices.map((c) => ({ value: c, label: c }))} onChange={(v) => (can ? update.mutate({ key: setting.key, value: v }) : undefined)} />
+          <DcSelect label={setting.label} value={String(setting.value ?? "")} options={setting.choices.map((c) => ({ value: c, label: c }))} onChange={(v) => (can ? update.mutate({ key: setting.key, value: v }, saved) : undefined)} />
         ) : (
           <>
             <span className="dc-small dc-mono text-dc-ink">{shownValue(setting.value)}</span>
@@ -115,12 +118,12 @@ function SettingRow({ setting, editable }: { setting: PlatformSetting; editable:
           </>
         )}
         {can && setting.overridden ? (
-          <DcButton size="sm" tone="ghost" disabled={busy} onClick={() => reset.mutate(setting.key)}>
+          <DcButton size="sm" tone="ghost" disabled={busy} onClick={() => reset.mutate(setting.key, saved)}>
             Back to default
           </DcButton>
         ) : null}
       </div>
-      {changing ? <ChangeDialog setting={setting} onClose={() => setChanging(false)} /> : null}
+      {changing ? <ChangeDialog setting={setting} onClose={() => setChanging(false)} onSaved={() => setSavedAt(Date.now())} /> : null}
     </li>
   );
 }

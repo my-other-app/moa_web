@@ -106,7 +106,10 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
         overlays={<CommandK open={searchOpen} onOpenChange={setSearchOpen} role={shownRole} groups={groups} />}
       >
         <OpsBanners />
-        {role === "none" ? <NoRoleYet /> : children}
+        {/* MO1: the content cross-fades on a page change; the shell stays. */}
+        <div key={pathname} className="dc-admin-page">
+          {role === "none" ? <NoRoleYet /> : children}
+        </div>
       </DcFrame>
     </CrumbsContext.Provider>
   );

@@ -6,6 +6,8 @@
 @import "@moa/ui/meridian.css";
 /* The redesigned admin (src/v2), scoped to .dc: the shared design base. */
 @import "@moa/dc/dc.css";
+/* MO1: the admin's own motion values over dc's. */
+@import "../v2/motion.css";
 
 /*
  * Scan the shared packages for class names.
