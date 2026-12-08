@@ -679,7 +679,7 @@ export const GUESTS = [
   guest(7, "Meera Krishnan", "meera.k@example.com", null, "attendee", "App Track", "MOA-UGU8T-QYB5B", "bounced", 150),
   guest(8, "Joel Mathew", "joel.m@example.com", "LBS Institute of Technology", "attendee", "General", "MOA-P9H5P-26N8R", "delivered", 170),
 ];
-export const deliverySummary = (n: number) => ({ kind: "ticket", registrations: n, revoked: 0, providers: [], channels: [{ channel: "email", sent: n - 3, failed: 1, skipped: 0, pending: 0, unsent: 2 }] });
+export const deliverySummary = (n: number, missing = 3) => ({ kind: "ticket", registrations: n, revoked: 0, providers: [], channels: [{ channel: "email", sent: n - missing, failed: missing ? 1 : 0, skipped: 0, pending: 0, unsent: missing ? missing - 1 : 0 }] });
 export const guestProfile = {
   kind: "registration",
   registration_id: "g1",

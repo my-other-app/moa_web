@@ -582,8 +582,10 @@ export function DcPreview({ screen }: { screen: string }) {
       reg({ limit: 1, delivery: "not_delivered" }, page(all.slice(0, 1), t0.nd, 1));
       reg({ limit: 1, role: "speaker" }, page(all.slice(0, 1), t0.all ? 6 : 0, 1));
       qc.setQueryData([...qk.events.registrations(o.id), "missing-count"], 0, forever);
+      // BATCH6 E4: walk-ups at the door (F2.4's chip: 4 on the day event).
+      qc.setQueryData([...qk.events.registrations(o.id), "counts"], { walk_ups: o.id === 203 ? 4 : o.id === 101 ? 6 : 0 }, forever);
       qc.setQueryData([...qk.events.registrations(o.id), "given-back"], o.id === 101 ? [1, 2, 3].map((i) => givenBackSchema.parse({ registration_id: `b${i}`, full_name: ["Nikhil R", "Devika S", "Hari K"][i - 1], email: `guest${i}@example.com`, reason: i === 1 ? "Exam moved to that day" : "", cancelled_at: ago(300 + i), cancelled_by: "attendee" })) : [], forever);
-      qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all)), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all, o.id === 203 ? 0 : 3)), forever);
       qc.setQueryData([...qk.events.registrations(o.id), "profile", "g1"], guestProfileSchema.parse(guestProfile), forever);
       qc.setQueryData(["event-payments", o.id], o.id === 205 ? eventPaymentsSchema.parse(payments205) : eventPaymentsSchema.parse({ items: [], totals: { payments: 0, captured: 0, refunded: 0 } }), forever);
       // Messages (F4).
@@ -654,7 +656,8 @@ export function DcPreview({ screen }: { screen: string }) {
       if (o.id === 205 || o.id === 101) qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(co.feedbackSent), forever);
       // Delivery log (F29): tallies per kind and the first page of each view.
       const sendingNow = o.id === 203;
-      const tallies: Record<string, ReturnType<typeof tally>> = { ticket: tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
+      // F2.4: the day event (203) has every ticket out: 388 delivered, 1 bounced.
+      const tallies: Record<string, ReturnType<typeof tally>> = { ticket: o.id === 203 ? tally(389, 388, 0, 1, 0) : tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
       const dl = (q: object, items: unknown[], t: ReturnType<typeof tally>, total = items.length) => qc.setQueryData([...qk.events.detail(o.id), "deliveries", "log", { eventId: o.id, ...q }], deliveryLogSchema.parse({ items, total, page: 1, page_size: (q as { pageSize: number }).pageSize, tally: t }), forever);
       for (const k of ["ticket", "certificate", "message"]) dl({ kind: k, page: 1, pageSize: 1 }, [], tallies[k]!);
       const sum = tally(2880, 411, 2462, 3, 1, sendingNow ? 35 : 0);

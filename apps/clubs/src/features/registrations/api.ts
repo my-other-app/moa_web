@@ -15,6 +15,8 @@ export interface RegistrationQuery {
   role?: RegistrationRole | undefined;
   /** Only guests not reached on any channel. */
   delivery?: "not_delivered" | undefined;
+  /** Only walk-ups made at the door (BATCH6 E4, waits on deploy); a server before it ignores it. */
+  walkUp?: boolean | undefined;
   /** Only guests missing answers: "1" for any, or one question's key (missing-answers contract §1.4). */
   missing?: string | undefined;
   /** "field:direction" from GUEST_SORTS; unset: names A to Z. */
@@ -39,6 +41,7 @@ export async function fetchRegistrations(q: RegistrationQuery) {
       has_app: q.hasApp,
       role: q.role,
       delivery: q.delivery,
+      walk_up: q.walkUp,
       missing: q.missing,
       ...sortQuery(q.sort),
       offset: q.offset,
@@ -151,4 +154,14 @@ export function exportUrl(
   if (filters.hasApp !== undefined) params.set("has_app", String(filters.hasApp));
   const qs = params.toString();
   return `${GATEWAY_PREFIX}/api/v1/events/registration/${eventId}/export${qs ? `?${qs}` : ""}`;
+}
+
+/**
+ * GET …/registration/{id}/counts: the guest list's chips in one answer. Only
+ * `walk_ups` is read from it (BATCH6 E4): null from a server without it, so
+ * the Walk-ups chip shows only once the server can filter by it.
+ */
+export async function fetchGuestCounts(eventId: number): Promise<{ walk_ups: number | null }> {
+  const raw = await api.get<unknown>(`/api/v1/events/registration/${eventId}/counts`);
+  return z.object({ walk_ups: z.number().nullish().catch(null) }).catch({ walk_ups: null }).transform((v) => ({ walk_ups: v.walk_ups ?? null })).parse(raw);
 }

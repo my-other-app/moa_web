@@ -1,4 +1,4 @@
-export { useRegistrations, useEventAnalytics, useMarkAttendance, useRegistration } from "./queries";
+export { useGuestCounts, useRegistrations, useEventAnalytics, useMarkAttendance, useRegistration } from "./queries";
 export { EventInsightsPanel } from "./components/event-insights-panel";
 export { EventWorkspace } from "./components/event-workspace";
 export { AttendeeFormDialog } from "./components/attendee-form-dialog";

@@ -48,6 +48,7 @@ import type { EventDetail } from "@/features/events";
 import { MessageGuestDialog, useGuestProfile, type GuestProfileData } from "@/features/people";
 import {
   AttendeeFormDialog,
+  useGuestCounts,
   GUEST_SORTS,
   REGISTRATION_ROLES,
   addAttendee,
@@ -66,7 +67,7 @@ import {
   type RegistrationRole,
 } from "@/features/registrations";
 import { useRequestCounts } from "@/features/requests";
-import { useDeliverySummary, verdictOf } from "@/features/deliveries";
+import { useDeliverySummary, useDeliveryTally, verdictOf } from "@/features/deliveries";
 import { useGivenBack } from "@/features/ticket-cancel";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@moa/api";
@@ -116,7 +117,7 @@ function ticketTag(r: Registration): { label: string; tone: TagTone } {
 
 const EMPTY: Set<string> = new Set();
 
-type Filter = "all" | "nd" | "speakers" | "in" | "out" | "missing" | "given" | "waitlist" | "refunded";
+type Filter = "all" | "nd" | "speakers" | "in" | "out" | "walkups" | "missing" | "given" | "waitlist" | "refunded";
 const FILTER_KEYS = ["f", "role", "q", "sort", "page"];
 
 function queryOf(f: Filter): Partial<RegistrationQuery> {
@@ -129,6 +130,8 @@ function queryOf(f: Filter): Partial<RegistrationQuery> {
       return { isAttended: true };
     case "out":
       return { isAttended: false };
+    case "walkups":
+      return { walkUp: true };
     case "missing":
       return { missing: "1" };
     default:
@@ -162,12 +165,14 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
   const { can } = useAccess();
   const day = stage === "live";
   const after = stage === "closed";
+  // BATCH6 E4 (waits on deploy): a server that counts walk-ups can filter by them; Figma's day chips end with Walk-ups.
+  const walkUps = useGuestCounts(eventId, day || after).data?.walk_ups ?? null;
   const chips: { key: Filter; label: string }[] = day
     ? [
         { key: "all", label: "Everyone" },
         { key: "in", label: "In the house" },
         { key: "out", label: "Not in yet" },
-        { key: "nd", label: "Not delivered" },
+        walkUps !== null ? { key: "walkups", label: "Walk-ups" } : { key: "nd", label: "Not delivered" },
       ]
     : after
       ? [
@@ -213,6 +218,8 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
   const speakers = useCount(eventId, { role: "speaker" }, !day && !after);
   const given = useGivenBack(eventId);
   const delivery = useDeliverySummary(eventId, "ticket");
+  // F2.4/F2.5: on and after the day the tickets strip says what arrived: "388 delivered · 1 bounced" (the delivery log's ticket tally).
+  const ticketTally = useDeliveryTally(eventId, "ticket");
 
   // What's picked belongs to one view of the list: another filter, search, role or page starts empty.
   const view = JSON.stringify([filter, params.search, role, params.page, sort]);
@@ -235,7 +242,7 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
   }, [d]);
 
   const countOf = (k: Filter): number | null =>
-    k === "all" ? everyone : k === "in" ? inHouse : k === "out" ? (everyone != null && inHouse != null ? everyone - inHouse : null) : k === "nd" ? notDelivered : k === "missing" ? missingN : k === "given" ? (given.data?.length ?? null) : k === "waitlist" ? waitN : k === "refunded" ? money.refunded.length : k === "speakers" ? (filter === "speakers" ? total : speakers) : null;
+    k === "all" ? everyone : k === "in" ? inHouse : k === "out" ? (everyone != null && inHouse != null ? everyone - inHouse : null) : k === "nd" ? notDelivered : k === "walkups" ? walkUps : k === "missing" ? missingN : k === "given" ? (given.data?.length ?? null) : k === "waitlist" ? waitN : k === "refunded" ? money.refunded.length : k === "speakers" ? (filter === "speakers" ? total : speakers) : null;
 
   const registered = everyone ?? 0;
   const subtitle = (() => {
@@ -308,7 +315,7 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
           </div>
         ) : (
           <>
-            <StatusBar eventId={eventId} day={day || after} live={day && !params.search ? { registered, inHouse: inHouse ?? 0, last15: summary?.analytics.arrivals.at(-1)?.admits ?? null } : null} notDelivered={notDelivered} delivery={delivery.data ?? null} />
+            <StatusBar eventId={eventId} day={day || after} live={day && !params.search ? { registered, inHouse: inHouse ?? 0, last15: summary?.analytics.arrivals.at(-1)?.admits ?? null } : null} notDelivered={notDelivered} delivery={delivery.data ?? null} tally={day || after ? (ticketTally.data ?? null) : null} />
 
             {/* Figma toolbar (220:7868): chips and selects, then the search 10px under them. */}
             {/* With the guest panel open (F2.6) the selects go and the search joins the chips' last row. */}
@@ -502,7 +509,7 @@ function useCount(eventId: number, q: Partial<RegistrationQuery>, enabled = true
 
 // ─── The bar above the chips ─────────────────────────────────────────────
 
-function StatusBar({ eventId, day, live, notDelivered, delivery }: { eventId: number; day: boolean; live: { registered: number; inHouse: number; last15: number | null } | null; notDelivered: number | null; delivery: { registrations: number; channels: { channel: string; sent: number; failed: number; pending: number; unsent: number }[] } | null }) {
+function StatusBar({ eventId, day, live, notDelivered, delivery, tally }: { tally: { delivered: number; bounced: number; complained: number } | null; eventId: number; day: boolean; live: { registered: number; inHouse: number; last15: number | null } | null; notDelivered: number | null; delivery: { registrations: number; channels: { channel: string; sent: number; failed: number; pending: number; unsent: number }[] } | null }) {
   // F2.3: on the day the strip counts the house; F2.4 (searching at the desk) and after the day it is the tickets again.
   if (live) {
     const share = live.registered ? Math.min(1, live.inHouse / live.registered) : 0;
@@ -523,7 +530,14 @@ function StatusBar({ eventId, day, live, notDelivered, delivery }: { eventId: nu
   const sent = email?.sent ?? 0;
   const share = total ? Math.min(100, (sent / total) * 100) : 0;
   // F2.1: "141 of 141 confirmed guests sent their ticket · 3 not delivered" (the count the Not delivered chip shows).
-  const words = [day ? `${n(sent)} of ${n(total)} sent` : `${n(sent)} of ${n(total)} confirmed guests sent their ticket`, email?.pending ? `${n(email.pending)} sending` : null, notDelivered ? `${n(notDelivered)} not delivered` : null].filter(Boolean).join(" · ");
+  const bounced = tally ? tally.bounced + tally.complained : 0;
+  const words = [
+    day ? `${n(sent)} of ${n(total)} sent` : `${n(sent)} of ${n(total)} confirmed guests sent their ticket`,
+    email?.pending ? `${n(email.pending)} sending` : null,
+    ...(tally ? [`${n(tally.delivered)} delivered`, bounced ? `${n(bounced)} bounced` : null] : [notDelivered ? `${n(notDelivered)} not delivered` : null]),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
       <span className="dc-eyebrow text-dc-muted">Tickets</span>

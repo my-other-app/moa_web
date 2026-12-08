@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { qk } from "@moa/api";
+import { nullIfRouteMissing, qk } from "@moa/api";
 import { toast } from "@moa/ui";
 
 import { toastError } from "@/features/plan/errors";
@@ -13,6 +13,7 @@ import {
   fetchRegistration,
   fetchRegistrations,
   importRegistrations,
+  fetchGuestCounts,
   markAttendance,
   removeRegistration,
   setRegistrationRole,
@@ -22,6 +23,17 @@ import {
   type RegistrationQuery,
 } from "./api";
 import type { RegistrationRole } from "./schemas";
+
+/** The guest list's counts (`walk_ups`); null from a server without the route or the field. */
+export function useGuestCounts(eventId: number, enabled = true) {
+  return useQuery({
+    queryKey: [...qk.events.registrations(eventId), "counts"],
+    queryFn: () => nullIfRouteMissing(() => fetchGuestCounts(eventId)),
+    enabled: eventId > 0 && enabled,
+    staleTime: 15_000,
+    retry: false,
+  });
+}
 
 export function useRegistrations(query: RegistrationQuery) {
   return useQuery({
