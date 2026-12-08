@@ -24,6 +24,7 @@ import {
   fetchPollResponses,
   fetchPolls,
   fetchQuestions,
+  fetchQaWaiting,
   fetchQuiz,
   fetchRound,
   fetchRoundHost,
@@ -215,6 +216,11 @@ export function useMarkWinners(eventId: number, quizId: string | null) {
 }
 
 // --- Q&A ----------------------------------------------------------------------
+
+/** The live room's Q&A questions waiting for the host; null when the room has no Q&A (or it fails). */
+export function useQaWaiting(eventId: number, enabled = true) {
+  return useQuery({ queryKey: [...liveKey(eventId), "questions", "waiting"], queryFn: () => fetchQaWaiting(eventId).catch(() => null), refetchInterval: 30_000, staleTime: 15_000, enabled });
+}
 
 export function useQuestions(eventId: number) {
   return useQuery({ queryKey: [...liveKey(eventId), "questions"], queryFn: () => fetchQuestions(eventId), refetchInterval: 5_000, staleTime: 2_000 });

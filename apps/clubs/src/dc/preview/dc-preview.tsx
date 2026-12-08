@@ -611,6 +611,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(["live", o.id, "quiz", "rounds"], room.rounds.map((x) => roundSummarySchema.parse(x)), forever);
       qc.setQueryData(["live", o.id, "quiz", "host", "current"], hostStateSchema.parse(room.host), forever);
       qc.setQueryData(["live", o.id, "questions"], qaBoardSchema.parse(room.qa), forever);
+      qc.setQueryData(["live", o.id, "questions", "waiting"], o.id === 203 ? 6 : null, forever); // F1.3 "Q&A to review 6"
       qc.setQueryData(["live", o.id, "polls"], room.polls.map((x) => pollSchema.parse(x)), forever);
       qc.setQueryData(["live", o.id, "feedback"], feedbackSchema.parse(room.feedback), forever);
       qc.setQueryData(["live", o.id, "quiz", "winners", "r1", 10], room.winners.map((x) => winnerSchema.parse(x)), forever);

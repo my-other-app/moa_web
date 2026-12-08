@@ -9,5 +9,5 @@ for f in "$OUT"/F*-light.png "$OUT"/F*-dark.png; do
   b=$(basename "$f" .png); name=${b%-*}; theme=${b##*-}
   [ -f "$E/figma-refs/$b.png" ] || continue
   masks=$(awk -v n="$name" -v t="$theme" '$1==n && ($2==t || $2=="both") { for (i=3;i<=NF;i++) printf "--mask %s ", $i }' "$E/tools/pixel_masks.txt" 2>/dev/null)
-  printf "%-28s %-5s " "$name" "$theme"; $PY -E "$E/tools/pixel_compare.py" "$E/figma-refs/$b.png" "$f" $masks | cut -c1-140
+  printf "%-28s %-5s " "$name" "$theme"; $PY -E "$E/tools/pixel_compare.py" "$E/figma-refs/$b.png" "$f" $masks ${PX_EDGES:+--edges} | cut -c1-140
 done

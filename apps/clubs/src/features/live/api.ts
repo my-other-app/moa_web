@@ -227,6 +227,18 @@ export async function fetchQuestions(eventId: number) {
 }
 
 /**
+ * How many Q&A questions wait for the host (overview F1.3). `limit=1` keeps
+ * the lists to one row each and `counts` (CLUBS_V2_SCALE B10) carries the
+ * total; an older server ignores the limit, so the list's length still counts.
+ */
+export async function fetchQaWaiting(eventId: number): Promise<number> {
+  const raw = await get(`${base(eventId)}/questions?limit=1`);
+  const counts = (raw as { counts?: { to_review?: unknown } } | null)?.counts;
+  if (counts && typeof counts.to_review === "number") return counts.to_review;
+  return qaBoardSchema.parse(raw).to_review.length;
+}
+
+/**
  * Switching approval off opens the floor, and says whether to tell the room
  * Q&A is open; switching it on sends `{ approve_first }` alone. Servers from
  * before drop the field.

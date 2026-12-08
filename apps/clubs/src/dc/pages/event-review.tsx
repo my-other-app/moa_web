@@ -177,7 +177,7 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-h-[50px] flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="dc-title-l text-dc-ink">Review queue</h2>
           <p className="dc-small text-dc-text">{subtitle}</p>
@@ -219,7 +219,7 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
               <DcChip key={t.key} on={tab === t.key} label={t.label} count={n(t.count)} onClick={() => setTab(t.key)} />
             ))}
             <span className="flex-1" />
-            <DcSearchField value={input} onChange={setInput} placeholder="Name, email or phone" label="Search" className="w-full max-w-[240px]" />
+            <DcSearchField value={input} onChange={setInput} placeholder="Name, email or answer" label="Search" className="w-full max-w-[240px]" />
           </div>
 
           {/* Figma F3.1 table: rows 63 tall, 16 in, 12 apart; Person 230 · Ticket 90 · answers · Decide 170. */}

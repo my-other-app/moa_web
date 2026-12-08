@@ -17,7 +17,7 @@ import { useCancelState, useRetryCancelRefunds } from "@/features/event-cancel";
 import { useDeleteEvent } from "@/features/event-form";
 import { publicUrl, type EventDetail } from "@/features/events";
 import { useAgenda } from "@/features/agenda";
-import { useFeedback } from "@/features/live";
+import { useFeedback, useQaWaiting } from "@/features/live";
 import { useEventAnalytics } from "@/features/registrations";
 import { useTicketTypes } from "@/features/ticketing";
 import { useVolunteers } from "@/features/volunteers";
@@ -250,6 +250,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
 
 function LiveBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base: string; now: number }) {
   const agenda = useAgenda(d.id).data?.items ?? [];
+  const qa = useQaWaiting(d.id).data;
   const next = agenda.filter((x) => new Date(x.starts_at).getTime() > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
   const a = s.analytics;
   const tz = s.timezone || "Asia/Kolkata";
@@ -275,7 +276,12 @@ function LiveBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base: 
         <DcKpiCard label="In the house" value={n(s.checked_in)} caption={`${pct(s.checked_in, s.registered)}% of ${n(s.registered)} confirmed`} />
         <DcKpiCard label="Last 15 minutes" value={n(last?.admits ?? 0)} caption={last && peak > 0 && last.admits >= peak ? "busiest so far" : `busiest was ${n(peak)}`} />
         <DcKpiCard label="Not in yet" value={n(notIn)} caption="still expected" />
-        <DcKpiCard label="Last check-in" value={recent ? clock(recent.checked_in_at, tz) : "—"} caption={recent ? `${recent.name} · ${recent.door}` : "nobody yet"} />
+        {/* F1.3: questions waiting in the live room; the last check-in when the room has no Q&A. */}
+        {qa != null ? (
+          <DcKpiCard label="Q&A to review" value={n(qa)} caption="in the live room" />
+        ) : (
+          <DcKpiCard label="Last check-in" value={recent ? clock(recent.checked_in_at, tz) : "—"} caption={recent ? `${recent.name} · ${recent.door}` : "nobody yet"} />
+        )}
       </div>
       <div className={SPLIT}>
         <DcPanel>

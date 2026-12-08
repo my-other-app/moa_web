@@ -86,7 +86,8 @@ function Body({ detail: d, summary: s, now, initial }: { detail: EventDetail; su
 
 function Title({ title, subtitle, actions }: { title: string; subtitle: string; actions?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    // Figma Page Header: 50 tall, actions centred on the title block.
+    <div className="flex min-h-[50px] flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="dc-title-l text-dc-ink">{title}</h2>
         <p className="dc-small text-dc-text">{subtitle}</p>

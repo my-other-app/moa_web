@@ -60,7 +60,7 @@ export const myClub = { id: 1, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-tv
 export const previewUser = {
   id: 1,
   email: "club@example.com",
-  full_name: "GDG Cloud Trivandrum",
+  full_name: "Rahul P.", // Figma rail avatar "RP"
   username: "gdgcloudtvm",
   user_type: "club",
 };
