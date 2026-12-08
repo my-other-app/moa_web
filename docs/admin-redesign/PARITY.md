@@ -438,6 +438,8 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | # | Question | Default built |
 |---|---|---|
 | Q-ask | How does "Ask an owner" reach the owner: an email, or an in-app request on their bell? | An email (`mailto:`) to the picked owner, subject naming the page |
+| Q-refund | O13 took Refund / Refund part off ticket and store payments in the admin (clubs refund those). Should an owner keep an emergency ticket refund for a club that can't be reached, or a payment made through MyOtherApp's own Razorpay? | None: admins refund plan charges only (Payments › Plan charges, and Revenue) |
+| Q-push | Push to everyone: should a real send also need a typed word (like SEND), as deletes do? | A plain confirm after the server's dry run shows the reach and pushes left today |
 
 ---
 
