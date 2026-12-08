@@ -38,12 +38,14 @@ export function setLoginScope(scope: string | undefined) {
  * same form is sent again with `totp_code`: the authenticator's six digits,
  * or one of the account's recovery codes.
  */
-export async function login(input: LoginInput & { totp_code?: string }): Promise<TokenResponse> {
+export async function login(input: LoginInput & { totp_code?: string; trust_device?: boolean }): Promise<TokenResponse> {
   const body = new URLSearchParams({
     username: input.username,
     password: input.password,
   });
   if (input.totp_code) body.set("totp_code", input.totp_code);
+  // "Trust this computer for 30 days" (admin, backend batch 2): only with a code.
+  if (input.totp_code && input.trust_device) body.set("trust_device", "true");
   if (loginScope) body.set("scope", loginScope);
   return api.post<TokenResponse>("/api/v1/auth/token", body);
 }
@@ -57,6 +59,8 @@ export interface GoogleLoginInput {
   scope: DashboardScope;
   /** The second factor, sent with the same credential again after TOTP_REQUIRED. */
   totpCode?: string;
+  /** Remember this computer for 30 days (admin; sent only with a code). */
+  trustDevice?: boolean;
 }
 
 /**
@@ -70,11 +74,12 @@ export interface GoogleLoginInput {
  * page then hides the button (nullIfRouteMissing, as for other features).
  */
 export async function googleLogin(input: GoogleLoginInput): Promise<TokenResponse | null> {
-  const body: { id_token: string; scope: DashboardScope; totp_code?: string } = {
+  const body: { id_token: string; scope: DashboardScope; totp_code?: string; trust_device?: boolean } = {
     id_token: input.idToken,
     scope: input.scope,
   };
   if (input.totpCode) body.totp_code = input.totpCode;
+  if (input.totpCode && input.trustDevice) body.trust_device = true;
   return nullIfRouteMissing(() => api.post<TokenResponse>("/api/v1/auth/google/dashboard", body));
 }
 
