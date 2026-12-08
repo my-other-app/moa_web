@@ -10,9 +10,11 @@
  * left today) and then confirms; the send can't be taken back. Owner and
  * Content (`broadcast`).
  *
- * Waits on deploy: all of it (batch 3). On an older server this page shows
- * today's push screen inside the new frame.
- * Waits on backend (D30): opened % of the last push, turned off this month.
+ * A real send needs the typed word SEND (owner, 9 Dec; batch 4 B sends
+ * `confirm: "SEND"`). Recent pushes show opened % and turned off (batch 4 B).
+ *
+ * Waits on deploy: all of it (batch 3 + 4). On an older server this page
+ * shows today's push screen inside the new frame; opened % shows "—".
  */
 
 import * as React from "react";
@@ -20,7 +22,7 @@ import { DcChip, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
 
 import { useTopicTree } from "@/features/interests";
 import { PushPage } from "@/features/push";
-import { PUSH_BODY_MAX, PUSH_TITLE_MAX, pushReady, usePushBroadcast, usePushSummary, validPushLink, type PushInput } from "../data/console";
+import { PUSH_BODY_MAX, PUSH_CONFIRM_WORD, lastOpened, PUSH_TITLE_MAX, pushReady, usePushBroadcast, usePushSummary, validPushLink, type PushInput } from "../data/console";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
 import { KpiRow, LegacyTab } from "../ui/detail";
@@ -145,6 +147,7 @@ function Composer({ leftToday }: { leftToday: number }) {
           body: `${input.body}${review?.left != null ? `\n\n${num(review.left)} pushes left today, this one included.` : ""} A push can’t be taken back.`,
           confirmLabel: "Send now",
           danger: true,
+          typed: { label: `Type ${PUSH_CONFIRM_WORD} to send`, value: PUSH_CONFIRM_WORD },
         }}
         onConfirm={async () => {
           await send.mutateAsync(input);
@@ -163,6 +166,7 @@ export function Push() {
   const summary = usePushSummary();
   useAdminCrumbs([{ label: "Outreach" }, { label: "Push to everyone" }]);
   const s = summary.data;
+  const opened = s ? lastOpened(s.recent) : null;
 
   return (
     <div className="flex flex-col gap-5 p-6">
@@ -183,7 +187,7 @@ export function Push() {
             <DcKpiCard label="Phones reachable" value={s.reach?.devices != null ? num(s.reach.devices) : "—"} caption="signed in, pushes on" />
             <DcKpiCard label="Left today" value={num(s.left_today)} caption={`of ${num(s.limit_per_day)} a day`} />
             <DcKpiCard label="Sent today" value={num(s.sent_today)} />
-            <DcKpiCard label="Opened, last push" value="—" caption="waits on backend" />
+            <DcKpiCard label="Opened, last push" value={opened ? `${opened.pct}%` : "—"} caption={opened ? (opened.turnedOff != null ? `${num(opened.turnedOff)} turned pushes off` : undefined) : "not on this server yet"} />
           </KpiRow>
           <Composer leftToday={s.left_today ?? 0} />
           <DcPanel>
@@ -199,6 +203,12 @@ export function Push() {
                       <p className="dc-caption truncate text-dc-muted">{r.body}</p>
                     </div>
                     {typeof r.audience === "string" && r.audience !== "all" ? <DcTag tone="neutral" dot={false}>Topics</DcTag> : null}
+                    {r.opened_pct != null ? (
+                      <span className="dc-caption text-dc-text">
+                        {r.reach != null ? `${num(r.reach)} · ` : ""}
+                        {r.opened_pct}% opened{r.turned_off ? ` · ${num(r.turned_off)} turned off` : ""}
+                      </span>
+                    ) : null}
                     <span className="dc-caption text-dc-muted">{dayLabel(r.created_at ?? r.sent_at ?? null)}</span>
                   </li>
                 ))}

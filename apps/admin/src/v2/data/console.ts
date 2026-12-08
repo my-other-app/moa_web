@@ -32,6 +32,9 @@ export const clubModerationSchema = z.object({
   pushes_paused_until: z.string().nullish(),
   pushes_note: z.string().nullish(),
   listed: z.boolean().nullish(),
+  /* Batch 5 item 2: the public Verified tag (null on an older server). */
+  verified_badge: z.boolean().nullish().catch(null),
+  verified_badge_at: z.string().nullish(),
 });
 export type ClubModeration = z.infer<typeof clubModerationSchema>;
 
@@ -321,7 +324,7 @@ export const pushSummarySchema = z.object({
   sent_today: nn,
   left_today: nn,
   reach: z.object({ devices: nn }).nullish().catch(null),
-  recent: z.array(z.object({ id: z.union([z.string(), z.number()]).nullish(), title: z.string().nullish(), body: z.string().nullish(), created_at: z.string().nullish(), sent_at: z.string().nullish(), reach: nn, opened_pct: nn }).passthrough()).catch([]),
+  recent: z.array(z.object({ id: z.union([z.string(), z.number()]).nullish(), title: z.string().nullish(), body: z.string().nullish(), created_at: z.string().nullish(), sent_at: z.string().nullish(), reach: nn, opened: nn, opened_pct: nn, turned_off: nn }).passthrough()).catch([]),
 });
 export type PushSummary = z.infer<typeof pushSummarySchema>;
 
@@ -342,6 +345,22 @@ export interface PushInput {
   topic_ids: number[];
   dry_run?: boolean;
   test?: boolean;
+  /** A real send needs the typed word (batch 4 B; an older server ignores it). */
+  confirm?: "SEND";
+}
+
+/** The word typed to send a push to everyone (Q-push, 9 Dec). */
+export const PUSH_CONFIRM_WORD = "SEND" as const;
+
+/** The real send's body: dry runs and tests carry no confirm word (exported for tests). */
+export function pushSendBody(input: PushInput): PushInput {
+  return input.dry_run || input.test ? input : { ...input, confirm: PUSH_CONFIRM_WORD };
+}
+
+/** "42 %" for the newest push that has a figure; null on an older server (D30). */
+export function lastOpened(recent: PushSummary["recent"]): { pct: number; turnedOff: number | null } | null {
+  const r = recent.find((x) => x.opened_pct != null);
+  return r && r.opened_pct != null ? { pct: r.opened_pct, turnedOff: r.turned_off ?? null } : null;
 }
 
 export const PUSH_TITLE_MAX = 50;
@@ -362,7 +381,7 @@ export function pushReady(input: Pick<PushInput, "title" | "body" | "link">): bo
 export function usePushBroadcast() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: PushInput) => api.post<Record<string, unknown>>(`${A}/push/broadcast`, { ...input, link: input.link?.trim() || null }),
+    mutationFn: (input: PushInput) => api.post<Record<string, unknown>>(`${A}/push/broadcast`, { ...pushSendBody(input), link: input.link?.trim() || null }),
     onSuccess: (_d, input) => {
       if (!input.dry_run && !input.test) void qc.invalidateQueries({ queryKey: consoleKeys.push });
     },

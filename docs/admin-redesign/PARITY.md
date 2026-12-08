@@ -437,9 +437,22 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 
 | # | Question | Default built |
 |---|---|---|
-| Q-ask | How does "Ask an owner" reach the owner: an email, or an in-app request on their bell? | An email (`mailto:`) to the picked owner, subject naming the page |
-| Q-refund | O13 took Refund / Refund part off ticket and store payments in the admin (clubs refund those). Should an owner keep an emergency ticket refund for a club that can't be reached, or a payment made through MyOtherApp's own Razorpay? | None: admins refund plan charges only (Payments › Plan charges, and Revenue) |
-| Q-push | Push to everyone: should a real send also need a typed word (like SEND), as deletes do? | A plain confirm after the server's dry run shows the reach and pushes left today |
+| Q-ask | **Decided 9 Dec:** "Ask an owner" goes to the chosen owner's **admin bell plus an email, linked to the case** (backend batch 4 item A: `POST /admin/support/cases/{id}/ask-owner`, owners on `/admin/ops/me`). | Built: on a case page the picker posts ask-owner; elsewhere (no case) and on an older server, a `mailto:` to the picked owner |
+| Q-refund | **Decided 9 Dec:** **no admin ticket refunds**; clubs refund their own (batch 4 item H: setting `admin_ticket_refunds` default off, 403 CLUBS_REFUND). | Built: admins refund plan charges and credit packs only |
+| Q-push | **Decided 9 Dec:** a real push to everyone needs the **typed word SEND**; the server requires `confirm: "SEND"` (batch 4 item B, 422 CONFIRM_REQUIRED). | Built: typed SEND confirm after the dry run |
+
+**Owner decisions of 9 Dec (recorded here):**
+- No admin ticket refunds; clubs refund their own (Q-refund, batch 4 H).
+- Push to everyone needs a typed SEND; the backend requires `confirm: "SEND"` (Q-push, batch 4 B).
+- "Ask an owner" = the chosen owner's admin bell + email, linked to the case (Q-ask, batch 4 A).
+- **Approved difference:** drop the **Fees held**, **Payouts** and **Next payout run** tiles (D18/D20): clubs collect into their own Razorpay, there are no platform payouts.
+- Tickets vs Store: **split each payment** (O17; batch 4 item 2: `source=ticket|store`, `sums`, `ticket_amount` / `merch_amount`).
+- Settings: **free event size** and **refund window** (O18; batch 4 item 3: `free_event_size`, `refund_window_days`).
+
+### 7.7 Owner questions raised while finishing (safest default in use)
+
+| # | Question | Default built |
+|---|---|---|
 
 ---
 

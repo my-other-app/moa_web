@@ -38,8 +38,8 @@ export interface OwnerContact {
 /**
  * Owners for "Ask an owner — …". Owner decision (8 Dec, later): Support
  * SEES the owners' names and picks whom to ask. Two sources:
- *   - `owners` on GET /admin/ops/me, for every role (proposed backend field,
- *     not built: PARITY Q-ask); when present it wins;
+ *   - `owners` on GET /admin/ops/me, for every role (batch 4 item A, waits
+ *     on deploy; ids + names, no addresses); when present it wins;
  *   - GET /admin/admins for roles that reach System (see_internal), as before.
  * A Viewer or Support on a server without the field gets an empty list and
  * the line "Ask an owner." with no names (the safe fallback).
@@ -77,8 +77,8 @@ export function ownerNames(items: { role: string; is_active: boolean; full_name?
 
 /**
  * "Ask {owner}" as an email: subject names the page, body the role's line.
- * The ask goes by mail until the owner says it should be an in-app request
- * (PARITY Q-ask); exported for tests.
+ * On a support case the ask is in-app (bell + email, `AskOwnerButton`, Q-ask
+ * decided 9 Dec); elsewhere a mail when the address is known; exported for tests.
  */
 export function askOwnerMailto(owner: OwnerContact, page: string, role: RoleOrNone): string | null {
   if (!owner.email) return null;

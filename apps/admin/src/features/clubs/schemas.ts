@@ -41,6 +41,12 @@ export const adminClubSchema = z.object({
     })
     .nullish()
     .catch(null),
+  /* Backend batch 4 D: the club's standing on the list (null on an older server). */
+  moderation_state: z.enum(["ok", "warned", "blocked"]).nullish().catch(null),
+  moderation_note: z.string().nullish(),
+  moderation_at: z.string().nullish(),
+  /* Backend batch 5 item 2: the public Verified tag (not is_verified, which means approved). */
+  verified_badge: z.boolean().nullish().catch(null),
 });
 
 export const adminClubPageSchema = paginatedSchema(adminClubSchema);

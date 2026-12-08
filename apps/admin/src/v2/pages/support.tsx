@@ -22,6 +22,7 @@ import { DcButton, DcPanel, DcTag } from "@moa/dc";
 import { channelLabel } from "@/features/support/schemas";
 import { CASE_TABS, CaseSidebar, Composer, LinkedPanel, LogCaseDialog, MergeDialog, TAB_LABEL, Thread, ToLeadDialog, canTake, canWork, requesterLabel, statusLabel, useCase, useCases, type CaseDetail, type CaseTab } from "@/features/support";
 import { priorityLabel, usePublicTopics, useTeamRights } from "@/features/teamwork";
+import { AskOwnerButton } from "../ui/ask-owner";
 import { ViewChips } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
 import { SectionError, SectionLoading } from "../ui/section";
@@ -66,6 +67,7 @@ function Reader({ id }: { id: number }) {
               Merge
             </DcButton>
           ) : null}
+          {note ? <AskOwnerButton caseId={c.id} /> : null}
           {rights.caseToLead && !c.lead_id ? (
             <DcButton size="sm" onClick={() => setLeading(true)}>
               Turn into a lead

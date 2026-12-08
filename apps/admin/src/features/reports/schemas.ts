@@ -119,6 +119,10 @@ export const reportSchema = z.object({
   resolved_at: z.string().nullish(),
   resolution: z.string().nullish(),
   resolution_note: z.string().nullish(),
+  /** Batch 4 C (waits on deploy): the thread or comment is hidden while we check. Null from an older server. */
+  held: z.boolean().nullish().catch(null),
+  /** Batch 4 C: reports on the author's things made before this one; upheld = removed or suspended. */
+  author_earlier: z.object({ reports: z.coerce.number().catch(0), upheld: z.coerce.number().catch(0) }).nullish().catch(null),
 });
 export type Report = z.infer<typeof reportSchema>;
 

@@ -15,9 +15,11 @@
  * Block, Pause pushes, from the club page's panel) when the report names a
  * club. People can't report a club's pushes (as decided); pushes are paused
  * here instead.
- * Waits on backend: reason filter (the list takes none), whether a report is
- * already held (the list doesn't say; shown after a hold this visit), the
- * author's earlier reports and the club moderators' action (D11).
+ * Batch 4 C (waits on deploy): Reason filter (`reason`), "Earlier reports"
+ * → every report on the author's things (`author_id`), `held` on each row and
+ * `author_earlier {reports, upheld}`. An older server ignores the filters:
+ * the list then says it can't filter yet rather than pass the rows off as
+ * filtered. Still waits on backend: the club moderators' action (D11).
  */
 
 import * as React from "react";
@@ -29,6 +31,7 @@ import { cn } from "@moa/ui";
 
 import { ReportRow, TARGET_TYPES, isTargetType, reasonLabel, reasonTone, reportCountText, targetLabel, useOpenReportCount, useReports, type Report, type ReportStatus } from "@/features/reports";
 import { REPORTS_KEY } from "@/features/reports/queries";
+import { REPORT_REASONS, earlierReportsLabel } from "../data/batch4";
 import { holdReport, holdable } from "../data/console";
 import { AdminConfirm } from "../ui/confirm";
 import { ViewChips } from "../ui/list-screen";
@@ -60,6 +63,7 @@ function Row({ r, active, onPick }: { r: Report; active: boolean; onPick: () => 
           <DcTag tone={reasonDcTone(r.reason)}>{reasonLabel(r.reason)}</DcTag>
           <DcTag tone="neutral" dot={false}>{targetLabel(r.target_type)}</DcTag>
           {r.report_count > 1 ? <DcTag tone="warn" dot={false}>{reportCountText(r.report_count)}</DcTag> : null}
+          {r.held ? <DcTag tone="info" dot={false}>Hidden while we check</DcTag> : null}
         </span>
       </button>
     </li>
@@ -78,7 +82,7 @@ export function reportClub(r: Pick<Report, "target_type" | "target_id" | "club" 
 function HoldPanel({ r }: { r: Report }) {
   const qc = useQueryClient();
   const [asking, setAsking] = React.useState(false);
-  const [held, setHeld] = React.useState(false);
+  const [held, setHeld] = React.useState(Boolean(r.held));
   const hold = useMutation({
     mutationFn: () => holdReport(r.id),
     onSuccess: () => {
@@ -112,11 +116,29 @@ function HoldPanel({ r }: { r: Report }) {
   );
 }
 
-function Reader({ r, now, canModerate }: { r: Report; now: Date; canModerate: boolean }) {
+/** Rows the server ignored the filter for: an older server (exported for tests). */
+export function filterIgnored(rows: readonly Pick<Report, "reason" | "target_author">[], reason: string, authorId: number | null): boolean {
+  if (reason && rows.some((r) => r.reason !== reason)) return true;
+  if (authorId != null && rows.some((r) => r.target_author?.id !== authorId)) return true;
+  return false;
+}
+
+function Reader({ r, now, canModerate, onAuthor }: { r: Report; now: Date; canModerate: boolean; onAuthor: (id: number) => void }) {
   const club = reportClub(r);
   const open = r.status === "open";
+  const earlier = earlierReportsLabel(r.author_earlier);
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
+      {earlier && r.target_author ? (
+        <DcPanel className="flex flex-wrap items-center gap-2 px-5 py-3">
+          <p className="dc-small min-w-0 flex-1 text-dc-text">
+            {r.target_author.name || "The author"}: {earlier}.
+          </p>
+          <button type="button" className="dc-small-medium text-dc-ink underline-offset-4 hover:underline" onClick={() => onAuthor(r.target_author!.id)}>
+            Earlier reports
+          </button>
+        </DcPanel>
+      ) : null}
       <DcPanel>
         <ul aria-label="Report">
           <ReportRow key={r.id} report={r} now={now} canModerate={canModerate} />
@@ -142,12 +164,16 @@ export function Flagged() {
   const status: ReportStatus = params.param("status") === "resolved" ? "resolved" : "open";
   const rawType = params.param("type");
   const type = isTargetType(rawType) ? rawType : "";
-  const list = useReports({ status, targetType: type || undefined, offset: params.offset, limit: params.pageSize });
+  const rawReason = params.param("reason") ?? "";
+  const reason = REPORT_REASONS.some((x) => x.value === rawReason) ? rawReason : "";
+  const authorId = Number(params.param("author")) || null;
+  const list = useReports({ status, targetType: type || undefined, reason: reason || undefined, authorId: authorId ?? undefined, offset: params.offset, limit: params.pageSize });
   const open = useOpenReportCount().data;
   const rows = list.data?.items ?? [];
   const total = list.data?.total ?? 0;
   const pickedId = Number(params.param("r")) || rows[0]?.id || null;
   const picked = rows.find((r) => r.id === pickedId) ?? rows[0] ?? null;
+  const ignored = list.data ? filterIgnored(rows, reason, authorId) : false;
 
   return (
     <div className="flex flex-col gap-5 p-6">
@@ -161,9 +187,19 @@ export function Flagged() {
       />
       <div className="flex flex-col items-start gap-4 lg:flex-row">
         <DcPanel className="w-full lg:w-[380px] lg:shrink-0">
-          <div className="p-3">
+          <div className="grid grid-cols-2 gap-2 p-3">
             <DcSelect label="What" value={type} options={[{ value: "", label: "Anything" }, ...TARGET_TYPES.map((t) => ({ value: t, label: targetLabel(t) }))]} onChange={(v) => params.setParam("type", v || undefined)} />
+            <DcSelect label="Reason" value={reason} options={REPORT_REASONS.map((x) => ({ value: x.value, label: x.label }))} onChange={(v) => params.setParam("reason", v || undefined)} />
           </div>
+          {authorId != null ? (
+            <div className="flex items-center gap-2 px-4 pb-2">
+              <DcTag tone="neutral" dot={false}>One author’s reports</DcTag>
+              <button type="button" className="dc-caption text-dc-muted underline-offset-4 hover:underline" onClick={() => params.setParam("author", undefined)}>
+                Clear
+              </button>
+            </div>
+          ) : null}
+          {ignored ? <p className="dc-caption px-4 pb-2 text-dc-muted">This server can’t filter reports that way yet; showing every report.</p> : null}
           {list.isError && !list.data ? (
             <SectionError what="Reports" error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
           ) : !list.data ? (
@@ -182,7 +218,7 @@ export function Flagged() {
           ) : null}
         </DcPanel>
         {picked ? (
-          <Reader r={picked} now={now} canModerate={canModerate} />
+          <Reader r={picked} now={now} canModerate={canModerate} onAuthor={(id) => params.setParam("author", String(id))} />
         ) : (
           <DcPanel className="min-w-0 flex-1">
             <p className="dc-small p-6 text-dc-muted">Pick a report.</p>

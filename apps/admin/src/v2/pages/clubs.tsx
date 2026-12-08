@@ -14,9 +14,10 @@
  * (one GET /admin/clubs/checks?ids= for the page). An older server ignores
  * `paying` and sends no plan or checks: the Plan column falls back to the
  * plan asked for, the Checks column says "—".
- * Waits on backend: Warned / Blocked views and a row's standing on the
- * list (D13: the list has no moderation filter or field; a club's page
- * shows and changes it).
+ * Backend batch 4 D (waits on deploy): Warned / Blocked views
+ * (`moderation=`) and each row's standing ("Warned 7 Dec"); batch 5: the
+ * Verified tag on rows. An older server ignores `moderation`: the view then
+ * says it can't filter yet instead of passing every club off as warned.
  */
 
 import * as React from "react";
@@ -46,6 +47,8 @@ export const CLUB_VIEWS = [
   { id: "waiting", label: "Waiting for checks" },
   { id: "verified", label: "Verified" },
   { id: "paying", label: "Paying" },
+  { id: "warned", label: "Warned" },
+  { id: "blocked", label: "Blocked" },
   { id: "domains", label: "Web addresses" },
 ] as const;
 export type ClubView = (typeof CLUB_VIEWS)[number]["id"];
@@ -80,6 +83,7 @@ export function clubQuery(view: ClubView, sort: ClubSort, search: string, org: s
     orgId: org ? Number(org) : undefined,
     isVerified: view === "verified" ? true : view === "waiting" ? false : undefined,
     paying: view === "paying" ? true : undefined,
+    moderation: view === "warned" || view === "blocked" ? view : undefined,
     ...SORT_PARAMS[sort],
     offset,
     limit,
@@ -90,9 +94,26 @@ const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.7fr)_minmax(
 const APP_GRID = "grid-cols-[20px_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1.4fr)]";
 const PAGE = 25;
 
-function useCount(view: "all" | "waiting" | "verified" | "paying"): number | null {
+function useCount(view: "all" | "waiting" | "verified" | "paying" | "warned" | "blocked"): number | null {
   const q = useClubs(clubQuery(view, "newest", "", undefined, 0, 1));
-  return q.data?.total ?? null;
+  if (!q.data) return null;
+  // An older server ignores `moderation`: its count would be every club's.
+  if ((view === "warned" || view === "blocked") && moderationIgnored(view, q.data.items)) return null;
+  return q.data.total;
+}
+
+/** Rows the server didn't filter by standing: an older server (exported for tests). */
+export function moderationIgnored(view: ClubView, rows: readonly Pick<AdminClub, "moderation_state">[]): boolean {
+  if (view !== "warned" && view !== "blocked") return false;
+  return rows.some((r) => r.moderation_state !== view);
+}
+
+/** "Warned 7 Dec" / "Blocked" for a row; null in good standing or from an older server (exported for tests). */
+export function standingCell(c: Pick<AdminClub, "moderation_state" | "moderation_at">): string | null {
+  if (!c.moderation_state || c.moderation_state === "ok") return null;
+  const word = c.moderation_state === "warned" ? "Warned" : "Blocked";
+  const d = c.moderation_at ? new Date(c.moderation_at) : null;
+  return d && !Number.isNaN(d.getTime()) ? `${word} ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(d)}` : word;
 }
 
 function ClubViewChips({ value, onPick }: { value: ClubView; onPick: (v: ClubView) => void }) {
@@ -101,6 +122,8 @@ function ClubViewChips({ value, onPick }: { value: ClubView; onPick: (v: ClubVie
     waiting: useCount("waiting"),
     verified: useCount("verified"),
     paying: useCount("paying"),
+    warned: useCount("warned"),
+    blocked: useCount("blocked"),
     domains: useClubDomains({ offset: 0, limit: 1 }).data?.total ?? null,
   };
   return <ViewChips views={CLUB_VIEWS.map((v) => ({ ...v, count: counts[v.id] }))} value={value} onPick={onPick} />;
@@ -180,7 +203,8 @@ export function Clubs() {
     );
   }
 
-  const rows = page.data?.items ?? [];
+  const ignored = page.data ? moderationIgnored(view, page.data.items) : false;
+  const rows = ignored ? [] : (page.data?.items ?? []);
   // A selection never outlives its rows (today's selectionWithin rule).
   const selected = ticked.filter((id) => rows.some((r) => r.id === id && !r.is_verified));
   const apps = view === "waiting";
@@ -235,7 +259,9 @@ export function Clubs() {
         </>
       }
       above={
-        apps && selected.length > 0 && canModerate ? (
+        ignored ? (
+          <p className="dc-small text-dc-muted">This server can’t list clubs by standing yet (it arrives with the next server update). Each club’s page shows its standing.</p>
+        ) : apps && selected.length > 0 && canModerate ? (
           <div className="flex items-center gap-3 rounded-dc-xl border border-dc-accent-line bg-dc-accent-soft px-4 py-2.5">
             <p className="dc-small-medium flex-1 text-dc-ink">{selected.length} ticked</p>
             <DcButton size="sm" tone="ghost" onClick={() => setTicked([])}>
@@ -251,7 +277,7 @@ export function Clubs() {
       meta={CLUB_SORTS.find((s) => s.value === sort)!.label}
       grid={apps ? APP_GRID : GRID}
       head={apps ? ["", "Club", "Organisation", "Signs in with", "Checks", "Applied", ""] : ["Club", "Organisation", "Followers", "Events", "Plan", "Status"]}
-      query={page}
+      query={ignored ? { ...page, data: { items: [], total: 0 } } : page}
       what="Clubs"
       empty={params.search || org ? "No club matches these filters." : apps ? "No applications waiting. New ones show here." : "No clubs yet."}
       offset={params.offset}
@@ -297,7 +323,9 @@ export function Clubs() {
             <span className="dc-mono">{num(c.followers_count)}</span>
             <span className="dc-mono">{num(c.events_count)}</span>
             <span className="truncate">{planCell(c)}</span>
-            <span>{c.is_verified ? <DcTag tone="good">Verified</DcTag> : <DcTag tone="warn">Waiting</DcTag>}</span>
+            <span className="flex flex-wrap gap-1">
+              {standingCell(c) ? <DcTag tone={c.moderation_state === "blocked" ? "bad" : "warn"}>{standingCell(c)}</DcTag> : c.is_verified ? <DcTag tone={c.verified_badge ? "brand" : "good"}>{c.verified_badge ? "Verified tag" : "Approved"}</DcTag> : <DcTag tone="warn">Waiting</DcTag>}
+            </span>
           </ListRow>
         )
       }

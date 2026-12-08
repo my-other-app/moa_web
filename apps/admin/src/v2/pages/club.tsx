@@ -12,6 +12,9 @@
  * address and Edit are today's tested panels inside the new frame (G49,
  * no frame for them).
  *
+ * Batch 4 G + batch 5 item 2 (waits on deploy): Email owner… and the public
+ * Verified tag (`club-extras.tsx`).
+ *
  * Waits on deploy: checks, standing (batch 3). Not built: "why they want a
  * club" (D12: the sign-up doesn't store it); Developer access stays on
  * System › Developers.
@@ -40,6 +43,7 @@ import { PagedPanel, RecordHistory } from "../ui/record-lists";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListRow, PersonCell } from "../ui/table";
+import { EmailOwnerButton, VerifiedTagPanel } from "./club-extras";
 import { ClubModerationPanel, ClubStateTags, untilLabel } from "./club-moderation";
 
 const TABS = ["overview", "events", "followers", "plan", "messaging", "address", "edit", "history"] as const;
@@ -191,7 +195,9 @@ function Overview({ club }: { club: AdminClubDetail }) {
             ]}
           />
           <ClubModerationPanel clubId={club.id} clubName={club.name} />
+          {club.is_verified ? <VerifiedTagPanel clubId={club.id} clubName={club.name} /> : null}
           <ActionsPanel eyebrow="Owner actions">
+            <EmailOwnerButton clubId={club.id} clubName={club.name} ownerEmail={club.owner?.email} />
             <LimitedButton cap="destroy" danger onClick={() => setDeleting(true)}>
               Delete club…
             </LimitedButton>

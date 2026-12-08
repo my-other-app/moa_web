@@ -16,6 +16,8 @@ export interface ClubListQuery {
   isVerified?: boolean | undefined;
   /** Backend batch 3: paying clubs only (an older server ignores it). */
   paying?: boolean | undefined;
+  /** Backend batch 4 D: ok / warned / blocked (an older server ignores it). */
+  moderation?: "ok" | "warned" | "blocked" | undefined;
   sort?: string | undefined;
   order?: string | undefined;
   offset: number;
@@ -29,6 +31,7 @@ export async function fetchClubs(query: ClubListQuery): Promise<AdminClubPage> {
       org_id: query.orgId,
       is_verified: query.isVerified,
       paying: query.paying,
+      moderation: query.moderation,
       sort: query.sort,
       order: query.order,
       offset: query.offset,

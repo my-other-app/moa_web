@@ -8,6 +8,10 @@ export interface ReportQuery {
   status: ReportStatus;
   /** thread, comment, user, club or profile; left out, every kind. */
   targetType?: string | undefined;
+  /** Batch 4 C: one reason; an older server ignores it. */
+  reason?: string | undefined;
+  /** Batch 4 C: every report on one person's things ("earlier reports"). */
+  authorId?: number | undefined;
   offset: number;
   /** 1 to 100. */
   limit: number;
@@ -16,7 +20,7 @@ export interface ReportQuery {
 /** Newest first. Any admin may read them. */
 export async function fetchReports(query: ReportQuery) {
   const raw = await api.get<unknown>(BASE, {
-    query: { status: query.status, target_type: query.targetType, offset: query.offset, limit: query.limit },
+    query: { status: query.status, target_type: query.targetType, reason: query.reason, author_id: query.authorId, offset: query.offset, limit: query.limit },
   });
   return reportPageSchema.parse(raw);
 }
