@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 1 / 252 · Live 0 / 252.** Built yes: 137 · Working yes: 29 · Pixel light yes: 2 · Pixel dark yes: 2 · Scale (FE) yes: 34 · rows waiting on backend/deploy: 25.
+**Done in code 2 / 252 · Live 0 / 252.** Built yes: 137 · Working yes: 29 · Pixel light yes: 4 · Pixel dark yes: 4 · Scale (FE) yes: 34 · rows waiting on backend/deploy: 26.
 
 ## Screens
 
@@ -20,19 +20,19 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | E1 | Events — upcoming (empty) | 166:12646 / 184:4360 | 1440x1024 | `/v2/events` | events | yes | — | no | no | — | — | no | no |
 | E2 | Events — past | 166:12956 / 184:4382 | 1440x1024 | `/v2/events` | — | no | — | no | no | — | — | no | no |
 | V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | partial | — | no | no | — | — | no | no |
-| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | no (1.81, 10 edges) | no (1.66, 10 edges) | yes | — | no | no |
-| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | no (1.13, 14 edges; copy "+135 this week", O24) | no (1.08, 18 edges; O24) | yes | waits on deploy (O5 volunteers/reminder, BATCH2) | no | no |
+| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | no (1.67, 8 edges: O25 URL copy wraps a 3rd line, pushing the button and panel 18px) | no (1.55, 8 edges: O25) | yes | — | no | no |
+| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | yes | yes | yes | waits on deploy (O5 volunteers/reminder, BATCH2) | yes | no |
 | F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | yes | yes | yes | yes | yes (door volunteers, Q&A count) | no | no |
 | F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | no (2.58, 15 edges) | no (2.49, 21 edges) | yes | yes (feedback themes) | no | no |
 | F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | no (1.46, 8 edges) | no (1.34, 8 edges) | yes | yes (notice delivery counts) | no | no |
-| F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | no (1.28, 14 edges) | no (1.2, 20 edges) | yes | yes (`is_test`, `test_source`) | no | no |
+| F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | yes | yes (every box within 1px; the checker flags the Check button's top line, a 47 vs 48px run, the button 1px narrow from its text) | yes | yes (`is_test`, `test_source`) | no | no |
 | F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | no (3.03, 9 edges) | no (2.79, 10 edges) | yes | — | no | no |
-| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | no (1.25, 10 edges) | no (1.35, 10 edges) | yes | — | no | no |
+| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | no (0.73, 0 edges; copy "published today" needs `published_at`, waits on backend) | no (0.70, 0 edges; same copy) | yes | yes (`published_at` for "published today") | no | no |
 | F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (3.13, 41 edges) | no (2.88, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
-| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=ravi+kumar | yes | yes | no (1.88, 8 edges) | no (1.76, 6 edges) | yes | yes (walk-up filter) | no | no |
+| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | no (1.09, 0 edges; copy: Walk-ups chip + "388 delivered · 1 bounced" wait on backend) | no (1.03, 0 edges; same copy) | yes | yes (walk-up filter) | no | no |
 | F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.74, 25 edges) | no (2.96, 35 edges) | yes | yes (delivered/bounced split) | no | no |
 | F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (5.6, 51 edges) | no (5.33, 53 edges) | yes | — | no | no |
-| F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | — | no (1.99; copy: O22 note until built) | no (1.83; copy: O22 note until built) | — | — | no | no |
+| F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | — | no (1.99, 0 edges; copy: O22 note until built) | no (1.83, 0 edges; copy: O22 note until built) | — | — | no | no |
 | F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no (3.81, 30 edges) | no (4.67, 30 edges) | — | — | no | no |
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | — | no | — | no | no | — | — | no | no |
 | F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no (3.84, 41 edges) | no (3.62, 42 edges) | — | — | no | no |
@@ -229,7 +229,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F41.5 | Settings — Security | 619:98362 / 619:99974 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
 | F41.6 | Security — Turn on two-factor | 619:98763 / 619:100106 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
 | F41.7 | Security — Recovery codes | 619:99388 / 619:100486 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
-| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | no (2.01, 4 edges) | no (2.22, 4 edges) | yes | waits on deploy (row hint + attention lines, BATCH2) | no | no |
+| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | no (1.54, 0 edges; copy: fixture dates 12 vs 7 Dec, footer O26, "Gate 2 ·" door name) | no (1.38, 0 edges; same copy) | yes | waits on deploy (row hint + attention lines, BATCH2) | no | no |
 | F42.2 | Events — invitations, past included | 620:100653 / 620:101035 | 1440x1139 | `—` | — | no | — | no | no | — | — | no | no |
 | F43.1 | Quest — Tasks, milestones and rewards | 624:103435 / 624:105722 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
 | F43.2 | Quest — Add a task | 624:104032 / 624:105888 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
@@ -299,7 +299,9 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O21 | F9.x | **Decided 8 Dec: Add an 'Ended' stage between Live and Closed.** Every closeout frame's header shows an amber "Ended" badge with "Finish closeout": a stage between Live and Closed that the product doesn't have (ours: Upcoming/Live/Closed). Add it (ended, not closed)? | Not built; it is the main dark-header diff on F9.x |
 | O22 | F3.1 | **Decided 9 Dec: BUILD decide-then-send** — confirm/decline stays private until the club presses "Send outcomes" (backend contract in BATCH4; FE optional until deployed, then "waits on deploy"). Was: Figma's note reads "Decide now, tell people later — decisions stay private until you send outcomes, so you can change your mind" (with F3.3 "Decided, ready to notify"). The product sends the ticket the moment a person is confirmed. Copying the line would describe behaviour we don't have. Build Figma's decide-then-send model (backend), or keep the product's note (approved diff)? | Product note kept, drawn in Figma's box (link border); the only text left between F3.1 and its frame |
 | O23 | F3.1 | **Decided 9 Dec: ADD answer search;** placeholder "Name, email or answer" (backend adding it). Was: Figma's search says "Name, email or answer"; the review search (approvals `_search`) matches name, email and phone, not answers. Add answer search (backend) or keep "Name, email or phone"? | "Name, email or phone" |
-| O24 | F1.2 | **Open.** Figma's own numbers can't all hold at once: "+23 this week" (the sum of the last 7 bars), "today · 25" (one day bigger than the week) and bar heights that read 16…109px. Under the 9 Dec rule (identical copy) F1.2 no longer passes. Which wins in the preview: the captions or the bars? Or mask the KPI caption + axis label as a Figma slip? | Preview bars from the old fixture; "+135 this week" |
+| O24 | F1.2 | **Decided 9 Dec: preview fixtures carry Figma's caption numbers and Figma's bar heights as independent values; live data stays real.** Built: `FIGMA_FIGURES` (week 23, today 25, pace ~210) through `PreviewFiguresContext` (dc/preview/figures.tsx, provided only by /dc-preview); bars = Figma's heights. | Done |
+| O25 | F1.1 | **Open.** Figma's draft preview says "myotherapp.in/e/gemini-hackathon"; the site's address is `/events/{slug}` (no `/e/` route). The longer address wraps a third line, so the button and the panel's bottom move 18px. Add a short `/e/{slug}` redirect on the site (and show it), or keep `/events/` (approved difference, masked)? | `/events/{slug}` |
+| O26 | F42.1 (every club-level page) | **Open.** Figma's sidebar footer is a person: "Rahul P" · "Owner · Core team". We show the signed-in member and the API's role label ("Owner"), or "Owner · club account" for the club login. There is no team name ("Core team") anywhere in the product. Drop "· Core team" (approved difference) or add team names? | API name + role |
 
 ## Log
 
@@ -412,3 +414,12 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - O22 (decide-then-send): not wired yet — BATCH4.md has no contract for it so far (items 1–2 only). The FE needs: a per-request "decided, not sent" state, a count for the Send outcomes bar, and the send endpoint. Wire as optional once the contract lands.
 - BATCH4 item 1 makes WAITING_FOR_REVIEW sendable (the 422 is gone): the greyed Send for that audience can go once batch 4 deploys.
 - O23: placeholder "Name, email or answer" (backend adding answer search).
+
+### 9 Dec (session 3): near-misses, O24
+
+- O24 built (see the table). F1.2 now passes light + dark; O6 ("of 120 places", the chart's "· 120 places") and O4 ("All time") masked on F1.2 and F1.6.
+- F1.6 passes light + dark. Dark: the checker still lists the "Check" button's top line (a 47 vs 48px run): the button is 1px narrower from its text (left edge 963 vs 962, the rest equal), so every box is within 1px.
+- F42.1: edges pass (1.54 / 1.38). Figma draws the club sidebar the whole frame tall, so the capture uses a frame-tall window (`window` in e2e/frames.ts). DcTabs text boxes get 1px (Figma's tab boxes are whole pixels: 90 · 80 · 63 · 51 · 46, now within 1px). Copy left: fixture dates (Figma's clock for F42.1 is 7 Dec), "Gate 2 ·" on the doors row, sidebar footer (O26).
+- F2.2: preview is now a published event with nobody (207, `event-fresh`); the empty state is the table's solid frame + Figma App Empty State inside it (`DcEmptyInset` in @moa/dc: 6-on-6 dash inset 1px, 49/12 rhythm, 24 glyph, body 420). Edges pass; "published today" needs a `published_at` (backend, not in any batch).
+- F2.4: edges pass. The search is drawn focused (Figma): page colour, 1.5px `--dc-link` edge, no clear button while focused; captures can focus a field (`focus` in frames). Query "joel mathew" like the frame. Copy left: Walk-ups chip and "388 delivered · 1 bounced" (backend).
+- F1.1: preview card lines 6 apart (card 84 tall, exact). Left: O25.

@@ -1,2 +1,7 @@
 F9.6-money both 397,276,1426,963 112,840,397,963 1130,210,1226,252
 F1.2-overview-published both 1255,450,1325,475
+# O6 (owner, 8 Dec): "of 120 places" without Figma's "· no cap", and the chart's "· 120 places" for the same event.
+F1.2-overview-published both 660,376,820,396 1230,734,1390,758
+F1.6-overview-test both 660,460,820,480 1230,818,1390,842
+# O4 (owner, 8 Dec): sources "All time", not "30 days".
+F1.6-overview-test both 1255,534,1325,559
