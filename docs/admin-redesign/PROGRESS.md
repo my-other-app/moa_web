@@ -111,3 +111,10 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Harness: frame `check`, decoded-query fixture match, `PX_PROBE=<css>` prints element boxes. The compare script needs a python with PIL (pyenv 3.11 here; `python3 -I` loses it).
 - Next: P1 (needs a rework like C1's: header actions More actions / Suspend, tabs above KPIs, Events / Support cases rows, Details / Admin access / Owner actions rows), then E1/E2, N1, N5, M1, M2, B1, S1.
 
+
+## 9 Dec, pixel lane 3 (admin)
+- Owner answers recorded (PARITY §7.7): pronouns stay "them"/"their" (masked words only); text width will be calibrated in `@moa/dc` after both lanes stop, so drift is listed per screen in SCREENS.md with px offsets; batch 7 real contracts wired (`v2/data/batch7.ts`: summary, records(/{id}), sent, failed, clubs/{id}/balance; runs off after deploy = "Runs off"); batch 8 (first run review, commission % per plan, owner name, email-confirmed, org short name/city, similar clubs' org/followers, trial length) NOT wired yet: BATCH8.md wasn't written.
+- P1 passes (L 1.80 / D 1.62), E1 passes (L 1.15 / D 1.07), E2 passes (L 1.48 / D 1.64) with D15's sign-ups chart. Shared: `RecordRow` (ui/detail), `ClubSelect` ("Any club" App Select), ListExport is the App Button, list meta 13px. CL1 / C1 re-run after the shared changes: still pass.
+- Asked of the backend (optional now): P1 data (PARITY §4.1), E2 data with proposed names (§4.2: confirmed/waitlist, per-event refunds, payments_to, hosts, `/events/admin/{id}/guest-fixes`).
+- Next: N1 (refs saved: N1-support-case-{light,dark}.png; fixture needs /support/topics, /admin/support/cases/1, the Mine list), then N5, M1, M4 (records tabs + Mark sent / failed are in batch7.ts, not on the page yet), MS1 (balance card + lines), M2, B1, S1, then the rest. C1's banner "them" for Figma's "her" has no mask yet (passes without one).
+- Batch 7 open point: the backend keeps admin ticket refunds blocked (CLUBS_REFUND); M2's drawer still offers the platform-gateway ticket refund from "PAYOUTS REVERSED" — owner to confirm which wins.
