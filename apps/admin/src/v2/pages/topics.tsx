@@ -6,8 +6,10 @@
  * (GET /interests/topics). Move up / down (POST /interests/reorder, the
  * keyboard path for Figma's drag), Edit (name, web address, emoji: PUT
  * /category/{id}), Delete… (a topic with interests is refused by the
- * server; the dialog says so), New topic. Editing interests inside a topic
- * stays on today's /interests page until W4.
+ * server; the dialog says so), New topic. Interests inside a topic (W4):
+ * each chip opens Edit / Move to another topic / Delete (today's tested
+ * dialogs: nobody who picked an interest loses it on a move), and
+ * "+ Interest" adds one to that topic.
  *
  * Waits on backend (D26): followers per topic; the old address redirecting
  * after a slug change (check).
@@ -18,7 +20,7 @@ import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import type { Topic } from "@moa/app-kit";
 import { DcButton, DcPanel, DcPanelHeader } from "@moa/dc";
 
-import { reorderTopic, slugify, topicFormSchema, useCreateTopic, useDeleteTopic, useReorder, useTopicStats, useTopicTree, useUpdateTopic, type TopicFormInput } from "@/features/interests";
+import { DeleteInterestDialog, InterestDialog, MoveInterestDialog, reorderTopic, slugify, topicFormSchema, useCreateTopic, useDeleteTopic, useReorder, useTopicStats, useTopicTree, useUpdateTopic, type TopicFormInput, type TopicInterest } from "@/features/interests";
 import { AdminConfirm } from "../ui/confirm";
 import { AdminTextField } from "../ui/field";
 import { countEyebrow, num, useRowAction } from "../ui/list-screen";
@@ -79,6 +81,7 @@ export function Topics() {
   const remove = useDeleteTopic();
   const act = useRowAction<Topic, "edit" | "delete">();
   const [adding, setAdding] = React.useState(false);
+  const [interest, setInterest] = React.useState<{ topic: Topic; interest: TopicInterest | null; mode: "menu" | "edit" | "move" | "delete" } | null>(null);
   const canEdit = useCanV2("manage_content");
   const byId = new Map((stats.data ?? []).map((s) => [s.id, s]));
   const topics = tree.data ?? [];
@@ -96,9 +99,6 @@ export function Topics() {
         subtitle="What people pick at sign-up and what events and clubs are filed under"
         actions={
           <>
-            <DcButton size="sm" tone="ghost" href="/interests">
-              Edit interests
-            </DcButton>
             {canEdit ? (
               <DcButton size="sm" tone="accent" onClick={() => setAdding(true)}>
                 New topic
@@ -128,9 +128,25 @@ export function Topics() {
                     <p className="dc-small-medium truncate text-dc-ink">
                       {t.name} <span className="dc-caption text-dc-muted">/{t.slug}</span>
                     </p>
-                    <p className="dc-caption truncate text-dc-muted">
-                      {t.interests.length ? t.interests.map((x) => x.name).join(" · ") : "No interests yet"}
-                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {t.interests.length === 0 ? <span className="dc-caption text-dc-muted">No interests yet</span> : null}
+                      {t.interests.map((x) =>
+                        canEdit ? (
+                          <button key={x.id} type="button" onClick={() => setInterest({ topic: t, interest: x, mode: "menu" })} className="dc-caption rounded-dc-full border border-dc-line px-2 py-0.5 text-dc-text hover:border-dc-line-hover hover:text-dc-ink">
+                            {x.name}
+                          </button>
+                        ) : (
+                          <span key={x.id} className="dc-caption rounded-dc-full border border-dc-line px-2 py-0.5 text-dc-text">
+                            {x.name}
+                          </span>
+                        )
+                      )}
+                      {canEdit ? (
+                        <button type="button" onClick={() => setInterest({ topic: t, interest: null, mode: "edit" })} className="dc-caption rounded-dc-full border border-dashed border-dc-line px-2 py-0.5 text-dc-link hover:border-dc-line-hover">
+                          + Interest
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                   <p className="dc-caption hidden w-40 text-right text-dc-muted sm:block">
                     {stats.isError ? "Counts didn’t load" : s ? `${num(s.clubs)} clubs · ${num(s.upcoming_events)} coming up` : ""}
@@ -155,6 +171,29 @@ export function Topics() {
           </ol>
         )}
       </DcPanel>
+      <AdminConfirm
+        open={interest?.mode === "menu"}
+        onOpenChange={(v) => (v ? undefined : setInterest(null))}
+        spec={{
+          title: interest?.interest?.name ?? "Interest",
+          body: `In ${interest?.topic.name ?? ""}.`,
+          confirmLabel: "Edit",
+          content: (
+            <div className="flex flex-wrap gap-2">
+              <DcButton size="sm" onClick={() => setInterest((v) => (v ? { ...v, mode: "move" } : v))}>
+                Move to another topic…
+              </DcButton>
+              <DcButton size="sm" tone="ghost" onClick={() => setInterest((v) => (v ? { ...v, mode: "delete" } : v))}>
+                Delete…
+              </DcButton>
+            </div>
+          ),
+        }}
+        onConfirm={async () => setInterest((v) => (v ? { ...v, mode: "edit" } : v))}
+      />
+      <InterestDialog open={interest?.mode === "edit"} topics={topics} existing={interest?.interest ?? undefined} topicId={interest?.topic.id} ready onClose={() => setInterest(null)} />
+      {interest?.mode === "move" && interest.interest ? <MoveInterestDialog interest={interest.interest} from={interest.topic} topics={topics} onClose={() => setInterest(null)} /> : null}
+      {interest?.mode === "delete" && interest.interest ? <DeleteInterestDialog interest={interest.interest} onClose={() => setInterest(null)} onMissing={() => setInterest(null)} /> : null}
       <TopicDialog open={adding || act.action === "edit"} onOpenChange={(v) => (v ? undefined : (setAdding(false), act.close()))} topic={act.action === "edit" ? act.row : null} />
       <AdminConfirm
         open={act.action === "delete"}
@@ -162,7 +201,7 @@ export function Topics() {
         spec={{
           title: `Delete ${act.row?.name ?? ""}?`,
           body: act.row?.interests.length
-            ? `It still has ${act.row.interests.length} ${act.row.interests.length === 1 ? "interest" : "interests"}. Move them to another topic on the interests page first.`
+            ? `It still has ${act.row.interests.length} ${act.row.interests.length === 1 ? "interest" : "interests"}. Move or delete them first (click an interest).`
             : "Events and clubs filed under it lose the topic. This can’t be undone.",
           confirmLabel: "Delete topic",
           danger: true,

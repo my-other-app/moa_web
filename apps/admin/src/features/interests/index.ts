@@ -30,3 +30,6 @@ export {
   type InterestFormInput,
   type ReorderBody,
 } from "./schemas";
+
+// Interest dialogs, for the redesigned admin (T1).
+export { InterestDialog, MoveInterestDialog, DeleteInterestDialog } from "./components/interest-dialogs";
