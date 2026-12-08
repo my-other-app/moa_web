@@ -41,6 +41,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - S4 `/v2/settings` (batch-3 keys incl. int limits; O18 keys "waits on backend").
 - S3 `/v2/jobs` (batch-3 queue figures).
 - S6 `/v2/developers` (KPIs + the four integrations screens as tabs).
+- N5 finished (O6): Hide while we check (threads, comments) and the club's standing panel under the reader; users still can't report pushes.
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)

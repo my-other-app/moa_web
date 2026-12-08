@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { usageTotals } from "./developers";
+import { reportClub } from "./flagged";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -136,5 +138,17 @@ describe("S4 settings", () => {
     expect(parseLimit("21", 0, 20)).toBeNull();
     expect(parseLimit("2.5", 0, 20)).toBeNull();
     expect(parseLimit("", 0, 20)).toBeNull();
+  });
+});
+
+describe("S6 and N5 helpers", () => {
+  it("sums the usage days", () => {
+    expect(usageTotals([{ requests: 10, errors: 1 }, { requests: 5, errors: 0 }])).toEqual({ requests: 15, errors: 1 });
+    expect(usageTotals([])).toEqual({ requests: 0, errors: 0 });
+  });
+  it("finds the club a report concerns", () => {
+    expect(reportClub({ target_type: "club", target_id: "7", club: null, target_preview: "Chess" })).toEqual({ id: 7, name: "Chess" });
+    expect(reportClub({ target_type: "thread", target_id: "uuid", club: { id: 3, name: "Run" }, target_preview: "" })).toEqual({ id: 3, name: "Run" });
+    expect(reportClub({ target_type: "user", target_id: "9", club: null, target_preview: "Asha" })).toBeNull();
   });
 });

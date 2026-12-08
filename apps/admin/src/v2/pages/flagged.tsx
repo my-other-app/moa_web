@@ -9,21 +9,32 @@
  * reports, a profile's links and projects, and Dismiss / Remove / Suspend
  * author through today's dialog (with its note).
  *
- * Not built, waits on owner decision O6 (G7): "Hide while we check", club
- * pushes as reportable items, warn / pause a club's pushes.
- * Waits on backend: reason filter (the list takes none), the author's
- * earlier reports and the club moderators' action (D11).
+ * O6 (owner, 8 Dec), backend batch 3 (waits on deploy): "Hide while we
+ * check" on an open thread or comment report (POST /admin/reports/{id}/hold;
+ * deciding the report lifts it); the club's standing under the reader (Warn,
+ * Block, Pause pushes, from the club page's panel) when the report names a
+ * club. People can't report a club's pushes (as decided); pushes are paused
+ * here instead.
+ * Waits on backend: reason filter (the list takes none), whether a report is
+ * already held (the list doesn't say; shown after a hold this visit), the
+ * author's earlier reports and the club moderators' action (D11).
  */
 
 import * as React from "react";
-import { DcPanel, DcSelect, DcTag } from "@moa/dc";
+import Link from "next/link";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { DcPanel, DcPanelHeader, DcSelect, DcTag } from "@moa/dc";
 import { useListParams } from "@moa/app-kit";
 import { cn } from "@moa/ui";
 
 import { ReportRow, TARGET_TYPES, isTargetType, reasonLabel, reasonTone, reportCountText, targetLabel, useOpenReportCount, useReports, type Report, type ReportStatus } from "@/features/reports";
+import { REPORTS_KEY } from "@/features/reports/queries";
+import { holdReport, holdable } from "../data/console";
+import { AdminConfirm } from "../ui/confirm";
 import { ViewChips } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
-import { useCanV2 } from "../ui/role-limit";
+import { LimitedButton, useCanV2 } from "../ui/role-limit";
+import { ClubModerationPanel } from "./club-moderation";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty, ListPager } from "../ui/table";
 import { whenLabel } from "./support-list";
@@ -52,6 +63,75 @@ function Row({ r, active, onPick }: { r: Report; active: boolean; onPick: () => 
         </span>
       </button>
     </li>
+  );
+}
+
+/** The club a report concerns: the club itself, or where the thread or comment was posted (exported for tests). */
+export function reportClub(r: Pick<Report, "target_type" | "target_id" | "club" | "target_preview">): { id: number; name: string } | null {
+  if (r.target_type === "club") {
+    const id = Number(r.target_id);
+    return Number.isInteger(id) && id > 0 ? { id, name: r.club?.name || r.target_preview || `Club #${id}` } : null;
+  }
+  return r.club ? { id: r.club.id, name: r.club.name } : null;
+}
+
+function HoldPanel({ r }: { r: Report }) {
+  const qc = useQueryClient();
+  const [asking, setAsking] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
+  const hold = useMutation({
+    mutationFn: () => holdReport(r.id),
+    onSuccess: () => {
+      setHeld(true);
+      void qc.invalidateQueries({ queryKey: REPORTS_KEY });
+    },
+  });
+  const word = r.target_type === "comment" ? "comment" : "post";
+  return (
+    <DcPanel>
+      <DcPanelHeader eyebrow="While we check" meta={held ? "Hidden" : undefined} />
+      <div className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center">
+        <p className="dc-small min-w-0 flex-1 text-dc-text">
+          {held ? `The ${word} is hidden until you decide this report.` : `Hide the ${word} from everyone now; deciding the report brings it back or removes it.`}
+        </p>
+        {held ? (
+          <DcTag tone="info">Hidden while we check</DcTag>
+        ) : (
+          <LimitedButton cap="moderate" onClick={() => setAsking(true)}>
+            Hide while we check
+          </LimitedButton>
+        )}
+      </div>
+      <AdminConfirm
+        open={asking}
+        onOpenChange={setAsking}
+        spec={{ title: `Hide this ${word} while you check?`, body: r.target_type === "comment" ? "Only its author still sees it. Dismiss the report to show it again." : "It leaves feeds, discover and the club’s public page. The club still sees it. Dismiss the report to show it again.", confirmLabel: "Hide it" }}
+        onConfirm={() => hold.mutateAsync()}
+      />
+    </DcPanel>
+  );
+}
+
+function Reader({ r, now, canModerate }: { r: Report; now: Date; canModerate: boolean }) {
+  const club = reportClub(r);
+  const open = r.status === "open";
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-4">
+      <DcPanel>
+        <ul aria-label="Report">
+          <ReportRow key={r.id} report={r} now={now} canModerate={canModerate} />
+        </ul>
+      </DcPanel>
+      {open && holdable(r.target_type) && !r.target_removed ? <HoldPanel key={r.id} r={r} /> : null}
+      {club ? (
+        <div className="flex flex-col gap-2">
+          <ClubModerationPanel key={club.id} clubId={club.id} clubName={club.name} />
+          <Link href={`/v2/clubs/${club.id}`} className="dc-caption self-end text-dc-muted underline-offset-4 hover:underline">
+            Open {club.name}
+          </Link>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -102,15 +182,13 @@ export function Flagged() {
             <ListPager offset={params.offset} shown={rows.length} total={total} hasPrev={params.page > 1} hasNext={params.offset + rows.length < total} onPrev={() => params.setPage(params.page - 1)} onNext={() => params.setPage(params.page + 1)} busy={list.isPlaceholderData} />
           ) : null}
         </DcPanel>
-        <DcPanel className="min-w-0 flex-1">
-          {picked ? (
-            <ul aria-label="Report">
-              <ReportRow key={picked.id} report={picked} now={now} canModerate={canModerate} />
-            </ul>
-          ) : (
+        {picked ? (
+          <Reader r={picked} now={now} canModerate={canModerate} />
+        ) : (
+          <DcPanel className="min-w-0 flex-1">
             <p className="dc-small p-6 text-dc-muted">Pick a report.</p>
-          )}
-        </DcPanel>
+          </DcPanel>
+        )}
       </div>
     </div>
   );
