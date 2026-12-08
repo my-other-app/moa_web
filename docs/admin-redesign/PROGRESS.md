@@ -12,22 +12,27 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - A0.1 + A0.2 `/v2/login`, A0.3 `/v2/setup-2fa`, A0.4 `/v2/accept-invite`, A0.5 `/v2/get-back-in`, SEC1 `/v2/security`.
 - Audit defects fixed: a two-factor status that fails to load shows "Couldn't load", never "Off"; each session's Sign out has its own spinner.
 
-## W2 restyled lists — in progress
-- Shared: list table (`v2/ui/table.tsx`), `ListScreen` (`v2/ui/list-screen.tsx`: header, view chips, filters, panel, loading / X2 error / empty, pager), `ListExport` (CSV / Excel through the same server list, export_data only), `localPage` for the few small whole tables.
-- Built: PL1 `/v2/people`, CLL1 + CL1 + CD1 `/v2/clubs` (views All / Waiting for checks / Verified / Web addresses; approve, reject with reason, bulk approve, create-club wizard; domains re-check / remove / check all), E1 `/v2/events` (Coming up / Past / All, club picker, type, fee, sort), OR1 `/v2/organisations` (on `/orgs/admin/list`; block / unblock), SPL1 `/v2/speakers` (views, topic, club, sort, server export, hide / show), BL1 `/v2/badges` (views, typed delete).
-- Audit defects fixed: Speakers error state (never "No speakers match"); badge revoke confirms (old B1 page).
+## W2 restyled lists — most done (code)
+- Shared: list table (`v2/ui/table.tsx`), `ListScreen` (`v2/ui/list-screen.tsx`: header, view chips, filters, panel, loading / X2 error / empty, pager), `ListExport` (CSV / Excel through the same server list, export_data only), `localPage` for the few small whole tables; `AdminConfirm` takes caller fields (`content`, `valid`).
+- Built: PL1 `/v2/people`; CLL1 + CL1 + CD1 `/v2/clubs` (All / Waiting for checks / Verified / Web addresses; approve, reject with reason, bulk approve, create-club wizard; re-check / remove / check all); E1 `/v2/events` (Coming up / Past / All, club picker, type, fee, sort); OR1 `/v2/organisations` (`/orgs/admin/list`; block / unblock); SPL1 `/v2/speakers`; BL1 `/v2/badges`; payments list + GW1 `/v2/payments`; AV1 `/v2/avatars`; T1 `/v2/topics`; S2 `/v2/activity`; S5 `/v2/trash`; BA1 + WT1 `/v2/delivery`.
+- Audit defects fixed: Speakers error state; badge revoke confirms (old B1 page).
 - Rows open today's detail pages until W4 builds them.
-- Next: AV1, T1, payments + GW1, S2, S5, BA1, WT1, M4, M5, MS1, RV1, L1, TR1, GM1, SP1, S7.
+- Left in W2: M4 payouts, M5 disputes, MS1 statement, RV1 revenue, L1 leads, TR1 team reports, GM1 games, SP1 duplicates, S7 backups page.
 
-## Waits on backend
-- PL1: "Signed up this week" needs a joined-since filter on `/user/admin/list`; view counts are one call each (D17).
-- G13: Finance and Content roles; an admin with no role gets no access (O1 yes). Frontend already draws both and the no-role page.
-- G20: "Trust this computer for 30 days" (O4 yes): no field on `/auth/token`; the box is hidden until there is.
-- Admin forgot-password: `/auth/password/forgot` serves app accounts only, and sends a code, not Figma's link. A0.5 button drawn disabled.
-- G21 + O5: "Lost both" owner-assisted reset.
-- Invite: inviter's name not in `/admin/invites/check`; no name field in the accept body.
-- SEC1: dates for "two-factor on since" and "password changed" are not stored.
+## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
+- Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Sidebar groups still follow the X1 frame (Support sees no Sales/System) although the server lets Support in: owner question.
+- Viewers get 403 on `/admin/admins`: X1's line is "Ask an owner." without names for them (no call made).
+- Trust this computer: box on A0.2, `trust_device` sent with the code (app-kit `login` / `googleLogin`, optional field). The gateway now re-roots an API-scoped cookie Path (`/api/v1/auth` → `/api/gateway/api/v1/auth`) so the trusted cookie comes back; Cookie passes up unchanged (`apps/admin/src/app/api/gateway/trusted-cookie.test.ts`).
+- Forgot password: A0.5 sends the link; `/reset-password?token=` (and `/v2/reset-password`) checks and sets; both open in `proxy.ts`.
+- Lost both: owner's "Reset two-factor…" (reason ≥ 10 + own code) on today's Admins page; `TWO_FACTOR_REQUIRED` sends the admin to set-up; a null role parses as "none".
+- Invite: inviter's name and a name field. SEC1: two-factor-on and password-changed dates, trusted computers with Forget / Forget all. PL1: one counts call, Signed up this week (joined_since = the counts' own cutoff), fallback to per-view calls on an older server.
+
+## Waits on deploy (backend batch 2)
+- Finance / Content roles, no-role lockout, trust device, forgot-password, Lost-both reset, invite names, security dates, people counts + joined_since, 12-char passwords, 10 backup codes. All wired; each degrades quietly on today's server.
+
+## Waits on backend (not built yet)
 - D5/G1: Needs-you total is summed from existing counts until `/admin/needs-you`.
+- Lists: Paying clubs + current plan (CLL1), Checks (G8), Warned / Blocked clubs (D13), E1's Today / Live / Drafts / With games / no-attendance views and capacity (D15), per-org counts (D16), badge last-7-days (D27), payment source views (D19), audit "last N days", Trash badges/speakers + purge (D23), avatar hide/order/usage (G16), topic followers (D26).
 
 ## Owner decisions applied (8 Dec)
 - Password minimum 12 (`MIN_ADMIN_PASSWORD`), 10 backup codes (`RECOVERY_CODE_COUNT`) — the backend agent is moving its constants to match.

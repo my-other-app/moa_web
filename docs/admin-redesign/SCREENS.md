@@ -4,11 +4,11 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 
 | Screen | Figma | built | working | pixel light | pixel dark | scale | waits on backend | done |
 |---|---|---|---|---|---|---|---|---|
-| A0.1 Sign in | 713:12057 | yes | yes | not checked yet | not checked yet | code + unit tests | G20 trust device (O4 yes; box hidden until /auth/token takes it) | no |
-| A0.2 Two-factor code | 713:12092 | yes | yes | not checked yet | not checked yet | code + unit tests | G20 trust device | no |
-| A0.3 Set up two-factor | 713:12119 | yes | yes | not checked yet | not checked yet | code | — (8 backup codes, not Figma's 10: owner question) | no |
-| A0.4 Accept invite | 713:12153 | yes | yes | not checked yet | not checked yet | code + unit tests | inviter name in /admin/invites/check; name field in accept body; 10 vs 12 chars (owner question) | no |
-| A0.5 Can't sign in | 713:12183 | yes | partly | not checked yet | not checked yet | code | admin password reset (forgot only serves app accounts; code, not link); Lost both = O5 + G21 | no |
+| A0.1 Sign in | 713:12057 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: trust_device (batch 2); gateway re-roots the cookie path (tested) | no |
+| A0.2 Two-factor code | 713:12092 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: trust_device (box now drawn; older server ignores it) | no |
+| A0.3 Set up two-factor | 713:12119 | yes | yes | not checked yet | not checked yet | code | waits on deploy: 10 backup codes (batch 2; copy already says 10) | no |
+| A0.4 Accept invite | 713:12153 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: invited_by_name, full_name, 12-char rule (batch 2) | no |
+| A0.5 Can't sign in | 713:12183 | yes | yes (forgot link + reset page; Lost both copy) | not checked yet | not checked yet | code + unit tests | waits on deploy: /admin/password/forgot, /reset/check, /reset; owner-side reset on old Admins page | no |
 | H1 Home — what needs you | 693:3642 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | K1 ⌘K | 699:3940 | slot only | old palette | not checked yet | not checked yet | — | Actions group + payments search: later wave | no |
 | NT1 Bell panel | 718:18746 | slot only | old bell link | not checked yet | not checked yet | — | later wave | no |
@@ -24,44 +24,44 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | E1 Events | 704:7979 | yes (`/v2/events`) | yes | not checked yet | not checked yet | code + unit tests | Today / Live now / Closed without attendance / With games / Drafts views (D15); Capacity column; search across join (§11.1) | no |
 | E2 Event page | 704:8436 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | OR1 Organisations | 715:17215 | yes (`/v2/organisations`) | yes (on `/orgs/admin/list`, never `/orgs/list`) | not checked yet | not checked yet | code + unit tests | clubs / events / followers per org (D16); sort param | no |
-| PL1 People | 723:19624 | yes | yes | not checked yet | not checked yet | code + unit tests | 'Signed up this week' view (no joined-since filter); one counts call (D17) | no |
+| PL1 People | 723:19624 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: /user/admin/counts + joined_since (batch 2; falls back to per-view counts, week view hidden) | no |
 | CLL1 Clubs — all | 723:20106 | yes (`/v2/clubs`) | yes | not checked yet | not checked yet | code + unit tests | Paying view and current-plan column (list has no plan; waiting rows show the plan picked); "Warned 7 Dec" (D13); follower GROUP BY (§11.1) | no |
 | OR2 Organisation page | 723:20572 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | CD1 Club web addresses | 723:21076 | yes (`/v2/clubs?view=domains`) | yes | not checked yet | not checked yet | code | "Check all now" loops re-check over the page (G11 one call) | no |
 | GM1 Games at events | 723:21528 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | M1 Money — Overview | 697:3414 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| M2 Payments — refund a ticket | 698:3655 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| M2 Payments — refund a ticket | 698:3655 | list part (`/v2/payments`) | yes (refund confirm, part refunds) | not checked yet | not checked yet | code + unit tests | refund drawer is W5; Tickets / Store / Plan charges views + "goes back to UPI" (D19) | no |
 | M3 Plans & subscribers | 705:8196 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | M4 Payouts — record a payout | 705:8701 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | M5 Disputes | 705:9196 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | RV1 Revenue | 724:20704 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | MS1 Payout statement | 724:21293 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| GW1 Club gateways | 724:21754 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| S1 Admins & roles | 700:4717 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| S2 Activity log | 709:10133 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| GW1 Club gateways | 724:21754 | yes (`/v2/payments?view=gateways`) | yes | not checked yet | not checked yet | code | — | no |
+| S1 Admins & roles | 700:4717 | old page; Reset two-factor… added | partly | not checked yet | not checked yet | — | W4 rebuild; Lost-both reset waits on deploy (batch 2); Finance/Content roles waits on deploy | no |
+| S2 Activity log | 709:10133 | yes (`/v2/activity`) | yes | not checked yet | not checked yet | code + unit tests | "last N days" (no days param); server-side export (G14) | no |
 | S3 Jobs | 709:10566 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | S4 Settings — Platform | 709:11085 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| S5 Trash | 709:11591 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| S5 Trash | 709:11591 | yes (`/v2/trash`) | yes | not checked yet | not checked yet | code | Badges / Speakers tabs, Delete now, deleted by / on (D23) | no |
 | S6 Developers | 711:10995 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | S7 Backups + account menu | 711:11425 | account menu only | yes | not checked yet | not checked yet | code | Backups page is a later wave | no |
-| SEC1 My security | 726:23729 | yes | yes | not checked yet | not checked yet | code + unit tests | two-factor-on date and password-changed date not stored | no |
-| T1 Topics | 706:8831 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| SEC1 My security | 726:23729 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: two_factor_enabled_at, password_changed_at, trusted computers (batch 2) | no |
+| T1 Topics | 706:8831 | yes (`/v2/topics`) | yes (reorder by buttons, edit, delete, new) | not checked yet | not checked yet | code + unit tests | followers per topic (D26); drag to reorder; interest editing stays on /interests until W4 | no |
 | B1 Badge — award by hand | 706:9472 | old page; revoke now confirms | yes | not checked yet | not checked yet | code | W4 rebuild; revoke takes no reason on the server, so the confirm has none | no |
 | SP1 Speakers — duplicates | 706:9947 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| AV1 Avatars | 715:17676 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| AV1 Avatars | 715:17676 | yes, existing parts (`/v2/avatars`) | yes (add, edit/replace, delete) | not checked yet | not checked yet | code + unit tests | Hidden tab, Hide, order, usage KPIs (G16) | no |
 | BL1 Badges | 724:22165 | yes (`/v2/badges`) | yes | not checked yet | not checked yet | code + unit tests | "last 7 days" per badge (D27); whole catalogue fetched (small table, paged in the browser) | no |
 | SPL1 Speakers | 724:22551 | yes (`/v2/speakers`) | yes | not checked yet | not checked yet | code + unit tests | — (audit defect fixed: error state, not "No speakers match") | no |
 | SPD1 Speaker page | 724:22986 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | O1 Push to everyone | 707:9538 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | O2 Delivery health | 707:10037 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | CA1 Club announcements | 715:18094 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| BA1 Blocked addresses | 726:21906 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| WT1 WhatsApp templates | 726:22302 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| BA1 Blocked addresses | 726:21906 | yes (`/v2/delivery`) | yes | not checked yet | not checked yet | code | — | no |
+| WT1 WhatsApp templates | 726:22302 | yes (`/v2/delivery?view=templates`) | yes (Check with Meta now) | not checked yet | not checked yet | code | per-template resubmit (G18) | no |
 | L1 Leads — board | 707:10541 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | TR1 Team reports | 715:18518 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | LD1 Lead page | 726:22702 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | TS1 Team settings | 726:23296 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| X1 Person page as Support | 711:11835 | yes | yes | not checked yet | not checked yet | code | G13 Finance/Content roles + no-role (O1 yes) | no |
+| X1 Person page as Support | 711:11835 | yes | yes | not checked yet | not checked yet | code | waits on deploy: Finance/Content roles (batch 2); role map = server's; viewers get "Ask an owner" without names | no |
 | X2 Home — a section couldn't load | 711:12307 | yes | yes | not checked yet | not checked yet | code + unit tests | — | no |
 | X3 My day — nothing due | 711:12624 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | RS1 Home at 1280 | 727:22839 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
@@ -70,4 +70,4 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | RS4 Phone — menu open | 727:23251 | yes | yes | not checked yet | not checked yet | code | — | no |
 | MO1 Motion & transitions | 727:23529 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 
-Counts (W0+W1+W2 so far): 18 built in full, 7 in part, 0 pixel-checked, 0 done.
+Counts (W0+W1+W2 so far): 24 built, 9 in part, 0 pixel-checked, 0 done (of 65). "waits on deploy" = built in backend batch 2 (feat/scale-clubs-v2, not deployed).
