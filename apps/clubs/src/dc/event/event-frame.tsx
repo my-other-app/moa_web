@@ -122,7 +122,9 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
           ? "door open"
           : "on now"
         : stage === "published"
-          ? days !== null && days > 0
+          ? detail.published_at && dayLabel(detail.published_at, tz) === dayLabel(new Date(now).toISOString(), tz)
+            ? "published today"
+            : days !== null && days > 0
             ? `${days} ${days === 1 ? "day" : "days"} to go`
             : null
           : stage === "cancelled"

@@ -274,7 +274,7 @@ const dayArrivals = [3, 9, 32, 99, 77, 36, 19, 9, 6, 4, 3, 2, 2, 3, 2, 2, 1, 2, 
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
   "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   // F2.2: published, nobody registered yet.
-  "event-fresh": { id: 207, detail: detailOf(207, "published", { max_participants: null, page_views: 0 }), summary: summaryOf(207, "published", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
+  "event-fresh": { id: 207, detail: detailOf(207, "published", { max_participants: null, page_views: 0, published_at: "2026-12-14T08:30:00+05:30" }), summary: summaryOf(207, "published", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H + 9 * H) } }) },
   // F1.6: made by an integration with a test key; the API's volunteers/reminder fields (O5) filled in.
   "event-test": {

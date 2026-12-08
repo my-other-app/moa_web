@@ -143,6 +143,10 @@ export const eventDetailSchema = z
     reg_startdate: z.string().nullish(),
     reg_enddate: z.string().nullish(),
     location_name: z.string().nullish(),
+    /** When it first left draft (BATCH6 A1; on /events/info once the backend adds it there): "published today" (F2.2). */
+    published_at: z.string().nullish().catch(null),
+    /** The short address to share, /e/{slug} (BATCH6 E5, O25, waits on deploy); null before it. */
+    short_url: z.string().nullish().catch(null),
     is_online: z.boolean().nullish(),
     page_views: z.coerce.number().nullish(),
     // Declared rather than left to .passthrough(), which types unknown keys as
