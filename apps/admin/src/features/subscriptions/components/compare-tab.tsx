@@ -2,7 +2,7 @@
 
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { formatNumber } from "@moa/app-kit";
-import { Skeleton, cn } from "@moa/ui";
+import { InlineAlert, Skeleton, cn } from "@moa/ui";
 
 import { usePlans } from "../queries";
 import { FEATURE_LABELS, GROUP_LABELS, limitFieldsFor, rupees } from "../schemas";
@@ -20,6 +20,15 @@ export function CompareTab() {
 
   if (plans.isPending) {
     return <Skeleton className="h-96 w-full rounded-[var(--radius-card)]" />;
+  }
+
+  // A failed load is not "no plans" (audit: it showed an empty ladder).
+  if (plans.isError) {
+    return (
+      <InlineAlert tone="destructive" title="Could not load the plans">
+        {plans.error instanceof Error && plans.error.message ? plans.error.message : "Try again in a moment."}
+      </InlineAlert>
+    );
   }
 
   // Legacy plans are withdrawn, so they are not part of the ladder being

@@ -102,7 +102,8 @@ export function SubscriptionsV2() {
   const tab: Tab = tabs.some((t) => t.key === requested) ? requested : "subscribers";
 
   const data = totals.data;
-  const noPlans = !plans.isPending && (plans.data ?? []).length === 0;
+  // Only a catalogue that loaded can be empty: a failed load is not "no plans" (audit).
+  const noPlans = plans.isSuccess && plans.data.length === 0;
 
   return (
     <div className="flex flex-col gap-[18px]">
@@ -141,7 +142,12 @@ export function SubscriptionsV2() {
       ) : null}
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {totals.isPending ? (
+        {totals.isError ? (
+          // Never ₹0 for figures that didn't load (audit).
+          <InlineAlert tone="destructive" title="Could not load the totals" className="sm:col-span-2 lg:col-span-4">
+            {totals.error instanceof Error && totals.error.message ? totals.error.message : "Try again in a moment."}
+          </InlineAlert>
+        ) : totals.isPending ? (
           Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-[112px] rounded-[var(--radius-card)]" />
           ))

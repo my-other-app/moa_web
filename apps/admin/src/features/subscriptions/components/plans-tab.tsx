@@ -172,6 +172,15 @@ export function PlansTab() {
     );
   }
 
+  // A failed load is not an empty catalogue (audit).
+  if (plans.isError) {
+    return (
+      <InlineAlert tone="destructive" title="Could not load the plans">
+        {plans.error instanceof Error && plans.error.message ? plans.error.message : "Try again in a moment."}
+      </InlineAlert>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3.5">
       {!canEdit ? (
