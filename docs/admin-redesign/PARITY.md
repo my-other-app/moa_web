@@ -414,17 +414,17 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | # | Decision |
 |---|---|
 | O1 | Add **Finance** and **Content** roles (backend change), and what happens to admins with no role (today they count as owner) |
-| O2 | Keep today's analytics overview as "Platform in numbers" (needs a frame) or drop it |
-| O3 | Team settings: under Sales (as drawn) or Settings › Support desk (S4 has both) |
+| O2 | **Decided 8 Dec:** drop the old analytics overview (no frame needed). (was: Keep today's analytics overview as "Platform in numbers" (needs a frame) or drop it) |
+| O3 | **Decided 8 Dec:** Team settings under Sales, as drawn. (was: Team settings: under Sales (as drawn) or Settings › Support desk (S4 has both)) |
 | O4 | "Trust this computer for 30 days" — weakens two-factor; yes / no |
 | O5 | "Lost both" → another owner turns off two-factor: who may, and what proof |
-| O6 | Moderation: add "Hide while we check", make club pushes reportable, warn/pause a club's pushes |
-| O7 | Phone: only Home is drawn at 390. Phone versions of every page, or Home + Needs you only |
+| O6 | **Decided 8 Dec:** add 'Hide while we check' and warn/pause a club's pushes for a set time; NO user reporting of club pushes. (was: Moderation: add "Hide while we check", make club pushes reportable, warn/pause a club's pushes) |
+| O7 | **Decided 8 Dec:** phone = Home + Needs you only. (was: Phone: only Home is drawn at 390. Phone versions of every page, or Home + Needs you only) |
 | O8 | **Decided 8 Dec:** B1's 4th tile = **Trials ending this week**: count of club trials ending in the next 7 days, linking to that list. Count + list come in backend batch 3 |
-| O9 | Saved views (today on lists) — keep or drop |
-| O10 | Per-person data export (DPDP) and hide-event-from-discovery: in scope? |
-| O11 | Extend **trial** as a new action, or reuse extend **grace** |
-| O12 | Club "Warned" / "Blocked" states — new moderation states or not |
+| O9 | **Decided 8 Dec:** keep saved views. (was: Saved views (today on lists) — keep or drop) |
+| O10 | **Decided 8 Dec:** both in scope: per-person export (DPDP) + hide event from discovery. (was: Per-person data export (DPDP) and hide-event-from-discovery: in scope?) |
+| O11 | **Decided 8 Dec:** new 'Extend trial' action, separate from extend grace. (was: Extend **trial** as a new action, or reuse extend **grace**) |
+| O12 | **Decided 8 Dec:** add Warned (visible note, club still works) and Blocked (pages hidden, no new events, reversible, audited). (was: Club "Warned" / "Blocked" states — new moderation states or not) |
 | O13 | **Decided 8 Dec:** no clawback. Ticket refunds go through the club's own Razorpay; admin refunds cover only platform plan payments. The "taken from the club's next payout" line is dropped (approved copy difference) |
 | O14 | Font: the design uses **DM Sans**; admin uses Inter today and clubs v2 never loads DM Sans (falls back to the system font). Load DM Sans in both? |
 | O15 | Switch-over: new admin at `/v2` beside the old one and switch per section, or all at once |
