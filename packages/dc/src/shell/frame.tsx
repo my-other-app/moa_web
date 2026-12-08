@@ -85,7 +85,7 @@ export function DcFrame({
         </SheetContent>
       </Sheet>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-clip sm:rounded-dc-4xl sm:border sm:border-dc-line sm:bg-dc-bg">
+      <div className="flex max-h-full min-w-0 flex-1 flex-col self-start overflow-clip sm:rounded-dc-4xl sm:border sm:border-dc-line sm:bg-dc-bg">
         <div className={cn("shrink-0 max-sm:p-4 max-sm:pb-0", flushTopBar ? "sm:p-0" : "sm:p-4 sm:pb-0")}>{topBar({ onMenu: () => setMobileOpen(true) })}</div>
         <div className="flex min-h-0 flex-1">
           {hasSecondary ? <aside className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-dc-line px-3.5 pt-5 pb-6 lg:block">{secondary}</aside> : null}
