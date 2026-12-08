@@ -262,6 +262,12 @@ left out or replaced by a figure we do have, and this table says which.
 
 ---
 
+### 4.1 P1 data (asked of the backend, 9 Dec; wired optional)
+- `GET /user/admin/{id}` `stats`: `events_upcoming` ("2 coming up"), `events_past` ("73% of past events" = came / past), `payments_count` + `payments_refunded` ("3 payments · 1 refunded", Payments tab count), `latest_follow {name, at}` ("Latest: Kayal Labs, 2 Dec").
+- `GET /user/admin/{id}/events` rows: `is_attended` (Came / No-show) and `is_refunded` (Cancelled · refunded), plus the event's `status` (cancelled).
+- Without them the captions are left out and the tags fall back to Signed up / Came.
+- Product calls (P1): the phone shows masked ("+91 98••• ••210"); "Sign in as…" opens a dialog that says only club accounts can be opened (the hand-off lands on the clubs dashboard); "More actions" holds Copy person ID / Copy email / See history; "Give a role" opens Admins & roles with the email.
+
 ## 5. Behaviour to keep (the frames leave these out)
 
 - **Confirm dialogs**: the shared `ConfirmAction` with a reason box of at least 3 characters

@@ -20,7 +20,7 @@ export const PAGE_SCREENS = {
   flagged: "/v2/flagged",
   clubs: "/v2/clubs",
   club: "/v2/clubs/1",
-  person: "/v2/people/1",
+  person: "/v2/people/48213",
   people: "/v2/people",
   events: "/v2/events",
   event: "/v2/events/1",

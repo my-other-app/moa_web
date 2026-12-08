@@ -24,7 +24,7 @@ export { UsersV2 } from "./components/users-v2";
 export { UserDrawer } from "./components/user-drawer";
 export { ConfirmDialog } from "./components/confirm-dialog";
 export { UserDetail } from "./components/user-detail";
-export { ImpersonateButton } from "./components/impersonate-button";
+export { ImpersonateButton, CLUBS_APP } from "./components/impersonate-button";
 export { SuspendButton } from "./components/suspend-button";
 export { UserAdminControls } from "./components/user-admin-controls";
 export {

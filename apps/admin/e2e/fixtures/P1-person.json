@@ -1,0 +1,183 @@
+{
+ "_doc": "P1 (695:2902): Figma's Arjun Nair. stats.events_upcoming / events_past / payments_count / payments_refunded / latest_follow and registration is_attended / is_refunded / event.status are the P1 data asked of the backend (optional). Figma's 73% is 8 of 11, so events_past is 11 here (the sample's own arithmetic).",
+ "GET /api/v1/user/admin/48213": {
+  "id": 48213,
+  "full_name": "Arjun Nair",
+  "email": "arjun.n@example.com",
+  "phone": "+919845612210",
+  "username": "arjun.n",
+  "user_type": "user",
+  "provider": "google",
+  "created_at": "2025-03-12T10:00:00+05:30",
+  "is_active": true,
+  "admin_role": null,
+  "profile": {
+   "id": 1,
+   "full_name": "Arjun Nair",
+   "org": {
+    "id": 7,
+    "name": "Model Engineering College"
+   }
+  },
+  "interests": [],
+  "stats": {
+   "clubs_following": 6,
+   "events_registered": 11,
+   "events_attended": 8,
+   "events_won": 0,
+   "badges_earned": 4,
+   "total_paid": 2396,
+   "events_upcoming": 2,
+   "events_past": 11,
+   "payments_count": 3,
+   "payments_refunded": 1,
+   "latest_follow": {
+    "name": "Kayal Labs",
+    "at": "2026-12-02T18:00:00+05:30"
+   }
+  }
+ },
+ "GET /api/v1/user/admin/48213/events": {
+  "total": 11,
+  "items": [
+   {
+    "ticket_id": "t1",
+    "full_name": "Arjun Nair",
+    "email": "arjun.n@example.com",
+    "is_paid": true,
+    "is_refunded": true,
+    "event": {
+     "id": 101,
+     "name": "Flutter Forward Kochi",
+     "event_datetime": "2026-12-20T10:00:00+05:30",
+     "status": "cancelled",
+     "club": {
+      "id": 1,
+      "name": "Kochi Devs Collective"
+     }
+    }
+   },
+   {
+    "ticket_id": "t2",
+    "full_name": "Arjun Nair",
+    "email": "arjun.n@example.com",
+    "is_paid": false,
+    "event": {
+     "id": 102,
+     "name": "Build with AI Day",
+     "event_datetime": "2026-12-12T10:00:00+05:30",
+     "club": {
+      "id": 2,
+      "name": "GDG Cloud Trivandrum"
+     }
+    }
+   },
+   {
+    "ticket_id": "t3",
+    "full_name": "Arjun Nair",
+    "email": "arjun.n@example.com",
+    "is_paid": true,
+    "is_attended": true,
+    "event": {
+     "id": 103,
+     "name": "DevFest Kochi",
+     "event_datetime": "2026-11-14T10:00:00+05:30",
+     "club": {
+      "id": 1,
+      "name": "Kochi Devs Collective"
+     }
+    }
+   },
+   {
+    "ticket_id": "t4",
+    "full_name": "Arjun Nair",
+    "email": "arjun.n@example.com",
+    "is_paid": false,
+    "is_attended": false,
+    "event": {
+     "id": 104,
+     "name": "Pitch Night #4",
+     "event_datetime": "2026-10-30T18:00:00+05:30",
+     "club": {
+      "id": 3,
+      "name": "Byteforge Club"
+     }
+    }
+   },
+   {
+    "ticket_id": "t5",
+    "full_name": "Arjun Nair",
+    "email": "arjun.n@example.com",
+    "is_paid": false,
+    "is_attended": true,
+    "event": {
+     "id": 105,
+     "name": "Embedded Rust Meetup",
+     "event_datetime": "2026-10-18T17:00:00+05:30",
+     "club": {
+      "id": 4,
+      "name": "Kayal Labs"
+     }
+    }
+   }
+  ],
+  "limit": 5,
+  "offset": 0
+ },
+ "GET /api/v1/admin/support/cases": {
+  "total": 2,
+  "counts": {
+   "mine": 1,
+   "unassigned": 0,
+   "open": 1,
+   "waiting": 0,
+   "resolved": 1
+  },
+  "items": [
+   {
+    "id": 1042,
+    "number": 1042,
+    "subject": "Refund not received for Flutter Forward Kochi",
+    "status": "open",
+    "priority": "normal",
+    "channel": "web",
+    "requester": {
+     "kind": "user",
+     "id": 48213,
+     "name": "Arjun Nair",
+     "email": "arjun.n@example.com"
+    },
+    "assignee": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "tags": [],
+    "created_at": "2026-12-07T09:42:00+05:30",
+    "updated_at": "2026-12-07T09:42:00+05:30",
+    "flags": []
+   },
+   {
+    "id": 977,
+    "number": 977,
+    "subject": "Couldn’t change my college",
+    "status": "resolved",
+    "priority": "normal",
+    "channel": "web",
+    "requester": {
+     "kind": "user",
+     "id": 48213,
+     "name": "Arjun Nair",
+     "email": "arjun.n@example.com"
+    },
+    "assignee": {
+     "id": 5,
+     "name": "Kiran Varghese"
+    },
+    "tags": [],
+    "created_at": "2026-11-10T11:00:00+05:30",
+    "updated_at": "2026-11-12T15:00:00+05:30",
+    "flags": []
+   }
+  ]
+ }
+}

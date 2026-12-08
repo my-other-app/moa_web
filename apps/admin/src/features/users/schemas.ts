@@ -46,6 +46,12 @@ export const adminUserStatsSchema = z.object({
   events_won: z.number().default(0),
   badges_earned: z.number().default(0),
   total_paid: z.number().default(0),
+  /* P1 data asked of the backend (PARITY §4 "P1 data"); optional, null on today's server. */
+  events_upcoming: z.number().nullish().catch(null),
+  events_past: z.number().nullish().catch(null),
+  payments_count: z.number().nullish().catch(null),
+  payments_refunded: z.number().nullish().catch(null),
+  latest_follow: z.object({ name: z.string().nullish(), at: z.string().nullish() }).nullish().catch(null),
 });
 
 export const adminUserDetailSchema = adminUserSchema.extend({
@@ -102,6 +108,9 @@ export const userEventSchema = z.object({
   is_paid: z.boolean().default(false),
   actual_amount: z.number().nullish(),
   paid_amount: z.number().nullish(),
+  /* P1 data asked of the backend: checked in, refunded (optional). */
+  is_attended: z.boolean().nullish().catch(null),
+  is_refunded: z.boolean().nullish().catch(null),
   event: z.object({
     id: z.coerce.number(),
     name: z.string(),

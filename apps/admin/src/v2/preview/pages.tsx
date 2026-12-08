@@ -60,7 +60,7 @@ export const PAGE_ELEMENTS: Record<PageScreen, () => React.ReactNode> = {
   flagged: () => <Flagged />,
   clubs: () => <Clubs />,
   club: () => <Club clubId={1} />,
-  person: () => <Person userId={1} />,
+  person: () => <Person userId={48213} />,
   people: () => <People />,
   events: () => <Events />,
   event: () => <Event eventId={1} />,

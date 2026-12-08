@@ -34,7 +34,7 @@ import { useCan } from "@/hooks/use-can";
  *
  * It was deliberately not built until the audit log existed.
  */
-const CLUBS_APP = "https://club-dashboard.myotherapp.in";
+export const CLUBS_APP = "https://club-dashboard.myotherapp.in";
 
 /** What the API requires of a reason (auth/schemas IMPERSONATION_REASON_MIN / _MAX). */
 const REASON_MIN = 10;

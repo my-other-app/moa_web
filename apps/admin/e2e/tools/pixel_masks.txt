@@ -1,0 +1,2 @@
+P1-person-light 1093,1005,1152,1023 Q-pronoun (owner 9 Dec): "Export their data" for Figma's sample "his"; the word and the shifted " data" only
+P1-person-dark 1093,1005,1152,1023 Q-pronoun (owner 9 Dec): "Export their data" for Figma's sample "his"; the word and the shifted " data" only
