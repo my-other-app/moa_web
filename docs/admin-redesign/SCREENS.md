@@ -70,4 +70,4 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | RS4 Phone — menu open | 727:23251 | yes | yes | not checked yet | not checked yet | code | — | no |
 | MO1 Motion & transitions | 727:23529 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 
-Counts (W0–W3 so far): 38 built, 7 in part, 2 old pages patched, 18 not started, 0 pixel-checked, 0 done (of 65). "waits on deploy" = built in backend batch 2 (feat/scale-clubs-v2, not deployed).
+Counts (W0–W5, 8 Dec): 56 built (code; many wait on the batch-3 deploy), 2 slot only (K1, NT1), 1 old page patched (S1), 3 shell only (RS1–RS3), 3 not started (H1, NT2, MO1), 0 pixel-checked, 0 done (of 65). "waits on deploy" = built in backend batch 2 or 3 (feat/scale-clubs-v2, not deployed).

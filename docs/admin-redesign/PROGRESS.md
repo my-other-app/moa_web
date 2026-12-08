@@ -27,7 +27,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Waits on deploy (batch 3, committed): My week (`/admin/my-week`) on N2's This week; Support role trimmed to no Sales/System.
 - O8/O13 decided 8 Dec (see PARITY §7); B1 tile + M2 drawer follow in W4/W5.
 
-## W4 detail pages — in progress (8 Dec, code only)
+## W4 detail pages — done in code (8 Dec; not pixel-checked)
 - Shared: `v2/ui/detail.tsx` (header, banner, KPI row, URL tabs, two columns, Facts, ActionsPanel, DetailGate: 404 → "isn't here any more", else X2), `v2/ui/record-lists.tsx` (PagedPanel: server-paged sub-lists with their own offset; RecordHistory: audit rows for one record), `v2/data/console.ts` (batch 3 clients; every read `nullIfRouteMissing`).
 - P1 `/v2/people/[userId]` (People rows open it; payments rows too). DPDP export: confirm with reason → the browser downloads the server's NDJSON (streamed, audited).
 - C1 `/v2/clubs/[clubId]` (Clubs rows open it): checks, similar clubs, standing (Warned / Blocked / pushes paused, `v2/pages/club-moderation.tsx`, reused by N5). CL1 gains the Checks column; CLL1 the Paying view and Plan column.
@@ -44,7 +44,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - N5 finished (O6): Hide while we check (threads, comments) and the club's standing panel under the reader; users still can't report pushes.
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
-## W5 money + outreach — in progress (8 Dec, code only)
+## W5 money + outreach — done in code (8 Dec; not pixel-checked)
 - M1 `/v2/money` (nav Money › Overview now opens it) from revenue, payouts totals, open disputes and trials ending; fees/held/next run wait on backend (D18, D20).
 - M2: Plan charges view in Payments with the refund drawer (part or all, why); ticket/store refunds removed from the admin list (O13: clubs refund those).
 - M3 `/v2/plans`: Needs attention (Retry charge, Extend trial), Trials ending (keyset), today's tabs inside; B1 and M1 link to `?tab=trials`.
