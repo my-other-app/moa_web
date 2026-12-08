@@ -76,7 +76,7 @@ const geminiDate = (() => {
 export const geminiRow = {
   id: 101,
   name: "Build with AI: Gemini Hackathon",
-  slug: "build-with-ai-gemini-hackathon",
+  slug: "gemini-hackathon",
   poster: null,
   event_datetime: geminiDate,
   duration: 8,
@@ -178,7 +178,7 @@ function detailOf(id: number, status: string, over: Record<string, unknown> = {}
     additional_details: formQuestions,
     id,
     name: "Build with AI: Gemini Hackathon",
-    slug: "build-with-ai-gemini-hackathon",
+    slug: "gemini-hackathon",
     poster: null,
     event_datetime: at(6 * 24 * H),
     duration: 9,
@@ -260,7 +260,8 @@ function summaryOf(id: number, status: string, over: Record<string, unknown> = {
   };
 }
 
-const perDay = [6, 9, 11, 7, 14, 21, 13, 10, 16, 25, 19, 15, 22, 28].map((count, i) => ({ date: new Date(Date.now() - (13 - i) * 24 * H).toISOString().slice(0, 10), count }));
+// O24: the bars are Figma F1.2's heights (px of a 110 plot); its captions are in FIGMA_FIGURES.
+const perDay = [17, 26, 39, 22, 52, 79, 48, 35, 61, 96, 70, 57, 83, 110].map((count, i) => ({ date: new Date(Date.now() - (13 - i) * 24 * H).toISOString().slice(0, 10), count }));
 export const overviewAnalytics = { total_registrations: 182, total_revenue: 0, attendance_rate: 0, conversion_rate: 0, attendance_over_time: [], top_institutions: [], requests_total: 182, requests_per_view: 0.15, requests_by_day: perDay };
 
 const quarter = 15 * 60_000;
@@ -272,6 +273,8 @@ const dayArrivals = [3, 9, 32, 99, 77, 36, 19, 9, 6, 4, 3, 2, 2, 3, 2, 2, 1, 2, 
 
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
   "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
+  // F2.2: published, nobody registered yet.
+  "event-fresh": { id: 207, detail: detailOf(207, "published", { max_participants: null, page_views: 0 }), summary: summaryOf(207, "published", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H + 9 * H) } }) },
   // F1.6: made by an integration with a test key; the API's volunteers/reminder fields (O5) filled in.
   "event-test": {
@@ -1233,3 +1236,9 @@ export const seasonFigures = () => ({
   cohosted_upcoming: 1,
   generated_at: new Date(Date.now()).toISOString(),
 });
+
+/** O24: Figma's caption numbers per preview, independent of the chart data above. */
+export const FIGMA_FIGURES: Record<string, { week?: number; today?: number; pace?: number }> = {
+  "event-published": { week: 23, today: 25, pace: 210 },
+  "event-test": { week: 23, today: 25, pace: 210 },
+};

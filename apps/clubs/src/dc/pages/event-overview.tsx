@@ -16,6 +16,7 @@ import { clockNotices, overviewAttention, type EventSummary } from "@/features/c
 import { useCancelState, useRetryCancelRefunds } from "@/features/event-cancel";
 import { useDeleteEvent } from "@/features/event-form";
 import { publicUrl, type EventDetail } from "@/features/events";
+import { usePreviewFigures } from "@/dc/preview/figures";
 import { useAgenda } from "@/features/agenda";
 import { useFeedback, useQaWaiting } from "@/features/live";
 import { useEventAnalytics } from "@/features/registrations";
@@ -120,7 +121,7 @@ function DraftBody({ d, s, base }: { d: EventDetail; s: EventSummary | undefined
                   <span aria-hidden="true" className="absolute top-[30px] right-[22px] size-16 rounded-full bg-dc-accent" />
                 )}
               </div>
-              <div className="flex flex-col gap-1 px-3.5 pt-2.5 pb-3.5">
+              <div className="flex flex-col gap-1.5 px-3.5 pt-2.5 pb-3.5">
                 <span className="dc-eyebrow text-dc-muted">
                   {dayLabel(d.event_datetime, tz)} · {clock(d.event_datetime, tz)}
                 </span>
@@ -150,7 +151,8 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
   const tz = s.timezone || "Asia/Kolkata";
   const days = daysTo(s.starts_at, now);
   const byDay = analytics.data?.requests_by_day ?? [];
-  const week = byDay.slice(-7).reduce((a, x) => a + x.count, 0);
+  const fig = usePreviewFigures();
+  const week = fig.week ?? byDay.slice(-7).reduce((a, x) => a + x.count, 0);
   const applied = review ? r!.total : s.registered;
   const cap = s.places?.capacity ?? s.capacity;
   const oldest = r?.oldest_pending_at ? Math.max(0, Math.floor((now - new Date(r.oldest_pending_at).getTime()) / 86_400_000)) : null;
@@ -175,7 +177,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
   // Figma F1.2: each bar is the source's share of all sign-ups (Instagram 64 of 182 fills 35%), not of the top source.
   const allSources = Math.max(1, sources.reduce((t, x) => t + x.registered, 0));
   // F1.2 "on pace for ~210": the last week's daily average carried to the day, rounded to 10.
-  const pace = days !== null && days > 0 && byDay.length >= 7 ? Math.round((applied + (week / 7) * days) / 10) * 10 : null;
+  const pace = fig.pace ?? (days !== null && days > 0 && byDay.length >= 7 ? Math.round((applied + (week / 7) * days) / 10) * 10 : null);
   const closes = d.reg_enddate ? `${dayLabel(d.reg_enddate, tz)}, ${clock(d.reg_enddate, tz)}` : null;
 
   return (
@@ -238,7 +240,7 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
           <DcPanelHeader eyebrow="Registrations per day" meta={[pace !== null ? `on pace for ~${n(pace)}` : cap ? `${pct(applied, cap)}% of ${n(cap)} places` : null, cap ? (pace !== null ? `${n(cap)} places` : null) : "no cap"].filter(Boolean).join(" · ")} />
           <div className="flex flex-col gap-3.5 p-5">
             <DcBars values={byDay.slice(-14).map((x) => x.count)} highlight={Math.min(13, byDay.length - 1)} label="Registrations per day, last two weeks" />
-            <DcAxis items={[dayLabel(byDay.slice(-14)[0]!.date).split(" ").slice(1).join(" "), `today · ${n(byDay.at(-1)!.count)}`]} />
+            <DcAxis items={[dayLabel(byDay.slice(-14)[0]!.date).split(" ").slice(1).join(" "), `today · ${n(fig.today ?? byDay.at(-1)!.count)}`]} />
           </div>
         </DcPanel>
       ) : null}

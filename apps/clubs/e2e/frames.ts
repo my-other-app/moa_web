@@ -13,6 +13,8 @@ export interface DcFrame {
   dark?: string;
   /** The instant the frame is drawn at when it differs from FROZEN_NOW (the Figma frame's own "now"). */
   now?: Date;
+  /** Window height when the frame draws the club sidebar the whole frame tall (F42.1); else 963 and the page scrolls. */
+  window?: number;
 }
 
 /**
@@ -36,7 +38,7 @@ export const PILOT: DcFrame[] = [
  * each row's baseline is written only once it matches its Figma frame.
  */
 export const SCREENS: DcFrame[] = [
-  { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, light: "620:100259", dark: "620:100958" },
+  { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, window: 1499, light: "620:100259", dark: "620:100958" },
 ];
 
 /** Event › Overview, one page drawn per stage (F1.1–F1.6); e2e/overview.spec.ts. */

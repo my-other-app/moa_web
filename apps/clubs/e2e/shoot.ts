@@ -8,7 +8,7 @@ export async function openFrame(page: Page, f: DcFrame, theme: "light" | "dark")
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await page.addInitScript((t) => window.localStorage.setItem("moa.theme", t), theme);
   // Figma frames are full pages scrolled in a 963-tall window (the sidebar stays 931 tall).
-  await page.setViewportSize({ width: f.width, height: Math.min(f.height, 963) });
+  await page.setViewportSize({ width: f.width, height: f.window ?? Math.min(f.height, 963) });
   await page.goto(`/dc-preview/${f.preview}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   // Next's dev indicator and the React Query devtools button are not part of the design.

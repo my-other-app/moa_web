@@ -288,20 +288,26 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
         </div>
 
         {empty ? (
-          <div className="flex flex-col items-center gap-3 rounded-dc-xl border border-dashed border-dc-line-hover px-6 py-[47px] text-center">
+          // Figma F2.2: the table's solid 1px frame (radius 16) holds App Empty State, inset 1px with a 6-on-6 dashed line.
+          <div className="rounded-dc-xl border border-dc-line">
+          <div className="relative flex flex-col items-center gap-3 rounded-[15px] px-6 py-[49px] text-center">
+            <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+              <rect x="0.5" y="0.5" rx="14.5" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} fill="none" stroke="var(--dc-line)" strokeDasharray="6 6" />
+            </svg>
             <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-text">
-              <UsersIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              <UsersIcon className="size-6" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <p className="dc-title-m text-dc-ink">No guests yet</p>
-            <p className="dc-body max-w-[46ch] text-dc-text">Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand.</p>
+            <p className="dc-body max-w-[420px] text-dc-text">Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand.</p>
             {can.edit_events ? (
-              <div className="flex flex-wrap justify-center gap-2 pt-1">
+              <div className="flex flex-wrap justify-center gap-2">
                 <DcButton href={`/events/${eventId}/attendees`}>Import a list</DcButton>
                 <DcButton tone="ghost" onClick={() => setDialog({ kind: "add" })}>
                   Add a guest
                 </DcButton>
               </div>
             ) : null}
+          </div>
           </div>
         ) : (
           <>

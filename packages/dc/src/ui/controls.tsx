@@ -55,9 +55,10 @@ export function DcTabs<T extends string>({
         const on = t.value === value;
         const inner = (
           <>
+            {/* Figma's tab text boxes are whole pixels, about 1px wider than Chrome's glyph run (F42.1: tabs 90 · 80 · 63 · 51 · 46); pr-px keeps each tab's box on the frame's. */}
             <span className="flex items-center gap-1.5 px-1 py-2.5 whitespace-nowrap">
-              <span className={cn("dc-body-medium", on ? "text-dc-ink" : "text-dc-text group-hover:text-dc-ink")}>{t.label}</span>
-              {t.count || (t.showZero && t.count === 0) ? <span className={cn("dc-mono", on ? "text-dc-text" : "text-dc-muted")}>{(t.count ?? 0).toLocaleString("en-IN")}</span> : null}
+              <span className={cn("dc-body-medium pr-px", on ? "text-dc-ink" : "text-dc-text group-hover:text-dc-ink")}>{t.label}</span>
+              {t.count || (t.showZero && t.count === 0) ? <span className={cn("dc-mono pr-px", on ? "text-dc-text" : "text-dc-muted")}>{(t.count ?? 0).toLocaleString("en-IN")}</span> : null}
             </span>
             <span aria-hidden="true" className={cn("dc-tab-ind h-0.5 w-full rounded-dc-sm", on ? "bg-dc-indicator" : "bg-transparent")} />
           </>

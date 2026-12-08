@@ -62,7 +62,8 @@ import { eventSummarySchema } from "@/features/console";
 import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
-import { AGENDAS, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { PreviewFiguresContext } from "./figures";
+import { AGENDAS, FIGMA_FIGURES, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -173,7 +174,7 @@ const PATHS: Record<string, string> = {
   "posters-closed": "/v2/events/101/promotion/posters",
   "posters-off": "/v2/events/205/promotion/posters",
   guests: "/v2/events/202/guests",
-  "guests-empty": "/v2/events/201/guests",
+  "guests-empty": "/v2/events/207/guests",
   "guests-live": "/v2/events/203/guests",
   "guests-nomatch": "/v2/events/203/guests",
   "guests-bulk": "/v2/events/101/guests",
@@ -313,7 +314,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "posters-closed": () => <DcEventPromotionPosters eventId={101} />,
   "posters-off": () => <DcEventPromotionPosters eventId={205} />,
   guests: () => <DcEventGuests eventId={202} />,
-  "guests-empty": () => <DcEventGuests eventId={201} />,
+  "guests-empty": () => <DcEventGuests eventId={207} />,
   "guests-live": () => <DcEventGuests eventId={203} />,
   "guests-nomatch": () => <DcEventGuests eventId={203} />,
   "guests-bulk": () => <DcEventGuests eventId={101} picked={["g1", "g2", "g3"]} />,
@@ -692,7 +693,11 @@ export function DcPreview({ screen }: { screen: string }) {
   if (!Screen) return <p style={{ padding: 24 }}>Unknown screen. Try: {Object.keys(SCREENS).join(", ")}</p>;
   return (
     <DcPreviewPath.Provider value={PATHS[screen] ?? "/v2"}>
-      <DcShell user={previewUser as unknown as SessionUser}>{Screen()}</DcShell>
+      <PreviewFiguresContext.Provider value={FIGMA_FIGURES[screen] ?? NO_FIGURES}>
+        <DcShell user={previewUser as unknown as SessionUser}>{Screen()}</DcShell>
+      </PreviewFiguresContext.Provider>
     </DcPreviewPath.Provider>
   );
 }
+
+const NO_FIGURES = {};
