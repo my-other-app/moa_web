@@ -48,7 +48,7 @@ export function rowName(r: Record<string, unknown>): string {
 export function rowFigures(r: Record<string, unknown>): string {
   return Object.entries(r)
     .filter(([k, v]) => typeof v === "number" && !["id", "user_id"].includes(k))
-    .map(([k, v]) => (k.endsWith("_h") ? `${hoursLabel(v as number)} ${words(k.replace(/_median_h$|_h$/, ""))}` : `${num(v as number)} ${words(k)}`))
+    .map(([k, v]) => (k.endsWith("_h") ? `${hoursLabel(v as number)} ${words(k.replace(/_median_h$|_h$/, "")).toLowerCase()}` : `${num(v as number)} ${words(k).toLowerCase()}`))
     .join(" · ");
 }
 
