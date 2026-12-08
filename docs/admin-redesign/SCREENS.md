@@ -14,7 +14,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | NT1 Bell panel | 718:18746 | slot only | old bell link | not checked yet | not checked yet | — | later wave | no |
 | NT2 Notifications — all | 718:19026 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | N1 Support cases — reading a case | 694:2669 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| N2 My day | 703:6935 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| N2 My day | 703:6935 | yes (`/v2/my-day`) | yes (overdue / due today with Done + Open, my open cases, availability, add a follow-up) | not checked yet | not checked yet | code + unit tests | waits on deploy: This week (GET /admin/my-week, batch 3; says 'not on this server yet' on 404) | no |
 | N3 Mail — shared inbox | 703:7933 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | N4 WhatsApp | 704:7565 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | N5 Flagged content | 703:7518 | no | — | not checked yet | not checked yet | — | see PARITY | no |
@@ -63,7 +63,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | TS1 Team settings | 726:23296 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | X1 Person page as Support | 711:11835 | yes | yes | not checked yet | not checked yet | code | waits on deploy: Finance/Content roles (batch 2); role map = server's; viewers get "Ask an owner" without names | no |
 | X2 Home — a section couldn't load | 711:12307 | yes | yes | not checked yet | not checked yet | code + unit tests | — | no |
-| X3 My day — nothing due | 711:12624 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| X3 My day — nothing due | 711:12624 | yes (`/v2/my-day` empty state) | yes | not checked yet | not checked yet | code + unit tests | — | no |
 | RS1 Home at 1280 | 727:22839 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
 | RS2 Home at 1024 | 727:22909 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
 | RS3 Home at 390 | 727:23169 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
