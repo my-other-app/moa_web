@@ -11,24 +11,29 @@
  */
 
 import * as React from "react";
-import type { Capability } from "@moa/auth";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@moa/ui";
 import { DcButton } from "@moa/dc";
 
-import { useAdmins } from "@/features/admins";
+import { fetchAdmins } from "@/features/admins/api";
 
-import { askOwnerLine, roleCan, type RoleOrNone } from "../roles";
+import { askOwnerLine, roleCan, type CapabilityV2, type RoleOrNone } from "../roles";
 import { useAdminRole } from "../shell/use-admin-nav";
 
 /** Whether this admin's role reaches a capability; false while the role is still loading. */
-export function useCanV2(cap: Capability): boolean {
+export function useCanV2(cap: CapabilityV2): boolean {
   const role = useAdminRole();
   return role != null && roleCan(role, cap);
 }
 
-/** Owners' names for "Ask an owner — …" (GET /admin/admins); none when the list can't be read. */
+/**
+ * Owners' names for "Ask an owner — …" (GET /admin/admins). Since backend
+ * batch 2 a Viewer gets 403 there (System is see_internal), so a Viewer's
+ * line names no one ("Ask an owner.") and the call isn't made.
+ */
 export function useOwnerNames(): string[] {
-  const admins = useAdmins();
+  const role = useAdminRole();
+  const admins = useQuery({ queryKey: ["admin", "admins"], queryFn: fetchAdmins, enabled: role != null && roleCan(role, "see_internal"), retry: false, staleTime: 60_000 });
   if (!admins.data) return [];
   return ownerNames(admins.data.items);
 }
@@ -47,7 +52,7 @@ export function RoleReason({ role, className }: { role: RoleOrNone; className?: 
   return <p className={cn("dc-caption border-t border-dc-line px-5 pt-2.5 pb-3.5 text-dc-muted", className)}>{askOwnerLine(role, owners)}</p>;
 }
 
-type LimitedProps = React.ComponentProps<typeof DcButton> & { cap: Capability; danger?: boolean };
+type LimitedProps = React.ComponentProps<typeof DcButton> & { cap: CapabilityV2; danger?: boolean };
 
 /**
  * An action button that is drawn disabled (Figma opacity 45) when the role

@@ -28,12 +28,19 @@ export type AdminRoleV2 = (typeof ADMIN_ROLES_V2)[number];
 export const NO_ROLE = "none" as const;
 export type RoleOrNone = AdminRoleV2 | typeof NO_ROLE;
 
-const CAPS: Record<AdminRoleV2, readonly Capability[]> = {
-  owner: ["view", "moderate", "manage_money", "destroy", "impersonate", "manage_admins", "manage_content", "reset_credentials", "export_data", "broadcast"],
-  support: ["view", "moderate"],
-  // O1: money without moderation; content without money. The backend's map (G13) is the authority.
-  finance: ["view", "manage_money", "export_data"],
-  content: ["view", "manage_content"],
+/** The server's two newer capabilities (backend batch 2), beside @moa/auth's. */
+export type CapabilityV2 = Capability | "handle_disputes" | "see_internal";
+
+/**
+ * Exactly the server's ROLE_CAPABILITIES (app/core/auth/permissions.py,
+ * backend batch 2). /admin/ops/me sends the role, not its capabilities, so
+ * this copy is pinned by a test against the server's list.
+ */
+export const CAPS: Record<AdminRoleV2, readonly CapabilityV2[]> = {
+  owner: ["view", "moderate", "manage_money", "destroy", "impersonate", "manage_admins", "manage_content", "reset_credentials", "export_data", "broadcast", "handle_disputes", "see_internal"],
+  support: ["view", "moderate", "handle_disputes", "see_internal"],
+  finance: ["view", "manage_money", "handle_disputes", "see_internal"],
+  content: ["view", "moderate", "manage_content", "see_internal"],
   viewer: ["view"],
 };
 
@@ -43,7 +50,7 @@ export function roleFrom(value: string | null | undefined): RoleOrNone {
   return (ADMIN_ROLES_V2 as readonly string[]).includes(value) ? (value as AdminRoleV2) : "viewer";
 }
 
-export function roleCan(role: RoleOrNone, cap: Capability): boolean {
+export function roleCan(role: RoleOrNone, cap: CapabilityV2): boolean {
   return role !== NO_ROLE && CAPS[role].includes(cap);
 }
 
@@ -61,8 +68,8 @@ export const ROLE_NAME: Record<RoleOrNone, string> = {
 export const ROLE_REACH: Record<RoleOrNone, string> = {
   owner: "Full access, including refunds, deletes, settings and roles",
   support: "Support can answer cases, check people and clubs, and suspend accounts — not refunds, deletes or settings.",
-  finance: "Finance can see and move money — payments, refunds, payouts and plans — not moderation, deletes or settings.",
-  content: "Content can edit topics, badges, speakers and avatars — not money, deletes or settings.",
+  finance: "Finance can see and move money — payments, refunds, payouts, plans and disputes — not moderation, deletes or settings.",
+  content: "Content can edit topics, badges, speakers and avatars and moderate flagged content — not money, deletes or settings.",
   viewer: "Viewer can read everything and change nothing.",
   none: "No role yet. An owner has to give you one before you can open anything.",
 };
@@ -72,7 +79,7 @@ export const ROLE_CAN_SAY: Record<RoleOrNone, string> = {
   owner: "can do everything",
   support: "can suspend and answer",
   finance: "can see and move money",
-  content: "can edit the catalogue",
+  content: "can edit the catalogue and moderate",
   viewer: "can read",
   none: "can’t open anything yet",
 };

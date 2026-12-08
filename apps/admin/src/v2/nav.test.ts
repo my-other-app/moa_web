@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { V2_NAV, locate, target, visibleGroups } from "./nav";
-import { NO_ROLE, askOwnerLine, roleCan, roleFrom, roleSeesGroup } from "./roles";
+import { CAPS, NO_ROLE, askOwnerLine, roleCan, roleFrom, roleSeesGroup } from "./roles";
 
 const ALL = ["payouts", "disputes", "admins", "settings", "jobs", "push", "suppressions"];
 const PROBES = { teamwork: true, speakers: true, integrations: true, mail: true, whatsapp: true };
@@ -67,5 +67,19 @@ describe("nav", () => {
     expect(locate("/teamwork/support/12", groups)).toEqual({ group: "needs", item: "support" });
     expect(locate("/v2", groups)).toEqual({ group: "home" });
     expect(locate("/nowhere", groups)).toEqual({});
+  });
+});
+
+describe("role map = the server's ROLE_CAPABILITIES (backend batch 2)", () => {
+  it("matches app/core/auth/permissions.py exactly", () => {
+    const sorted = (xs: readonly string[]) => [...xs].sort();
+    expect(sorted(CAPS.viewer)).toEqual(["view"]);
+    expect(sorted(CAPS.support)).toEqual(sorted(["view", "moderate", "handle_disputes", "see_internal"]));
+    expect(sorted(CAPS.finance)).toEqual(sorted(["view", "manage_money", "handle_disputes", "see_internal"]));
+    expect(sorted(CAPS.content)).toEqual(sorted(["view", "moderate", "manage_content", "see_internal"]));
+    expect(CAPS.owner).toHaveLength(12);
+    expect(roleCan("finance", "export_data")).toBe(false);
+    expect(roleCan("content", "moderate")).toBe(true);
+    expect(roleCan("content", "handle_disputes")).toBe(false);
   });
 });
