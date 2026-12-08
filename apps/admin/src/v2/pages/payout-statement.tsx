@@ -1,0 +1,178 @@
+"use client";
+
+/**
+ * MS1 Payout statement (724:21293) on GET /admin/payouts/clubs/{id}: KPIs
+ * (net, fees-refunds-chargebacks, paid out, owed now), a date range that
+ * narrows the lists (the balance stays all-time), payments on our Razorpay,
+ * payouts with Void… (reason, confirm), Export CSV / Excel (the server's
+ * statement file), Record payout.
+ *
+ * Waits on backend: the statement returns the newest 500 payments in the
+ * range with no offset, so they are paged here 25 at a time and the panel
+ * says when the range holds more; "due {next run}" (D20).
+ */
+
+import * as React from "react";
+import { useListParams, withFormat } from "@moa/app-kit";
+import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
+
+import { statementCsvUrl, useStatement, useVoidPayout, type Payout, type StatementPayment } from "@/features/payouts";
+import { useAdminCrumbs } from "../shell/admin-shell";
+import { AdminConfirm } from "../ui/confirm";
+import { AdminTextField } from "../ui/field";
+import { dayLabel, localPage, num, rupees } from "../ui/list-screen";
+import { LimitedButton, useCanV2 } from "../ui/role-limit";
+import { SectionError, SectionLoading } from "../ui/section";
+import { ListEmpty, ListHead, ListPager, ListRow } from "../ui/table";
+import { RecordPayoutDialog } from "./record-payout";
+
+const PAY_GRID = "grid-cols-[minmax(0,1.6fr)_minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]";
+const OUT_GRID = "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)]";
+const PAGE = 25;
+
+/** "pay_8KqA…31": the start and end of a long Razorpay id. */
+export function shortId(id: string | null | undefined): string {
+  if (!id) return "—";
+  return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-2)}` : id;
+}
+
+const dash = (n: number) => (n > 0 ? rupees(n) : "—");
+
+export function PayoutStatement({ clubId }: { clubId: number }) {
+  const params = useListParams({ pageSize: PAGE });
+  const from = params.param("from");
+  const to = params.param("to");
+  const statement = useStatement(clubId, { from, to });
+  const voider = useVoidPayout();
+  const canExport = useCanV2("export_data");
+  const [recording, setRecording] = React.useState(false);
+  const [voiding, setVoiding] = React.useState<Payout | null>(null);
+  const data = statement.data;
+  const s = data?.summary;
+  const name = data?.club.name ?? "Club";
+  useAdminCrumbs([{ label: "Money" }, { label: "Payouts", href: "/v2/payouts" }, { label: name }]);
+
+  const payments = localPage<StatementPayment>(data?.payments, () => true, params.offset, params.pageSize);
+  const badRange = Boolean(from && to && from > to);
+
+  return (
+    <div className="flex flex-col gap-5 p-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="dc-title-l text-dc-ink">{name} — statement</h1>
+          <p className="dc-small text-dc-text">Ticket money we hold for this club. The balance is all-time; dates only narrow the lists.</p>
+        </div>
+        <div className="flex gap-2">
+          {canExport ? (
+            <>
+              <DcButton size="sm" href={statementCsvUrl(clubId, { from, to })}>Export CSV</DcButton>
+              <DcButton size="sm" tone="ghost" href={withFormat(statementCsvUrl(clubId, { from, to }), "xlsx")}>Excel</DcButton>
+            </>
+          ) : null}
+          <LimitedButton cap="manage_money" tone="dark" disabled={!s} onClick={() => setRecording(true)}>
+            Record payout
+          </LimitedButton>
+        </div>
+      </header>
+
+      {statement.isError && !data ? (
+        <DcPanel>
+          <SectionError what="The statement" error={statement.error} onRetry={() => void statement.refetch()} retrying={statement.isFetching} />
+        </DcPanel>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <DcKpiCard label="Net ticket money" value={rupees(s?.net ?? null)} caption="after fees and refunds" />
+        <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}` : undefined} />
+        <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${dayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
+        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2">
+        <AdminTextField label="From" type="date" value={from ?? ""} onChange={(v) => params.setParam("from", v || undefined)} className="w-48" />
+        <AdminTextField label="To" type="date" value={to ?? ""} onChange={(v) => params.setParam("to", v || undefined)} className="w-48" error={badRange ? "Ends before it starts" : null} />
+      </div>
+
+      <DcPanel>
+        <DcPanelHeader eyebrow="Payments on our Razorpay" meta={data ? `${num(data.payments_total)} in range${data.payments_total > data.payments.length ? ` · newest ${num(data.payments.length)} shown` : ""}` : undefined} />
+        <ListHead grid={PAY_GRID}>
+          <span>Payment</span>
+          <span>Event</span>
+          <span className="text-right">Gross</span>
+          <span className="text-right">Fee</span>
+          <span className="text-right">Refunded</span>
+          <span className="text-right">Net</span>
+        </ListHead>
+        {statement.isError ? (
+          <SectionError what="Payments" error={statement.error} onRetry={() => void statement.refetch()} retrying={statement.isFetching} />
+        ) : !payments ? (
+          <SectionLoading rows={5} />
+        ) : payments.items.length === 0 ? (
+          <ListEmpty>{from || to ? "No payments in these dates." : "No payments on our Razorpay yet."}</ListEmpty>
+        ) : (
+          payments.items.map((p) => (
+            <ListRow key={p.payment_log_id} grid={PAY_GRID}>
+              <span className="dc-mono truncate">{shortId(p.razorpay_payment_id)} · {dayLabel(p.paid_at).replace(/ \d{4}$/, "")}</span>
+              <span className="truncate">{p.event?.name ?? "—"}</span>
+              <span className="dc-mono text-right">{rupees(p.gross)}</span>
+              <span className="dc-mono text-right text-dc-muted" title={p.fee_estimated ? "Estimated until Razorpay's fee is read" : undefined}>{rupees(p.fee)}{p.fee_estimated ? "*" : ""}</span>
+              <span className="dc-mono text-right">{dash(p.refunded + p.chargeback)}</span>
+              <span className="dc-mono text-right">{dash(p.net)}</span>
+            </ListRow>
+          ))
+        )}
+        {payments && payments.items.length > 0 ? (
+          <ListPager offset={params.offset} shown={payments.items.length} total={payments.total} hasPrev={params.page > 1} hasNext={params.offset + payments.items.length < payments.total} onPrev={() => params.setPage(params.page - 1)} onNext={() => params.setPage(params.page + 1)} />
+        ) : null}
+      </DcPanel>
+
+      <DcPanel>
+        <DcPanelHeader eyebrow="Payouts" meta={data ? `${num(data.payouts.length)} in range` : undefined} />
+        <ListHead grid={OUT_GRID}>
+          <span>Paid on</span>
+          <span className="text-right">Amount</span>
+          <span>Reference</span>
+          <span>Recorded by</span>
+          <span />
+        </ListHead>
+        {statement.isError ? null : !data ? (
+          <SectionLoading rows={2} />
+        ) : data.payouts.length === 0 ? (
+          <ListEmpty>No payouts recorded{from || to ? " in these dates" : ""}.</ListEmpty>
+        ) : (
+          data.payouts.map((p) => (
+            <ListRow key={p.id} grid={OUT_GRID}>
+              <span>{dayLabel(p.paid_on)}</span>
+              <span className={`dc-mono text-right ${p.voided ? "text-dc-muted line-through" : ""}`}>{rupees(p.amount)}</span>
+              <span className="dc-mono truncate">{p.reference}</span>
+              <span className="truncate">{p.created_by?.name ?? "—"}</span>
+              <span className="flex justify-end">
+                {p.voided ? (
+                  <DcTag tone="neutral">Voided</DcTag>
+                ) : (
+                  <LimitedButton cap="manage_money" tone="ghost" danger onClick={() => setVoiding(p)}>
+                    Void…
+                  </LimitedButton>
+                )}
+              </span>
+            </ListRow>
+          ))
+        )}
+      </DcPanel>
+
+      <RecordPayoutDialog club={recording && s ? { id: clubId, name, outstanding: s.outstanding } : null} onClose={() => setRecording(false)} />
+      <AdminConfirm
+        open={voiding != null}
+        onOpenChange={(v) => (v ? undefined : setVoiding(null))}
+        spec={{
+          title: `Void the ${rupees(voiding?.amount ?? 0)} payout?`,
+          body: `Recorded ${dayLabel(voiding?.paid_on)}, reference ${voiding?.reference ?? ""}. It goes back on what ${name} is owed. Use this only for a payout recorded by mistake.`,
+          confirmLabel: "Void payout",
+          danger: true,
+          reason: { label: "Why", placeholder: "Recorded twice, wrong club…" },
+        }}
+        onConfirm={({ reason }) => voider.mutateAsync({ id: voiding!.id, reason })}
+      />
+    </div>
+  );
+}
