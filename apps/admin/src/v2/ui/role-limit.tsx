@@ -28,8 +28,10 @@ export function useCanV2(cap: CapabilityV2): boolean {
 
 /**
  * Owners' names for "Ask an owner — …" (GET /admin/admins). Since backend
- * batch 2 a Viewer gets 403 there (System is see_internal), so a Viewer's
- * line names no one ("Ask an owner.") and the call isn't made.
+ * batch 2 a Viewer gets 403 there (System is see_internal), and since batch 3
+ * Support does too (owner, 8 Dec), so their line names no one ("Ask an
+ * owner.") and the call isn't made. X1 names owners for Support: that needs
+ * an owners-only lookup outside System (owner question, logged in PROGRESS).
  */
 export function useOwnerNames(): string[] {
   const role = useAdminRole();

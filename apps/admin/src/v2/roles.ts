@@ -33,12 +33,14 @@ export type CapabilityV2 = Capability | "handle_disputes" | "see_internal";
 
 /**
  * Exactly the server's ROLE_CAPABILITIES (app/core/auth/permissions.py,
- * backend batch 2). /admin/ops/me sends the role, not its capabilities, so
+ * backend batch 2, with batch 3's Support change). /admin/ops/me sends the role, not its capabilities, so
  * this copy is pinned by a test against the server's list.
  */
 export const CAPS: Record<AdminRoleV2, readonly CapabilityV2[]> = {
   owner: ["view", "moderate", "manage_money", "destroy", "impersonate", "manage_admins", "manage_content", "reset_credentials", "export_data", "broadcast", "handle_disputes", "see_internal"],
-  support: ["view", "moderate", "handle_disputes", "see_internal"],
+  // Owner decision (8 Dec, later): Support does not see Sales or System, as
+  // Figma X1 draws it; the server drops see_internal from Support in batch 3.
+  support: ["view", "moderate", "handle_disputes"],
   finance: ["view", "manage_money", "handle_disputes", "see_internal"],
   content: ["view", "moderate", "manage_content", "see_internal"],
   viewer: ["view"],

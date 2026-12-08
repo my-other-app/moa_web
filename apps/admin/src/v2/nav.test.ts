@@ -70,11 +70,13 @@ describe("nav", () => {
   });
 });
 
-describe("role map = the server's ROLE_CAPABILITIES (backend batch 2)", () => {
+describe("role map = the server's ROLE_CAPABILITIES (backend batch 2 + batch 3 Support)", () => {
   it("matches app/core/auth/permissions.py exactly", () => {
     const sorted = (xs: readonly string[]) => [...xs].sort();
     expect(sorted(CAPS.viewer)).toEqual(["view"]);
-    expect(sorted(CAPS.support)).toEqual(sorted(["view", "moderate", "handle_disputes", "see_internal"]));
+    expect(sorted(CAPS.support)).toEqual(sorted(["view", "moderate", "handle_disputes"]));
+    // Support is kept out of Sales and System (owner, 8 Dec; batch 3 on the server).
+    expect(roleCan("support", "see_internal")).toBe(false);
     expect(sorted(CAPS.finance)).toEqual(sorted(["view", "manage_money", "handle_disputes", "see_internal"]));
     expect(sorted(CAPS.content)).toEqual(sorted(["view", "moderate", "manage_content", "see_internal"]));
     expect(CAPS.owner).toHaveLength(12);
