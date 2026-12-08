@@ -74,7 +74,7 @@ import { qk } from "@moa/api";
 import { DcEventHeader, dayLabel, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcCheckbox, DcChip, DcDataBar, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { useArrived, DcField, dcInput, DcAvatar, DcButton, DcCheckbox, DcChip, DcDataBar, DcPanel, DcSelect, DcTag, type TagTone, DcErrorState, DcEmptyState, DcSkeletonPage, useIsClient } from "@moa/dc";
 import { RefundSheet, RefundedView, UndoToast, WaitlistView, addPlacesHref, useGuestPayments, useUndoableRefund, useWaitlistCount } from "./event-guests-money";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -288,26 +288,23 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
         </div>
 
         {empty ? (
-          // Figma F2.2: the table's solid 1px frame (radius 16) holds App Empty State, inset 1px with a 6-on-6 dashed line.
+          // Figma F2.2: the table's solid 1px frame (radius 16) holds App Empty State.
           <div className="rounded-dc-xl border border-dc-line">
-          <div className="relative flex flex-col items-center gap-3 rounded-[15px] px-6 py-[49px] text-center">
-            <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
-              <rect x="0.5" y="0.5" rx="14.5" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} fill="none" stroke="var(--dc-line)" strokeDasharray="6 6" />
-            </svg>
-            <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-text">
-              <UsersIcon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <p className="dc-title-m text-dc-ink">No guests yet</p>
-            <p className="dc-body max-w-[420px] text-dc-text">Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand.</p>
-            {can.edit_events ? (
-              <div className="flex flex-wrap justify-center gap-2">
-                <DcButton href={`/events/${eventId}/attendees`}>Import a list</DcButton>
-                <DcButton tone="ghost" onClick={() => setDialog({ kind: "add" })}>
-                  Add a guest
-                </DcButton>
-              </div>
-            ) : null}
-          </div>
+            <DcEmptyState
+              icon={UsersIcon}
+              title="No guests yet"
+              body="Guests appear here as they register. Share the link, import a list from a sheet, or add people by hand."
+              actions={
+                can.edit_events ? (
+                  <>
+                    <DcButton href={`/events/${eventId}/attendees`}>Import a list</DcButton>
+                    <DcButton tone="ghost" onClick={() => setDialog({ kind: "add" })}>
+                      Add a guest
+                    </DcButton>
+                  </>
+                ) : undefined
+              }
+            />
           </div>
         ) : (
           <>
@@ -343,8 +340,8 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
                 )}
               </div>
 
-              {/* Figma App Search Field (161:11922): sunken pill, --dc-line edge, 250 wide. */}
-              <label className={cn("flex h-9 w-full max-w-[250px] items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", other && "hidden")}>
+              {/* Figma App Search Field (161:11922): sunken pill, --dc-line edge, 250 wide; focused (F2.4) on the page colour with a 1.5px --dc-link edge and no clear button. */}
+              <label className={cn("group flex h-9 w-full max-w-[250px] items-center gap-2 rounded-dc-2xl border border-dc-line bg-dc-sunken px-3 focus-within:border-dc-link-blue focus-within:bg-dc-bg focus-within:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--dc-link)_50%,transparent)]", other && "hidden")}>
                 <SearchIcon className="size-4 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
                 <span className="sr-only">Search guests</span>
                 <input
@@ -359,7 +356,7 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
                   className="dc-body min-w-0 flex-1 bg-transparent text-dc-ink outline-none placeholder:text-dc-muted"
                 />
                 {params.searchInput ? (
-                  <button type="button" onClick={() => params.reset()} aria-label="Clear search" className="text-dc-muted hover:text-dc-ink">
+                  <button type="button" onClick={() => params.reset()} aria-label="Clear search" className="text-dc-muted group-focus-within:hidden hover:text-dc-ink">
                     <XIcon className="size-4" />
                   </button>
                 ) : null}
@@ -754,26 +751,27 @@ function BulkBar({ eventId, eventName, rows, after, filter, canEdit, canExport, 
 // ─── Empty results ───────────────────────────────────────────────────────
 
 function NoMatch({ search, day, canEdit, onClear, onWalkUp }: { search: string; day: boolean; canEdit: boolean; onClear: () => void; onWalkUp: () => void }) {
+  // Figma F2.4: App Empty State under the table head (300 tall with three body lines).
   return (
-    <div className="flex flex-col items-center gap-3 border-t border-dashed border-dc-line px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-text">
-        <UserPlusIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-      </span>
-      <p className="dc-title-m text-dc-ink">{search ? `No one called “${search}”` : "Nobody here"}</p>
-      <p className="dc-small max-w-[46ch] text-dc-text">
-        {search
+    <DcEmptyState
+      icon={UserPlusIcon}
+      title={search ? `No one called “${search}”` : "Nobody here"}
+      body={
+        search
           ? day
             ? "Try the phone number or the ticket code. If they never registered, add them as a walk-up — they get a ticket and are checked in at once."
             : "Try the phone number or the ticket code."
-          : "No guest matches these filters."}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2 pt-1">
-        {search && day && canEdit ? <DcButton onClick={onWalkUp}>Add as walk-up</DcButton> : null}
-        <DcButton tone="ghost" onClick={onClear}>
-          {search ? "Clear search" : "Clear filters"}
-        </DcButton>
-      </div>
-    </div>
+          : "No guest matches these filters."
+      }
+      actions={
+        <>
+          {search && day && canEdit ? <DcButton onClick={onWalkUp}>Add as walk-up</DcButton> : null}
+          <DcButton tone="ghost" onClick={onClear}>
+            {search ? "Clear search" : "Clear filters"}
+          </DcButton>
+        </>
+      }
+    />
   );
 }
 

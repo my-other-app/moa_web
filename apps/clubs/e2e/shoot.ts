@@ -11,6 +11,7 @@ export async function openFrame(page: Page, f: DcFrame, theme: "light" | "dark")
   await page.setViewportSize({ width: f.width, height: f.window ?? Math.min(f.height, 963) });
   await page.goto(`/dc-preview/${f.preview}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  if (f.focus) await page.focus(f.focus);
   // Next's dev indicator and the React Query devtools button are not part of the design.
   await page.addStyleTag({ content: "nextjs-portal,.tsqd-parent-container{display:none!important}" });
   // The capture is at least the frame's height: a page shorter than its frame shows page background below, as the app would.

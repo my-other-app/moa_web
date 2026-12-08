@@ -574,7 +574,7 @@ export function DcPreview({ screen }: { screen: string }) {
       reg({ limit: 50 }, page(all, t0.all, 50));
       reg({ limit: 50, isAttended: false }, page(rowsFor(() => true, false), t0.all - t0.inside, 50));
       reg({ limit: 50, isAttended: true }, page(rowsFor(() => true, true), t0.inside, 50));
-      reg({ limit: 50, search: "ravi kumar" }, page([], 0, 50));
+      reg({ limit: 50, search: "joel mathew" }, page([], 0, 50));
       reg({ limit: 1 }, page(all.slice(0, 1), t0.all, 1));
       reg({ limit: 1, isAttended: true }, page(all.slice(0, 1), t0.inside, 1));
       reg({ limit: 1, delivery: "not_delivered" }, page(all.slice(0, 1), t0.nd, 1));

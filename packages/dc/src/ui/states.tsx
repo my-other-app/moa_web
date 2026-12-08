@@ -3,7 +3,7 @@
 /** Page states (Figma F23): loading skeleton, something broke, no access. */
 
 import * as React from "react";
-import { RefreshCwIcon } from "lucide-react";
+import { RefreshCwIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@moa/ui";
 
 import { DcButton } from "./primitives";
@@ -71,4 +71,26 @@ export function DcErrorState({ onRetry, code }: { onRetry?: () => void; code?: n
 /** F23.5: the role doesn't reach this page. `who` names the roles that do ("owners"). */
 export function DcNoAccess({ what, owner = "an owner", who }: { what: string; owner?: string; who?: string }) {
   return <StateCard mark="–" title={who ? `Only ${who} can see ${what}` : `You can’t open ${what}`} body={`Your role doesn’t include this. Ask ${owner} if you need it.`} />;
+}
+
+/**
+ * Figma App Empty State (161:11855): a 6-on-6 dashed line inset 1px in its
+ * container, 49 above and below; a 48 icon tile (24 glyph), title, body (420
+ * wide) and actions, 12 apart. Put it inside a solid 1px frame (radius 16) or
+ * a table, as Figma does.
+ */
+export function DcEmptyState({ icon: Icon, title, body, actions, className }: { icon: LucideIcon; title: React.ReactNode; body?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("relative flex flex-col items-center gap-3 rounded-[15px] px-6 py-[49px] text-center", className)}>
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+        <rect x="0.5" y="0.5" rx="14.5" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} fill="none" stroke="var(--dc-line)" strokeDasharray="6 6" />
+      </svg>
+      <span className="grid size-12 place-items-center rounded-dc-lg bg-dc-sunken text-dc-text">
+        <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="dc-title-m text-dc-ink">{title}</p>
+      {body ? <p className="dc-body max-w-[420px] text-dc-text">{body}</p> : null}
+      {actions ? <div className="flex flex-wrap justify-center gap-2">{actions}</div> : null}
+    </div>
+  );
 }

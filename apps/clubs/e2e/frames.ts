@@ -15,6 +15,8 @@ export interface DcFrame {
   now?: Date;
   /** Window height when the frame draws the club sidebar the whole frame tall (F42.1); else 963 and the page scrolls. */
   window?: number;
+  /** A field the frame draws focused (F2.4's search while typing at the desk). */
+  focus?: string;
 }
 
 /**
@@ -56,7 +58,7 @@ export const GUESTS: DcFrame[] = [
   { name: "F2.1-guests-coming-in", preview: "guests", width: 1440, height: 1078, light: "220:7836", dark: "221:10209", now: FIGMA_BEFORE },
   { name: "F2.2-guests-none", preview: "guests-empty", width: 1440, height: 963, light: "220:9838", dark: "221:10652", now: FIGMA_BEFORE },
   { name: "F2.3-guests-live", preview: "guests-live", width: 1440, height: 1078, light: "220:8515", dark: "221:10404", now: FIGMA_DAY },
-  { name: "F2.4-guests-no-match", preview: "guests-nomatch?q=ravi+kumar", width: 1440, height: 963, light: "220:9188", dark: "221:10599", now: FIGMA_BEFORE },
+  { name: "F2.4-guests-no-match", preview: "guests-nomatch?q=joel+mathew", focus: "input[placeholder^='Name, email']", width: 1440, height: 963, light: "220:9188", dark: "221:10599", now: FIGMA_BEFORE },
   { name: "F2.5-guests-bulk", preview: "guests-bulk?f=out", width: 1440, height: 1130, light: "213:3850", dark: "221:10680", now: FIGMA_BEFORE },
   { name: "F2.6-guests-panel", preview: "guests-panel", width: 1440, height: 1086, light: "216:4488", dark: "221:10885", now: FIGMA_BEFORE },
 ];
