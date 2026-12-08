@@ -101,7 +101,7 @@ export function DcTaskRow({ title, body, state, tag, tone, action }: { title: Re
         <span className="dc-small text-dc-text">{body}</span>
       </div>
       {/* Figma Task (410:95190): the tag sits in a 24-tall slot, so the 28-tall tag hangs 2px below the row centre. */}
-      <span className={cn("flex shrink-0 justify-end", action ? "sm:h-6 sm:w-[110px] sm:items-start" : null)}>
+      <span className={cn("flex shrink-0 justify-end sm:h-6 sm:items-start", action ? "sm:w-[110px]" : null)}>
         <DcTag tone={tone ?? t?.tone ?? "neutral"}>{tag ?? t?.word}</DcTag>
       </span>
       {action ? <span className="flex shrink-0 justify-end sm:w-[130px]">{action}</span> : null}

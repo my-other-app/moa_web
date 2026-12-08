@@ -272,7 +272,8 @@ const dayStart = Date.now() - 16 * 24 * H - 30 * 60_000;
 const dayArrivals = [3, 9, 32, 99, 77, 36, 19, 9, 6, 4, 3, 2, 2, 3, 2, 2, 1, 2, 1, 1].map((admits, i, all) => ({ starts_at: new Date(dayStart + i * quarter).toISOString(), admits, cumulative: all.slice(0, i + 1).reduce((a, b) => a + b, 0) }));
 
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
-  "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
+  // F1.1: details done (a cover set: Figma still draws the placeholder tile), 2 free types, 3 questions, the short address (O25).
+  "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0, poster: {}, additional_details: formQuestions.slice(0, 3), short_url: "https://myotherapp.in/e/gemini-hackathon" }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   // F2.2: published, nobody registered yet.
   "event-fresh": { id: 207, detail: detailOf(207, "published", { max_participants: null, page_views: 0, published_at: "2026-12-14T08:30:00+05:30" }), summary: summaryOf(207, "published", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
   "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H + 9 * H) } }) },
@@ -383,6 +384,7 @@ const WAITING = [
 }));
 
 export const TICKETS: Record<number, { types: object; sales: object; codes: object[] | null; waitlist: object }> = {
+  201: { types: types(freeTypes.slice(0, 2)), sales: sales(freeTypes.slice(0, 2)), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   202: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   203: { types: types(freeTypes.map((t) => ({ ...t, sold: t.id === 11 ? 266 : t.id === 12 ? 63 : 60 }))), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   101: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
@@ -1260,7 +1262,8 @@ export const seasonFigures = () => ({
 });
 
 /** O24: Figma's caption numbers per preview, independent of the chart data above. */
-export const FIGMA_FIGURES: Record<string, { week?: number; today?: number; pace?: number }> = {
+export const FIGMA_FIGURES: Record<string, { week?: number; today?: number; pace?: number; stepsDone?: number }> = {
+  "event-draft": { stepsDone: 4 },
   "event-published": { week: 23, today: 25, pace: 210 },
   "event-test": { week: 23, today: 25, pace: 210 },
 };

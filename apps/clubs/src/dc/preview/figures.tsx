@@ -9,7 +9,7 @@ import * as React from "react";
  * chart data. Only DcPreview provides values; live pages get `{}` and derive
  * every number from real data.
  */
-export type PreviewFigures = { week?: number; today?: number; pace?: number };
+export type PreviewFigures = { week?: number; today?: number; pace?: number; /** F1.1's "4 of 7 done" beside three Done rows. */ stepsDone?: number };
 
 export const PreviewFiguresContext = React.createContext<PreviewFigures>({});
 

@@ -92,7 +92,8 @@ function DraftBody({ d, s, base }: { d: EventDetail; s: EventSummary | undefined
       : { title: "Agenda", body: "Optional — guests see it on the page and the app", state: "todo", action: "Add blocks", href: `${base}/setup/agenda` },
     { title: "Promotion plan", body: "Announce · reminder · last call — unlocks when published", state: "blocked" },
   ];
-  const done = steps.filter((x) => x.state === "done").length;
+  // O24: a /dc-preview carries Figma's caption ("4 of 7" beside three Done rows); live pages count.
+  const done = usePreviewFigures().stepsDone ?? steps.filter((x) => x.state === "done").length;
   const tz = s?.timezone || "Asia/Kolkata";
   const url = publicUrl(d);
   const poster = d.poster?.medium ?? d.poster?.original ?? null;
@@ -131,7 +132,7 @@ function DraftBody({ d, s, base }: { d: EventDetail; s: EventSummary | undefined
                 </span>
               </div>
             </div>
-            <p className="dc-small break-words text-dc-text">The public page will live at {url.replace(/^https?:\/\//, "")} once you publish.</p>
+            <p className="dc-small break-words text-dc-text">The public page will live at {breakable((d.short_url ?? url).replace(/^https?:\/\//, ""))} once you publish.</p>
             <DcButton size="sm" icon={EyeIcon} className="self-start" onClick={() => window.open(url, "_blank", "noopener,noreferrer")}>
               Preview the page
             </DcButton>
@@ -608,4 +609,18 @@ export function DcEventOverview({ eventId }: { eventId: number }) {
 /** "Sun" in the event's time zone. */
 function weekday(iso: string, tz: string) {
   return new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: tz }).format(new Date(iso));
+}
+
+/** An address that may wrap after each "/" (Figma F1.1 breaks "myotherapp.in/e/" | "gemini-hackathon"). */
+function breakable(address: string): React.ReactNode {
+  return address.split("/").map((part, i, all) => (
+    <React.Fragment key={i}>
+      {part}
+      {i < all.length - 1 ? (
+        <>
+          /<wbr />
+        </>
+      ) : null}
+    </React.Fragment>
+  ));
 }
