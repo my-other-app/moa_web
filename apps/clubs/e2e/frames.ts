@@ -81,3 +81,11 @@ export const CLOSEOUT: DcFrame[] = [
   { name: "F9.6-money", preview: "money", width: 1440, height: 963, light: "238:27237", dark: "253:42282" },
   { name: "F9.7-guest-data", preview: "guest-data", width: 1440, height: 963, light: "253:40019", dark: "253:42404" },
 ];
+
+export const MESSAGES: DcFrame[] = [
+  { name: "F4.1-messages", preview: "messages", width: 1440, height: 1032, light: "224:12817", dark: "252:39723" },
+  { name: "F4.2-messages-compose", preview: "messages-compose", width: 1440, height: 1032, light: "224:13500", dark: "252:39847" },
+  { name: "F4.3-messages-update", preview: "messages-live", width: 1440, height: 967, light: "225:13322", dark: "252:40140" },
+  { name: "F4.4-messages-after", preview: "messages-after", width: 1440, height: 963, light: "225:13978", dark: "252:40303" },
+  { name: "F4.5-delivery-log", preview: "log", width: 1440, height: 963, light: "225:14626", dark: "252:40370" },
+];

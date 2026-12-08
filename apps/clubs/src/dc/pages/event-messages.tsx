@@ -60,14 +60,11 @@ export function DcEventMessages({ eventId, compose }: { eventId: number; compose
   if (!d || !client) return <DcSkeletonPage />;
   const stage = stageOf(d, summary.data);
   return (
-    <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />
-      <Body detail={d} stage={stage} now={now} initialCompose={Boolean(compose)} />
-    </div>
+    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />} detail={d} stage={stage} now={now} initialCompose={Boolean(compose)} />
   );
 }
 
-function Body({ detail: d, stage, now, initialCompose }: { detail: EventDetail; stage: StageKey; now: number; initialCompose: boolean }) {
+function Body({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose: boolean }) {
   const eventId = d.id;
   const { can } = useAccess();
   const [composing, setComposing] = React.useState(initialCompose);
@@ -89,22 +86,24 @@ function Body({ detail: d, stage, now, initialCompose }: { detail: EventDetail; 
     ? `${n(items.length)} sent · ${n(sends)} sends · ${pct(sent, sends)}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
     : "Nothing sent yet";
 
+  const side = composing && wide;
   const lists = (
-    <div className="flex min-w-0 flex-col gap-5">
-      {live ? <SendUpdate eventId={eventId} canSend={canSend} /> : null}
+    <div className={cn("flex min-w-0 flex-col gap-5", side && "pt-5 pr-7 pb-8")}>
+      {head}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="dc-title-l text-dc-ink">{after ? "After the event" : "Messages"}</h2>
-          <p className="dc-small text-dc-text">{after ? `What guests hear from you once it’s over · ${subtitle}` : subtitle}</p>
+          <p className="dc-small text-dc-text">{after ? `What guests hear from you once it’s over · ${subtitle}` : live ? `On the day, short updates go to phones first · ${subtitle}` : subtitle}</p>
         </div>
-        {canSend && !composing ? (
-          <DcButton tone={live ? "secondary" : "accent"} icon={SendIcon} onClick={() => setComposing(true)}>
+        {canSend ? (
+          <DcButton tone={live ? "secondary" : "accent"} size="sm" icon={SendIcon} onClick={() => setComposing(true)}>
             New message
           </DcButton>
         ) : null}
       </div>
+      {live ? <SendUpdate eventId={eventId} canSend={canSend} /> : null}
 
-      <div className={cn("grid gap-5", !composing && "lg:grid-cols-[minmax(0,1fr)_300px]")}>
+      <div className={cn("grid items-start gap-4", !composing && "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <DcPanel>
           <DcPanelHeader eyebrow={after ? "After-event journey" : "Coming up — journey emails"} meta={`${coming.filter((j) => j.template.enabled).length} scheduled`} action="Journey" href={`${V2}/events/${eventId}/messages/automatic`} />
           {templates.isPending ? (
@@ -122,7 +121,7 @@ function Body({ detail: d, stage, now, initialCompose }: { detail: EventDetail; 
         {!composing ? (
           <DcPanel className="max-lg:hidden">
             <DcPanelHeader eyebrow="This event" />
-            <dl className="flex flex-col gap-3 px-5 py-4">
+            <dl className="flex flex-col gap-3.5 p-5">
               <Kv label="Sends" value={n(sends)} />
               <Kv label="Delivered" value={`${pct(sent, sends)}%`} />
               <Kv label="Skipped (no email)" value={n(items.reduce((a, m) => a + m.skippedCount, 0))} />
@@ -142,10 +141,10 @@ function Body({ detail: d, stage, now, initialCompose }: { detail: EventDetail; 
           <table className="w-full table-fixed border-collapse">
             <thead className="bg-dc-sunken max-md:hidden">
               <tr className="dc-eyebrow text-left text-dc-muted">
-                <th className="py-3 pr-3 pl-5 font-normal">Message</th>
-                <th className={cn("w-[170px] py-3 pr-3 font-normal", composing ? "hidden" : "max-xl:hidden")}>To</th>
-                <th className="w-[200px] py-3 pr-3 font-normal max-sm:hidden">Reached</th>
-                <th className={cn("w-[120px] py-3 pr-5 font-normal", composing ? "hidden" : "max-lg:hidden")}>When</th>
+                <th className="py-2.5 pr-3 pl-5 font-normal">Message</th>
+                <th className={cn("w-[182px] py-2.5 pr-3 font-normal", composing ? "hidden" : "max-xl:hidden")}>To</th>
+                <th className={cn("py-2.5 pr-3 font-normal max-sm:hidden", composing ? "w-[170px]" : "w-[212px]")}>Reached</th>
+                <th className={cn("w-[130px] py-2.5 pr-5 font-normal", composing ? "hidden" : "max-lg:hidden")}>When</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-dc-line">
@@ -161,12 +160,13 @@ function Body({ detail: d, stage, now, initialCompose }: { detail: EventDetail; 
 
   return (
     <>
-      <div className={cn("grid gap-6", composing && wide && "grid-cols-[minmax(0,1fr)_400px]")}>
+      {/* F4.2: the composer is a 440-wide column the full height of the page, beside the event header too; it bleeds over the content's padding (pt-5 pr-7 pb-8). */}
+      <div className={cn("grid gap-5", side && "-mt-5 -mr-7 -mb-8 grid-cols-[minmax(0,1fr)_440px] gap-0")}>
         {lists}
         {composing ? (
           <>
             {wide ? (
-              <aside className="xl:sticky xl:top-4 xl:self-start">
+              <aside className="border-l border-dc-line px-[25px] pt-5 pb-8">
                 <Compose eventId={eventId} live={live} onClose={() => setComposing(false)} />
               </aside>
             ) : (
@@ -199,11 +199,11 @@ function JourneyRow({ eventId, j, canEdit }: { eventId: number; j: JourneyStage;
   const on = j.template.enabled;
   const who = WHO_LABEL[j.template.audience.who] ?? "Everyone registered";
   return (
-    <li className="grid items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[150px_minmax(0,1fr)_auto]">
+    <li className="grid items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:min-h-[61px] sm:grid-cols-[150px_minmax(0,1fr)_auto]">
       <span className="dc-mono text-[12px] text-dc-text">{j.dueAt ? at(j.dueAt) : (JOURNEY_WHEN[j.stage] ?? "—")}</span>
       <span className="flex min-w-0 flex-col">
-        <span className="dc-body truncate text-dc-ink">{j.template.subject || j.label}</span>
-        <span className="dc-small truncate text-dc-text">to {who.toLowerCase()}</span>
+        <span className="dc-body truncate leading-[18px] text-dc-ink">{j.template.subject || j.label}</span>
+        <span className="dc-caption mt-0.5 truncate text-dc-text">to {who.toLowerCase()}</span>
       </span>
       <span className="justify-self-start sm:justify-self-end">
       {on ? (
@@ -235,9 +235,9 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
   const how = m.kind === "TEMPLATE" ? `Journey · ${j ? (JOURNEY_WHEN[j.stage] ?? j.label.toLowerCase()) : "automatic"}` : `Written here${m.createdByName ? ` by ${m.createdByName}` : ""}`;
   return (
     <tr>
-      <td className="py-3 pr-3 pl-5">
-        <p className="dc-body truncate text-dc-ink">{m.subject || "(no subject)"}</p>
-        <p className="dc-small truncate text-dc-text">{how}</p>
+      <td className="h-[61px] py-3 pr-3 pl-5">
+        <p className="dc-body truncate leading-[18px] text-dc-ink">{m.subject || "(no subject)"}</p>
+        <p className="dc-caption mt-0.5 truncate text-dc-text">{how}</p>
       </td>
       <td className={cn("dc-small py-3 pr-3 text-dc-ink", composing ? "hidden" : "max-xl:hidden")}>{WHO_LABEL[m.audience] ?? "Picked guests"}</td>
       <td className="py-3 pr-3 max-sm:hidden">
@@ -245,7 +245,7 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
           {m.status === "SENDING" ? `sending · ${n(m.sentCount)} of ${n(m.recipients)}` : `${n(m.sentCount)} of ${n(m.recipients)} · ${p}% delivered`}
         </p>
         <div className="mt-1.5 h-1 rounded-full bg-dc-sunken">
-          <div className="h-1 rounded-full bg-dc-good-ink" style={{ width: `${p}%` }} />
+          <div className="h-1 rounded-full bg-dc-chart" style={{ width: `${p}%` }} />
         </div>
       </td>
       <td className={cn("dc-mono py-3 pr-5 text-[12px] text-dc-text", composing ? "hidden" : "max-lg:hidden")}>{today ? `Today ${hm.format(created)}` : dayFmt.format(created)}</td>
@@ -310,7 +310,7 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
   };
 
   return (
-    <div className="flex flex-col gap-4 border-dc-line p-5 xl:rounded-dc-xl xl:border xl:bg-dc-bg">
+    <div className="flex flex-col gap-4 p-5 xl:p-0">
       <header className="flex items-center gap-3">
         <h3 className="dc-title-m flex-1 text-dc-ink">New message</h3>
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
@@ -419,11 +419,7 @@ function SendUpdate({ eventId, canSend }: { eventId: number; canSend: boolean })
   const today = (updates.data?.items ?? []).slice(0, 6);
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="dc-title-l text-dc-ink">Send an update</h2>
-        <p className="dc-small text-dc-text">On the day, short updates go to phones first · also a banner on the event page and the big screen’s ticker</p>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <DcPanel>
           <DcPanelHeader eyebrow="Send an update" />
           <div className="flex flex-col gap-4 px-5 py-4">

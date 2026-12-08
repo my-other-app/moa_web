@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 137 · Working yes: 24 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 29 · rows waiting on backend: 20.
+**Done 0 / 252.** Built yes: 137 · Working yes: 29 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 34 · rows waiting on backend: 26.
 
 ## Screens
 
@@ -37,13 +37,13 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | — | no | — | no | no | — | — | no |
 | F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no | no | — | — | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no | no | — | — | no |
-| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | — | no | no | — | — | no |
-| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | — | no | no | — | — | no |
-| F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | — | no |
-| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | — | no | no | — | — | no |
-| F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | — | no | no | — | — | no |
+| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | partial | partial | yes | waits on backend deploy | no |
 | F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no |
-| F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | — | no |
+| F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no |
 | F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | partial | partial | yes | waits on backend deploy | no |
 | F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
 | F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no |
@@ -292,6 +292,7 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O16 | F9.6 | Figma's Money is a payout statement (Sold / Taken off / To your account, fees, a payout row with status, by ticket type, GST note); ours is a club ledger (came in / went out / left, merch, logged costs, how people paid). Clubs take money in their own Razorpay, so there is no platform payout. Which one? | Kept the ledger; amounts in sans like Figma |
 | O17 | F9.3 | Ready-to-issue shows only the chosen rule ("Everyone who checked in"). Where does a club pick another rule there? | All three rules stay as choices |
 | O18 | F9.5 | Figma shows multi-choice results (Best parts / What to fix), names + session under each quote, and an "On the club page · show chosen reviews" switch; the header action is "Download CSV". | Questions drawn from the survey we have; "Edit questions" kept |
+| O19 | F4.2 | Figma's audiences are Everyone registered / Confirmed / Waiting for review / Not in yet; the product sends to everyone, inside, or not in yet (the last two on the event day). Add "Confirmed" and "Waiting for review" (backend audience values)? | Product's audiences |
 
 ## Log
 
@@ -360,6 +361,14 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F9.6: ledger, totals and costs in sans (Figma), not mono.
 - Pixel (light): means 4.7 / 3.4 / 4.6 / 4.3 / 4.2 / 5.1 / 3.8, mostly O16–O18 and fixture copy. Baselines `F9-{1..7}-*`, spec `e2e/closeout.spec.ts`.
 - **Waits on backend:** certificate design `updated_at` ("v2 · made 17 Dec") and a sample holder for the preview; an issue-time estimate; survey quote author + session; "show chosen reviews" on the club page; payout/settlement data if O16 goes Figma's way.
+
+### F4.x Messages (8 Dec)
+
+- F4.1: journey + "This event" top-aligned 16 apart (682/300), journey rows 61 on 150 · 1fr · tag, Sent on Figma's columns (440 · 170 · 200 · 110, 12 apart) with 18/16 text; reached bar in the chart colour; New message small.
+- F4.2: the composer is a 440 column the full height of the page beside the event header (bleeds like F2.6's guest panel); the list keeps Message + Reached; New message stays in the header.
+- F4.3: one "Messages" header, Send an update under it (no second title); panels top-aligned.
+- Pixel (light): means 4.9 / 6.6 / 4.9 / 5.2 / 5.2 (fixture copy, O19). Baselines `F4-{1..5}-*`, spec `e2e/messages.spec.ts`. F4.6 (AI draft) not built; F4.7 (update by channel, mean 13.8) waits on backend.
+- **Waits on backend:** read rate (app + WhatsApp) for "This month"/"read 71%"; pushes left today (quota); update kinds "Food & breaks"; update audience "not in yet"; update channels WhatsApp/email (F4.7); bounced count per update; compose "Save draft".
 
 ### Next (handover, 8 Dec)
 
