@@ -7,8 +7,9 @@
  */
 
 import * as React from "react";
-import { ExportMenu, downloadCsv, downloadXlsx, fetchAllPages, timestampedName, toCsv, type CsvColumn, type ExportFormat } from "@moa/app-kit";
-import { toast } from "@moa/ui";
+import { EXPORT_CHOICE_LABEL, EXPORT_FORMATS, downloadCsv, downloadXlsx, fetchAllPages, timestampedName, toCsv, type CsvColumn, type ExportFormat } from "@moa/app-kit";
+import { DcButton } from "@moa/dc";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, toast } from "@moa/ui";
 
 import { useCanV2 } from "./role-limit";
 
@@ -47,5 +48,19 @@ export function ListExport<T>({
     }
   }
 
-  return <ExportMenu variant="ghost" busy={busy} disabled={disabled} onExport={(f) => void run(f)} />;
+  // Figma's App Button (secondary, md) "Export"; the menu picks Excel or CSV.
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild disabled={disabled || busy}>
+        <DcButton disabled={disabled || busy}>{busy ? "Exporting…" : "Export"}</DcButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="dc min-w-48 rounded-dc-xl border border-dc-line bg-dc-bg p-1 text-dc-ink">
+        {EXPORT_FORMATS.map((f) => (
+          <DropdownMenuItem key={f} onSelect={() => void run(f)} data-format={f}>
+            {EXPORT_CHOICE_LABEL[f]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }

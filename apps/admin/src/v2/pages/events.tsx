@@ -21,11 +21,11 @@ import { DcButton, DcSearchField, DcSelect, DcStatusBadge, DcTag, type EventStag
 import { fetchEvents, useEventCategories, useEvents } from "@/features/events";
 import type { EventListQuery } from "@/features/events/api";
 import type { AdminEvent } from "@/features/events/schemas";
-import { ClubPicker } from "@/components/club-picker";
+import { ClubSelect } from "../ui/club-select";
 import { ListExport } from "../ui/export";
 import { pickedClub } from "./speakers";
 import { ListScreen, ViewChips, num, rupees } from "../ui/list-screen";
-import { ListRow, PersonCell } from "../ui/table";
+import { ListRow } from "../ui/table";
 
 export const EVENT_VIEWS = [
   { id: "upcoming", label: "Coming up" },
@@ -115,12 +115,17 @@ export function eventDay(iso: string | null | undefined, now = new Date()): stri
   if (Number.isNaN(d.getTime())) return "—";
   const zone = { timeZone: "Asia/Kolkata" } as const;
   if (d.toLocaleDateString("en-GB", zone) === now.toLocaleDateString("en-GB", zone)) return "Today";
+  // The year only when it isn't obvious: past years, or more than half a year ahead ("Sat 9 Jan" in December).
   const sameYear = d.toLocaleDateString("en-GB", { ...zone, year: "numeric" }) === now.toLocaleDateString("en-GB", { ...zone, year: "numeric" });
-  return d.toLocaleDateString("en-GB", { ...zone, weekday: "short", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).replace(",", "");
+  const soon = d.getTime() > now.getTime() && d.getTime() - now.getTime() < 183 * 86_400_000;
+  return d.toLocaleDateString("en-GB", { ...zone, weekday: "short", day: "numeric", month: "short", ...(sameYear || soon ? {} : { year: "numeric" }) }).replace(",", "");
 }
 
-const GRID = "grid-cols-[minmax(0,0.9fr)_minmax(0,2.6fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_minmax(0,0.9fr)]";
+/* Figma E1: 96 / 352 / 110 / 90 / 90 / 90 / 120 with 12 between. */
+const GRID = "gap-3 grid-cols-[minmax(0,96fr)_minmax(0,352fr)_minmax(0,110fr)_minmax(0,90fr)_minmax(0,90fr)_minmax(0,90fr)_minmax(0,120fr)]";
 const PAGE = 25;
+/** Figma's bar; Hidden and All stay reachable by URL (`?view=hidden`, Games at events from the nav). */
+const BAR_VIEWS: readonly string[] = ["upcoming", "today", "live", "past", "no_attendance", "games", "drafts"];
 
 function useCount(view: EventView): number | null {
   return useEvents(eventQuery(view, "date", "", undefined, undefined, 0, 1)).data?.total ?? null;
@@ -137,22 +142,30 @@ export function Events() {
   const query = eventQuery(view, sort, params.search, category, fee, params.offset, params.pageSize, club);
   const page = useEvents(query);
   const categories = useEventCategories();
-  const counts: Partial<Record<EventView, number | null>> = { upcoming: useCount("upcoming"), today: useCount("today"), live: useCount("live"), past: useCount("past"), all: useCount("all") };
+  const counts: Partial<Record<EventView, number | null>> = {
+    upcoming: useCount("upcoming"),
+    today: useCount("today"),
+    live: useCount("live"),
+    no_attendance: useCount("no_attendance"),
+    games: useCount("games"),
+    drafts: useCount("drafts"),
+    all: useCount("all"),
+  };
   const ignored = viewIgnored(view, page.data?.items);
   const shown = ignored ? { ...page, data: { ...page.data!, items: [], total: 0 } } : page;
   const typeOptions = [{ value: "", label: "Any type" }, ...(categories.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))];
   const sortLabel = sort === "date" ? (view === "upcoming" ? "Soonest first" : "Latest first") : EVENT_SORTS.find((s) => s.value === sort)!.label;
+  // Unfiltered, the eyebrow is the view's own count (the chip's); filtered, what the filters found.
+  const filtered = Boolean(params.search || category || fee || club);
+  const eyebrowTotal = filtered || ignored ? (shown.data?.total ?? null) : (counts[view] ?? shown.data?.total ?? null);
   const eyebrowWord = view === "upcoming" ? ["coming up", "coming up"] : view === "past" ? ["past event", "past events"] : ["event", "events"];
 
   return (
     <ListScreen<AdminEvent>
       title="Events"
-      subtitle={counts.all == null ? "Every club’s events" : `${num(counts.all)} events · ${num(counts.upcoming)} coming up`}
+      subtitle={counts.all == null ? "Every club’s events" : [`${num(counts.all)} events`, `${num(counts.upcoming)} coming up`, counts.live != null ? `${num(counts.live)} live now` : null].filter(Boolean).join(" · ")}
       actions={
         <>
-          <DcButton size="sm" href="/v2/games">
-            Games at events
-          </DcButton>
           <ListExport<AdminEvent>
           filename="events"
           columns={[
@@ -170,20 +183,19 @@ export function Events() {
           />
         </>
       }
-      views={<ViewChips views={EVENT_VIEWS.map((v) => ({ ...v, count: counts[v.id] ?? null }))} value={view} onPick={(v) => params.setParam("view", v === "upcoming" ? undefined : v)} />}
+      views={<ViewChips views={EVENT_VIEWS.filter((v) => BAR_VIEWS.includes(v.id) || v.id === view).map((v) => ({ ...v, count: v.id === "past" ? null : (counts[v.id] ?? null) }))} value={view} onPick={(v) => params.setParam("view", v === "upcoming" ? undefined : v)} />}
       filters={
         <>
-          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Event or type…" label="Search events" className="min-w-60 flex-1" />
-          <ClubPicker className="w-[220px]" label="Club" value={pickedClub(club)} onChange={(c) => params.setParam("club", c ? `${c.id}:${c.name}` : undefined)} />
-          <DcSelect label="Type" value={category ?? ""} options={typeOptions} onChange={(v) => params.setParam("type", v || undefined)} />
-          <DcSelect label="Fee" value={fee ?? ""} options={FEE_OPTIONS} onChange={(v) => params.setParam("fee", v || undefined)} />
-          <DcSelect label="Sort" value={sort} options={EVENT_SORTS} onChange={(v) => params.setParam("sort", v === "date" ? undefined : v)} />
+          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Event, club or city" label="Search events" className="min-w-60 flex-1" />
+          <ClubSelect label="Club" value={pickedClub(club)} onChange={(c) => params.setParam("club", c ? `${c.id}:${c.name}` : undefined)} />
+          <DcSelect label="Type" className="w-[180px]" value={category ?? ""} options={typeOptions} onChange={(v) => params.setParam("type", v || undefined)} />
+          <DcSelect label="Fee" className="w-[180px]" value={fee ?? ""} options={FEE_OPTIONS} onChange={(v) => params.setParam("fee", v || undefined)} />
         </>
       }
-      eyebrow={page.data?.total == null ? "Events" : `${num(page.data.total)} ${page.data.total === 1 ? eyebrowWord[0] : eyebrowWord[1]}`}
+      eyebrow={eyebrowTotal == null ? "Events" : `${num(eyebrowTotal)} ${eyebrowTotal === 1 ? eyebrowWord[0] : eyebrowWord[1]}`}
       meta={sortLabel}
       grid={GRID}
-      head={["Date", "Event", "Type", <span key="s" className="block text-right">Signed up</span>, <span key="f" className="block text-right">Fee</span>, "Status"]}
+      head={["Date", "Event", "Type", <span key="s" className="block text-right">Signed up</span>, <span key="c" className="block text-right">Capacity</span>, <span key="f" className="block text-right">Fee</span>, "Status"]}
       query={shown}
       what="Events"
       empty={ignored ? "This view isn’t on this server yet (backend batch 3)." : params.search || category || fee || club ? "No event matches these filters." : view === "upcoming" ? "Nothing coming up." : "No events here."}
@@ -192,11 +204,15 @@ export function Events() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(e) => (
-        <ListRow key={e.id} grid={GRID} onOpen={() => router.push(`/v2/events/${e.id}`)} label={`Open ${e.name}`}>
+        <ListRow key={e.id} grid={GRID} className="h-[61px] py-0" onOpen={() => router.push(`/v2/events/${e.id}`)} label={`Open ${e.name}`}>
           <span>{eventDay(e.event_datetime)}</span>
-          <PersonCell name={e.name} sub={[e.club?.name, e.is_online ? "Online" : e.location_name].filter(Boolean).join(" · ")} />
+          <div className="min-w-0">
+            <p className="dc-small-medium truncate text-dc-ink">{e.name}</p>
+            <p className="dc-caption truncate text-dc-muted">{[e.club?.name, e.is_online ? "Online" : e.location_name].filter(Boolean).join(" · ")}</p>
+          </div>
           <span className="truncate">{e.category?.name ?? "—"}</span>
-          <span className="dc-mono text-right">{capacityLabel(e.registration_count, e.max_participants)}</span>
+          <span className="text-right">{num(e.registration_count)}</span>
+          <span className="text-right">{e.max_participants ? num(e.max_participants) : "—"}</span>
           <span className="text-right">{e.has_fee && e.reg_fee ? rupees(e.reg_fee) : "Free"}</span>
           <span>
             {e.hidden_from_discovery ? <DcTag tone="neutral">Hidden</DcTag> : <DcStatusBadge stage={stageBadge(e.stage) ?? eventStage(e.event_datetime, e.duration)} />}

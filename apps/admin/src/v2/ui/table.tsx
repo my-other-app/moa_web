@@ -22,7 +22,7 @@ export function ListPanel({ eyebrow, meta, children, footer, className }: { eyeb
     <section className={cn("overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg", className)}>
       <header className="flex h-[50px] items-center gap-3 border-b border-dc-line px-5">
         <p className="dc-eyebrow flex-1 text-dc-muted">{eyebrow}</p>
-        {meta ? <p className="dc-caption text-dc-muted">{meta}</p> : null}
+        {meta ? <p className="dc-small text-dc-muted">{meta}</p> : null}
       </header>
       {children}
       {footer ? <footer className="border-t border-dc-line px-5 py-3">{footer}</footer> : null}

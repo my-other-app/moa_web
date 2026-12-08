@@ -1,0 +1,202 @@
+{
+ "_doc": "E1 (704:7979): Figma's six rows and view counts (2,318 events, 86 coming up, 14 today, 5 live, 3 closed without attendance, 41 with games, 52 drafts). The page holds Figma's 6 rows (total 6, no pager); the eyebrow shows the view's count.",
+ "GET /api/v1/events/admin/list?is_ended=false&sort=date&order=asc&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 1,
+    "name": "DevFest Kollam",
+    "event_datetime": "2026-12-07T09:00:00+05:30",
+    "duration": 8,
+    "location_name": "TKM College",
+    "has_fee": false,
+    "reg_fee": null,
+    "category": {
+     "id": 1,
+     "name": "Conference"
+    },
+    "club": {
+     "id": 1,
+     "name": "Campus GDG Kollam"
+    },
+    "registration_count": 312,
+    "attended_count": 0,
+    "max_participants": 350,
+    "stage": "live",
+    "hidden_from_discovery": false
+   },
+   {
+    "id": 2,
+    "name": "Build with AI Day",
+    "event_datetime": "2026-12-12T10:00:00+05:30",
+    "duration": 8,
+    "location_name": "Technopark",
+    "has_fee": true,
+    "reg_fee": 499,
+    "category": {
+     "id": 1,
+     "name": "Workshop"
+    },
+    "club": {
+     "id": 2,
+     "name": "GDG Cloud Trivandrum"
+    },
+    "registration_count": 244,
+    "attended_count": 0,
+    "max_participants": 300,
+    "stage": "upcoming",
+    "hidden_from_discovery": false
+   },
+   {
+    "id": 3,
+    "name": "Pitch Night #5",
+    "event_datetime": "2026-12-13T18:00:00+05:30",
+    "duration": 8,
+    "location_name": "Kakkanad",
+    "has_fee": false,
+    "reg_fee": null,
+    "category": {
+     "id": 1,
+     "name": "Meetup"
+    },
+    "club": {
+     "id": 3,
+     "name": "Byteforge Club"
+    },
+    "registration_count": 96,
+    "attended_count": 0,
+    "max_participants": 120,
+    "stage": "upcoming",
+    "hidden_from_discovery": false
+   },
+   {
+    "id": 4,
+    "name": "Embedded Rust Meetup",
+    "event_datetime": "2026-12-19T17:00:00+05:30",
+    "duration": 8,
+    "location_name": "Kochi",
+    "has_fee": false,
+    "reg_fee": null,
+    "category": {
+     "id": 1,
+     "name": "Meetup"
+    },
+    "club": {
+     "id": 4,
+     "name": "Kayal Labs"
+    },
+    "registration_count": 58,
+    "attended_count": 0,
+    "max_participants": 80,
+    "stage": "upcoming",
+    "hidden_from_discovery": false
+   },
+   {
+    "id": 5,
+    "name": "Flutter Forward Kochi",
+    "event_datetime": "2026-12-20T10:00:00+05:30",
+    "duration": 8,
+    "location_name": "Lulu Convention",
+    "has_fee": true,
+    "reg_fee": 799,
+    "category": {
+     "id": 1,
+     "name": "Conference"
+    },
+    "club": {
+     "id": 5,
+     "name": "Kochi Devs Collective"
+    },
+    "registration_count": 412,
+    "attended_count": 0,
+    "max_participants": 400,
+    "stage": "upcoming",
+    "hidden_from_discovery": false
+   },
+   {
+    "id": 6,
+    "name": "Robotics Expo",
+    "event_datetime": "2027-01-09T10:00:00+05:30",
+    "duration": 8,
+    "location_name": "NIT Calicut",
+    "has_fee": true,
+    "reg_fee": 199,
+    "category": {
+     "id": 1,
+     "name": "Expo"
+    },
+    "club": {
+     "id": 6,
+     "name": "Tide Robotics"
+    },
+    "registration_count": 0,
+    "attended_count": 0,
+    "max_participants": 600,
+    "stage": "draft",
+    "hidden_from_discovery": false
+   }
+  ],
+  "total": 6,
+  "limit": 25,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?is_ended=false&sort=date&order=asc&offset=0&limit=1": {
+  "items": [],
+  "total": 86,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?view=today&sort=date&order=asc&offset=0&limit=1": {
+  "items": [],
+  "total": 14,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?view=live&sort=date&order=asc&offset=0&limit=1": {
+  "items": [],
+  "total": 5,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?view=no_attendance&sort=date&order=desc&offset=0&limit=1": {
+  "items": [],
+  "total": 3,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?view=games&sort=date&order=desc&offset=0&limit=1": {
+  "items": [],
+  "total": 41,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?view=drafts&sort=date&order=desc&offset=0&limit=1": {
+  "items": [],
+  "total": 52,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/list?sort=date&order=desc&offset=0&limit=1": {
+  "items": [],
+  "total": 2318,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/events/categories/list": [
+  {
+   "id": 1,
+   "name": "Conference"
+  },
+  {
+   "id": 2,
+   "name": "Workshop"
+  },
+  {
+   "id": 3,
+   "name": "Meetup"
+  },
+  {
+   "id": 4,
+   "name": "Expo"
+  }
+ ]
+}
