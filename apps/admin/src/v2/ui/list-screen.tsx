@@ -177,3 +177,24 @@ export function useRowAction<T, A extends string>() {
     isOpen: (action: A) => state?.action === action,
   };
 }
+
+/**
+ * For the few endpoints that return a small table whole (badges, topics,
+ * avatars: PARITY §11.1 "small tables — fine"): filter and page in the
+ * browser, in the same shape as a server page, so the screen code is the
+ * same. Never used for a list that grows with users.
+ */
+export function localPage<T>(items: readonly T[] | undefined, keep: (row: T) => boolean, offset: number, limit: number, compare?: (a: T, b: T) => number): { items: T[]; total: number } | undefined {
+  if (!items) return undefined;
+  const kept = items.filter(keep);
+  if (compare) kept.sort(compare);
+  return { items: kept.slice(offset, offset + limit), total: kept.length };
+}
+
+/** Lower-cased words of a search all found in the text. */
+export function matchesSearch(search: string, ...fields: (string | null | undefined)[]): boolean {
+  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const text = fields.filter(Boolean).join(" ").toLowerCase();
+  return words.every((w) => text.includes(w));
+}

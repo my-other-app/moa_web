@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { countEyebrow, rupees } from "../ui/list-screen";
+import { countEyebrow, localPage, matchesSearch, rupees } from "../ui/list-screen";
+import { inBadgeView } from "./badges";
 import { clubQuery, clubSortOf, clubViewOf } from "./clubs";
 import { eventDay, eventQuery, eventStage } from "./events";
 import { orgQuery, orgViewOf } from "./orgs-data";
@@ -41,5 +42,17 @@ describe("W2 lists", () => {
     expect(speakerQuery("hidden", {}, 1, 25)).toMatchObject({ status: "hidden", claimed: undefined });
     expect(pickedClub("12:Kayal: Labs")).toEqual({ id: 12, name: "Kayal: Labs" });
     expect(pickedClub("x")).toBeNull();
+  });
+  it("pages small whole tables in the browser and sorts badges into views", () => {
+    const rows = [1, 2, 3, 4, 5];
+    expect(localPage(rows, (n) => n % 2 === 1, 1, 1)).toEqual({ items: [3], total: 3 });
+    expect(localPage(undefined, () => true, 0, 1)).toBeUndefined();
+    expect(matchesSearch("dev fest", "DevFest Kochi", null)).toBe(false);
+    expect(matchesSearch("dev koch", "DevFest Kochi")).toBe(true);
+    const auto = { trigger_metric: "events_attended" } as never;
+    const hand = { trigger_metric: null } as never;
+    expect(inBadgeView("auto", auto)).toBe(true);
+    expect(inBadgeView("hand", auto)).toBe(false);
+    expect(inBadgeView("hand", hand)).toBe(true);
   });
 });
