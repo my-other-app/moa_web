@@ -43,7 +43,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | S4 Settings — Platform | 709:11085 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | S5 Trash | 709:11591 | yes (`/v2/trash`) | yes | not checked yet | not checked yet | code | Badges / Speakers tabs, Delete now, deleted by / on (D23) | no |
 | S6 Developers | 711:10995 | no | — | not checked yet | not checked yet | — | see PARITY | no |
-| S7 Backups + account menu | 711:11425 | account menu only | yes | not checked yet | not checked yet | code | Backups page is a later wave | no |
+| S7 Backups + account menu | 711:11425 | yes (`/v2/backups` + account menu) | yes (take snapshot confirm, download, delete with typed DELETE) | not checked yet | not checked yet | code + unit tests | nightly-backup banner and pinned snapshots (D24) | no |
 | SEC1 My security | 726:23729 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: two_factor_enabled_at, password_changed_at, trusted computers (batch 2) | no |
 | T1 Topics | 706:8831 | yes (`/v2/topics`) | yes (reorder by buttons, edit, delete, new) | not checked yet | not checked yet | code + unit tests | followers per topic (D26); drag to reorder; interest editing stays on /interests until W4 | no |
 | B1 Badge — award by hand | 706:9472 | old page; revoke now confirms | yes | not checked yet | not checked yet | code | W4 rebuild; revoke takes no reason on the server, so the confirm has none | no |

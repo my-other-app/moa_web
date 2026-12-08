@@ -91,3 +91,12 @@ describe("SP1 speaker duplicates", () => {
     expect(keepLabel("right", { claimed: false })).toBe("Keep right");
   });
 });
+
+describe("S7 backups", () => {
+  it("writes file sizes", async () => {
+    const { sizeLabel } = await import("./backups");
+    expect(sizeLabel(512)).toBe("512 B");
+    expect(sizeLabel(48.2 * 1024 * 1024)).toBe("48.2 MB");
+    expect(sizeLabel(150 * 1024 * 1024)).toBe("150 MB");
+  });
+});
