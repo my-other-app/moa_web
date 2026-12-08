@@ -208,3 +208,14 @@ Playwright against /dc-preview, one test per Figma frame (light + dark), driven 
 
 Do Phase 1 in a shared place (`packages/ui` or a shared `dc` folder) before admin work starts, so the admin pages start on corrected primitives instead of copying the drift.
 
+
+## 5. Pass rule (owner, 9 Dec, all products)
+
+A state **passes** when all four hold:
+1. every box edge (borders, fills, dividers, bars, buttons, chips) is within **±1px** of the frame;
+2. colours are the exact tokens;
+3. copy is identical (or an owner-approved difference, masked with its reason);
+4. the mean RGB difference is **≤ 2.0**.
+
+Text-width drift of **up to 2px along a long line** is allowed: DM Sans advances in Chrome differ from Figma's by about 0.3%, so a 300px line can end 1–2px off while its box is exact. Nothing else is loosened.
+Check: `e2e/tools/pixel_compare.py --edges` lists ref box edges (straight runs ≥ 48px) with no capture edge within ±1px; a pass needs mean ≤ 2.0 and no unmatched edge. Tile offsets of 2px that sit only on text are drift, not failures.

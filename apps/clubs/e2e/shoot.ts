@@ -15,8 +15,16 @@ export async function openFrame(page: Page, f: DcFrame, theme: "light" | "dark")
   await page.addStyleTag({ content: "nextjs-portal,.tsqd-parent-container{display:none!important}" });
   // The capture is at least the frame's height: a page shorter than its frame shows page background below, as the app would.
   // (Set through the CSSOM: the dev CSP drops injected <style> tags, so the line above may not hold.)
-  await page.evaluate(() => document.querySelectorAll<HTMLElement>("nextjs-portal,.tsqd-parent-container").forEach((el) => (el.style.display = "none")));
-  await page.evaluate((h) => document.querySelectorAll<HTMLElement>(".dc.min-h-dvh").forEach((el) => (el.style.minHeight = `${h}px`)), f.height);
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>("nextjs-portal,.tsqd-parent-container").forEach((el) => el.style.setProperty("display", "none", "important")));
+  await page.evaluate((h) => {
+    const root = document.querySelector<HTMLElement>(".dc.min-h-dvh");
+    const short = root ? h - root.getBoundingClientRect().height : 0;
+    if (!root || short <= 0) return;
+    const pad = document.createElement("div");
+    const bg = getComputedStyle(root).backgroundColor;
+    pad.style.cssText = `height:${short}px;background:${bg === "rgba(0, 0, 0, 0)" ? getComputedStyle(document.body).backgroundColor : bg}`;
+    root.after(pad);
+  }, f.height);
 }
 
 /** One screenshot test per frame and theme; the baseline is `<name>-<theme>.png`. */
