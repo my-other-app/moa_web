@@ -5,7 +5,7 @@ import {
   CHUNK_SIZE,
   DECLINE_CHUNK_SIZE,
   MAX_IDS_PER_CALL,
-  approveResultSchema,
+  approveResultSchema, sendOutcomesResultSchema, undecideResultSchema,
   declineResultSchema,
   reopenResultSchema,
   requestPageSchema,
@@ -118,4 +118,16 @@ export const requestsExportUrl = (eventId: number, format: ExportFormat = "csv")
  */
 export async function fetchRequestsExport(eventId: number, format: ExportFormat): Promise<{ blob: Blob; filename: string }> {
   return fetchExport(requestsExportUrl(eventId), format, `requests-${eventId}`);
+}
+
+/** O22 (BATCH4 3a): send every decision kept on the event's waiting requests (or on `ids`): tickets, pay links, decline emails. */
+export async function sendOutcomes(eventId: number, ids?: readonly string[]) {
+  if (ids) guard(ids);
+  return sendOutcomesResultSchema.parse(await api.post<unknown>(`${base(eventId)}/send-outcomes`, ids ? { ids } : {}));
+}
+
+/** O22: take back decisions not sent yet; the requests wait undecided again. */
+export async function undecideRequests(eventId: number, ids: readonly string[]) {
+  guard(ids);
+  return undecideResultSchema.parse(await api.post<unknown>(`${base(eventId)}/undecide`, { ids }));
 }

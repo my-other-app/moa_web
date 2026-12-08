@@ -65,7 +65,11 @@ def unmatched_edges(ref, cap):
     return miss
 
 def main(argv):
+    global RUN
     ref_p, cap_p = argv[0], argv[1]
+    # --run N: shortest straight run counted as a box edge (default 48). 16 also
+    # catches a 36-tall button's sides, which the default lets slide sideways.
+    if "--run" in argv: RUN = int(argv[argv.index("--run") + 1])
     masks = [tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--mask"]
     ref = load(ref_p); cap = load(cap_p, ref.size)
     for im in (ref, cap):

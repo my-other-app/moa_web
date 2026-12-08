@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -180,6 +180,7 @@ const PATHS: Record<string, string> = {
   "guests-bulk": "/v2/events/101/guests",
   "guests-panel": "/v2/events/101/guests",
   review: "/v2/events/202/guests/review",
+  "review-decided": "/v2/events/202/guests/review",
   "review-one": "/v2/events/202/guests/review",
   "review-closed": "/v2/events/203/guests/review",
   "review-done": "/v2/events/101/guests/review",
@@ -320,6 +321,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "guests-bulk": () => <DcEventGuests eventId={101} picked={["g1", "g2", "g3"]} />,
   "guests-panel": () => <DcEventGuests eventId={101} open="g1" />,
   review: () => <DcEventReview eventId={202} preselect={2} />,
+  "review-decided": () => <DcEventReview eventId={202} />,
   "review-one": () => <DcEventReview eventId={202} mode="one" />,
   "review-closed": () => <DcEventReview eventId={203} />,
   "review-done": () => <DcEventReview eventId={101} />,
@@ -664,6 +666,11 @@ export function DcPreview({ screen }: { screen: string }) {
       const ag = AGENDAS[o.id];
       if (ag) qc.setQueryData([...qk.events.detail(o.id), "agenda"], agendaSchema.parse(ag), forever);
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
+    }
+    // F3.3 (O22): 23 decisions kept on the Gemini Hackathon's queue, not sent yet.
+    if (screen === "review-decided") {
+      const c = { pending: 41, approved: 141, declined: 12 };
+      qc.setQueryData(["registration-requests", 202, "list", "pending", "", "", ""], { pages: [requestPageSchema.parse(figmaDecidedPage(c))], pageParams: [null] }, forever);
     }
     // O21: the closeout frames (F8.5, F9.3–F9.7) are drawn "Ended" (closeout not done), not Closed.
     const endedId = ENDED[screen];

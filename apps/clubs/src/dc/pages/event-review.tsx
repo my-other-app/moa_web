@@ -21,7 +21,7 @@
  */
 
 import * as React from "react";
-import { ArrowLeftIcon, CheckIcon, CommandIcon, DownloadIcon, KeyboardIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, CommandIcon, DownloadIcon, EyeIcon, KeyboardIcon, SendIcon } from "lucide-react";
 import { cn } from "@moa/ui";
 
 import { useAccess } from "@/features/access";
@@ -38,6 +38,8 @@ import {
   useConfirmRequest,
   useExportRequests,
   useReopenRequest,
+  useSendOutcomes,
+  useUndecideRequest,
   useRequestList,
   type RegistrationRequest,
   type RequestCounts,
@@ -103,25 +105,28 @@ export function DcEventReview({ eventId, mode, preselect }: { eventId: number; m
           <p className="dc-small mt-1 text-dc-text">It comes with the next update of MyOtherApp.</p>
         </DcPanel>
       ) : (
-        <Body detail={d} stage={stage} now={now} counts={counts!} placesLeft={head.data.pages[0]?.places_left ?? null} initialOne={mode === "one"} preselect={preselect} />
+        <Body detail={d} stage={stage} now={now} counts={counts!} placesLeft={head.data.pages[0]?.places_left ?? null} hold={{ on: Boolean(head.data.pages[0]?.hold_outcomes), unsent: head.data.pages[0]?.unsent ?? 0 }} initialOne={mode === "one"} preselect={preselect} />
       )}
     </div>
   );
 }
 
-function Body({ detail: d, stage, now, counts, placesLeft, initialOne, preselect }: { detail: EventDetail; stage: StageKey; now: number; counts: RequestCounts; placesLeft: number | null; initialOne: boolean; preselect?: number }) {
+/** O22 decide-then-send (BATCH4 3a, waits on deploy): decisions kept until "Send outcomes"; off (and on older servers) each goes out at once. */
+type Hold = { on: boolean; unsent: number };
+
+function Body({ detail: d, stage, now, counts, placesLeft, hold, initialOne, preselect }: { detail: EventDetail; stage: StageKey; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; initialOne: boolean; preselect?: number }) {
   const [one, setOne] = React.useState(initialOne && counts.pending > 0);
   const regClosed = Boolean(d.reg_enddate && Date.parse(d.reg_enddate) < now) || stage === "live" || stage === "closed";
   const done = stage === "closed" && counts.pending === 0;
   if (one && counts.pending > 0) return <OneByOne detail={d} now={now} counts={counts} placesLeft={placesLeft} onBack={() => setOne(false)} />;
-  return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} regClosed={regClosed} done={done} onOne={() => setOne(true)} preselect={preselect} />;
+  return <Queue detail={d} now={now} counts={counts} placesLeft={placesLeft} hold={hold} regClosed={regClosed} done={done} onOne={() => setOne(true)} preselect={preselect} />;
 }
 
 // ─── The queue (F3.1, F3.4) ──────────────────────────────────────────────
 
 type Dialog = null | { kind: "confirm"; ids: string[]; name?: string } | { kind: "confirm-all" } | { kind: "decline"; ids: string[]; name?: string } | { kind: "decline-all" };
 
-function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, preselect }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; regClosed: boolean; done: boolean; onOne: () => void; preselect?: number }) {
+function Queue({ detail: d, now, counts, placesLeft, hold, regClosed, done, onOne, preselect }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; regClosed: boolean; done: boolean; onOne: () => void; preselect?: number }) {
   const eventId = d.id;
   const { can } = useAccess();
   const canDecide = Boolean(can.edit_events);
@@ -153,6 +158,11 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
   const bulk = useBulkDecision(eventId);
   const confirmOne = useConfirmRequest(eventId);
   const reopen = useReopenRequest(eventId);
+  const send = useSendOutcomes(eventId);
+  const undecide = useUndecideRequest(eventId);
+  // F3.3: decided but not told yet count apart from the people still waiting for a decision.
+  const unsent = hold.unsent;
+  const undecided = Math.max(0, counts.pending - unsent);
   const exporter = useExportRequests(eventId);
   const fields = React.useMemo(() => fieldsOf(d), [d]);
   const pendingRows = tab === "pending" ? rows : [];
@@ -160,7 +170,7 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
   const total = totalOf(counts);
 
   const tabs: { key: RequestTab; label: string; count: number }[] = [
-    { key: "pending", label: regClosed && counts.pending ? "Still waiting" : "Waiting", count: counts.pending },
+    { key: "pending", label: regClosed && counts.pending ? "Still waiting" : "Waiting", count: unsent ? undecided : counts.pending },
     { key: "approved", label: "Confirmed", count: counts.approved },
     { key: "declined", label: "Declined", count: counts.declined },
     ...(counts.withdrawn ? [{ key: "withdrawn" as const, label: "Cancelled", count: counts.withdrawn }] : []),
@@ -173,7 +183,9 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
     ? "Closed — read-only. Every registration got an answer."
     : regClosed && counts.pending
       ? `Registrations closed${d.reg_enddate ? ` ${indiaTime(d.reg_enddate)}` : ""} · ${n(counts.pending)} still waiting · ${n(counts.approved)} confirmed`
-      : [`${n(counts.pending)} waiting`, oldest ? `oldest ${waited(oldest, now)}` : null, `${n(counts.approved)} confirmed`, placesLeft === null ? "no cap on places" : `${n(placesLeft)} places left`].filter(Boolean).join(" · ");
+      : unsent
+        ? `${n(undecided)} waiting · ${n(unsent)} decided but not told yet · ${n(counts.approved)} confirmed earlier`
+        : [`${n(counts.pending)} waiting`, oldest ? `oldest ${waited(oldest, now)}` : null, `${n(counts.approved)} confirmed`, placesLeft === null ? "no cap on places" : `${n(placesLeft)} places left`].filter(Boolean).join(" · ");
 
   return (
     <div className="flex flex-col gap-5">
@@ -184,12 +196,12 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {counts.pending > 0 && canDecide ? (
-            <DcButton icon={CommandIcon} onClick={onOne}>
+            <DcButton size="header" icon={CommandIcon} onClick={onOne}>
               Review one by one
             </DcButton>
           ) : null}
           {can.exports && !exporter.missing ? (
-            <DcButton icon={DownloadIcon} disabled={exporter.isPending} onClick={() => exporter.mutate("csv")}>
+            <DcButton size="header" icon={DownloadIcon} disabled={exporter.isPending} onClick={() => exporter.mutate("csv")}>
               Export
             </DcButton>
           ) : null}
@@ -205,9 +217,31 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
           </p>
           {canDecide ? <DcButton onClick={() => setDialog({ kind: "decline-all" })}>Decline {n(counts.pending)} and notify</DcButton> : null}
         </div>
+      ) : !done && unsent > 0 ? (
+        // Figma F3.3: the kept decisions, and the one button that tells everyone.
+        <div className="flex flex-wrap items-center gap-3 rounded-dc-lg bg-dc-hero px-5 py-3.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <p className="dc-small-medium text-dc-on-dark">
+              {n(unsent)} {unsent === 1 ? "decision is" : "decisions are"} not sent yet
+            </p>
+            <p className="dc-small text-dc-on-dark-muted">Confirmed people get their ticket · declined people get a kind note you can edit</p>
+          </div>
+          <DcButton icon={EyeIcon} href={`${V2}/events/${eventId}/messages/automatic`}>
+            Preview emails
+          </DcButton>
+          {canDecide ? (
+            <DcButton tone="accent" icon={SendIcon} disabled={send.isPending} onClick={() => send.mutate(undefined)}>
+              {send.isPending ? "Sending…" : `Send ${n(unsent)} ${unsent === 1 ? "outcome" : "outcomes"}`}
+            </DcButton>
+          ) : null}
+        </div>
       ) : !done && counts.pending > 0 ? (
-        <div className="rounded-dc-lg border border-dc-link bg-dc-link-soft px-3.5 py-2.5">
-          <p className="dc-small text-dc-ink">Confirming sends their ticket at once (a paid ticket sends a link to pay and holds the place). Declining can tell them, with a short note — or not.</p>
+        <div className="rounded-dc-lg border border-dc-link-blue bg-dc-link-soft px-3.5 py-2.5">
+          <p className="dc-small text-dc-ink">
+            {hold.on
+              ? "Decide now, tell people later — decisions stay private until you send outcomes, so you can change your mind."
+              : "Confirming sends their ticket at once (a paid ticket sends a link to pay and holds the place). Declining can tell them, with a short note — or not."}
+          </p>
         </div>
       ) : null}
 
@@ -280,6 +314,8 @@ function Queue({ detail: d, now, counts, placesLeft, regClosed, done, onOne, pre
                   onConfirm={() => confirmOne.mutate(r)}
                   onDecline={() => setDialog({ kind: "decline", ids: [r.id], name: r.full_name })}
                   onReopen={() => reopen.mutate(r)}
+                  changing={undecide.isPending && undecide.variables?.id === r.id}
+                  onChange={() => undecide.mutate(r)}
                 />
               ))
             )}
@@ -348,6 +384,8 @@ function Row({
   onConfirm,
   onDecline,
   onReopen,
+  changing,
+  onChange,
 }: {
   r: RegistrationRequest;
   now: number;
@@ -360,6 +398,8 @@ function Row({
   onConfirm: () => void;
   onDecline: () => void;
   onReopen: () => void;
+  changing: boolean;
+  onChange: () => void;
 }) {
   const answers = answerRows(r.answers, fields).filter((a) => flat(a.value));
   // The quoted line is the free-text answer (a sentence or anything long); the short answers sit above it.
@@ -368,6 +408,8 @@ function Row({
   const age = waited(r.submitted_at, now);
   const late = now - Date.parse(r.submitted_at) >= 3 * DAY;
   const pending = r.status === "pending";
+  // O22: a waiting request with a decision kept, not sent yet (F3.3).
+  const kept = pending ? r.decision : null;
   return (
     <div role="row" className={cn("flex min-h-[63px] items-center gap-3 border-t border-dc-line px-4 py-3 max-md:flex-wrap", picked && "bg-dc-accent-soft")}>
       {pickable ? <DcCheckbox aria-label={`Pick ${r.full_name}`} checked={picked} onChange={(e) => onPick(e.target.checked)} /> : null}
@@ -376,7 +418,7 @@ function Row({
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="dc-small-medium truncate text-dc-ink">{r.full_name}</span>
           <span className={cn("dc-caption truncate", pending && late ? "text-dc-warn-ink" : "text-dc-muted")}>
-            {pending ? `waiting ${age}` : r.decided_at ? `${STATUS_LABEL[r.status].toLowerCase()} ${indiaTime(r.decided_at)}${r.decided_by ? ` by ${r.decided_by}` : ""}` : (r.email ?? "")}
+            {kept ? "not told yet" : pending ? `waiting ${age}` : r.decided_at ? `${STATUS_LABEL[r.status].toLowerCase()} ${indiaTime(r.decided_at)}${r.decided_by ? ` by ${r.decided_by}` : ""}` : (r.email ?? "")}
           </span>
         </span>
       </span>
@@ -392,7 +434,18 @@ function Row({
         )}
       </span>
       <span role="cell" className="flex w-[170px] shrink-0 items-center justify-end gap-1.5 max-xl:ml-auto">
-        {pending ? (
+        {kept ? (
+          <>
+            <DcTag tone={kept === "approve" ? "good" : "neutral"} size="sm">
+              {kept === "approve" ? "Confirmed" : "Declined"}
+            </DcTag>
+            {canDecide ? (
+              <button type="button" disabled={changing} className="dc-small-medium text-dc-link hover:underline disabled:opacity-50" onClick={onChange} title="Take the decision back; they wait undecided">
+                Change
+              </button>
+            ) : null}
+          </>
+        ) : pending ? (
           canDecide ? (
             <>
               <DcButton size="sm" icon={CheckIcon} disabled={confirming} onClick={onConfirm}>

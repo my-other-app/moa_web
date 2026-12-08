@@ -21,7 +21,8 @@ import { cn } from "@moa/ui";
  * the confirm dialogs that use it today, pending their per-screen check.
  */
 type ButtonTone = "secondary" | "accent" | "ghost" | "dark";
-type ButtonSize = "md" | "sm";
+/** header: Figma Page Header's actions (36 tall like md, 12 in, App/Small Medium text). */
+type ButtonSize = "md" | "sm" | "header";
 
 const TONES: Record<ButtonTone, string> = {
   secondary: "bg-dc-bg border-dc-line text-dc-ink hover:border-dc-line-hover hover:bg-dc-subtle",
@@ -32,6 +33,7 @@ const TONES: Record<ButtonTone, string> = {
 const SIZES: Record<ButtonSize, string> = {
   md: "h-9 px-3.5 gap-2 dc-body-medium",
   sm: "h-8 px-3 gap-2 dc-small-medium",
+  header: "h-9 px-3 gap-2 dc-small-medium",
 };
 
 type ButtonBase = { tone?: ButtonTone; size?: ButtonSize; icon?: LucideIcon; className?: string; children?: React.ReactNode };

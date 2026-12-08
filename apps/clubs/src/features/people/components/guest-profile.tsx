@@ -59,6 +59,8 @@ function asRequest(p: GuestProfileData): RegistrationRequest {
   const first = [...p.timeline].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())[0];
   return {
     id: p.request_id ?? "",
+    decision: null,
+    decision_note: null,
     status: stage === "confirmed" ? "approved" : stage === "declined" ? "declined" : stage === "cancelled" ? "withdrawn" : "pending",
     full_name: p.person.full_name,
     email: p.person.email,

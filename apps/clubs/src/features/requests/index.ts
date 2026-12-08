@@ -3,8 +3,8 @@ export { EventRequestsFunnel } from "./components/requests-funnel";
 export { ApprovalField } from "./approval-field";
 export { ConfirmDialog, DeclineDialog } from "./components/decision-dialogs";
 export { RequestEditDialog } from "./components/request-edit-dialog";
-export { requestsKey, useBulkDecision, useConfirmRequest, useReopenRequest, useExportRequests, useRequestCounts, useRequestsOnServer, useRequestList } from "./queries";
-export { approveAllPending, approveRequests, declineAllPending, declineRequests, fetchRequests, fetchRequestsExport, reopenRequests, requestsExportUrl } from "./api";
+export { requestsKey, useBulkDecision, useConfirmRequest, useReopenRequest, useExportRequests, useRequestCounts, useRequestsOnServer, useRequestList, useSendOutcomes, useUndecideRequest } from "./queries";
+export { approveAllPending, approveRequests, declineAllPending, declineRequests, fetchRequests, fetchRequestsExport, reopenRequests, requestsExportUrl, sendOutcomes, undecideRequests } from "./api";
 export { chunk, confirmAllWaiting, confirmIds, declineAllWaiting, declineIds, overCapacity, summarise, type BulkOutcome, type BulkProgress } from "./bulk";
 export {
   CHUNK_SIZE,

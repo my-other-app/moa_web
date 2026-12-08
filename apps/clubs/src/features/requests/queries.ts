@@ -8,12 +8,13 @@ import { toast } from "@moa/ui";
 
 import { TICKETING_KEY } from "@/features/ticketing/queries";
 
-import { approveAllPending, approveRequests, correctRequest, declineAllPending, declineRequests, fetchRequests, fetchRequestsExport, reopenRequests } from "./api";
+import { approveAllPending, approveRequests, correctRequest, declineAllPending, declineRequests, fetchRequests, fetchRequestsExport, reopenRequests, sendOutcomes, undecideRequests } from "./api";
 import { confirmAllWaiting, confirmIds, declineAllWaiting, declineIds, summarise, type BulkOutcome, type BulkProgress } from "./bulk";
 import {
   PAGE_SIZE,
   indiaTime,
   skipReasonText,
+  skippedLines,
   type RegistrationRequest,
   type RequestCorrection,
   type RequestPage,
@@ -143,6 +144,12 @@ export function useConfirmRequest(eventId: number) {
   return useMutation({
     mutationFn: (r: RegistrationRequest) => approveRequests(eventId, [r.id]),
     onSuccess: (res, r) => {
+      // O22: kept, not sent: the row shows its decision until "Send outcomes".
+      if (res.held?.includes(r.id)) {
+        toast.success(`${r.full_name} is marked confirmed — not sent yet`);
+        void queryClient.invalidateQueries({ queryKey: listsKey(eventId) });
+        return;
+      }
       const ok = res.approved.find((a) => a.id === r.id);
       if (ok) {
         toast.success(ok.pay_by ? `${r.full_name} is confirmed. They were sent a link to pay by ${indiaTime(ok.pay_by)}.` : `${r.full_name} is confirmed. Their ticket is on its way.`);
@@ -253,4 +260,39 @@ export function useExportRequests(eventId: number) {
     onError: (e) => toast.error(e instanceof Error && e.message ? e.message : "The export didn't go through. Try again."),
   });
   return { ...mutation, missing };
+}
+
+/**
+ * O22 decide-then-send (BATCH4 3a): send every kept decision (or those of
+ * `ids`). Confirmations go out in queue order within the places; one that no
+ * longer fits keeps its decision and is reported.
+ */
+export function useSendOutcomes(eventId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids?: readonly string[]) => sendOutcomes(eventId, ids),
+    onSuccess: (res) => {
+      const sent = res.approved.length + res.declined.length;
+      const head = `${sent.toLocaleString("en-IN")} ${sent === 1 ? "outcome" : "outcomes"} sent`;
+      if (res.skipped.length) toast.warning(`${head}, ${res.skipped.length.toLocaleString("en-IN")} kept: ${skippedLines(res.skipped.map((x) => x.reason)).map((l) => l.text).join("; ")}.`);
+      else toast.success(`${head}. Tickets and emails are on their way.`);
+      void queryClient.invalidateQueries({ queryKey: listsKey(eventId) });
+      refreshAround(queryClient, eventId);
+    },
+    onError: (e) => toast.error(e instanceof Error && e.message ? e.message : "The outcomes weren't sent. Try again."),
+  });
+}
+
+/** O22: "Change" on a decided row: the decision is taken back and they wait undecided. */
+export function useUndecideRequest(eventId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (r: RegistrationRequest) => undecideRequests(eventId, [r.id]),
+    onSuccess: (res, r) => {
+      if (!res.undecided.includes(r.id)) toast.error(`${r.full_name}'s decision couldn't be taken back: it was sent already.`);
+      void queryClient.invalidateQueries({ queryKey: listsKey(eventId) });
+      void queryClient.invalidateQueries({ queryKey: countsKey(eventId) });
+    },
+    onError: (e) => toast.error(e instanceof Error && e.message ? e.message : "That didn't go through. Try again."),
+  });
 }

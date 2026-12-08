@@ -53,6 +53,8 @@ export interface BulkOutcome {
   placesLeft?: number | null;
   /** Declining: whether they were emailed. */
   notified?: boolean;
+  /** O22 decide-then-send: the decisions were kept, nobody was told yet. */
+  held?: boolean;
 }
 
 export type Progress = (p: BulkProgress) => void;
@@ -79,6 +81,12 @@ function absorbApproved(out: BulkOutcome, res: ApproveResult, approved: Set<stri
       out.payLinks++;
       if (!out.payBy || Date.parse(a.pay_by) < Date.parse(out.payBy)) out.payBy = a.pay_by;
     }
+  }
+  for (const id of res.held ?? []) {
+    if (approved.has(id)) continue;
+    approved.add(id);
+    out.skipped.delete(id);
+    out.held = true;
   }
   for (const s of res.skipped) if (!approved.has(s.id)) out.skipped.set(s.id, s.reason);
   out.placesLeft = res.places_left;
@@ -142,7 +150,7 @@ export async function confirmAllWaiting(total: number, send: (limit: number) => 
       out.unsent = total - reached;
       break;
     }
-    const fresh = [...res.approved.map((a) => a.id), ...res.skipped.map((s) => s.id)].filter((id) => !seen.has(id));
+    const fresh = [...res.approved.map((a) => a.id), ...(res.held ?? []), ...res.skipped.map((s) => s.id)].filter((id) => !seen.has(id));
     for (const id of fresh) seen.add(id);
     absorbApproved(out, res, approved);
     onProgress?.({ done: Math.min(total, approved.size + out.skipped.size), total });
@@ -181,10 +189,11 @@ export async function declineIds(ids: readonly string[], send: (ids: string[]) =
       out.unsent = ids.length - sent;
       break;
     }
-    for (const id of res.declined) {
+    for (const id of [...res.declined, ...(res.held ?? [])]) {
       declined.add(id);
       out.skipped.delete(id);
     }
+    if (res.held?.length) out.held = true;
     for (const s of res.skipped) if (!declined.has(s.id)) out.skipped.set(s.id, s.reason);
     sent += part.length;
     onProgress?.({ done: sent, total: ids.length });
@@ -214,7 +223,8 @@ export async function declineAllWaiting(total: number, send: (limit: number) => 
       out.unsent = total - declined.size - out.skipped.size;
       break;
     }
-    const fresh = res.declined.filter((id) => !declined.has(id));
+    const fresh = [...res.declined, ...(res.held ?? [])].filter((id) => !declined.has(id));
+    if (res.held?.length) out.held = true;
     for (const id of fresh) {
       declined.add(id);
       out.skipped.delete(id);
@@ -252,6 +262,12 @@ export function summarise(o: BulkOutcome, name?: string | null): OutcomeSummary 
   const skipped = o.skipped.size;
   const verb = o.kind === "confirm" ? "confirmed" : "declined";
   const one = Boolean(name) && o.asked === 1 && done === 1;
+  // O22: kept, not sent: say so, and nothing about tickets or emails yet.
+  if (o.held) {
+    const title = `${one ? `${name} is marked ${verb}` : `${num(done)} marked ${verb}`}${skipped > 0 ? `, ${num(skipped)} skipped` : ""} — not sent yet`;
+    const lines = [`Nobody is told until you press Send outcomes${skipped > 0 ? `. Skipped: ${skippedLines(o.skipped.values()).map((l) => l.text).join("; ")}` : ""}.`];
+    return { title, lines, tone: skipped > 0 || o.unsent > 0 ? "caution" : "admit" };
+  }
   const head = one
     ? `${name} is ${verb}`
     : o.kind === "decline" && done > 0

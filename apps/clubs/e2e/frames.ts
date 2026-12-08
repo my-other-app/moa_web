@@ -108,6 +108,7 @@ export const MESSAGES: DcFrame[] = [
 /** Guests › Review queue (F3.1, F3.2, F3.4, F3.5; F3.3 has no preview yet). */
 export const REVIEW: DcFrame[] = [
   { name: "F3.1-review-waiting", preview: "review", width: 1440, height: 963, light: "222:10184", dark: "223:14042", now: FIGMA_BEFORE },
+  { name: "F3.3-review-decided", preview: "review-decided", width: 1440, height: 963, light: "223:10723", dark: "223:14258", now: FIGMA_BEFORE },
   { name: "F3.2-review-one", preview: "review-one", width: 1440, height: 963, light: "222:10949", dark: "223:14175", now: FIGMA_BEFORE },
   { name: "F3.4-review-closed", preview: "review-closed", width: 1440, height: 963, light: "223:11203", dark: "223:14388", now: FIGMA_DAY },
   { name: "F3.5-review-done", preview: "review-done", width: 1440, height: 963, light: "223:11600", dark: "223:14471", now: FIGMA_AFTER },

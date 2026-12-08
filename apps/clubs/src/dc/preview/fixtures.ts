@@ -762,7 +762,16 @@ export const requestPage = (status: string, n: number, counts: Record<string, nu
   next: null,
   counts: { ...counts, total: Object.values(counts).reduce((a, b) => a + b, 0) },
   places_left: placesLeft,
+  // O22: the Gemini Hackathon decides first and sends later (F3.1's note, F3.3).
+  hold_outcomes: eventId === 202,
 });
+
+/** F3.3: the six of F3.1 decided and kept, not told yet; 23 such in all, 18 still waiting. */
+export const figmaDecidedPage = (counts: Record<string, number>) => {
+  const page = requestPage("pending", 6, counts, 202, null);
+  const decisions = ["approve", "approve", "approve", "decline", "approve", "decline"] as const;
+  return { ...page, items: page.items.map((r, i) => ({ ...r, decision: decisions[i] })), counts: { ...page.counts, unsent: 23 } };
+};
 
 /** Payments on the paid event (205): guests g1–g4 paid; g4 had a part back. */
 export const payments205 = {

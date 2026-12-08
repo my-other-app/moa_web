@@ -329,3 +329,34 @@ describe("one person's decision, by name", () => {
     expect(summarise(declined).title).toBe("1 declined and emailed");
   });
 });
+
+describe("O22 decide-then-send (BATCH4 3a)", () => {
+  it("reads kept decisions, the unsent count and the hold flag; an older server reads as off", () => {
+    const row = { id: "r1", status: "pending", full_name: "Nikhil K.", submitted_at: "2026-12-10T09:00:00Z", decision: "approve" };
+    const held = requestPageSchema.parse({ items: [row], counts: { pending: 41, unsent: 23 }, hold_outcomes: true });
+    expect(held.items[0]!.decision).toBe("approve");
+    expect(held.unsent).toBe(23);
+    expect(held.hold_outcomes).toBe(true);
+    const old = requestPageSchema.parse({ items: [{ ...row, decision: undefined }], counts: { pending: 41 } });
+    expect(old.items[0]!.decision).toBeNull();
+    expect(old.unsent).toBe(0);
+    expect(old.hold_outcomes).toBe(false);
+  });
+
+  it("counts held confirmations as decided and says nobody was told", async () => {
+    const send = vi.fn(async (ids: string[]): Promise<ApproveResult> => ({ approved: [], skipped: [], places_left: null, held: ids }));
+    const out = await confirmIds(["a", "b"], send);
+    expect(out.done).toEqual(["a", "b"]);
+    expect(out.held).toBe(true);
+    const s = summarise(out);
+    expect(s.title).toBe("2 marked confirmed — not sent yet");
+    expect(s.lines[0]).toContain("Send outcomes");
+  });
+
+  it("counts held declines as decided", async () => {
+    const send = vi.fn(async (ids: string[]): Promise<DeclineResult> => ({ declined: [], skipped: [], held: ids }));
+    const out = await declineIds(["a"], send, { notify: true });
+    expect(out.done).toEqual(["a"]);
+    expect(summarise(out, "Devika V.").title).toBe("Devika V. is marked declined — not sent yet");
+  });
+});

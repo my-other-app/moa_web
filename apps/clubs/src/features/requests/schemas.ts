@@ -115,6 +115,17 @@ export const requestSchema = z.object({
   whatsapp_opt_in: z.boolean().catch(false).default(false),
   /** The questions they must answer and haven't, by key in form order (missing-answers contract §1.4); [] when none. */
   missing_answers: missingKeysSchema,
+  /**
+   * O22 decide-then-send (BATCH4 3a, waits on deploy): a decision kept on a
+   * waiting request and not sent yet; null when undecided, and from a
+   * server before it.
+   */
+  decision: z
+    .enum(["approve", "decline", "decline_quiet"])
+    .nullish()
+    .catch(null)
+    .transform((v) => v ?? null),
+  decision_note: optionalText,
 });
 export type RegistrationRequest = z.infer<typeof requestSchema>;
 
@@ -130,10 +141,14 @@ export const requestPageSchema = z
     counts: rawCountsSchema,
     /** Places the event has left for someone new; null: no cap. */
     places_left: z.number().nullish().transform((v) => (v === null || v === undefined ? null : Math.max(0, v))),
+    /** O22: confirms and declines are kept until "Send outcomes" (false from a server before it). */
+    hold_outcomes: z.boolean().catch(false).default(false),
   })
   .transform(({ counts, ...page }) => ({
     ...page,
     counts: statusCounts(counts),
+    /** O22: waiting requests with a decision kept, not sent yet (`counts.unsent`; 0 from a server before it). */
+    unsent: typeof counts.unsent === "number" && Number.isFinite(counts.unsent) ? Math.max(0, Math.trunc(counts.unsent)) : 0,
     /**
      * Everyone who ever asked, as the server counts it (`counts.total`); null
      * from a server before it, which also has no export yet.
@@ -150,14 +165,34 @@ export const approveResultSchema = z.object({
     .catch([]),
   skipped: skippedSchema,
   places_left: z.number().nullish().transform((v) => (v === null || v === undefined ? null : Math.max(0, v))),
+  /** O22: decided and kept, not sent (decide-then-send). */
+  held: z.array(z.coerce.string()).catch([]).default([]),
 });
-export type ApproveResult = z.infer<typeof approveResultSchema>;
+export type ApproveResult = Omit<z.infer<typeof approveResultSchema>, "held"> & { held?: string[] };
 
 export const declineResultSchema = z.object({
   declined: z.array(z.coerce.string()).catch([]),
   skipped: skippedSchema,
+  /** O22: decided and kept, not sent (decide-then-send). */
+  held: z.array(z.coerce.string()).catch([]).default([]),
 });
-export type DeclineResult = z.infer<typeof declineResultSchema>;
+
+/** O22: POST …/requests/send-outcomes. */
+export const sendOutcomesResultSchema = z.object({
+  approved: z.array(z.object({ id: z.coerce.string() }).passthrough()).catch([]).default([]),
+  declined: z.array(z.coerce.string()).catch([]).default([]),
+  skipped: skippedSchema.default([]),
+  places_left: z.number().nullish().transform((v) => (v === null || v === undefined ? null : Math.max(0, v))),
+  unsent: z.number().catch(0).default(0),
+});
+export type SendOutcomesResult = z.infer<typeof sendOutcomesResultSchema>;
+
+/** O22: POST …/requests/undecide. */
+export const undecideResultSchema = z.object({
+  undecided: z.array(z.coerce.string()).catch([]).default([]),
+  skipped: skippedSchema.default([]),
+});
+export type DeclineResult = Omit<z.infer<typeof declineResultSchema>, "held"> & { held?: string[] };
 
 /** Reopen's answer: the ones back in the queue, and the ones that couldn't be (not_reopenable, already_open). */
 export const reopenResultSchema = z.object({

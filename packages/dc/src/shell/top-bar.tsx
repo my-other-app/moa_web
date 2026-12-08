@@ -110,7 +110,7 @@ export function DcTopBar({
           >
             <SearchIcon className="size-4 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
             <span className="dc-body min-w-0 flex-1 truncate text-dc-muted">{searchPlaceholder}</span>
-            <kbd className="dc-mono rounded-dc-xs border border-dc-line bg-dc-bg px-1.5 py-0.5 text-dc-muted">⌘K</kbd>
+            <kbd className="dc-mono inline-flex h-5 w-[29px] shrink-0 items-center justify-center rounded-dc-xs border border-dc-line bg-dc-bg text-dc-muted">⌘K</kbd>
           </button>
           <DcIconButton icon={SearchIcon} label="Search" onClick={onSearch} className="md:hidden" />
         </>
