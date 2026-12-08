@@ -119,3 +119,10 @@ describe("E2 hidden from discovery", () => {
     expect(hiddenFrom([{ id: 4 }], 3)).toBeNull();
   });
 });
+
+describe("SPD1", () => {
+  it("counts the distinct clubs of the talks", async () => {
+    const { clubsOfTalks } = await import("./speaker");
+    expect(clubsOfTalks([{ club: { id: 1 } }, { club: { id: 1 } }, { club: { id: 2 } }, { club: null }])).toBe(2);
+  });
+});

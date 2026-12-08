@@ -23,3 +23,7 @@ export {
   type SpeakerRow,
 } from "./schemas";
 export { SpeakersGate } from "./components/speakers-gate";
+// The redesigned admin's speaker page (SPD1) drives the same actions.
+export { useHideSpeaker, useUnhideSpeaker, useRemoveOnRequest, useUnmergeSpeaker, useInviteSpeaker } from "./queries";
+export { EditSpeakerDialog, SpeakerPhotoButton } from "./components/edit-speaker";
+export { LINK_LABEL } from "./schemas";

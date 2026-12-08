@@ -33,6 +33,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - C1 `/v2/clubs/[clubId]` (Clubs rows open it): checks, similar clubs, standing (Warned / Blocked / pushes paused, `v2/pages/club-moderation.tsx`, reused by N5). CL1 gains the Checks column; CLL1 the Paying view and Plan column.
 - E2 `/v2/events/[eventId]` with Hide from discovery (O10); E1 gains the batch-3 views, capacity and stage (rows from an older server that ignored `view=` are not shown as if filtered).
 - OR2 `/v2/organisations/[orgId]`; OR1 per-org counts (batch 3).
+- SPD1 `/v2/speakers/[speakerId]` (+ Move to Trash, batch 3).
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)

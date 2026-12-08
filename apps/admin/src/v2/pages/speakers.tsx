@@ -140,7 +140,7 @@ export function Speakers() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(s) => (
-        <ListRow key={s.id} grid={GRID} onOpen={() => router.push(`/speakers/${s.id}`)} label={`Open ${s.name}`}>
+        <ListRow key={s.id} grid={GRID} onOpen={() => router.push(`/v2/speakers/${s.id}`)} label={`Open ${s.name}`}>
           <PersonCell name={s.name} sub={[s.headline, s.city].filter(Boolean).join(" · ")} />
           <span className="truncate">{s.topics.map((t) => t.name).join(", ") || "—"}</span>
           <span className="truncate">{s.clubs.map((c) => c.name).join(", ") || "—"}</span>

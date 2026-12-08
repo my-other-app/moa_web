@@ -51,7 +51,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | AV1 Avatars | 715:17676 | yes, existing parts (`/v2/avatars`) | yes (add, edit/replace, delete) | not checked yet | not checked yet | code + unit tests | Hidden tab, Hide, order, usage KPIs (G16) | no |
 | BL1 Badges | 724:22165 | yes (`/v2/badges`) | yes | not checked yet | not checked yet | code + unit tests | "last 7 days" per badge (D27); whole catalogue fetched (small table, paged in the browser) | no |
 | SPL1 Speakers | 724:22551 | yes (`/v2/speakers`) | yes | not checked yet | not checked yet | code + unit tests | — (audit defect fixed: error state, not "No speakers match") | no |
-| SPD1 Speaker page | 724:22986 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| SPD1 Speaker page | 724:22986 | yes (`/v2/speakers/[speakerId]`; Speakers rows open it) | yes (KPIs talks / clubs / following; about + links, talks, history, contact per club, where it came from; Make a lead, Edit profile, photo, Invite to claim, Hide / Show again, Unmerge, Remove on request (typed), Move to Trash) | not checked yet | not checked yet | code + unit tests | people reached, rating (D29): tiles left out; waits on deploy: Move to Trash (batch 3) | no |
 | O1 Push to everyone | 707:9538 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | O2 Delivery health | 707:10037 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | CA1 Club announcements | 715:18094 | no | — | not checked yet | not checked yet | — | see PARITY | no |
