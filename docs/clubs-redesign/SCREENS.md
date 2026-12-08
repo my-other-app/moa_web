@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 137 · Working yes: 14 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 19 · rows waiting on backend: 10.
+**Done 0 / 252.** Built yes: 137 · Working yes: 17 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 22 · rows waiting on backend: 13.
 
 ## Screens
 
@@ -44,10 +44,10 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | — | no | no | — | — | no |
 | F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no |
 | F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | — | no |
-| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | — | no | no | — | — | no |
-| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | — | no | no | — | — | no |
+| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
 | F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no |
-| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | — | no | no | — | — | no |
+| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | partial | partial | yes | waits on backend deploy | no |
 | F6.1 | Live room — Prepare | 229:17201 / 230:19355 | 1440x963 | `/v2/events/[id]/day/live` | live-prepare | yes | — | no | no | — | — | no |
 | F6.2 | Live room — Run | 229:17913 / 230:19466 | 1440x1086 | `/v2/events/[id]/day/live` | live-run | yes | — | no | no | — | — | no |
 | F6.3 | Live room — Nothing on air yet | 230:17784 / 230:19571 | 1440x1036 | `/v2/events/[id]/day/live` | live-empty | yes | — | no | no | — | — | no |
@@ -286,6 +286,9 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O11 | F8.x | Paid frames (F8.2, F8.6) have no "Total places" / "Who gets a ticket" panels and F8.1 has no waitlist; the product sets those there. Drop them from these states (where else?) or keep? | Kept below the frame's panels |
 | O12 | F8.2/F8.6 | The CLUBMEMBER discount row is 125 tall (a 100px spacer): auto-layout slip? | Rows 53 like the others |
 | O8 | V1 vs F1.4 | V1 (3678 tall, the older closed overview with Networking etc.) and F1.4 draw the same route and state differently. Is V1 superseded by F1.4? | F1.4 is built; V1's extra panels (networking, arrivals) live on Closeout › Report |
+| O13 | F5.1 | Figma has no "Shuts after the end" control under "Opens and shuts itself" (only its caption says "30 min after the end"). Where does a club change it? | Kept the select under the choice |
+| O14 | F5.1 | Figma opens the door at 08:30 for a 09:00 start; the product opens it a day before the start. Which is right? | Kept the product rule |
+| O15 | F5.4 | "Who ran the door" shows "scans" only on the first row ("256 scans · 89%", then "18 · 6%"). Slip? | "scans" on every row |
 
 ## Log
 
@@ -338,6 +341,14 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F8.4: compact stat cards, "At the door" panel with a header row.
 - Pixel (light): means 4.7 / 3.3 / 3.5 / 3.9 / 4.3 / 5.5. Baselines `F8-{1..6}-tickets-*`, spec `e2e/tickets.spec.ts`.
 - **Waits on backend:** per-type "Sell at the door" switch (F8.4). **To build:** F8.6's second banner "The club moves to the Free plan on {date}" (data exists: billing `current_period_end` + `cancel_at_period_end`; needs the Free plan's limits).
+
+### F5.x Event day › Door (8 Dec)
+
+- F5.1: "Test the scanner" (scan icon, small) opens door mode; doors table on Figma columns (1fr · 130 · 62 · 150 · 32, 14 apart, rows 61), quest doors read "Quest station"; "How the door behaves" p-5 gap 14; volunteers on 160 · 150 · 1fr · 170.
+- F5.2: arrivals + By door top-aligned 16 apart, bodies p-5, By door gap 14; admissions rows 53 in small type, methods "QR scan" / "Walk-up · new ticket". The "latest N of M · Export has every one" footer stays until the log gets its pager.
+- F5.4: subtitle leads with how the door shut; "message them →" is a link in the caption (cards stay 138); arrivals + "Who ran the door" (no header bar, like Figma) top-aligned; the by-hand row takes the desk door's name when there is one desk.
+- Pixel (light): means 3.9 / 2.3 / 5.3 (F5.1 and F5.4 carry fixture dates and the missing test-scan note). Baselines `F5-{1,2,4}-door-*`, spec `e2e/door.spec.ts`. F5.3 (door mode on a phone) is not built.
+- **Waits on backend:** volunteer `invited_at` ("Invited 2 days ago"); excluded test scans `{count, at}` for the F5.4 note + "Show them"; the door's actual open time ("doors opened 08:30"); check-ins `export.csv` + an offset pager for the log (CLUBS_V2_SCALE, not deployed).
 
 ### Next (handover, 8 Dec)
 

@@ -20,7 +20,8 @@
  */
 
 import * as React from "react";
-import { DownloadIcon, MoreHorizontalIcon } from "lucide-react";
+import Link from "next/link";
+import { DownloadIcon, MoreHorizontalIcon, ScanLineIcon } from "lucide-react";
 import { downloadCsv, fetchAllPages, timestampedName, toCsv, type CsvColumn, type EventSummary } from "@moa/app-kit";
 import {
   Dialog,
@@ -149,7 +150,7 @@ function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; tea
       <Title
         title="Door"
         subtitle={`${state} · ${n(entrances)} ${entrances === 1 ? "door" : "doors"} · ${n(approved)} of ${n(team.volunteers.length)} volunteers confirmed`}
-        action={<DcButton href={`/gate/${eventId}`}>Open door mode</DcButton>}
+        action={<DcButton href={`/gate/${eventId}`} size="sm" icon={ScanLineIcon}>Test the scanner</DcButton>}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <DoorsPanel eventId={eventId} team={team} edit={edit} />
@@ -180,11 +181,11 @@ function DoorsPanel({ eventId, team, edit }: { eventId: number; team: Team; edit
             const who = x.purpose ? "admits nobody" : x.volunteers.length ? x.volunteers.map((v) => short(v.name)).join(", ") : "nobody yet";
             const link = x.link ? (x.link.expired ? { tone: "bad" as const, word: "Link expired" } : { tone: "info" as const, word: "Gate link ready" }) : { tone: "warn" as const, word: "No link" };
             return (
-              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-x-3 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_140px_96px_150px_32px]">
-                <span className="dc-body-medium min-w-0 truncate text-dc-ink">{x.name}</span>
+              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-x-3 gap-y-2 px-5 py-3.5 md:min-h-[61px] md:grid-cols-[minmax(0,1fr)_130px_62px_150px_32px] md:gap-x-3.5 md:py-[12px]">
+                <span className="dc-small-medium min-w-0 truncate text-dc-ink">{x.name}</span>
                 <span className="max-md:col-start-1 max-md:row-start-2 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-2">
                   <DcTag tone="neutral" dot={false}>
-                    {x.purpose ? PURPOSE_META[x.purpose].label : DOOR_KIND_META[x.kind].label}
+                    {x.purpose === "station" ? "Quest station" : x.purpose ? PURPOSE_META[x.purpose].label : DOOR_KIND_META[x.kind].label}
                   </DcTag>
                   <span className="md:hidden">
                     <DcTag tone={link.tone}>{link.word}</DcTag>
@@ -294,7 +295,7 @@ function Behaviour({ eventId, settings: st, edit, window }: { eventId: number; s
   return (
     <DcPanel className="overflow-hidden">
       <DcPanelHeader eyebrow="How the door behaves" />
-      <div className="flex flex-col gap-3 px-5 pt-1 pb-5">
+      <div className="flex flex-col gap-3.5 p-5">
         {modes.map((m) => (
           <DcChoiceCard key={m.value} on={st.door_mode === m.value} title={m.title} body={m.body} onClick={() => !busy && st.door_mode !== m.value && set({ door_mode: m.value })} />
         ))}
@@ -313,7 +314,7 @@ function Behaviour({ eventId, settings: st, edit, window }: { eventId: number; s
 
 function SwitchRow({ label, on, disabled, onChange }: { label: string; on: boolean; disabled: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 pt-1">
+    <div className="flex items-center justify-between gap-3">
       <span className="dc-small text-dc-ink">{label}</span>
       <DcSwitch on={on} label={label} disabled={disabled} onChange={onChange} />
     </div>
@@ -331,12 +332,12 @@ function Volunteers({ eventId, team }: { eventId: number; team: Team }) {
           {team.volunteers.map((v) => {
             const duties = [v.can_check_in && "Check-in", v.can_walkup && "walk-ups", v.can_merch && "swag"].filter(Boolean).join(" · ") || "No duties yet";
             return (
-              <li key={v.id} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-3 md:grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)_170px]">
+              <li key={v.id} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-3 md:grid-cols-[32px_160px_150px_minmax(0,1fr)_170px] md:gap-x-3.5 md:py-2.5">
                 <DcAvatar text={initials(v.name ?? v.email)} size={32} />
-                <span className="dc-body min-w-0 truncate text-dc-ink">{v.name ? short(v.name) : v.email}</span>
+                <span className="dc-small min-w-0 truncate text-dc-ink">{v.name ? short(v.name) : v.email}</span>
                 <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{v.door_id ? (doorName.get(v.door_id) ?? "A removed door") : "Any door"}</span>
                 <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-3">{duties}</span>
-                <span className="max-md:col-start-3 max-md:row-start-1 md:justify-self-end">
+                <span className="max-md:col-start-3 max-md:row-start-1">
                   <DcTag tone={v.is_approved ? "good" : "warn"}>{v.is_approved ? "Confirmed" : "Invited"}</DcTag>
                 </span>
               </li>
@@ -394,10 +395,10 @@ function DoorLive({ eventId, s, team, now }: { eventId: number; s: EventSummary;
         <DcKpiCard label="Not in yet" value={n(notIn)} caption={reminder?.dueAt ? `reminder at ${time(reminder.dueAt)}` : `of ${n(s.registered)} registered`} />
         <DcKpiCard label="Walk-ups" value={n(walkups)} caption="registered at the door" />
       </div>
-      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
         <DcPanel className="overflow-hidden">
           <DcPanelHeader eyebrow="Arrivals per 15 minutes" meta={buckets[0] ? `${time(buckets[0].starts_at)} → now` : undefined} />
-          <div className="px-5 pt-2 pb-5">
+          <div className="p-5">
             {buckets.length ? <DcBars values={buckets.map((b) => b.admits)} highlight={peak} label="Arrivals per 15 minutes" height={110} /> : <p className="dc-small py-8 text-dc-muted">Nobody has come in yet.</p>}
           </div>
         </DcPanel>
@@ -415,7 +416,7 @@ function ByDoor({ s, team, walkups }: { s: EventSummary; team: Team; walkups: nu
   return (
     <DcPanel className="overflow-hidden">
       <DcPanelHeader eyebrow="By door" />
-      <div className="flex flex-col gap-4 px-5 pt-2 pb-5">
+      <div className="flex flex-col gap-3.5 p-5">
         {rows.length ? (
           rows.map((r) => {
             const vols = team.volunteers.filter((v) => r.door_id && v.door_id === r.door_id && v.check_ins > 0);
@@ -452,6 +453,12 @@ async function exportAll(eventId: number) {
   }
 }
 
+function methodLabel(via: string) {
+  if (via === "gate") return "QR scan";
+  if (via === "walkup") return "Walk-up · new ticket";
+  return VIA_LABEL[via] ?? via;
+}
+
 function Admissions({ eventId, tz, canUndo }: { eventId: number; tz: string; canUndo: boolean }) {
   const log = useCheckInLog({ eventId, order: "newest", page: 1, pageSize: 20 });
   const undo = useUndoCheckIn(eventId);
@@ -469,11 +476,11 @@ function Admissions({ eventId, tz, canUndo }: { eventId: number; tz: string; can
       {rows.length ? (
         <ul className="divide-y divide-dc-line">
           {rows.map((r) => (
-            <li key={r.id} className="grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-3 md:grid-cols-[60px_minmax(0,200px)_minmax(0,150px)_minmax(0,1fr)_minmax(0,140px)_32px] md:gap-x-3.5">
-              <span className="dc-body-medium text-dc-ink tabular-nums">{time(r.checked_in_at)}</span>
-              <span className="dc-body min-w-0 truncate text-dc-ink">{r.name}</span>
+            <li key={r.id} className="grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-2.5 md:grid-cols-[60px_minmax(0,200px)_minmax(0,150px)_minmax(0,1fr)_minmax(0,140px)_32px] md:gap-x-3.5">
+              <span className="dc-small-medium text-dc-ink tabular-nums">{time(r.checked_in_at)}</span>
+              <span className="dc-small min-w-0 truncate text-dc-ink">{r.name}</span>
               <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{r.door.name}</span>
-              <span className="dc-small text-dc-text max-md:hidden">{VIA_LABEL[r.via] ?? r.via}</span>
+              <span className="dc-small text-dc-text max-md:hidden">{methodLabel(r.via)}</span>
               <span className="dc-small text-dc-text max-md:hidden">{r.by.name ? short(r.by.name) : r.by.kind === "KIOSK" ? "Kiosk" : "—"}</span>
               {canUndo ? <RowMenu label={r.name} items={[{ label: "Undo check-in…", onSelect: () => setUndoing(r), danger: true }]} /> : <span />}
             </li>
@@ -530,6 +537,8 @@ function ShutDoor({ onClose, onShut, pending, notIn }: { onClose: () => void; on
 
 function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; team: Team }) {
   const { time } = clocks(s.timezone);
+  const shuts = new Date(s.ends_at).getTime() + team.settings.close_after_minutes * 60_000;
+  const how = team.settings.door_mode === "auto" ? `The door shut itself at ${time(shuts)}` : team.settings.door_mode === "closed" ? "The door is shut" : "The door is still open";
   const log = useCheckInLog({ eventId, order: "newest", page: 1, pageSize: 1 });
   const a = s.analytics;
   const t = a.timing;
@@ -540,7 +549,7 @@ function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; te
     <div className="flex flex-col gap-5">
       <Title
         title="Door report"
-        subtitle={`${n(s.checked_in)} came · ${n(noShows)} no-shows${t.last_admit_at ? ` · last in at ${time(t.last_admit_at)}` : ""}`}
+        subtitle={`${how} · ${n(s.checked_in)} came · ${n(noShows)} no-shows`}
         action={
           <DcButton icon={DownloadIcon} onClick={() => void exportAll(eventId)}>
             Export
@@ -551,12 +560,12 @@ function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; te
         <DcKpiCard label="Came" value={n(s.checked_in)} caption={`${s.registered ? Math.round((s.checked_in / s.registered) * 100) : 0}% of ${n(s.registered)} registered`} />
         <DcKpiCard label="First in" value={t.first_admit_at ? time(t.first_admit_at) : "—"} caption={t.last_admit_at ? `last in ${time(t.last_admit_at)}` : "nobody came in"} />
         <DcKpiCard label="Busiest 15 minutes" value={n(t.peak_admits)} caption={t.peak_starts_at ? `${time(t.peak_starts_at)} – ${time(new Date(t.peak_starts_at).getTime() + QUARTER)}` : "—"} />
-        <DcKpiCard label="No-shows" value={n(noShows)} caption="message them →" href={`${V2}/events/${eventId}/messages`} />
+        <DcKpiCard label="No-shows" value={n(noShows)} caption={<Link href={`${V2}/events/${eventId}/messages`} className="hover:text-dc-ink">message them →</Link>} />
       </div>
-      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
         <DcPanel className="overflow-hidden">
           <DcPanelHeader eyebrow="Arrivals through the day" meta={buckets.length ? `${time(buckets[0]!.starts_at)} → ${time(new Date(buckets.at(-1)!.starts_at).getTime() + QUARTER)}` : undefined} />
-          <div className="px-5 pt-2 pb-5">
+          <div className="p-5">
             {buckets.length ? <DcBars values={buckets.map((b) => b.admits)} highlight={peak} label="Arrivals through the day" height={110} className="gap-1" /> : <p className="dc-small py-8 text-dc-muted">Nobody came in through the door.</p>}
           </div>
         </DcPanel>
@@ -575,11 +584,13 @@ function WhoRan({ facets, team }: { facets: { total: number; staff: { id: number
   const top = staff[0];
   const topShare = top ? top.count / total : 0;
   const vol = top ? team.volunteers.find((v) => v.user_id === top.id || v.id === top.id) : undefined;
+  const desks = team.doors.filter((x) => x.kind === "desk" && x.active);
+  const deskName = desks.length === 1 ? desks[0]!.name : "At the desk";
   const door = vol?.door_id ? team.doors.find((x) => x.id === vol.door_id)?.name : undefined;
   return (
     <DcPanel className="overflow-hidden">
-      <DcPanelHeader eyebrow="Who ran the door" />
-      <div className="flex flex-col gap-3 px-5 pt-1 pb-5">
+      <div className="flex flex-col gap-3 p-5">
+        <h2 className="dc-eyebrow pb-0.5 text-dc-muted">Who ran the door</h2>
         {staff.map((p) => (
           <div key={p.id} className="flex items-center justify-between gap-3">
             <span className="dc-small-medium text-dc-ink">{short(p.name)}</span>
@@ -590,7 +601,7 @@ function WhoRan({ facets, team }: { facets: { total: number; staff: { id: number
         ))}
         {byHand ? (
           <div className="flex items-center justify-between gap-3">
-            <span className="dc-small-medium text-dc-ink">At the desk</span>
+            <span className="dc-small-medium text-dc-ink">{deskName}</span>
             <span className="dc-mono text-dc-text">{n(byHand)} by hand</span>
           </div>
         ) : null}

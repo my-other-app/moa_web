@@ -18,7 +18,6 @@ export const PILOT: DcFrame[] = [
   { name: "event-published", preview: "event-published", width: 1440, height: 1002, light: "218:6445", dark: "252:39252" },
   { name: "guests", preview: "guests", width: 1440, height: 1078, light: "220:7836", dark: "221:10209" },
   { name: "tickets-paid", preview: "tickets-paid", width: 1440, height: 969, light: "234:23139", dark: "253:41181" },
-  { name: "door-live", preview: "door-live", width: 1440, height: 1034, light: "227:16143", dark: "228:16907" },
   { name: "closeout-live", preview: "closeout-live", width: 1440, height: 963, light: "237:24935", dark: "253:41818" },
   { name: "phone-event-live", preview: "event-live", width: 372, height: 800, light: "287:62512" },
 ];
@@ -59,6 +58,12 @@ export const TICKETS: DcFrame[] = [
   { name: "F8.4-tickets-day", preview: "tickets-live", width: 1440, height: 963, light: "236:23679", dark: "253:41543" },
   { name: "F8.5-tickets-final", preview: "tickets-closed", width: 1440, height: 963, light: "236:24348", dark: "253:41647" },
   { name: "F8.6-tickets-money", preview: "tickets-money", width: 1440, height: 1153, light: "253:39270", dark: "253:41405" },
+];
+
+export const DOOR: DcFrame[] = [
+  { name: "F5.1-door-setup", preview: "door", width: 1440, height: 985, light: "227:15418", dark: "228:16784" },
+  { name: "F5.2-door-live", preview: "door-live", width: 1440, height: 1034, light: "227:16143", dark: "228:16907" },
+  { name: "F5.4-door-report", preview: "door-report", width: 1440, height: 963, light: "228:16130", dark: "228:17082" },
 ];
 
 /**
