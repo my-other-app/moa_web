@@ -406,6 +406,7 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F3.5 (final outcomes) is a different composition in Figma: KPI captions ("21 Nov – 20 Dec", "390 approved · 1 cancelled later", "96 cancelled · 10 never reviewed"), a **Decisions per day** chart (not registrations) beside a "For next time" insight ("Applicants waited ~12 days for an answer"), and no list or Export below. Needs decisions-per-day + wait-time figures from the approvals API (not in BATCH2/3) — waits on backend.
 - F3.2 (9 Dec): O22 ticks in the list, starts at the first undecided, header/panel spacing to Figma; blocked by G71 (private team note) + request source ("came from Instagram") — backend; "12 of 41" vs ours "3 of 41" is Figma's sample slip.
 - F3.4 (9 Dec): passes L/D. Closed-with-waiting header carries no actions (Figma); banner adds the walk-ups line, sm button, 10 padding; date "Sat 19 Dec, 18:00". Copy: only the sidebar counts differ — Figma 182/41 vs this event's 389/3 (Figma slip; 41 contradicts "3 still waiting") → O27 asks to approve a mask.
+- Messages (BATCH4 item 1, waits on deploy): "Waiting for review" stays sendable (no greyed Send existed in v2); the ticket-PDF option hides for it, since waiting people have no ticket.
 - Next: F3.5, + geometry, F2.x copy, then door, messages, tickets; O17/O18/O13 when reached. Q&A KPI (F1.3 "Q&A to review"): read `/live/questions?limit=1` `counts.to_review` (batch-3 field, optional).
 
 ### 9 Dec (cont.): pass rule applied, document scroll, F1.3

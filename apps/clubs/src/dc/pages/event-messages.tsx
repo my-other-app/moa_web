@@ -282,6 +282,8 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
   const tokens = (ctx.data?.tokens ?? []).filter((t) => ["first_name", "event_name", "ticket_link", "event_date"].includes(t.key));
   const ok = subject.trim().length > 0 && body.trim().length > 0 && (email || (push && Boolean(pushTo)));
   const busy = sendMail.isPending || sendPush.isPending;
+  // BATCH4 item 1 (waits on deploy): "Waiting for review" is sendable, one email per waiting request; they have no ticket yet, so no PDF.
+  const waitingOnly = who === "WAITING_FOR_REVIEW";
 
   const insert = (key: string) => {
     const el = area.current;
@@ -298,7 +300,7 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
 
   const send = async () => {
     try {
-      if (email) await sendMail.mutateAsync({ subject: subject.trim(), body, audience: { who, roles: [] }, attachments: { ticketPdf: ticket, certificatePdf: false }, clientRef: ref });
+      if (email) await sendMail.mutateAsync({ subject: subject.trim(), body, audience: { who, roles: [] }, attachments: { ticketPdf: ticket && !waitingOnly, certificatePdf: false }, clientRef: ref });
       if (push && pushTo) {
         // A push can't carry tokens: they're taken out of its text.
         const plain = body.replace(/\{\{[^}]+\}\}/g, "").replace(/\s+/g, " ").trim().slice(0, 1000);
@@ -357,7 +359,7 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
           ))}
         </div>
       ) : null}
-      {email ? (
+      {email && !waitingOnly ? (
         <label className="dc-body flex items-center gap-2 text-dc-ink">
           <input type="checkbox" checked={ticket} onChange={(e) => setTicket(e.target.checked)} className="size-4 accent-[var(--dc-ink)]" /> Attach each guest’s ticket PDF
         </label>
