@@ -85,3 +85,15 @@ describe("sign-in and invite (A0.x)", () => {
     expect(inviteExpiry("2026-12-10T12:00:00Z")).toMatch(/10 Dec/);
   });
 });
+
+describe("admin forgot-password (backend batch 2)", () => {
+  it("checks an email before sending and words a dead link", async () => {
+    const { emailLooksOk } = await import("./auth/password-reset");
+    const { resetProblem } = await import("./auth/reset-password");
+    const { ApiError } = await import("@moa/api");
+    expect(emailLooksOk(" meera@myotherapp.in ")).toBe(true);
+    expect(emailLooksOk("meera@")).toBe(false);
+    expect(resetProblem(new ApiError({ message: "x", status: 410, errorCode: "LINK_INVALID" }))).toMatch(/expired/);
+    expect(resetProblem(new ApiError({ message: "x", status: 422, errorCode: "WEAK_PASSWORD" }))).toMatch(/12/);
+  });
+});

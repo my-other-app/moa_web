@@ -23,5 +23,5 @@ export const config = {
    * static files. The v2 doors (sign-in, invite, can't sign in) likewise, and
    * the dev-only /dc-preview, which draws fixtures and calls nothing.
    */
-  matcher: ["/((?!login|accept-invite|v2/login|v2/accept-invite|v2/get-back-in|dc-preview|api/gateway|api/csp-report|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
+  matcher: ["/((?!login|accept-invite|reset-password|v2/login|v2/accept-invite|v2/get-back-in|v2/reset-password|dc-preview|api/gateway|api/csp-report|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
 };

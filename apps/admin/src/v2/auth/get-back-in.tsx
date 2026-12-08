@@ -2,13 +2,14 @@
 
 /**
  * A0.5 "Get back into your account" (713:12183): three cases.
- * - Forgot my password: waits on backend. /auth/password/forgot only sends
- *   codes to app accounts (and a code, not Figma's link), so the button is
- *   drawn disabled with the reason rather than pretending to send.
+ * - Forgot my password: POST /admin/password/forgot (backend batch 2, waits
+ *   on deploy). The answer is the same whether or not the address is an
+ *   admin's, so the card says "if", never "sent to your account".
  * - Lost my phone: a backup code on the sign-in page (works today).
  * - Lost both (owner decision, 8 Dec): another owner resets two-factor
- *   after their own step-up, with a reason; it is logged. Waits on the
- *   backend reset (G21), so the button stays disabled.
+ *   after their own step-up, with a reason; it is logged (POST
+ *   /admin/admins/{id}/reset-two-factor, backend batch 2). Nothing to press
+ *   here: the person is locked out, so the card says whom to ask.
  */
 
 import * as React from "react";
@@ -16,9 +17,11 @@ import { useSearchParams } from "next/navigation";
 import { DcButton } from "@moa/dc";
 
 import { V2_PAGES } from "../nav";
-import { AuthCard, AuthLink } from "./auth-card";
+import { AdminTextField } from "../ui/field";
+import { AuthCard, AuthLink, AuthNotice } from "./auth-card";
+import { emailLooksOk, useSendResetLink } from "./password-reset";
 
-function Case({ title, body, action, note }: { title: string; body: string; action: React.ReactNode; note?: string }) {
+function Case({ title, body, action, note }: { title: string; body: string; action: React.ReactNode; note?: React.ReactNode }) {
   return (
     <div className="flex w-full flex-col gap-2.5 rounded-xl border border-dc-line p-3.5">
       <div className="flex flex-col gap-1">
@@ -33,19 +36,35 @@ function Case({ title, body, action, note }: { title: string; body: string; acti
 
 export function GetBackIn() {
   const search = useSearchParams();
-  const email = search.get("email")?.trim() ?? "";
+  const [email, setEmail] = React.useState(search.get("email")?.trim() ?? "");
+  const send = useSendResetLink();
   const backup = `${V2_PAGES.login}?backup=1`;
   return (
     <AuthCard title="Get back into your account" body="Pick what happened. We never reset two-factor by email alone.">
       <Case
         title="Forgot my password"
-        body={email ? `We’ll send a reset link to ${email}. You’ll still need your two-factor code.` : "We’ll send a reset link to your admin email. You’ll still need your two-factor code."}
+        body="We’ll email a link to set a new one. It works once, for 30 minutes. You’ll still need your two-factor code."
         action={
-          <DcButton size="sm" disabled>
-            Send link
-          </DcButton>
+          <form
+            className="flex w-full items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (emailLooksOk(email) && !send.isPending) send.mutate(email);
+            }}
+          >
+            <AdminTextField label="Admin email" type="email" value={email} onChange={setEmail} autoComplete="email" disabled={send.isPending} />
+            <DcButton size="sm" type="submit" disabled={!emailLooksOk(email) || send.isPending}>
+              {send.isPending ? "Sending…" : "Send link"}
+            </DcButton>
+          </form>
         }
-        note="Not available yet. Ask an owner to send you a new invite in the meantime."
+        note={
+          send.isSuccess ? (
+            `If ${email.trim()} is an admin account, a link is on its way. Check spam too.`
+          ) : send.isError ? (
+            <AuthNotice>{send.error instanceof Error && send.error.message ? send.error.message : "Couldn’t send. Try again in a minute."}</AuthNotice>
+          ) : undefined
+        }
       />
       <Case
         title="Lost my phone"
@@ -59,12 +78,8 @@ export function GetBackIn() {
       <Case
         title="Lost both"
         body="Another owner checks it’s you, confirms with their own code, and resets your two-factor. It’s logged with their reason."
-        action={
-          <DcButton size="sm" disabled>
-            Ask an owner
-          </DcButton>
-        }
-        note="Not available yet. Contact an owner directly."
+        action={null}
+        note="Contact an owner directly: they reset it from Admins & roles. Then sign in with your password and set up two-factor again."
       />
       <AuthLink href={V2_PAGES.login}>Back to sign in</AuthLink>
     </AuthCard>
