@@ -89,7 +89,7 @@ export function DcEventSetupTickets({ eventId, edit }: { eventId: number; edit?:
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={stage !== "closed"} />
       <DcEventFormHost eventId={eventId}>
         <TicketsBody stage={stage} detail={d} summary={summary.data} now={now} edit={edit} />
       </DcEventFormHost>

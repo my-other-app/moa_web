@@ -7,7 +7,7 @@
  * the ⋯ menu; and the grey stage strip under it.
  *
  * Primary by stage — Draft: Publish · Published: Share event link ·
- * Live: Open door mode · Closed: Closeout report · Cancelled: Refunds and notices.
+ * Live: Open door mode · Ended (O21): Finish closeout · Closed: Closeout report · Cancelled: Refunds and notices.
  */
 
 import * as React from "react";
@@ -32,12 +32,33 @@ export type StageKey = "draft" | "published" | "live" | "closed" | "cancelled";
 const TZ_DEFAULT = "Asia/Kolkata";
 const DAY = 86_400_000;
 
-/** The stage the overview is drawn for: the server's status, with an open door counting as live. */
-export function stageOf(detail: Pick<EventDetail, "status">, summary: Pick<EventSummary, "status" | "door_open"> | undefined): StageKey {
+type StageSummary = Pick<EventSummary, "status" | "door_open"> & { stage?: string | null; ends_at?: string };
+
+/**
+ * O21 "Ended": the end has passed but closeout isn't done (status still
+ * published or live, door shut). The server says so in `stage` (batch 3);
+ * until that is deployed it is worked out from the summary's end.
+ */
+export function isEnded(detail: Pick<EventDetail, "status">, summary: StageSummary | undefined, now = Date.now()): boolean {
+  if (summary?.stage) return summary.stage === "ended";
+  const status = summary?.status ?? detail.status;
+  if (status !== "published" && status !== "live") return false;
+  if (summary?.door_open) return false;
+  const end = summary?.ends_at ? Date.parse(summary.ends_at) : NaN;
+  return Number.isFinite(end) && end < now;
+}
+
+/**
+ * The stage the pages are drawn for: the server's status, with an open door
+ * counting as live. An ended event (O21) is drawn after the event, like a
+ * closed one; only the header tells the two apart.
+ */
+export function stageOf(detail: Pick<EventDetail, "status">, summary: StageSummary | undefined): StageKey {
   const status = summary?.status ?? detail.status;
   if (status === "cancelled") return "cancelled";
   if (status === "draft") return "draft";
   if (status === "closed" || status === "archived") return "closed";
+  if (isEnded(detail, summary)) return "closed";
   if (status === "live" || summary?.door_open) return "live";
   return "published";
 }
@@ -111,7 +132,8 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
             : null;
   const line = [when, place, tail].filter(Boolean).join(" · ");
 
-  const badge: EventStage = stage === "draft" ? "Draft" : stage === "live" ? "Live" : stage === "closed" ? "Closed" : stage === "cancelled" ? "Cancelled" : "Upcoming";
+  const ended = stage === "closed" && isEnded(detail, summary, now);
+  const badge: EventStage = ended ? "Ended" : stage === "draft" ? "Draft" : stage === "live" ? "Live" : stage === "closed" ? "Closed" : stage === "cancelled" ? "Cancelled" : "Upcoming";
   const src = posterSrc(detail.poster);
 
   async function share() {
@@ -138,6 +160,10 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
     ) : stage === "live" ? (
       <DcButton tone={tone} href={`/gate/${detail.id}`}>
         Open door mode
+      </DcButton>
+    ) : ended ? (
+      <DcButton tone={tone} href={`${base}/closeout`}>
+        Finish closeout
       </DcButton>
     ) : stage === "closed" ? (
       <DcButton tone={tone} href={`${base}/closeout`}>

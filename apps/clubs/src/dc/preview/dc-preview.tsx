@@ -240,6 +240,9 @@ const PATHS: Record<string, string> = {
   "log-sending": "/v2/events/203/messages/log",
 };
 
+/** Screens whose Figma frame shows the O21 "Ended" header, and the event each draws. */
+const ENDED: Record<string, number> = { "tickets-closed": 101, "certificates-issue": 101, "certificates-issued": 205, "feedback-results": 101, money: 205, "guest-data": 101 };
+
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
   events: () => <DcEvents />,
@@ -659,6 +662,12 @@ export function DcPreview({ screen }: { screen: string }) {
       const ag = AGENDAS[o.id];
       if (ag) qc.setQueryData([...qk.events.detail(o.id), "agenda"], agendaSchema.parse(ag), forever);
       if (o.cancel) qc.setQueryData(cancelKey(o.id), cancelStateSchema.parse(o.cancel), forever);
+    }
+    // O21: the closeout frames (F8.5, F9.3–F9.7) are drawn "Ended" (closeout not done), not Closed.
+    const endedId = ENDED[screen];
+    if (endedId) {
+      const o = Object.values(OVERVIEWS).find((x) => x.id === endedId)!;
+      qc.setQueryData([...qk.events.detail(endedId), "summary"], eventSummarySchema.parse({ ...o.summary, status: "published", stage: "ended", door_open: false }), forever);
     }
     return true;
   });

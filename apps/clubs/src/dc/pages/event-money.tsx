@@ -24,7 +24,7 @@ import { DcBarRow, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorSt
 import { CloseoutFrame, CloseoutTitle, Note, n, plural, rupees } from "./closeout-frame";
 
 export function DcEventMoney({ eventId }: { eventId: number }) {
-  return <CloseoutFrame eventId={eventId} crumb="Money">{({ detail }) => <Body eventId={detail.id} />}</CloseoutFrame>;
+  return <CloseoutFrame eventId={eventId} crumb="Money" quiet={false}>{({ detail }) => <Body eventId={detail.id} />}</CloseoutFrame>;
 }
 
 type Line = { key: string; when: string; what: string; detail: string; amount: number; tag?: string };

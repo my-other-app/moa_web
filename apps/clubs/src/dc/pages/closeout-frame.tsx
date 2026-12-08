@@ -21,7 +21,8 @@ export const rupees = (v: number) => (v < 0 ? `−${INR.format(-v)}` : INR.forma
 
 export type CloseoutCtx = { detail: EventDetail; summary: EventSummary | undefined; stage: StageKey; now: number };
 
-export function CloseoutFrame({ eventId, crumb, children }: { eventId: number; crumb: string; children: (ctx: CloseoutCtx) => React.ReactNode }) {
+/** `quiet` (default): the page has its own primary, so the header's action is outlined. Feedback and Money have none (Figma F9.5, F9.6). */
+export function CloseoutFrame({ eventId, crumb, quiet = true, children }: { eventId: number; crumb: string; quiet?: boolean; children: (ctx: CloseoutCtx) => React.ReactNode }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
   const [now] = React.useState(() => Date.now());
@@ -35,7 +36,7 @@ export function CloseoutFrame({ eventId, crumb, children }: { eventId: number; c
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={quiet} />
       {children({ detail: d, summary: summary.data, stage, now })}
     </div>
   );

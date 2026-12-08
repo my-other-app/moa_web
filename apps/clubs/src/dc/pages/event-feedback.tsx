@@ -25,7 +25,7 @@ import { DcBarRow, DcSwitch, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSele
 import { CloseoutFrame, CloseoutTitle, OVERLAY, n, plural } from "./closeout-frame";
 
 export function DcEventFeedback({ eventId }: { eventId: number }) {
-  return <CloseoutFrame eventId={eventId} crumb="Feedback">{({ detail, summary }) => <Body eventId={detail.id} came={summary?.checked_in ?? 0} />}</CloseoutFrame>;
+  return <CloseoutFrame eventId={eventId} crumb="Feedback" quiet={false}>{({ detail, summary }) => <Body eventId={detail.id} came={summary?.checked_in ?? 0} />}</CloseoutFrame>;
 }
 
 function Body({ eventId, came }: { eventId: number; came: number }) {

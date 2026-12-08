@@ -153,7 +153,7 @@ export function DcAvatar({ text, size = 32, className }: { text: string; size?: 
 
 /* ── Status Badge ─────────────────────────────────────────────────────── */
 
-export type EventStage = "Draft" | "Published" | "Upcoming" | "Live" | "Closed" | "Cancelled" | "Test";
+export type EventStage = "Draft" | "Published" | "Upcoming" | "Live" | "Ended" | "Closed" | "Cancelled" | "Test";
 
 /** Event stage label (Figma Status Badge): Live and Cancelled in the bad tone, Upcoming in the info tone, the rest neutral. */
 export function DcStatusBadge({ stage, className }: { stage: EventStage; className?: string }) {
@@ -171,6 +171,10 @@ export function DcStatusBadge({ stage, className }: { stage: EventStage; classNa
   if (stage === "Upcoming") {
     // Figma Status Badge (159:11997): link-soft fill, the teal link-text word.
     return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs bg-dc-link-soft px-2 py-1 text-dc-link", className)}>Upcoming</span>;
+  }
+  if (stage === "Ended") {
+    // Figma F9.x header: warn-bg fill, warn-ink word, no border (O21).
+    return <span className={cn("dc-caption inline-flex items-center rounded-dc-xs bg-dc-warn-bg px-2 py-1 text-dc-warn-ink", className)}>Ended</span>;
   }
   if (stage === "Test") {
     return <span className={cn("dc-eyebrow inline-flex items-center px-1 py-1 text-dc-muted", className)}>Hidden</span>;

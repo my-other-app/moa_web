@@ -164,6 +164,8 @@ export function hasRequestFigures(r: RequestFigures | null | undefined): r is Re
 export const eventSummarySchema = z.object({
   event_id: z.number(),
   status: z.enum(EVENT_STATUSES).catch("published"),
+  /** O21 (backend batch 3, item 18): `ended` = the end passed and closeout isn't done (status still published/live). Optional until deployed. */
+  stage: z.string().nullish().catch(null),
   status_clock: z.boolean(),
   door_open: z.boolean(),
   starts_at: z.string(),
