@@ -28,7 +28,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | CLL1 Clubs — all | 723:20106 | yes (`/v2/clubs`) | yes | not checked yet | not checked yet | code + unit tests | Paying view and current-plan column (list has no plan; waiting rows show the plan picked); "Warned 7 Dec" (D13); follower GROUP BY (§11.1) | no |
 | OR2 Organisation page | 723:20572 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | CD1 Club web addresses | 723:21076 | yes (`/v2/clubs?view=domains`) | yes | not checked yet | not checked yet | code | "Check all now" loops re-check over the page (G11 one call) | no |
-| GM1 Games at events | 723:21528 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| GM1 Games at events | 723:21528 | yes (`/v2/games`, linked from E1) | yes (date range, KPIs, per event table, export) | not checked yet | not checked yet | code | overview returns every game event in the range (no offset/search): defaults to last 90 days, searched and paged in the browser | no |
 | M1 Money — Overview | 697:3414 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | M2 Payments — refund a ticket | 698:3655 | list part (`/v2/payments`) | yes (refund confirm, part refunds) | not checked yet | not checked yet | code + unit tests | refund drawer is W5; Tickets / Store / Plan charges views + "goes back to UPI" (D19) | no |
 | M3 Plans & subscribers | 705:8196 | no | — | not checked yet | not checked yet | — | see PARITY | no |
