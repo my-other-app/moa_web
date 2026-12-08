@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 2 / 252 · Live 0 / 252.** Built yes: 137 · Working yes: 29 · Pixel light yes: 4 · Pixel dark yes: 4 · Scale (FE) yes: 34 · rows waiting on backend/deploy: 26.
+**Done in code 3 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 31 · Pixel light yes: 5 · Pixel dark yes: 5 · Scale (FE) yes: 36 · rows waiting on backend/deploy: 28.
 
 ## Screens
 
@@ -32,9 +32,9 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | no (1.09, 0 edges; copy: Walk-ups chip + "388 delivered · 1 bounced" wait on backend) | no (1.03, 0 edges; same copy) | yes | yes (walk-up filter) | no | no |
 | F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.74, 25 edges) | no (2.96, 35 edges) | yes | yes (delivered/bounced split) | no | no |
 | F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (5.6, 51 edges) | no (5.33, 53 edges) | yes | — | no | no |
-| F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | — | no (1.99, 0 edges; copy: O22 note until built) | no (1.83, 0 edges; copy: O22 note until built) | — | — | no | no |
+| F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
 | F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no (3.81, 30 edges) | no (4.67, 30 edges) | — | — | no | no |
-| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | — | no | — | no | no | — | — | no | no |
+| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | no (2.28, 4 edges: the "Decided, not told" chip) | no (3.15, 4 edges: same chip) | yes | yes (a `decided` list filter for the chip; confirmed/declined split of `unsent` for the bar's second line) + deploy (O22) | no | no |
 | F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no (3.84, 41 edges) | no (3.62, 42 edges) | — | — | no | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.79, 25 edges) | no (8.6, 26 edges) | — | — | no | no |
 | F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (5.28, 31 edges) | no (5.97, 32 edges) | yes | waits on backend deploy | no | no |
@@ -423,3 +423,12 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F2.2: preview is now a published event with nobody (207, `event-fresh`); the empty state is the table's solid frame + Figma App Empty State inside it (`DcEmptyInset` in @moa/dc: 6-on-6 dash inset 1px, 49/12 rhythm, 24 glyph, body 420). Edges pass; "published today" needs a `published_at` (backend, not in any batch).
 - F2.4: edges pass. The search is drawn focused (Figma): page colour, 1.5px `--dc-link` edge, no clear button while focused; captures can focus a field (`focus` in frames). Query "joel mathew" like the frame. Copy left: Walk-ups chip and "388 delivered · 1 bounced" (backend).
 - F1.1: preview card lines 6 apart (card 84 tall, exact). Left: O25.
+
+### 9 Dec (session 3, cont.): O22 decide-then-send, F3.1 + F3.3
+
+- O22 built against BATCH4 3a, optional until deployed (an older server reads as off): items `decision` / `decision_note`, page `hold_outcomes` + `counts.unsent`, approve/decline `held` ids (the bulk runner counts them as decided: "N marked confirmed — not sent yet"), `POST …/send-outcomes`, `POST …/undecide`. Not built yet: the event-settings switch (`PUT …/requests/settings`); new events start held, so the dashboard must ship with the Send button before batch 4 deploys (BATCH4 risk note).
+- F3.1 passes light + dark: Figma's note when decisions are held (border is the blue `--dc-link`; `border-dc-link` is the teal link text — watch this token pair), header actions on Figma's Page Header buttons (`DcButton size="header"`: 36 tall, 12 in, 13px). Answer search (O23, 3b) needs no FE change: same `q`.
+- F3.3 built (preview `review-decided`, refs exported): subtitle "18 waiting · 23 decided but not told yet · 141 confirmed earlier", dark bar with Preview emails + Send 23 outcomes (32 tall, 10 apart, 16/14 in), decided rows "not told yet" + Confirmed/Declined tag + Change (undecide). Left: the "Decided, not told" chip (no list filter for decided rows) and the bar's second line ("18 confirmed get their ticket · 5 declined …" needs the split of `unsent`): both backend asks.
+- Checker gap: `--edges` matches a horizontal edge by overlap, so a 36-tall button moved sideways passes (F3.1's header buttons were 12px wide and still "passed"). Header rows are now spot-checked by row scans; `--run 16` exists but flags icon strokes, so it is not the default.
+- Top bar ⌘K box is Figma's 29×20 (was text-sized). Baselines refreshed for every spec (+ new e2e/review.spec.ts).
+
