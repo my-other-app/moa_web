@@ -8,9 +8,12 @@
  * message, event, sent to, read (and the read share). A club's row opens its
  * page, where Pause pushes lives (O6).
  *
- * Waits on backend (D32): opened % as the app counts it (this is "read" in
- * the bell), reported count per send, clubs at their daily limit, Big sends
- * view; club id on each row (the row links by the picked club only).
+ * Batch 4 E (waits on deploy, D32): each row's `club_id` (links to the club),
+ * `opened_pct`, `reported` (open reports on the club or its posts, now, with
+ * "Open in Flagged content"), `at_limit` (used its plan's announcements this
+ * month) and a Big sends view (`big=true`, ≥ 1,000 phones). KPIs from those
+ * are over the rows on this page. An older server sends none of them: "—";
+ * the Big sends view then says it can't filter yet.
  */
 
 import * as React from "react";
@@ -21,6 +24,7 @@ import { useDebouncedValue } from "@moa/ui/hooks";
 import { DcButton, DcKpiCard, DcPanel, DcSearchField, DcTag } from "@moa/dc";
 
 import { useSentNotifications, type SentNotification } from "@/features/audit";
+import { REPORTS_HREF, announcementKpis, bigIgnored } from "./announcements-data";
 import { fetchClubs } from "@/features/clubs/api";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { KpiRow } from "../ui/detail";
@@ -98,9 +102,12 @@ export function Announcements() {
   const range: Range = RANGES.some((r) => r.id === raw) ? (raw as Range) : "7";
   const clubId = Number(params.param("club")) || undefined;
   const [picked, setPicked] = React.useState<string | undefined>(undefined);
-  const page = useSentNotifications({ offset: params.offset, limit: params.pageSize, clubId, days: Number(range) });
+  const big = params.param("big") === "1";
+  const page = useSentNotifications({ offset: params.offset, limit: params.pageSize, clubId, days: Number(range), big: big || undefined });
   useAdminCrumbs([{ label: "Outreach" }, { label: "Club announcements" }]);
-  const rows = page.data?.items ?? [];
+  const ignored = big && page.data ? bigIgnored(page.data.items) : false;
+  const rows = ignored ? [] : (page.data?.items ?? []);
+  const k = announcementKpis(rows);
   const clubName = picked ?? rows[0]?.club_name ?? undefined;
   const total = page.data?.total ?? null;
 
@@ -109,12 +116,13 @@ export function Announcements() {
       <AdminPageHeader title="Club announcements" subtitle="Every push clubs sent to their followers’ phones. They can’t be recalled; a club that overdoes it can be paused from its page." />
       <KpiRow>
         <DcKpiCard label="Announcements" value={total != null ? num(total) : "—"} caption={RANGES.find((r) => r.id === range)!.label.toLowerCase()} />
-        <DcKpiCard label="Opened" value="—" caption="waits on backend" />
-        <DcKpiCard label="Reported" value="—" caption="waits on backend" />
-        <DcKpiCard label="Clubs at their limit" value="—" caption="waits on backend" />
+        <DcKpiCard label="Opened" value={k.openedPct != null ? `${k.openedPct}%` : "—"} caption={k.openedPct != null ? "of phones, this page" : "not on this server yet"} />
+        <DcKpiCard label="Reported" value={k.reportedClubs != null ? num(k.reportedClubs) : "—"} caption={k.reportedClubs != null ? "clubs with open reports, this page" : "not on this server yet"} />
+        <DcKpiCard label="Clubs at their limit" value={k.atLimit != null ? num(k.atLimit) : "—"} caption={k.atLimit != null ? "this month, this page" : "not on this server yet"} />
       </KpiRow>
       <div className="flex flex-wrap items-center gap-3">
         <ViewChips views={RANGES.map((r) => ({ id: r.id, label: r.label }))} value={range} onPick={(v) => params.setParam("days", v === "7" ? undefined : v)} />
+        <ViewChips views={[{ id: "all", label: "All sends" }, { id: "big", label: "Big sends" }]} value={big ? "big" : "all"} onPick={(v) => params.setParam("big", v === "big" ? "1" : undefined)} />
         <ClubFilter
           clubId={clubId}
           clubName={clubName}
@@ -141,17 +149,28 @@ export function Announcements() {
         ) : !page.data ? (
           <SectionLoading rows={5} />
         ) : rows.length === 0 ? (
-          <ListEmpty>{clubId ? "This club sent nothing in this time." : "No club sent an announcement in this time."}</ListEmpty>
+          <ListEmpty>{ignored ? "This server can’t pick out big sends yet (it arrives with the next server update)." : big ? "No send reached 1,000 phones in this time." : clubId ? "This club sent nothing in this time." : "No club sent an announcement in this time."}</ListEmpty>
         ) : (
           rows.map((n, i) => (
             <ListRow key={`${n.created_at ?? ""}-${i}`} grid={GRID}>
-              {clubId ? (
-                <Link href={`/v2/clubs/${clubId}`} className="dc-small-medium truncate text-dc-ink hover:underline">
-                  {n.club_name ?? clubName ?? "—"}
-                </Link>
-              ) : (
-                <span className="dc-small-medium truncate text-dc-ink">{n.club_name ?? "—"}</span>
-              )}
+              <span className="min-w-0">
+                {n.club_id ?? clubId ? (
+                  <Link href={`/v2/clubs/${n.club_id ?? clubId}`} className="dc-small-medium block truncate text-dc-ink hover:underline">
+                    {n.club_name ?? clubName ?? "—"}
+                  </Link>
+                ) : (
+                  <span className="dc-small-medium block truncate text-dc-ink">{n.club_name ?? "—"}</span>
+                )}
+                <span className="flex flex-wrap gap-1">
+                  {n.big ? <DcTag tone="info" dot={false}>Big</DcTag> : null}
+                  {n.at_limit ? <DcTag tone="warn" dot={false}>At limit</DcTag> : null}
+                  {n.reported ? (
+                    <Link href={REPORTS_HREF} className="dc-caption text-dc-bad-ink hover:underline">
+                      {n.reported} open report{n.reported === 1 ? "" : "s"} →
+                    </Link>
+                  ) : null}
+                </span>
+              </span>
               <span className="min-w-0">
                 <span className="dc-small-medium block truncate text-dc-ink">{n.title || "Untitled"}</span>
                 <span className="dc-caption block truncate text-dc-muted">{n.description}</span>
@@ -165,7 +184,7 @@ export function Announcements() {
               )}
               <span className="dc-mono">{num(n.sent_count)}</span>
               <span className="dc-mono">
-                {num(n.read_count)} <span className="dc-caption text-dc-muted">· {readShare(n)}</span>
+                {num(n.read_count)} <span className="dc-caption text-dc-muted">· {n.opened_pct != null ? `${n.opened_pct}%` : readShare(n)}</span>
               </span>
               <span>{dayLabel(n.created_at ?? null)}</span>
             </ListRow>

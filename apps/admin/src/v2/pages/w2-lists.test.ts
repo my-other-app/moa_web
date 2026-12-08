@@ -64,7 +64,8 @@ describe("W2 lists", () => {
     expect(paymentQuery("failed", undefined, " pay_1 ", "club", 0, 25)).toMatchObject({ status: "failed", search: "pay_1", gateway: "club", sort: "date", order: "desc" });
     expect(paymentQuery("gateways", "amount", "", undefined, 0, 25)).toMatchObject({ status: undefined, sort: "amount", order: "desc" });
     expect(paymentQuery("all", "oldest", "", undefined, 0, 25)).toMatchObject({ sort: "date", order: "asc" });
-    expect(paymentViewOf("tickets")).toBe("all");
+    expect(paymentViewOf("tickets")).toBe("tickets");
+    expect(paymentViewOf("nope")).toBe("all");
   });
   it("checks avatar names and a confirm's own fields", () => {
     expect(avatarNameProblem("  ")).toMatch(/name/);

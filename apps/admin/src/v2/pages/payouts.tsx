@@ -6,9 +6,11 @@
  * totals, search and sort on the server, Fetch fees from Razorpay, and the
  * record-a-payout dialog per row. A row opens MS1, the club's statement.
  *
- * Waits on backend: "Paid out this month" and "Fees this month" (the
- * totals are all-time, so the tiles say so), Next payout run (D20); the
- * overview sums every club's totals in Python before paging (scale).
+ * Approved difference (owner, 9 Dec): no "Next payout run" tile; clubs
+ * collect into their own Razorpay, so there are no platform payout runs.
+ * This page is for ticket money taken on the platform account before that.
+ * Tiles are all time. The overview sums every club's totals in Python
+ * before paging (scale; small and shrinking).
  */
 
 import * as React from "react";
@@ -98,7 +100,6 @@ export function Payouts() {
             <DcKpiCard label="Owed to clubs" value={rupees(totals?.outstanding ?? null)} caption={page.data ? `${num(page.data.owing_clubs)} clubs` : undefined} />
             <DcKpiCard label="Paid out" value={rupees(totals?.paid_out ?? null)} caption={totals ? `${num(totals.payouts ?? 0)} payouts, all time` : undefined} />
             <DcKpiCard label="Fees" value={rupees(totals?.fees ?? null)} caption="Razorpay, all time" />
-            <DcKpiCard label="Next payout run" value="—" caption="Not scheduled yet" />
           </div>
         </div>
       }

@@ -75,6 +75,11 @@ export const revenueSchema = z.object({
     .object({ this_month_paise: paise, all_time_paise: paise, note: z.string().nullish() })
     .nullish()
     .catch(null),
+  /* Backend batch 4 G: message credit packs bought on the platform's account (null on an older server). */
+  credit_packs: z
+    .object({ this_month_paise: paise, last_month_paise: paise, year_to_date_paise: paise, all_time_paise: paise, refunded_paise: paise, packs_this_month: count })
+    .nullish()
+    .catch(null),
 });
 export type Revenue = z.infer<typeof revenueSchema>;
 

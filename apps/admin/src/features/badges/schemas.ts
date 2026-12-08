@@ -58,6 +58,9 @@ export const badgeStatsSchema = z.object({
         entity_name: z.string().nullish(),
         entity_email: z.string().nullish(),
         awarded_at: z.string().nullish(),
+        /* Backend batch 4 D: why it was given by hand; awarded_by null = earned on its own. */
+        reason: z.string().nullish(),
+        awarded_by: z.unknown().nullish(),
       })
     )
     .default([]),

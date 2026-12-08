@@ -50,9 +50,11 @@ export async function fetchSentNotifications(query: {
   clubId?: number | undefined;
   /** How far back, 1–3650 days (the server's default is 90). */
   days?: number | undefined;
+  /** Backend batch 4 E: big sends (≥ 1,000 phones) only, or none of them. */
+  big?: boolean | undefined;
 }) {
   const raw = await api.get<unknown>("/api/v1/admin/notifications", {
-    query: { offset: query.offset, limit: query.limit, club_id: query.clubId, days: query.days },
+    query: { offset: query.offset, limit: query.limit, club_id: query.clubId, days: query.days, big: query.big },
   });
   return sentNotificationPageSchema.parse(raw);
 }

@@ -8,6 +8,8 @@ export interface PaymentQuery {
   userId?: number | undefined;
   /** "club" or "platform": whose Razorpay took it. */
   gateway?: string | undefined;
+  /** Backend batch 4 item 2: "ticket" or "store" (an older server ignores it). */
+  source?: "ticket" | "store" | undefined;
   /** date (newest first), amount or status; unset: date. */
   sort?: string | undefined;
   order?: "asc" | "desc" | undefined;
@@ -22,6 +24,7 @@ export async function fetchPayments(query: PaymentQuery) {
       search: query.search,
       user_id: query.userId,
       gateway: query.gateway,
+      source: query.source,
       sort: query.sort,
       order: query.order,
       offset: query.offset,

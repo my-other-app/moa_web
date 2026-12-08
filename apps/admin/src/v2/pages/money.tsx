@@ -6,16 +6,16 @@
  * 3 / 12 months), the payouts overview's totals (limit 1), open disputes
  * (limit 1, the total) and trials ending this week (batch 3).
  *
- * KPIs MRR, collected (plans; refunds beside), owed to clubs, paying clubs.
- * Plan revenue per month; by plan; Needs action (disputes, past-due charges,
- * clubs in grace, payouts to record, trials ending); Where the money is
- * (held for clubs, paid out, Razorpay fees, refunded, chargebacks, ticket
- * sales this month).
+ * KPIs MRR, collected (plans; refunds beside), credit packs this month
+ * (batch 4 G, waits on deploy; "—" before), paying clubs. Plan revenue per
+ * month; by plan; Needs action (disputes, past-due charges, clubs in grace,
+ * old payouts to record when any, trials ending); Where the money is
+ * (credit packs, Razorpay fees, refunded, chargebacks, ticket sales this
+ * month).
  *
- * Waits on backend: "credits" beside plans in collected (no credit-pack
- * revenue figure), disputed money held back and paid out this month (D18),
- * the next payout run date (D20). Payout figures are all time (the overview
- * has no date range).
+ * Approved difference (owner, 9 Dec; D18/D20): no "Fees held", "Payouts" or
+ * "Next payout run" tiles. Clubs collect into their own Razorpay accounts,
+ * so the platform holds no fees and runs no payouts.
  */
 
 import * as React from "react";
@@ -92,7 +92,7 @@ export function Money() {
         <KpiRow>
           <DcKpiCard label="MRR" value={d ? formatPaise(d.mrr_paise) : "—"} caption={d ? `${formatPaise(d.arr_paise)} a year` : undefined} />
           <DcKpiCard label="Collected" value={r ? formatPaise(r.collected) : "—"} caption={r ? `plans, ${rangeWord}${r.refunded ? ` · ${formatPaise(r.refunded)} refunded` : ""}` : undefined} />
-          <DcKpiCard label="Owed to clubs" value={pay ? rupees(pay.outstanding ?? 0) : "—"} caption={payouts.data ? `${num(payouts.data.owing_clubs)} clubs to pay` : payouts.isError ? "couldn’t load" : undefined} />
+          <DcKpiCard label="Credit packs" value={d?.credit_packs ? formatPaise(d.credit_packs.this_month_paise) : "—"} caption={d ? (d.credit_packs ? `${num(d.credit_packs.packs_this_month)} bought this month` : "not on this server yet") : undefined} />
           <DcKpiCard label="Paying clubs" value={d ? num(d.counts.paying) : "—"} caption={r ? `${num(r.newPaying)} new, ${rangeWord}` : undefined} />
         </KpiRow>
       )}
@@ -114,23 +114,22 @@ export function Money() {
           <ActionRow title="Open disputes" meta="Razorpay holds the money until they close" count={disputes.data?.total ?? (disputes.isError ? null : undefined)} href="/v2/disputes" tone="bad" />
           <ActionRow title="Failed plan charges" meta="Past due; Retry from Plans & subscribers" count={d?.counts.past_due} href="/v2/plans" tone="bad" />
           <ActionRow title="Clubs in grace" meta="Plan kept on after a failed charge" count={d?.counts.in_grace} href="/v2/plans" />
-          <ActionRow title="Payouts to record" meta="Clubs we owe ticket money" count={payouts.data?.owing_clubs} href="/v2/payouts" />
+          {payouts.data?.owing_clubs ? <ActionRow title="Old payouts to record" meta="Ticket money taken on the platform account before clubs had their own" count={payouts.data.owing_clubs} href="/v2/payouts" /> : null}
           <ActionRow title="Trials ending this week" meta={trials.data === null ? "not on this server yet" : undefined} count={trials.data?.count} href="/v2/plans?tab=trials" tone="info" />
         </DcPanel>
         <DcPanel>
-          <DcPanelHeader eyebrow="Where the money is" meta="Ticket money, all time" />
+          <DcPanelHeader eyebrow="Where the money is" meta="All time" />
           {payouts.isError ? (
             <SectionError what="Payout figures" error={payouts.error} onRetry={() => void payouts.refetch()} retrying={payouts.isFetching} />
           ) : !pay ? (
             <SectionLoading rows={4} />
           ) : (
             <>
-              <SectionRow title="Held for clubs" meta="Collected for them, not yet paid out">
-                <span className="dc-mono text-dc-ink">{rupees(pay.outstanding ?? 0)}</span>
-              </SectionRow>
-              <SectionRow title="Paid out" meta={pay.last_payout_on ? `last on ${pay.last_payout_on}` : undefined}>
-                <span className="dc-mono text-dc-ink">{rupees(pay.paid_out ?? 0)}</span>
-              </SectionRow>
+              {d?.credit_packs ? (
+                <SectionRow title="Credit packs" meta={`${formatPaise(d.credit_packs.year_to_date_paise)} this year${d.credit_packs.refunded_paise ? ` · ${formatPaise(d.credit_packs.refunded_paise)} refunded` : ""}`}>
+                  <span className="dc-mono text-dc-ink">{formatPaise(d.credit_packs.all_time_paise)}</span>
+                </SectionRow>
+              ) : null}
               <SectionRow title="Razorpay fees" meta={pay.fees_estimated ? "part estimated" : undefined}>
                 <span className="dc-mono text-dc-ink">{rupees(pay.fees ?? 0)}</span>
               </SectionRow>
@@ -145,9 +144,6 @@ export function Money() {
                   <span className="dc-mono text-dc-ink">{formatPaise(d.ticket_sales.this_month_paise)}</span>
                 </SectionRow>
               ) : null}
-              <SectionRow title="Next payout run" meta="Waits on backend">
-                <span className="dc-caption text-dc-muted">—</span>
-              </SectionRow>
             </>
           )}
         </DcPanel>

@@ -78,7 +78,7 @@ export function useRecheckTemplate() {
   return useMutation({
     mutationFn: (name: string) => api.post<unknown>(`${A}/whatsapp/templates/${encodeURIComponent(name)}/recheck`, {}),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["whatsapp-templates"] });
+      void qc.invalidateQueries({ queryKey: ["admin", "whatsapp-templates"] });
       void qc.invalidateQueries({ queryKey: ["admin-v2", "delivery-health"] });
     },
   });
@@ -105,7 +105,7 @@ export type PaymentSource = "ticket" | "store";
 
 /** The amount a row shows in a view: its part there, or the whole (exported for tests). */
 export function partAmount(row: { amount?: number | null; ticket_amount?: number | null; merch_amount?: number | null }, source: PaymentSource | null): number | null {
-  if (source === "ticket") return row.ticket_amount ?? (row.merch_amount == null ? (row.amount ?? null) : Math.max(0, (row.amount ?? 0) - row.merch_amount));
+  if (source === "ticket") return row.ticket_amount ?? row.amount ?? null;
   if (source === "store") return row.merch_amount ?? null;
   return row.amount ?? null;
 }

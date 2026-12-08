@@ -42,6 +42,14 @@ export const sentNotificationSchema = z.object({
   sent_count: z.number().default(0),
   read_count: z.number().default(0),
   created_at: z.string().nullish(),
+  /* Backend batch 4 E (null from an older server). */
+  club_id: z.coerce.number().nullish().catch(null),
+  opened_pct: z.coerce.number().nullish().catch(null),
+  big: z.boolean().nullish().catch(null),
+  /** Open reports on the club or its posts, now. */
+  reported: z.coerce.number().nullish().catch(null),
+  /** Used its plan's announcements this month. */
+  at_limit: z.boolean().nullish().catch(null),
 });
 
 export const sentNotificationPageSchema = paginatedSchema(sentNotificationSchema);

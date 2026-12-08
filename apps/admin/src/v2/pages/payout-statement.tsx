@@ -9,7 +9,8 @@
  *
  * Waits on backend: the statement returns the newest 500 payments in the
  * range with no offset, so they are paged here 25 at a time and the panel
- * says when the range holds more; "due {next run}" (D20).
+ * says when the range holds more. No "due {next run}" (approved difference,
+ * 9 Dec: no platform payout runs).
  */
 
 import * as React from "react";

@@ -9,9 +9,11 @@
  *
  * Backend batch 3 keys (waits on deploy): New clubs need approval, Paid
  * events, Waitlists, Pushes to everyone per day.
- * O18 keys (waits on backend; proposed `free_event_max_places`,
- * `refund_window_days`): Free event size and Refund window are listed as
- * "waits on backend" until the server sends them, then edit like any limit.
+ * O18 keys (batch 4 item 3, waits on deploy): `free_event_size` (0–100000,
+ * 0 = off) and `refund_window_days` (1–365, default 30) are listed as "not
+ * on this server yet" until the server sends them, then edit like any
+ * limit. Batch 4 H's `admin_ticket_refunds` (default off: clubs refund their
+ * own tickets) is an ordinary switch the server sends in its group.
  */
 
 import * as React from "react";
@@ -39,9 +41,9 @@ export const SETTING_SECTIONS = [
 ] as const;
 type SectionKey = (typeof SETTING_SECTIONS)[number]["key"];
 
-/** O18: keys the owner defined that the server doesn't have yet. */
+/** O18 (batch 4 item 3): listed until an older server sends them. */
 export const PENDING_KEYS = [
-  { key: "free_event_max_places", label: "Free event size", help: "The most places a free-plan club may open per event.", section: "platform" },
+  { key: "free_event_size", label: "Free event size", help: "The most places a free-plan club may open per event (0 = no cap).", section: "platform" },
   { key: "refund_window_days", label: "Refund window", help: "How many days after an event a club may still refund.", section: "money" },
 ] as const;
 
@@ -179,7 +181,7 @@ export function Settings() {
                       <p className="dc-small-medium text-dc-ink">{p.label}</p>
                       <p className="dc-caption text-dc-muted">{p.help}</p>
                     </div>
-                    <DcTag tone="neutral">Waits on backend</DcTag>
+                    <DcTag tone="neutral">Not on this server yet</DcTag>
                   </li>
                 ))}
               </ul>

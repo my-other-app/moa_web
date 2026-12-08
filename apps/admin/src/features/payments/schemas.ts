@@ -26,9 +26,19 @@ export const paymentSchema = z.object({
   /* Whose Razorpay took it: the club's own account, or MyOtherApp's. Null
      from a server that does not say (every payment then was MyOtherApp's). */
   gateway: z.enum(["club", "platform"]).nullish().catch(null),
+  /* Backend batch 4 item 2 (O17): the ticket's part and the store's, in
+     rupees; a payment from before the split reads as all ticket. Null from
+     an older server. */
+  ticket_amount: z.number().nullish().catch(null),
+  merch_amount: z.number().nullish().catch(null),
+  /* auto / admin / club / razorpay / self_cancel; null when not refunded. */
+  refund_method: z.string().nullish().catch(null),
 });
 
-export const paymentPageSchema = paginatedSchema(paymentSchema);
+export const paymentPageSchema = paginatedSchema(paymentSchema).extend({
+  /* Backend batch 4 item 2: sums over every row found (same filters). */
+  sums: z.object({ amount: z.number().catch(0), ticket: z.number().catch(0), store: z.number().catch(0) }).nullish().catch(null),
+});
 
 const totalsFields = {
   captured_total: z.number().default(0),

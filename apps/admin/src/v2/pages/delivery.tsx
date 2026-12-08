@@ -11,10 +11,12 @@
  *    asks again (refresh=true).
  *  - Failing webhooks: the health's oldest 20 failing club endpoints, Turn
  *    off… (the existing webhook admin route; the club sees it was us).
- * Waits on deploy: the KPIs and Failing webhooks (batch 3).
- * Waits on backend: per-template "Ask Meta again" resubmit (G18), "Tell the
- * club" mail for a failing webhook (no mail built), the provider's words
- * per blocked address and template quality (D31).
+ * Waits on deploy: the KPIs and Failing webhooks (batch 3); per-template
+ * "Ask Meta again" (batch 4 F, once a minute per template) and "Tell the
+ * club" on a failing webhook (batch 4 F: club bell + mail to the owner, once
+ * a day; `club_told_at` shown). On an older server each says "not on this
+ * server yet" in its row.
+ * Waits on backend: the provider's words per blocked address (D31).
  */
 
 import * as React from "react";
@@ -25,6 +27,8 @@ import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSearchField, DcSelect, D
 import { fetchSuppressions, reasonWords, useSuppressions, useUnblockAddress, type Suppression } from "@/features/suppressions";
 import { usePlatformTemplates, useRefreshTemplates, type WhatsAppTemplate } from "@/features/whatsapp-templates";
 import { useSetEndpointEnabled } from "@/features/integrations/queries";
+import { isRouteMissing } from "@moa/api";
+import { toldRecently, useRecheckTemplate, useTellClub } from "../data/batch4";
 import { useDeliveryHealth, type DeliveryHealth } from "../data/console";
 import { AdminConfirm } from "../ui/confirm";
 import { KpiRow } from "../ui/detail";
@@ -49,7 +53,62 @@ const REASONS = [
 ];
 
 const B_GRID = "grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,2.4fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]";
-const T_GRID = "grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2fr)]";
+const T_GRID = "grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.8fr)_minmax(0,1fr)]";
+
+/** A row action's own words after it ran: done, too soon, or not on this server (exported for tests). */
+export function actionWords(e: unknown, done: string): string {
+  if (!e) return done;
+  if (isRouteMissing(e)) return "Not on this server yet";
+  return e instanceof Error ? e.message : "Didn’t go through";
+}
+
+function RecheckButton({ name }: { name: string }) {
+  const recheck = useRecheckTemplate();
+  const [note, setNote] = React.useState<string | null>(null);
+  return note ? (
+    <span className="dc-caption text-dc-muted">{note}</span>
+  ) : (
+    <DcButton
+      size="sm"
+      tone="ghost"
+      disabled={recheck.isPending}
+      onClick={() =>
+        recheck.mutate(name, {
+          onSuccess: () => setNote(actionWords(null, "Asked Meta")),
+          onError: (e) => setNote(actionWords(e, "")),
+        })
+      }
+    >
+      {recheck.isPending ? "Asking…" : "Ask Meta again"}
+    </DcButton>
+  );
+}
+
+function TellClubButton({ hook, onDone }: { hook: { id: string | number; club_told_at?: unknown }; onDone: () => void }) {
+  const tell = useTellClub();
+  const [note, setNote] = React.useState<string | null>(null);
+  const at = typeof hook.club_told_at === "string" ? hook.club_told_at : null;
+  if (note) return <span className="dc-caption text-dc-muted">{note}</span>;
+  if (toldRecently(at)) return <span className="dc-caption text-dc-muted">Told {dayLabel(at)}</span>;
+  return (
+    <LimitedButton
+      cap="moderate"
+      tone="ghost"
+      disabled={tell.isPending}
+      onClick={() =>
+        tell.mutate(hook.id, {
+          onSuccess: () => {
+            setNote("Club told");
+            onDone();
+          },
+          onError: (e) => setNote(actionWords(e, "")),
+        })
+      }
+    >
+      {tell.isPending ? "Telling…" : "Tell the club"}
+    </LimitedButton>
+  );
+}
 
 const META_TONE: Record<string, TagTone> = { APPROVED: "good", PENDING: "warn", REJECTED: "bad", PAUSED: "warn", DISABLED: "bad" };
 
@@ -75,7 +134,7 @@ function HealthKpis() {
 }
 
 type FailingHook = NonNullable<DeliveryHealth["webhooks_failing"]>["items"][number];
-const W_GRID = "grid-cols-[minmax(0,1.4fr)_minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,0.8fr)]";
+const W_GRID = "grid-cols-[minmax(0,1.4fr)_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,0.6fr)_minmax(0,1.6fr)]";
 
 function Webhooks({ chips }: { chips: React.ReactNode }) {
   const h = useDeliveryHealth();
@@ -120,7 +179,8 @@ function Webhooks({ chips }: { chips: React.ReactNode }) {
               <span className="dc-mono">
                 <DcTag tone="bad">{(w.consecutive_failures ?? 0).toLocaleString("en-IN")}</DcTag>
               </span>
-              <span className="flex justify-end">
+              <span className="flex items-center justify-end gap-2">
+                <TellClubButton hook={w} onDone={() => void h.refetch()} />
                 <LimitedButton cap="manage_content" tone="ghost" danger onClick={() => setOff(w)}>
                   Turn off…
                 </LimitedButton>
@@ -247,7 +307,7 @@ function Templates({ chips }: { chips: React.ReactNode }) {
       eyebrow={countEyebrow(data?.total, "template", "templates")}
       meta={list.data?.checked_at ? `Checked ${dayLabel(list.data.checked_at)}` : undefined}
       grid={T_GRID}
-      head={["Template", "Category", "Language", "Meta says", "Quality", "Why rejected"]}
+      head={["Template", "Category", "Language", "Meta says", "Quality", "Why rejected", ""]}
       query={{ ...list, data }}
       what="WhatsApp templates"
       empty={params.search ? "No template matches." : "No templates at Meta yet."}
@@ -265,6 +325,7 @@ function Templates({ chips }: { chips: React.ReactNode }) {
           </span>
           <span>{t.quality ?? "—"}</span>
           <span className="dc-caption truncate text-dc-text">{t.rejected_reason || "—"}</span>
+          <span className="flex justify-end">{t.name ? <RecheckButton name={t.name} /> : null}</span>
         </ListRow>
       )}
     />

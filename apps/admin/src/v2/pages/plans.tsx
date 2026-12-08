@@ -11,8 +11,10 @@
  * the server has them) and Compare (today's screens in the new frame).
  * Give a plan (managers).
  *
- * Waits on deploy: Trials ending + Extend trial (batch 3).
- * Waits on backend: Email owner from Needs attention (G12).
+ * Waits on deploy: Trials ending + Extend trial (batch 3); Email owner… on
+ * each Needs attention row (batch 4 G, G12: plain mail to the owner's
+ * sign-in address; on an older server the dialog says so and offers the
+ * admin's own mail).
  */
 
 import * as React from "react";
@@ -22,6 +24,7 @@ import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSegmented, DcTag } from 
 
 import { useCreditPacks, CreditPacksEditor } from "@/features/messages";
 import { formatPaise } from "@/features/revenue";
+import { EmailOwnerButton } from "./club-extras";
 import { CompareTab, GivePlanDialog, PlansTab, SubscribersTab, useRetryCharge, useSubscriptionTotals } from "@/features/subscriptions";
 import { fetchSubscriptions } from "@/features/subscriptions/api";
 import { canExtendTrial, useExtendTrial, useTrialsEnding, validTrialDays, type TrialRow } from "../data/console";
@@ -107,6 +110,7 @@ function NeedsAttention({ onExtend }: { onExtend: (r: TrialRow) => void }) {
               </p>
             </div>
             <DcTag tone="bad">{formatPaise(s.mrr_paise)}/mo</DcTag>
+            {s.club?.id ? <EmailOwnerButton clubId={s.club.id} clubName={s.club.name ?? "the club"} /> : null}
             <LimitedButton cap="manage_money" tone="ghost" disabled={retry.isPending} onClick={() => retry.mutate(s.id)}>
               Retry charge
             </LimitedButton>
@@ -119,6 +123,7 @@ function NeedsAttention({ onExtend }: { onExtend: (r: TrialRow) => void }) {
             <p className="dc-small-medium truncate text-dc-ink">{t.club.name} · {t.plan?.name ?? "trial"}</p>
             <p className="dc-caption text-dc-muted">{KIND_LABEL[t.kind]} {daysLeftLabel(t.days_left ?? 0)}</p>
           </div>
+          <EmailOwnerButton clubId={t.club.id} clubName={t.club.name} />
           <TrialAction row={t} onExtend={onExtend} />
         </div>
       ))}
@@ -175,7 +180,8 @@ function TrialsList({ onExtend }: { onExtend: (r: TrialRow) => void }) {
               <DcTag tone={(t.days_left ?? 0) <= 2 ? "warn" : "info"}>{daysLeftLabel(t.days_left ?? 0)}</DcTag>
             </span>
             <span className="flex justify-end">
-              <TrialAction row={t} onExtend={onExtend} />
+              <EmailOwnerButton clubId={t.club.id} clubName={t.club.name} />
+          <TrialAction row={t} onExtend={onExtend} />
             </span>
           </ListRow>
         ))

@@ -91,7 +91,7 @@ export function useDeleteBadge() {
 export function useAwardBadge(badgeId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (entityId: number) => awardBadge(badgeId, entityId),
+    mutationFn: (input: number | { entityId: number; reason?: string }) => (typeof input === "number" ? awardBadge(badgeId, input) : awardBadge(badgeId, input.entityId, input.reason)),
     onSuccess: async () => {
       toast.success("Badge awarded");
       await invalidateBadges(queryClient);

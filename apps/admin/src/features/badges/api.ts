@@ -44,9 +44,11 @@ export async function deleteBadge(badgeId: number): Promise<void> {
 }
 
 /** Awards to a user id or a club id, depending on the badge's type. */
-export async function awardBadge(badgeId: number, entityId: number): Promise<void> {
+/** `reason` (≤300, backend batch 4 D) is shown with the award; an older server ignores it. */
+export async function awardBadge(badgeId: number, entityId: number, reason?: string): Promise<void> {
   await api.post<void>(`/api/v1/badges/admin/${badgeId}/award`, {
     entity_id: entityId,
+    ...(reason?.trim() ? { reason: reason.trim().slice(0, 300) } : {}),
   });
 }
 

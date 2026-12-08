@@ -10,8 +10,9 @@
  * person on the server (or pick a club for a club badge), "already has it"
  * from their own badges, then Give.
  *
- * Waits on backend: the "why" shown to the person (D27: the award takes
- * only who). Waits on deploy: the trials tile (batch 3; "—" with a note
+ * Batch 4 D (waits on deploy): Give asks why (`reason`, ≤300, shown with the
+ * award and kept in the audit); recent awards show it. An older server
+ * ignores the reason. Waits on deploy: the trials tile (batch 3; "—" with a note
  * before), Move to Trash (batch 3, G28). The full recipients list stays off this page (it grows with
  * users); the 10 most recent come with the stats.
  */
@@ -134,9 +135,14 @@ function GiveByHand({ badgeId, badgeName, isClub }: { badgeId: number; badgeName
       <AdminConfirm
         open={confirming}
         onOpenChange={setConfirming}
-        spec={{ title: `Give ${badgeName} to ${picked?.name ?? ""}?`, body: isClub ? "It shows on the club’s page." : "It shows on their profile and they’re told.", confirmLabel: "Give" }}
-        onConfirm={async () => {
-          await award.mutateAsync(picked!.id);
+        spec={{
+          title: `Give ${badgeName} to ${picked?.name ?? ""}?`,
+          body: isClub ? "It shows on the club’s page." : "It shows on their profile and they’re told.",
+          confirmLabel: "Give",
+          reason: { label: "Why (shown with the badge)", placeholder: "Ran the DevFest door all day", min: 3 },
+        }}
+        onConfirm={async ({ reason }) => {
+          await award.mutateAsync({ entityId: picked!.id, reason });
           setPicked(null);
         }}
       />
@@ -210,7 +216,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
                       {s.recent_awards.map((r) => (
                         <li key={r.id} className="flex items-center gap-3 border-t border-dc-line px-5 py-2.5 first:border-t-0">
                           <Link href={isClub ? `/v2/clubs/${r.entity_id}` : `/v2/people/${r.entity_id}`} className="min-w-0 flex-1 hover:underline">
-                            <PersonCell name={r.entity_name || `#${r.entity_id}`} sub={r.entity_email} />
+                            <PersonCell name={r.entity_name || `#${r.entity_id}`} sub={[r.entity_email, r.reason].filter(Boolean).join(" · ")} />
                           </Link>
                           <span className="dc-caption text-dc-muted">{dayLabel(r.awarded_at)}</span>
                           <LimitedButton cap="manage_content" tone="ghost" onClick={() => setTaking({ id: r.entity_id, name: r.entity_name || `#${r.entity_id}` })}>

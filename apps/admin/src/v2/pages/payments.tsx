@@ -11,8 +11,13 @@
  * payments are the clubs' to refund, so their rows carry no Refund here, and
  * there is no clawback or "next payout" line anywhere.
  *
- * Waits on backend: Tickets / Store as two amounts of one payment (O17: the
- * list has no ticket/merch split), "goes back to UPI ••21" (D19).
+ * O17 (owner) on backend batch 4 item 2 (waits on deploy): Tickets and Store
+ * views (`source=ticket|store`); a payment that bought both is in both, each
+ * view showing its part (`ticket_amount` / `merch_amount`) and the view's
+ * total from `sums`. A refunded row says how (`refund_method`). An older
+ * server ignores `source` and sends no parts: the two views then say they
+ * aren't on this server yet instead of listing every payment.
+ * Waits on backend: "goes back to UPI ••21" (D19).
  */
 
 import * as React from "react";
@@ -25,6 +30,7 @@ import { usePayments } from "@/features/payments/queries";
 import { gatewayLabel, type Payment } from "@/features/payments/schemas";
 import { useGateways } from "@/features/payment-gateways";
 import { formatPaise, useCharges, type Charge } from "@/features/revenue";
+import { REFUND_METHOD_LABEL, partAmount, type PaymentSource } from "../data/batch4";
 import { ListExport } from "../ui/export";
 import { ListScreen, ViewChips, countEyebrow, dayLabel, rupees } from "../ui/list-screen";
 import { LimitedButton } from "../ui/role-limit";
@@ -36,6 +42,8 @@ import { joinedLabel } from "./people";
 
 export const PAYMENT_VIEWS = [
   { id: "all", label: "All" },
+  { id: "tickets", label: "Tickets" },
+  { id: "store", label: "Store" },
   { id: "failed", label: "Failed" },
   { id: "refunded", label: "Refunded" },
   { id: "disputed", label: "Disputed" },
@@ -63,9 +71,21 @@ export function paymentViewOf(v: string | undefined): PaymentView {
   return PAYMENT_VIEWS.some((x) => x.id === v) ? (v as PaymentView) : "all";
 }
 
+/** The part a view shows: Tickets and Store split each payment (O17). */
+export function sourceOf(view: PaymentView): PaymentSource | null {
+  return view === "tickets" ? "ticket" : view === "store" ? "store" : null;
+}
+
+/** An older server ignored `source` (no parts on any row): exported for tests. */
+export function sourceIgnored(view: PaymentView, rows: readonly Pick<Payment, "ticket_amount" | "merch_amount">[]): boolean {
+  if (!sourceOf(view)) return false;
+  return rows.some((r) => r.ticket_amount == null && r.merch_amount == null);
+}
+
 export function paymentQuery(view: PaymentView, sort: string | undefined, search: string, gateway: string | undefined, offset: number, limit: number): PaymentQuery {
   return {
-    status: view === "all" || view === "gateways" || view === "plans" ? undefined : view,
+    status: view === "all" || view === "gateways" || view === "plans" || view === "tickets" || view === "store" ? undefined : view,
+    source: sourceOf(view) ?? undefined,
     search: search.trim() || undefined,
     gateway: gateway || undefined,
     sort: sort === "amount" ? "amount" : "date",
@@ -78,7 +98,9 @@ export function paymentQuery(view: PaymentView, sort: string | undefined, search
 const GRID = "grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.4fr)]";
 
 function useCount(view: PaymentView): number | null {
-  return usePayments(paymentQuery(view, undefined, "", undefined, 0, 1)).data?.total ?? null;
+  const q = usePayments(paymentQuery(view, undefined, "", undefined, 0, 1));
+  if (!q.data || sourceIgnored(view, q.data.items)) return null;
+  return q.data.total ?? null;
 }
 
 export function Payments() {
@@ -91,6 +113,8 @@ export function Payments() {
   const page = usePayments(query);
   const counts: Record<PaymentView, number | null> = {
     all: useCount("all"),
+    tickets: useCount("tickets"),
+    store: useCount("store"),
     failed: useCount("failed"),
     refunded: useCount("refunded"),
     disputed: useCount("disputed"),
@@ -102,6 +126,10 @@ export function Payments() {
 
   if (view === "gateways") return <Gateways views={chips} header={header} />;
   if (view === "plans") return <PlanCharges views={chips} />;
+  const source = sourceOf(view);
+  const ignored = page.data ? sourceIgnored(view, page.data.items) : false;
+  const sums = page.data?.sums;
+  const viewSum = sums ? (source === "ticket" ? sums.ticket : source === "store" ? sums.store : sums.amount) : null;
 
   return (
     <ListScreen<Payment>
@@ -118,6 +146,9 @@ export function Payments() {
             { header: "Person", value: (p) => p.user?.full_name ?? "" },
             { header: "Email", value: (p) => p.user?.email ?? "" },
             { header: "Amount", value: (p) => p.amount },
+            { header: "Ticket part", value: (p) => p.ticket_amount ?? "" },
+            { header: "Store part", value: (p) => p.merch_amount ?? "" },
+            { header: "Refunded by", value: (p) => (p.refund_method ? (REFUND_METHOD_LABEL[p.refund_method] ?? p.refund_method) : "") },
             { header: "Method", value: (p) => p.payment_method ?? "" },
             { header: "Status", value: (p) => LABEL[p.status] ?? p.status },
             { header: "Goes to", value: (p) => gatewayLabel(p.gateway) ?? "" },
@@ -135,12 +166,12 @@ export function Payments() {
         </>
       }
       eyebrow={countEyebrow(page.data?.total, "payment", "payments")}
-      meta={SORTS.find((s) => s.value === (sort ?? "newest"))?.label}
+      meta={[viewSum != null && !ignored ? `${rupees(viewSum)} in all` : null, SORTS.find((s) => s.value === (sort ?? "newest"))?.label].filter(Boolean).join(" · ")}
       grid={GRID}
-      head={["When", "Person", "Payment", "Amount", "Status", "Goes to", ""]}
-      query={page}
+      head={["When", "Person", "Payment", source === "store" ? "Store part" : source === "ticket" ? "Ticket part" : "Amount", "Status", "Goes to", ""]}
+      query={ignored ? { ...page, data: { items: [], total: 0 } } : page}
       what="Payments"
-      empty={params.search ? "No payment has that id." : "No payments here."}
+      empty={ignored ? "Tickets and Store as separate parts aren’t on this server yet (they arrive with the next server update). All lists every payment." : params.search ? "No payment has that id." : "No payments here."}
       offset={params.offset}
       page={params.page}
       pageSize={params.pageSize}
@@ -153,8 +184,11 @@ export function Payments() {
             <p className="dc-mono truncate">{p.razorpay_payment_id ?? p.id}</p>
             <p className="dc-caption truncate text-dc-muted">{p.payment_method ?? p.receipt ?? ""}</p>
           </div>
-          <span className="dc-mono">{rupees(p.amount)}</span>
-          <span>
+          <span className="dc-mono" title={source ? `of ${rupees(p.amount)}` : p.merch_amount ? `tickets ${rupees(p.ticket_amount ?? 0)} · store ${rupees(p.merch_amount)}` : undefined}>
+            {rupees(partAmount(p, source))}
+            {source && partAmount(p, source) !== p.amount ? <span className="dc-caption block text-dc-muted">of {rupees(p.amount)}</span> : null}
+          </span>
+          <span title={p.refund_method ? (REFUND_METHOD_LABEL[p.refund_method] ?? p.refund_method) : undefined}>
             <DcTag tone={TONE[p.status] ?? "neutral"}>{LABEL[p.status] ?? p.status}</DcTag>
           </span>
           <span>{gatewayLabel(p.gateway) ?? "—"}</span>
