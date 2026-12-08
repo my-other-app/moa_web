@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { usageTotals } from "./developers";
 import { reportClub } from "./flagged";
 import { rangeOf } from "./money";
+import { leftPaise, parseRefund } from "./plan-refund";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -161,5 +162,16 @@ describe("M1 range", () => {
     expect(rangeOf(s, 1)).toMatchObject({ collected: 300, refunded: 0, newPaying: 1 });
     expect(rangeOf(s, 3)).toMatchObject({ collected: 600, refunded: 50, newPaying: 3 });
     expect(rangeOf([], 12).collected).toBe(0);
+  });
+});
+
+describe("M2 plan refund", () => {
+  it("reads the amount against what is left", () => {
+    expect(leftPaise({ amount_paise: 50000, refunded_paise: 10000 })).toBe(40000);
+    expect(parseRefund("", 40000)).toBe("all");
+    expect(parseRefund("₹150.50", 40000)).toBe(15050);
+    expect(parseRefund("401", 40000)).toBeNull();
+    expect(parseRefund("0.5", 40000)).toBeNull();
+    expect(parseRefund("1.234", 40000)).toBeNull();
   });
 });

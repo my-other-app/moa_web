@@ -46,6 +46,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 
 ## W5 money + outreach — in progress (8 Dec, code only)
 - M1 `/v2/money` (nav Money › Overview now opens it) from revenue, payouts totals, open disputes and trials ending; fees/held/next run wait on backend (D18, D20).
+- M2: Plan charges view in Payments with the refund drawer (part or all, why); ticket/store refunds removed from the admin list (O13: clubs refund those).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
 - Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Support has no see_internal (owner, 8 Dec later; server tightened in batch 3): no Sales or System, as X1 draws it.
