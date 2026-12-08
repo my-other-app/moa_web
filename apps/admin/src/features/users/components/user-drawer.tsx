@@ -132,7 +132,7 @@ const ROLE_OPTIONS = [
   { value: "owner", label: "Owner — everything" },
 ] as const;
 
-type Pending = "suspend" | "delete" | null;
+type Pending = "suspend" | "delete" | null | "role";
 
 export function UserDrawer({
   /** The row that was clicked. Shown immediately; the full record follows. */
@@ -550,7 +550,7 @@ export function UserDrawer({
                           ? "Removing admin access is not available through this endpoint"
                           : undefined
                       }
-                      onClick={() => setRole.mutate(roleChoice)}
+                      onClick={() => setPending("role")}
                     >
                       <UserCogIcon className="size-4" />
                       Apply
@@ -596,6 +596,25 @@ export function UserDrawer({
         onConfirm={async () => {
           await setActive.mutateAsync({ isActive: false, reason });
           setPending(null);
+        }}
+      />
+
+      {/* Audit: a role change went through on Apply with no second look. */}
+      <ConfirmDialog
+        open={pending === "role"}
+        title={`Make ${name} ${ROLE_OPTIONS.find((o) => o.value === roleChoice)?.label.split(" — ")[0] ?? roleChoice}?`}
+        body="What they can open and change in the admin follows the new role at their next page load."
+        note="Recorded in Activity. An owner can change it back."
+        cta="Change role"
+        busy={setRole.isPending}
+        onCancel={() => setPending(null)}
+        onConfirm={async () => {
+          try {
+            await setRole.mutateAsync(roleChoice);
+            setPending(null);
+          } catch {
+            // The mutation toasts why; the dialog stays open.
+          }
         }}
       />
 

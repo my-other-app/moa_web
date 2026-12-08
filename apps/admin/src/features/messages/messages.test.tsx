@@ -162,6 +162,7 @@ describe("a club's messages on its page", () => {
     });
     expect(await screen.findByText("In use")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to the plan's" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Use the plan’s limits" }));
     await waitFor(() => expect(dels).toEqual(["/api/v1/admin/messages/clubs/5/limits"]));
   });
 });

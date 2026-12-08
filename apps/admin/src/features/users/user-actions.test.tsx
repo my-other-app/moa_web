@@ -642,6 +642,7 @@ describe("make a user an admin", () => {
       openDrawer();
       fireEvent.change(await screen.findByRole("combobox", { name: "Admin role" }), { target: { value: "support" } });
       fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Change role" }));
 
       await waitFor(() => expect(success).toHaveBeenCalledWith("Role updated"));
       expect(writes()).toEqual([{ method: "PUT", path: "/api/v1/user/admin/412/role", body: { role: "support" } }]);
@@ -652,6 +653,7 @@ describe("make a user an admin", () => {
       openDrawer();
       fireEvent.change(await screen.findByRole("combobox", { name: "Admin role" }), { target: { value: "owner" } });
       fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Change role" }));
 
       await waitFor(() => expect(failure).toHaveBeenCalledWith("Only an owner can grant roles"));
       expect(success).not.toHaveBeenCalled();

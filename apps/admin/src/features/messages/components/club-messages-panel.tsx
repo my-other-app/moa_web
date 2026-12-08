@@ -6,6 +6,7 @@ import { SectionTitle, formatDate } from "@moa/app-kit";
 import { Card, CardContent, ProgressBar, Skeleton, StatusBadge } from "@moa/ui";
 
 import { useCan } from "@/hooks/use-can";
+import { ConfirmAction } from "@/features/ops";
 
 import { useClearOwnLimits, useClubMessages, useSetOwnLimits } from "../queries";
 import {
@@ -150,6 +151,7 @@ function History({ data }: { data: ClubMessages }) {
 function OwnLimits({ clubId, data, canEdit }: { clubId: number; data: ClubMessages; canEdit: boolean }) {
   const save = useSetOwnLimits(clubId);
   const clear = useClearOwnLimits(clubId);
+  const [resetting, setResetting] = React.useState(false);
   const [form, setForm] = React.useState<OwnLimitsForm>(() => toOwnLimitsForm(data.own_limits));
   const problems = ownLimitsProblems(form);
   const bad = Object.keys(problems).length > 0;
@@ -185,10 +187,21 @@ function OwnLimits({ clubId, data, canEdit }: { clubId: number; data: ClubMessag
             Save limits
           </button>
           {data.own_limits ? (
-            <button type="button" className="btn btn-ghost btn-sm" disabled={clear.isPending} onClick={() => clear.mutate()}>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={clear.isPending} onClick={() => setResetting(true)}>
               Back to the plan&apos;s
             </button>
           ) : null}
+          {/* Audit: the reset went through on one press. */}
+          <ConfirmAction
+            open={resetting}
+            onOpenChange={setResetting}
+            title="Go back to the plan’s limits?"
+            description="This club’s own message limits are removed; it gets its plan’s limits from now on. Messages already sent stay counted."
+            confirmLabel="Use the plan’s limits"
+            destructive
+            pending={clear.isPending}
+            onConfirm={() => clear.mutate(undefined, { onSuccess: () => setResetting(false) })}
+          />
         </div>
       ) : (
         <span className="text-muted-foreground text-xs">Only admins who manage money can change these.</span>
