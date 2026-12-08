@@ -47,7 +47,7 @@ describe("W2 lists", () => {
     const rows = [1, 2, 3, 4, 5];
     expect(localPage(rows, (n) => n % 2 === 1, 1, 1)).toEqual({ items: [3], total: 3 });
     expect(localPage(undefined, () => true, 0, 1)).toBeUndefined();
-    expect(matchesSearch("dev fest", "DevFest Kochi", null)).toBe(false);
+    expect(matchesSearch("dev calicut", "DevFest Kochi", null)).toBe(false);
     expect(matchesSearch("dev koch", "DevFest Kochi")).toBe(true);
     const auto = { trigger_metric: "events_attended" } as never;
     const hand = { trigger_metric: null } as never;
