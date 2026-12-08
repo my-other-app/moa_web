@@ -274,7 +274,8 @@ export const AUDIENCE_WHO = [
   { value: "NOT_CHECKED_IN", label: "Not yet inside", note: "Guests who have not checked in." },
 ] as const;
 export const emailAudienceSchema = z.object({
-  who: z.enum(["ALL", "CHECKED_IN", "NOT_CHECKED_IN"]).default("ALL"),
+  /** CONFIRMED and WAITING_FOR_REVIEW come with backend batch 3 (O19; not deployed yet). */
+  who: z.enum(["ALL", "CHECKED_IN", "NOT_CHECKED_IN", "CONFIRMED", "WAITING_FOR_REVIEW"]).default("ALL"),
   roles: z.array(z.string()).max(10).default([]),
   /** Only these guests (a message to one person); left out, the audience above. */
   registrationIds: z.array(z.string()).max(500).optional(),

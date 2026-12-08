@@ -56,6 +56,8 @@ export const teamVolunteerSchema = z.object({
   name: z.string().nullish(),
   user_id: z.number().nullish(),
   is_approved: z.boolean(),
+  /** When the volunteer confirmed themself (backend batch 2, not deployed yet). */
+  confirmed_at: z.string().nullish(),
   scope: z.enum(["event", "club"]),
   can_check_in: z.boolean(),
   can_walkup: z.boolean(),
@@ -73,6 +75,8 @@ export const gateSettingsSchema = z.object({
   spot_registration_checks_in: z.boolean(),
   capture_contact_at_gate: z.boolean(),
   require_contact_at_gate: z.boolean(),
+  /** Minutes before the start the door opens itself (O14, backend batch 3; not deployed yet). Null: the default, 30. */
+  open_before_minutes: z.number().nullish(),
 });
 export type GateSettings = z.infer<typeof gateSettingsSchema>;
 

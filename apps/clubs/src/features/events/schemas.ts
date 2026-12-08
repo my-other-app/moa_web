@@ -39,6 +39,17 @@ export const clubEventSchema = z.object({
   page_views: z.number().nullish(),
   registration_count: z.number().nullish(),
   attended_count: z.number().nullish(),
+  /** O2: the row's one-line status (backend batch 2, not deployed yet); null or missing draws nothing. */
+  hint: z
+    .object({
+      kind: z.string(),
+      at: z.string().nullish(),
+      count: z.number().nullish(),
+      of: z.number().nullish(),
+      missing: z.array(z.string()).nullish(),
+    })
+    .nullish()
+    .catch(null),
   status: lifecycleSchema,
   // What the organiser checks the row for; absent from a payload cached before they existed.
   checked_in: z.number().catch(0),
@@ -76,7 +87,16 @@ export type EventSort = (typeof EVENT_SORTS)[number];
 export const EVENT_ROLE_FILTERS = ["all", "hosted", "cohosted"] as const;
 export type EventRoleFilter = (typeof EVENT_ROLE_FILTERS)[number];
 
-const attentionRef = z.object({ id: z.number(), name: z.string(), at: z.string().nullish() });
+/** Backend batch 2 (not deployed yet) adds the counts behind each item's second line. */
+const attentionRef = z.object({
+  id: z.number(),
+  name: z.string(),
+  at: z.string().nullish(),
+  registered: z.number().nullish(),
+  places: z.number().nullish(),
+  checked_in: z.number().nullish(),
+  missing: z.array(z.string()).nullish(),
+});
 
 /** GET /clubs/events/figures — the season above the list. */
 export const eventsFiguresSchema = z.object({

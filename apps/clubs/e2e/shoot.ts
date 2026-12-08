@@ -4,7 +4,7 @@ import { FROZEN_NOW, type DcFrame } from "./frames";
 
 /** Opens a preview at the frame's size with the clock frozen, in one theme, and waits for fonts. */
 export async function openFrame(page: Page, f: DcFrame, theme: "light" | "dark") {
-  await page.clock.setFixedTime(FROZEN_NOW);
+  await page.clock.setFixedTime(f.now ?? FROZEN_NOW);
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await page.addInitScript((t) => window.localStorage.setItem("moa.theme", t), theme);
   await page.setViewportSize({ width: f.width, height: f.height });

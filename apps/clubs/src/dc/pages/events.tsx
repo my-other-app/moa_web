@@ -168,22 +168,29 @@ interface WaitItem {
   action: string;
 }
 
+/** "No tickets or venue yet" from a draft's missing parts. */
+function draftMissing(missing: string[] | null | undefined): string | undefined {
+  if (!missing?.length) return undefined;
+  const words = missing.map((m) => ({ price: "tickets", venue: "venue", poster: "poster", description: "description" })[m] ?? m);
+  return `No ${words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : words[0]} yet`;
+}
+
 /** Everything the season figures say needs the club, in the order the day needs it. */
 export function waitingItems(f: EventsFigures, now: number): WaitItem[] {
   const out: WaitItem[] = [];
   const ev = (id: number) => `${V2}/events/${id}`;
-  for (const e of f.attention.doors_open) out.push({ key: `d${e.id}`, tone: "bad", tag: "Now", title: `Doors are open at ${e.name}`, href: `/gate/${e.id}`, action: "Open gate" });
+  for (const e of f.attention.doors_open) out.push({ key: `d${e.id}`, tone: "bad", tag: "Now", title: `Doors are open at ${e.name}`, detail: e.checked_in != null ? `${plainCount.format(e.checked_in)} checked in so far` : undefined, href: `/gate/${e.id}`, action: "Open gate" });
   for (const e of f.attention.requests_pending)
     out.push({ key: `r${e.id}`, tone: "warn", tag: "Review", title: `${plural(e.count, "registration", "registrations")} to review`, detail: `${e.name} · approval needed`, href: `${ev(e.id)}/guests/review`, action: "Open review" });
   for (const e of f.attention.closing_soon) {
     const when = soonLabel(e.at, now);
-    out.push({ key: `c${e.id}`, tone: "info", tag: "Closing", title: `Sign-up for ${e.name} closes${when ? ` ${when}` : " soon"}`, href: `${ev(e.id)}/promotion/links`, action: "Share links" });
+    out.push({ key: `c${e.id}`, tone: "info", tag: "Closing", title: `Sign-up for ${e.name} closes${when ? ` ${when}` : " soon"}`, detail: e.registered != null && e.places ? `${plainCount.format(e.registered)} of ${plainCount.format(e.places)} places taken` : undefined, href: `${ev(e.id)}/promotion/links`, action: "Share links" });
   }
   for (const e of f.attention.unmarked)
     out.push({ key: `u${e.id}`, tone: "warn", tag: "Attendance", title: `Nobody was marked present at ${e.name}`, detail: "Certificates can’t go out until attendance is in", href: `${ev(e.id)}/guests`, action: "Mark attendance" });
   for (const e of f.attention.stale_drafts) {
     const when = dayLabel(e.at);
-    out.push({ key: `s${e.id}`, tone: "neutral", tag: "Draft", title: when ? `${e.name} is ${when} and still a draft` : `${e.name} is still a draft`, href: `${ev(e.id)}/setup`, action: "Finish setup" });
+    out.push({ key: `s${e.id}`, tone: "neutral", tag: "Draft", title: when ? `${e.name} is ${when} and still a draft` : `${e.name} is still a draft`, detail: draftMissing(e.missing), href: `${ev(e.id)}/setup`, action: "Finish setup" });
   }
   return out;
 }
@@ -279,6 +286,47 @@ function hostLine(e: ClubEvent): string | null {
   return `Hosted by ${names([e.club.name, ...(e.cohosts ?? []).map((c) => c.name)])}`;
 }
 
+/** O1: rows carry Figma's neutral grey stage word — "Selling" while it takes sign-ups, "Live" on the day. */
+function RowBadge({ status }: { status: ClubEvent["status"] }) {
+  const stage = stageOf(status);
+  if (stage === "Cancelled" || stage === "Test") return <DcStatusBadge stage={stage} />;
+  const word = stage === "Upcoming" || stage === "Published" ? "Selling" : stage;
+  return <span className="dc-caption inline-flex items-center rounded-dc-xs border border-dc-line bg-dc-sunken px-2 py-1 text-dc-ink">{word}</span>;
+}
+
+const shortDay = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" });
+const plainCount = new Intl.NumberFormat("en-IN");
+const MISSING: Record<string, string> = { venue: "a venue", poster: "a poster", description: "a description", price: "a price" };
+
+/** O2: one line under the row from the list's `hint` (kinds per backend BATCH2 #3). */
+export function hintLine(e: Pick<ClubEvent, "hint">): string | null {
+  const h = e.hint;
+  if (!h) return null;
+  const c = h.count ?? 0;
+  const of = h.of != null ? ` of ${plainCount.format(h.of)}` : "";
+  const day = h.at ? shortDay.format(new Date(h.at)) : null;
+  switch (h.kind) {
+    case "doors_open":
+      return `Doors are open · ${plainCount.format(c)}${of} checked in`;
+    case "requests_waiting":
+      return `${plainCount.format(c)} ${c === 1 ? "registration" : "registrations"} to review`;
+    case "closing_soon":
+      return `Sign-up closes${day ? ` ${day}` : " soon"} · ${plainCount.format(c)}${of} places taken`;
+    case "full":
+      return `Full · ${plainCount.format(c)}${of} places taken`;
+    case "starts_soon":
+      return `Starts${day ? ` ${day}` : " soon"}`;
+    case "draft_missing":
+      return h.missing?.length ? `Still a draft · needs ${h.missing.map((m) => MISSING[m] ?? m).join(", ")}` : "Still a draft";
+    case "draft_ready":
+      return "Ready to publish";
+    case "attendance_unmarked":
+      return "Attendance not marked yet";
+    default:
+      return null;
+  }
+}
+
 function EventRow({ e, now }: { e: ClubEvent; now: number }) {
   const d = dateParts(e.event_datetime);
   const href = `${V2}/events/${e.id}`;
@@ -299,9 +347,10 @@ function EventRow({ e, now }: { e: ClubEvent; now: number }) {
                 {e.name}
               </Link>
             </h3>
-            <DcStatusBadge stage={stageOf(e.status)} />
+            <RowBadge status={e.status} />
           </div>
           {hosts ? <p className="dc-small truncate text-dc-text">{hosts}</p> : null}
+          {hintLine(e) ? <p className="dc-small truncate text-dc-ink">{hintLine(e)}</p> : null}
           <div className="dc-small flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-dc-muted">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
               <CalendarIcon className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />

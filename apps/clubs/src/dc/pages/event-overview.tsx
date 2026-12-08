@@ -166,10 +166,10 @@ function PublishedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; b
     action: a.kind === "REQUESTS_PENDING" ? "Review" : "Open",
   }));
   if (s.volunteers && s.volunteers.needed > 0 && s.volunteers.confirmed < s.volunteers.needed) {
-    attention.push({ kind: "VOLUNTEERS_SHORT", title: `${n(s.volunteers.confirmed)} of ${n(s.volunteers.needed)} door volunteers confirmed`, body: "Ask the rest before the day", tag: "Short", tone: "warn", href: `${base}/setup/team`, action: "Team" });
+    attention.push({ kind: "VOLUNTEERS_SHORT", title: `${n(s.volunteers.confirmed)} of ${n(s.volunteers.needed)} door volunteers confirmed`, body: `Gate opens ${weekday(s.starts_at, tz)} ${clock(s.starts_at, tz)}`, tag: "Short", tone: "warn", href: `${base}/setup/team`, action: "Invite" });
   }
   if (s.reminder?.scheduled_at) {
-    attention.push({ kind: "REMINDER_SCHEDULED", title: "Reminder email scheduled", body: `Goes out ${dayLabel(s.reminder.scheduled_at, tz)}, ${clock(s.reminder.scheduled_at, tz)}`, tag: "Scheduled", tone: "neutral", href: `${base}/messages`, action: "Open" });
+    attention.push({ kind: "REMINDER_SCHEDULED", title: "Reminder email scheduled", body: `${dayLabel(s.reminder.scheduled_at, tz)}, ${clock(s.reminder.scheduled_at, tz)} · to ${n(s.registered)} guests`, tag: "Scheduled", tone: "info", href: `${base}/messages`, action: "Check" });
   }
   const sources = [...s.by_source].sort((a, b) => b.registered - a.registered).slice(0, 5);
   // Figma F1.2: each bar is the source's share of all sign-ups (Instagram 64 of 182 fills 35%), not of the top source.
@@ -597,3 +597,7 @@ export function DcEventOverview({ eventId }: { eventId: number }) {
   );
 }
 
+/** "Sun" in the event's time zone. */
+function weekday(iso: string, tz: string) {
+  return new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: tz }).format(new Date(iso));
+}

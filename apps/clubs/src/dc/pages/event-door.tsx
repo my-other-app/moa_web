@@ -69,7 +69,8 @@ import { DcBarRow, DcBars, DcSegmented, DcChoiceCard, DcSwitch, dcInput, DcAvata
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const QUARTER = 15 * 60_000;
-const DAY = 86_400_000;
+/** O14: the door opens this many minutes before the start unless the event sets its own. */
+const OPEN_BEFORE_DEFAULT = 30;
 const DANGER = "border-dc-bad-ink bg-dc-bad-ink text-white";
 const OVERLAY = "dc border-dc-line bg-dc-bg text-dc-ink";
 
@@ -137,14 +138,14 @@ function Title({ title, subtitle, action }: { title: string; subtitle: React.Rea
 function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; team: Team }) {
   const { can } = useAccess();
   const edit = Boolean(can.edit_events);
-  const { time, dayTime } = clocks(s.timezone);
+  const { time } = clocks(s.timezone);
   const st = team.settings;
   const entrances = team.doors.filter((x) => isEntrance(x) && x.active).length;
   const approved = team.volunteers.filter((v) => v.is_approved).length;
-  const opens = new Date(s.starts_at).getTime() - DAY;
+  const opens = new Date(s.starts_at).getTime() - (st.open_before_minutes ?? OPEN_BEFORE_DEFAULT) * 60_000;
   const shuts = new Date(s.ends_at).getTime() + st.close_after_minutes * 60_000;
   const state =
-    st.door_mode === "closed" ? "Shut — nobody is admitted" : st.door_mode === "open" ? "Open to anyone with a ticket" : `Opens itself ${dayTime(opens)}`;
+    st.door_mode === "closed" ? "Shut — nobody is admitted" : st.door_mode === "open" ? "Open to anyone with a ticket" : `Shut until the morning · opens itself ${weekday(opens, s.timezone)} ${time(opens)}`;
   return (
     <div className="flex flex-col gap-5">
       <Title
@@ -154,7 +155,7 @@ function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; tea
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <DoorsPanel eventId={eventId} team={team} edit={edit} />
-        <Behaviour eventId={eventId} settings={st} edit={edit} window={`${dayTime(opens)} → ${time(shuts)}`} />
+        <Behaviour eventId={eventId} settings={st} edit={edit} window={`${time(opens)} → ${time(shuts)}`} />
       </div>
       <Volunteers eventId={eventId} team={team} />
     </div>
@@ -281,6 +282,7 @@ function RemoveDoor({ eventId, door, onClose }: { eventId: number; door: Door; o
   );
 }
 
+const OPEN_BEFORE = [15, 30, 60, 120].map((v) => ({ value: v, label: v < 60 ? `${v} min` : `${v / 60} h` }));
 const CLOSE_AFTER = [0, 15, 30, 60, 120].map((v) => ({ value: v, label: v ? (v < 60 ? `${v} min` : `${v / 60} h`) : "At the end" }));
 
 function Behaviour({ eventId, settings: st, edit, window }: { eventId: number; settings: GateSettings; edit: boolean; window: string }) {
@@ -299,6 +301,12 @@ function Behaviour({ eventId, settings: st, edit, window }: { eventId: number; s
         {modes.map((m) => (
           <DcChoiceCard key={m.value} on={st.door_mode === m.value} title={m.title} body={m.body} onClick={() => !busy && st.door_mode !== m.value && set({ door_mode: m.value })} />
         ))}
+        {st.door_mode === "auto" ? (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="dc-small text-dc-ink">Opens before the start</span>
+            <DcSelect label="Opens before the start" value={st.open_before_minutes ?? OPEN_BEFORE_DEFAULT} options={OPEN_BEFORE} onChange={(v) => !busy && set({ open_before_minutes: Number(v) })} />
+          </div>
+        ) : null}
         {st.door_mode === "auto" ? (
           <div className="flex items-center justify-between gap-3 pt-1">
             <span className="dc-small text-dc-ink">Shuts after the end</span>
@@ -338,7 +346,7 @@ function Volunteers({ eventId, team }: { eventId: number; team: Team }) {
                 <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{v.door_id ? (doorName.get(v.door_id) ?? "A removed door") : "Any door"}</span>
                 <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-3">{duties}</span>
                 <span className="max-md:col-start-3 max-md:row-start-1">
-                  <DcTag tone={v.is_approved ? "good" : "warn"}>{v.is_approved ? "Confirmed" : "Invited"}</DcTag>
+                  <DcTag tone={v.confirmed_at || v.is_approved ? "good" : "warn"}>{v.confirmed_at || v.is_approved ? "Confirmed" : "Invited"}</DcTag>
                 </span>
               </li>
             );
@@ -643,3 +651,6 @@ function RowMenu({ label, items }: { label: string; items: { label: string; onSe
   );
 }
 
+function weekday(ms: number, tz: string) {
+  return new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: tz }).format(new Date(ms));
+}

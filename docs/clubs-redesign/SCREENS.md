@@ -5,268 +5,268 @@ Phases P2 (correctness) + P4 (pixel) of `moa_mobileapp/docs/redesign/MASTER_PLAN
 
 **Done** = yes only when every column applies: built in the new design and reachable from the route; working (every action on a real endpoint, no old-page links unless logged, error states, keyboard); pixel light and dark (±1px at the frame's size, exact tokens, identical copy, Playwright baseline checked in under `apps/clubs/e2e/__screenshots__`); scale (FE) (server paging/search/sort, no whole-table loads, loading/empty/error, double-submit guarded); nothing waiting on the backend; typecheck + lint + tests pass.
 
-Values: yes · no · partial · — (not applicable / not assessed yet). "Preview" = `/dc-preview/<name>` (dev only).
+Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel" = e2e/tools/pixel_all.sh against e2e/figma-refs (mean ≤ 2.0, no tile off by more than 1px, owner-approved differences masked); "no (n)" gives the mean. "Done in code" = every column yes (a row may still wait for a deploy); "Live" = deployed. "Preview" = `/dc-preview/<name>` (dev only).
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 137 · Working yes: 29 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 34 · rows waiting on backend: 26.
+**Done in code 1 / 252 · Live 0 / 252.** Built yes: 137 · Working yes: 29 · Pixel light yes: 3 · Pixel dark yes: 1 · Scale (FE) yes: 34 · rows waiting on backend/deploy: 25.
 
 ## Screens
 
-| Frame | Screen | Figma light / dark | Size | Route | Preview | Built | Working | Pixel light | Pixel dark | Scale (FE) | Waits on backend | Done |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| D1 | Home — between events | 165:11892 / 184:4078 | 1440x1161 | `/v2` | home | yes | — | no | no | — | — | no |
-| D2 | Home — event upcoming (state preview · sample event) | 166:12166 / 184:4202 | 1440x1336 | `/v2` | — | no | — | no | no | — | — | no |
-| E1 | Events — upcoming (empty) | 166:12646 / 184:4360 | 1440x1024 | `/v2/events` | events | yes | — | no | no | — | — | no |
-| E2 | Events — past | 166:12956 / 184:4382 | 1440x1024 | `/v2/events` | — | no | — | no | no | — | — | no |
-| V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | partial | — | no | no | — | — | no |
-| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | partial | partial | yes | — | no |
-| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | partial | partial | yes | yes (O5 fields) | no |
-| F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | yes | partial | partial | yes | yes (door volunteers, Q&A count) | no |
-| F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | partial | partial | yes | yes (feedback themes) | no |
-| F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | partial | partial | yes | yes (notice delivery counts) | no |
-| F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | partial | partial | yes | yes (`is_test`, `test_source`) | no |
-| F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | partial | partial | yes | — | no |
-| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | partial | partial | yes | — | no |
-| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | partial | partial | yes | yes (walk-up filter, door-mode phones) | no |
-| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=ravi+kumar | yes | yes | partial | partial | yes | yes (walk-up filter) | no |
-| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | partial | partial | yes | yes (delivered/bounced split) | no |
-| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | partial | partial | yes | — | no |
-| F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | — | no | no | — | — | no |
-| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no | no | — | — | no |
-| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | — | no | — | no | no | — | — | no |
-| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no | no | — | — | no |
-| F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no | no | — | — | no |
-| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no |
-| F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no |
-| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no |
-| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F6.1 | Live room — Prepare | 229:17201 / 230:19355 | 1440x963 | `/v2/events/[id]/day/live` | live-prepare | yes | — | no | no | — | — | no |
-| F6.2 | Live room — Run | 229:17913 / 230:19466 | 1440x1086 | `/v2/events/[id]/day/live` | live-run | yes | — | no | no | — | — | no |
-| F6.3 | Live room — Nothing on air yet | 230:17784 / 230:19571 | 1440x1036 | `/v2/events/[id]/day/live` | live-empty | yes | — | no | no | — | — | no |
-| F6.4 | Live room — Results | 230:18658 / 230:19861 | 1440x1004 | `/v2/events/[id]/day/live` | live-results | yes | — | no | no | — | — | no |
-| F7.1 | Links — No links yet | 231:19421 / 232:22209 | 1440x963 | `/v2/events/[id]/promotion/links` | links-empty | yes | — | no | no | — | — | no |
-| F7.2 | Links — Links working | 231:20055 / 232:22259 | 1440x963 | `/v2/events/[id]/promotion/links` | links | yes | — | no | no | — | — | no |
-| F7.3 | Links — Link detail | 231:20770 / 232:22394 | 1440x1003 | `/v2/events/[id]/promotion/links` | links-detail | yes | — | no | no | — | — | no |
-| F7.4 | Links — New link | 232:20207 / 232:22533 | 1440x963 | `/v2/events/[id]/promotion/links` | links-new | yes | — | no | no | — | — | no |
-| F7.5 | Links — On the day | 232:20879 / 232:22635 | 1440x1025 | `—` | — | no | — | no | no | — | — | no |
-| F7.6 | Links — Who each link brought | 232:21519 / 232:22739 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | partial | partial | yes | — | no |
-| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | partial | partial | yes | — | no |
-| F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | yes | partial | partial | yes | — | no |
-| F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | partial | partial | yes | yes (door sales per type) | no |
-| F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | partial | partial | yes | — | no |
-| F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | partial | partial | yes | — | no |
-| F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F9.6 | Money — After a paid event | 238:27237 / 253:42282 | 1440x963 | `/v2/events/[id]/closeout/money` | money | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | yes | partial | partial | yes | waits on backend deploy | no |
-| F10.1 | Automatic emails — Before the event | 240:28180 / 253:42465 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic | yes | — | no | no | — | — | no |
-| F10.2 | Automatic emails — Edit an email | 240:28906 / 253:42592 | 1440x963 | `/v2/events/[id]/messages/automatic/review/[stage]` | email-edit | yes | — | no | no | — | — | no |
-| F10.3 | Automatic emails — Send to people who missed it | 241:28717 / 253:42708 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic-resend | yes | — | no | no | — | — | no |
-| F10.4 | Automatic emails — On the day | 241:29183 / 253:42995 | 1440x963 | `/v2/events/[id]/messages/automatic` | automatic-live | yes | — | no | no | — | — | no |
-| F10.5 | Automatic emails — After the event | 241:29810 / 253:43074 | 1440x963 | `/v2/events/[id]/messages/automatic` | automatic-after | yes | — | no | no | — | — | no |
-| F10.6 | Automatic emails — Credits running low | 253:39655 / 253:42860 | 1440x1409 | `—` | — | no | — | no | no | — | — | no |
-| F11.1 | ID cards — Get cards ready | 242:30845 / 243:32484 | 1440x963 | `/v2/events/[id]/day/cards` | cards | yes | — | no | no | — | — | no |
-| F11.2 | ID cards — Printing at the door | 242:31502 / 243:32578 | 1440x971 | `/v2/events/[id]/day/cards` | cards-live | yes | — | no | no | — | — | no |
-| F11.3 | ID cards — Reprint with a reason | 243:31372 / 243:32692 | 1440x971 | `/v2/events/[id]/day/cards` | cards-again | yes | — | no | no | — | — | no |
-| F11.4 | ID cards — Card log | 243:31809 / 243:32837 | 1440x963 | `/v2/events/[id]/day/cards` | cards-after | yes | — | no | no | — | — | no |
-| F12.1 | Details — Draft, getting ready | 244:32977 / 245:34836 | 1440x1511 | `/v2/events/[id]/setup` | setup-draft | yes | — | no | no | — | — | no |
-| F12.2 | Sign-up form — Questions with conditions | 244:33697 / 245:35010 | 1440x1113 | `/v2/events/[id]/setup/form` | form-draft | yes | — | no | no | — | — | no |
-| F12.3 | Sign-up form — Editing a question people answered | 245:33527 / 245:35139 | 1440x1207 | `/v2/events/[id]/setup/form` | form-live | yes | — | no | no | — | — | no |
-| F12.4 | Details — On the day | 245:33979 / 245:35281 | 1440x1579 | `/v2/events/[id]/setup` | setup-live | yes | — | no | no | — | — | no |
-| F12.5 | Details — After, locked | 245:34404 / 245:35425 | 1440x1593 | `/v2/events/[id]/setup` | setup-closed | yes | — | no | no | — | — | no |
-| F13.1 | Team & roles — This event’s team | 249:35640 / 253:43136 | 1440x963 | `/v2/events/[id]/setup/team` | team | yes | — | no | no | — | — | no |
-| F13.2 | Team & roles — Add door volunteers | 249:36339 / 253:43248 | 1440x963 | `/v2/events/[id]/setup/team` | team-add | yes | — | no | no | — | — | no |
-| F13.3 | Team & roles — Who’s working now | 249:36766 / 253:43538 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F13.4 | Team & roles — After, access ended | 249:37441 / 253:43651 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F13.5 | Team & roles — Invite a club to co-host | 253:40640 / 253:43390 | 1440x963 | `/v2/events/[id]/setup/team` | team-cohost | yes | — | no | no | — | — | no |
-| F14.1 | Swag & merch — Items for this event | 255:41507 / 255:43501 | 1440x963 | `/v2/events/[id]/day/swag` | swag | yes | — | no | no | — | — | no |
-| F14.2 | Swag & merch — Handing out at the door | 255:42225 / 255:43638 | 1440x963 | `/v2/events/[id]/day/swag` | swag-live | yes | — | no | no | — | — | no |
-| F14.3 | Swag & merch — Leftovers | 255:42856 / 255:43726 | 1440x963 | `/v2/events/[id]/day/swag` | swag-after | yes | — | no | no | — | — | no |
-| F15.1 | Posts & share kit — Ready to post | 257:43046 / 257:45189 | 1440x963 | `/v2/events/[id]/promotion` | posts | yes | — | no | no | — | — | no |
-| F15.2 | Posts & share kit — Editor post waits for approval | 257:43664 / 257:45251 | 1440x1041 | `/v2/events/[id]/promotion` | posts-approval | yes | — | no | no | — | — | no |
-| F15.3 | Posts & share kit — On the day | 257:43992 / 257:45326 | 1440x963 | `/v2/events/[id]/promotion` | posts-live | yes | — | no | no | — | — | no |
-| F15.4 | Posts & share kit — Recap | 257:44574 / 257:45374 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F16.1 | Designs & look — What this event uses | 259:44960 / 259:47078 | 1440x1293 | `/v2/events/[id]/setup/designs` | designs | yes | — | no | no | — | — | no |
-| F16.2 | Designs & look — Edit the ticket | 259:45640 / 259:47182 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F16.3 | Designs & look — On the day | 259:46342 / 259:47305 | 1440x1293 | `—` | — | no | — | no | no | — | — | no |
-| F16.4 | Designs & look — After the event | 259:46706 / 259:47412 | 1440x1295 | `—` | — | no | — | no | no | — | — | no |
-| F17.1 | Agenda — Sessions and speakers | 269:47044 / 301:61896 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda | yes | — | no | no | — | — | no |
-| F17.2 | Agenda — Add a speaker | 269:47836 / 301:62064 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda-few | yes | — | no | no | — | — | no |
-| F17.3 | Agenda — Add a session | 301:59993 / 301:62265 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda-add | yes | — | no | no | — | — | no |
-| F17.4 | Agenda — Call for talks | 301:60558 / 301:62474 | 1440x1002 | `—` | — | no | — | no | no | — | — | no |
-| F17.5 | Agenda — Speaker’s link (what the speaker sees) | 301:61288 / 301:62631 | 1440x934 | `—` | — | no | — | no | no | — | — | no |
-| F17.6 | Agenda — Check a speaker’s details | 301:61356 / 301:62662 | 1440x969 | `—` | — | no | — | no | no | — | — | no |
-| F17.7 | Agenda — Running late on the day | 269:48371 / 301:62859 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda-live | yes | — | no | no | — | — | no |
-| F17.8 | Agenda — Slides and recordings | 269:49093 / 301:62984 | 1440x969 | `—` | — | no | — | no | no | — | — | no |
-| F18.1 | Devices — Set up before the day | 271:49420 / 271:51403 | 1440x963 | `/v2/events/[id]/day/devices` | devices | yes | — | no | no | — | — | no |
-| F18.2 | Devices — Health on the day | 271:50070 / 271:51491 | 1440x984 | `/v2/events/[id]/day/devices` | devices-live | yes | — | no | no | — | — | no |
-| F18.3 | Devices — What the programme screen shows | 271:50763 / 271:51610 | 1440x810 | `—` | — | no | — | no | no | — | — | no |
-| F18.4 | Devices — After the event | 271:50800 / 271:51650 | 1440x963 | `/v2/events/[id]/day/devices` | devices-after | yes | — | no | no | — | — | no |
-| F19.1 | Activities — Plan before the day | 280:50971 / 280:53704 | 1440x1045 | `/v2/events/[id]/day/activities` | activities | yes | — | no | no | — | — | no |
-| F19.2 | Activities — Hackathon is on | 280:51679 / 280:53816 | 1440x975 | `/v2/events/[id]/day/activities` | activities-live | yes | — | no | no | — | — | no |
-| F19.3 | Activities — Judging | 280:52383 / 280:53932 | 1440x963 | `/v2/events/[id]/day/activities` | activities-judging | yes | — | no | no | — | — | no |
-| F19.4 | Activities — After the event | 280:53053 / 280:54047 | 1440x963 | `/v2/events/[id]/day/activities` | activities-after | yes | — | no | no | — | — | no |
-| F20.1 | Results — Set up prizes | 281:53083 / 281:55770 | 1440x963 | `/v2/events/[id]/closeout/results` | results | yes | — | no | no | — | — | no |
-| F20.2 | Results — While judges score | 281:53729 / 281:55852 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F20.3 | Results — Ready to publish | 281:54387 / 281:55957 | 1440x1049 | `/v2/events/[id]/closeout/results` | results-placed | yes | — | no | no | — | — | no |
-| F20.4 | Results — Published | 281:55079 / 281:56080 | 1440x963 | `/v2/events/[id]/closeout/results` | results-shown | yes | — | no | no | — | — | no |
-| F21.1 | Checklist & report — What’s left | 282:55207 / 282:57670 | 1440x987 | `/v2/events/[id]/closeout` | closeout | yes | — | no | no | — | — | no |
-| F21.2 | Checklist & report — Event report | 282:55874 / 282:57766 | 1440x990 | `/v2/events/[id]/closeout` | closeout-report | yes | — | no | no | — | — | no |
-| F21.3 | Checklist & report — Share with partners | 282:56553 / 282:57893 | 1440x990 | `—` | — | no | — | no | no | — | — | no |
-| F21.4 | Checklist & report — Closed | 282:57023 / 282:58091 | 1440x1044 | `/v2/events/[id]/closeout` | closeout-done | yes | — | no | no | — | — | no |
-| F22.1 | Create an event — How to start | 283:57268 / 283:59150 | 1440x960 | `/v2/events/new` | new-event | yes | — | no | no | — | — | no |
-| F22.2 | Create an event — Basics | 283:57334 / 283:59201 | 1440x960 | `/v2/events/new` | — | no | — | no | no | — | — | no |
-| F22.3 | Create an event — Review | 283:57436 / 283:59282 | 1440x960 | `/v2/events/new` | — | no | — | no | no | — | — | no |
-| F22.4 | Publish — Check and publish | 283:57533 / 283:59349 | 1440x963 | `/v2/events/[id]` | — | no | — | no | no | — | — | no |
-| F22.5 | Cancel — Cancel the event | 283:57948 / 283:59487 | 1440x1002 | `—` | — | no | — | no | no | — | — | no |
-| F22.6 | Duplicate — Copy for next time | 283:58364 / 283:59629 | 1440x1044 | `/v2/events/[id]` | — | no | — | no | no | — | — | no |
-| F22.7 | Reopen — Reopen closeout | 283:58787 / 283:59783 | 1440x1044 | `/v2/events/[id]/closeout` | — | no | — | no | no | — | — | no |
-| F23.1 | States — Loading (skeleton) | 285:59443 / 285:63063 | 1440x1005 | `(all)` | — | no | — | no | no | — | — | no |
-| F23.2 | States — Couldn’t save | 285:60062 / 285:63153 | 1440x963 | `(all)` | — | no | — | no | no | — | — | no |
-| F23.3 | States — Offline on the day | 285:60689 / 285:63215 | 1440x963 | `(all)` | — | no | — | no | no | — | — | no |
-| F23.4 | States — Something broke on our side | 285:61310 / 285:63296 | 1440x963 | `(all)` | state-error | yes | — | no | no | — | — | no |
-| F23.5 | States — No access (Editor opens Money) | 285:61866 / 285:63323 | 1440x963 | `(all)` | state-no-access | yes | — | no | no | — | — | no |
-| F23.6 | States — Read-only (co-host club) | 285:62443 / 285:63359 | 1440x963 | `/v2/events/[id]` | — | no | — | no | no | — | — | no |
-| F24.1 | Door mode — When a scan isn’t a yes | 286:62285 / 286:62594 | 1440x1000 | `/gate/[id]` | — | no | — | no | no | — | — | no |
-| F24.2 | Door mode — Offline and back online | 286:62436 / 286:62637 | 1440x1000 | `/gate/[id]` | — | no | — | no | no | — | — | no |
-| F25.1 | Phone — Event on the day | 287:62445 / 287:63024 | 1440x1000 | `/v2/events/[id]` | event-live | yes | — | no | no | — | — | no |
-| F25.2 | Tablet — Overview on the day (menu folds into a switcher) | 287:62792 / 287:63142 | 1180x963 | `—` | — | no | — | no | no | — | — | no |
-| F26.1 | Guests — Waitlist | 288:63080 / 288:65482 | 1440x963 | `/v2/events/[id]/guests` | waitlist | yes | — | no | no | — | — | no |
-| F26.2 | Guests — Refund or move a guest | 288:63748 / 288:65578 | 1440x963 | `/v2/events/[id]/guests` | refund | yes | — | no | no | — | — | no |
-| F26.3 | Guests — Refund on its way (undo) | 288:64365 / 288:65678 | 1440x963 | `/v2/events/[id]/guests` | refunded | yes | — | no | no | — | — | no |
-| F26.4 | Guests — Transfer a ticket | 288:64425 / 288:65745 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F26.5 | Guests — Refund requests after the event | 288:64851 / 288:65838 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F27.1 | Features — Pick what this event uses | 291:53025 / 291:54904 | 1440x1215 | `/v2/events/[id]/setup/features` | features | yes | — | no | no | — | — | no |
-| F27.2 | Features — Paid tickets need payments first | 291:53647 / 291:55010 | 1440x1215 | `/v2/events/[id]/setup/features` | features-paid | yes | — | no | no | — | — | no |
-| F27.3 | Features — Locked while doors are open | 291:54278 / 291:55120 | 1440x1215 | `—` | — | no | — | no | no | — | — | no |
-| F28.1 | Guest posters — Guests spread the word | 292:54300 / 292:55469 | 1440x996 | `/v2/events/[id]/promotion/posters` | posters | yes | — | no | no | — | — | no |
-| F28.2 | Guest posters — “I was there” | 292:54912 / 292:55583 | 1440x963 | `/v2/events/[id]/promotion/posters` | posters-closed | yes | — | no | no | — | — | no |
-| F29.1 | Delivery log — Problems first | 292:55651 / 292:57211 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | — | no | no | — | — | no |
-| F29.2 | Delivery log — Fix and resend | 292:56258 / 292:57296 | 1440x963 | `/v2/events/[id]/messages/log` | log-fix | yes | — | no | no | — | — | no |
-| F29.3 | Delivery log — Sending right now | 292:56649 / 292:57413 | 1440x963 | `/v2/events/[id]/messages/log` | log-sending | yes | — | no | no | — | — | no |
-| F30.1 | Notifications — grouped by event | 293:56331 / 293:56978 | 1440x975 | `(shell)` | bell | yes | — | no | no | — | — | no |
-| F30.2 | Switch event or club — from the breadcrumb | 293:56501 / 293:57130 | 1440x975 | `(shell)` | — | no | — | no | no | — | — | no |
-| F30.3 | Search everything — ⌘K | 293:56658 / 293:57278 | 1440x975 | `(shell)` | — | no | — | no | no | — | — | no |
-| F30.4 | Help for this page | 293:56821 / 293:57437 | 1440x975 | `(shell)` | — | no | — | no | no | — | — | no |
-| F31.1 | Money — Overview | 616:93410 / 616:94718 | 1440x1436 | `/v2/money` | — | no | — | no | no | — | — | no |
-| F31.2 | Money — Ledger | 616:93873 / 616:94916 | 1440x1029 | `/v2/money` | — | no | — | no | no | — | — | no |
-| F31.3 | Money — Add to the ledger | 616:94263 / 616:95043 | 1440x1029 | `/v2/money` | — | no | — | no | no | — | — | no |
-| F32.1 | Sponsors — None yet | 302:61757 / 302:65341 | 1440x963 | `/v2/events/[id]/setup/sponsors` | sponsors-empty | yes | — | no | no | — | — | no |
-| F32.2 | Sponsors — By tier | 302:62354 / 302:65404 | 1440x999 | `/v2/events/[id]/setup/sponsors` | sponsors | yes | — | no | no | — | — | no |
-| F32.3 | Sponsors — Add a sponsor | 302:63056 / 302:65557 | 1440x999 | `/v2/events/[id]/setup/sponsors` | sponsors-add | yes | — | no | no | — | — | no |
-| F32.4 | Sponsors — Tiers and what each gets | 302:63575 / 302:65752 | 1440x999 | `—` | — | no | — | no | no | — | — | no |
-| F32.5 | Sponsors — On the day | 302:64058 / 302:65947 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F32.6 | Sponsors — After the event | 302:64671 / 302:66017 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F33.1 | People — Followers | 294:58269 / 303:66235 | 1440x1024 | `/v2/people` | people | yes | — | no | no | — | — | no |
-| F33.2 | People — Speakers | 303:64734 / 303:66323 | 1440x1024 | `/v2/people/speakers` | people-speakers | yes | — | no | no | — | — | no |
-| F33.3 | People — Speaker profile | 303:65118 / 303:66433 | 1440x1024 | `/v2/people/speakers` | people-speaker | yes | — | no | no | — | — | no |
-| F33.4 | People — Partners | 303:65516 / 303:66572 | 1440x1024 | `/v2/people/partners` | people-partners | yes | — | no | no | — | — | no |
-| F33.5 | People — Past guests | 303:65896 / 303:66681 | 1440x1024 | `/v2/people/past` | people-past | yes | — | no | no | — | — | no |
-| F34.1 | Inbox — WhatsApp and email together | 294:58650 / 304:66698 | 1440x1024 | `/v2/inbox` | inbox | yes | — | no | no | — | — | no |
-| F34.2 | Inbox — Connect WhatsApp | 304:66155 / 304:66762 | 1440x1024 | `/v2/inbox` | inbox-none | yes | — | no | no | — | — | no |
-| F34.3 | Inbox — All caught up | 304:66408 / 304:66787 | 1440x1024 | `/v2/inbox` | inbox-empty | yes | — | no | no | — | — | no |
-| F35.1 | Posts & templates — Posts | 294:58986 / 304:68070 | 1440x1024 | `/v2/posts` | club-posts | yes | — | no | no | — | — | no |
-| F35.2 | Posts & templates — New post | 304:66842 / 304:68126 | 1440x1024 | `/v2/posts` | posts-new | yes | — | no | no | — | — | no |
-| F35.3 | Posts & templates — Edit an email template | 304:67171 / 304:68216 | 1440x1024 | `/v2/posts/emails` | posts-emails | yes | — | no | no | — | — | no |
-| F35.4 | Posts & templates — Merch | 304:67431 / 304:68263 | 1440x1024 | `/v2/posts/merch` | posts-merch | yes | — | no | no | — | — | no |
-| F35.5 | Posts & templates — Add a merch item | 304:67720 / 304:68337 | 1440x1024 | `/v2/posts/merch` | — | no | — | no | no | — | — | no |
-| F36.1 | Grow — Overview | 295:58771 / 305:70279 | 1440x1024 | `/v2/grow` | grow-overview | yes | — | no | no | — | — | no |
-| F36.2 | Grow — Links | 305:68241 / 305:70399 | 1440x1024 | `/v2/grow/links` | grow-links | yes | — | no | no | — | — | no |
-| F36.3 | Grow — Discount codes | 305:68611 / 305:70481 | 1440x1024 | `/v2/grow/codes` | grow-codes | yes | — | no | no | — | — | no |
-| F36.4 | Grow — Confirm a free-ticket code | 305:68935 / 305:70535 | 1440x1024 | `/v2/grow/codes` | — | no | — | no | no | — | — | no |
-| F36.5 | Grow — Website | 305:69215 / 305:70614 | 1440x1024 | `/v2/grow/website` | grow-website | yes | — | no | no | — | — | no |
-| F36.6 | Grow — Social | 305:69575 / 305:70697 | 1440x1024 | `/v2/grow/social` | grow-social | yes | — | no | no | — | — | no |
-| F36.7 | Grow — Templates | 305:69938 / 305:70761 | 1440x1024 | `/v2/grow/templates` | grow-templates | yes | — | no | no | — | — | no |
-| F37.1 | Settings — Club profile | 295:59170 / 307:72309 | 1440x1041 | `/v2/settings` | settings-profile | yes | — | no | no | — | — | no |
-| F37.2 | Settings — People & roles | 306:70199 / 307:72383 | 1440x1024 | `/v2/settings/people` | settings-people | yes | — | no | no | — | — | no |
-| F37.3 | Settings — Your account | 306:70570 / 307:72513 | 1440x1024 | `/v2/settings/account` | settings-account | yes | — | no | no | — | — | no |
-| F37.4 | Settings — Plan & messages | 306:70869 / 307:72592 | 1440x1024 | `/v2/settings/plan` | settings-plan | yes | — | no | no | — | — | no |
-| F37.5 | Settings — Payments | 307:71171 / 307:72681 | 1440x1024 | `/v2/settings/payments` | settings-payments | yes | — | no | no | — | — | no |
-| F37.6 | Settings — Integrations | 307:71444 / 307:72757 | 1440x1024 | `/v2/settings/integrations` | settings-integrations | yes | — | no | no | — | — | no |
-| F37.7 | Settings — AI assistants | 307:71735 / 307:72831 | 1440x1024 | `/v2/settings/ai` | settings-ai | yes | — | no | no | — | — | no |
-| F37.8 | Settings — Help | 307:72016 / 307:72911 | 1440x1024 | `/v2/settings/help` | settings-help | yes | — | no | no | — | — | no |
-| F38.1 | Sign in — Email | 310:72380 / 310:72858 | 1440x1024 | `/login` | auth-login | yes | — | no | no | — | — | no |
-| F38.2 | Sign in — Password | 310:72437 / 310:72895 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no |
-| F38.3 | Sign in — Wrong password | 310:72493 / 310:72930 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no |
-| F38.4 | Sign in — Two-factor code | 310:72549 / 310:72965 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no |
-| F38.5 | Sign in — Pick a club | 310:72606 / 310:73010 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no |
-| F38.6 | Forgot password — Check your email | 310:72667 / 310:73055 | 1440x1024 | `/forgot-password` | auth-forgot | yes | — | no | no | — | — | no |
-| F38.7 | Forgot password — Set a new one | 310:72718 / 310:73086 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no |
-| F38.8 | Sign in — Signed out, work saved | 310:72769 / 310:73122 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no |
-| F38.9 | Sign in — Phone | 310:72827 / 310:73159 | 390x844 | `/login` | — | no | — | no | no | — | — | no |
-| F39.1 | Sign up — Create your account | 311:72564 / 311:73371 | 1440x1024 | `/signup` | auth-signup | yes | — | no | no | — | — | no |
-| F39.2 | Sign up — Check your email | 311:72636 / 311:73414 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.3 | Sign up — Code expired | 311:72694 / 311:73458 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.4 | Sign up — What brings you here | 311:72747 / 311:73503 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.5 | Start a club — Your club | 311:72794 / 311:73534 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.6 | Start a club — Verify | 311:72871 / 311:73574 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.7 | Start a club — First look while we check | 311:72955 / 311:73613 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.8 | Invite — Accept and join | 311:73267 / 311:73636 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F39.9 | Invite — Link has ended | 311:73331 / 311:73679 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no |
-| F40.1 | Announcements — Sent | 617:94748 / 617:97300 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F40.2 | Announcements — New announcement | 617:95074 / 617:97383 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F40.3 | Threads — Club posts to followers | 617:95431 / 617:97494 | 1440x1494 | `—` | — | no | — | no | no | — | — | no |
-| F40.4 | WhatsApp — Broadcasts | 617:95829 / 617:97604 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F40.5 | WhatsApp — New broadcast | 617:96180 / 617:97702 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F40.6 | WhatsApp — Templates | 617:96573 / 617:97841 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F40.7 | WhatsApp — New template | 617:96918 / 617:97933 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F41.1 | Inbox — Set up the club’s address | 618:97648 / 619:99780 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F41.2 | Inbox — Mail settings | 618:97903 / 619:99814 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F41.3 | Settings — WhatsApp number | 618:98166 / 619:99849 | 1440x1260 | `—` | — | no | — | no | no | — | — | no |
-| F41.4 | Settings — Connect a WhatsApp number | 618:98471 / 619:99931 | 1440x1446 | `—` | — | no | — | no | no | — | — | no |
-| F41.5 | Settings — Security | 619:98362 / 619:99974 | 1440x1363 | `—` | — | no | — | no | no | — | — | no |
-| F41.6 | Security — Turn on two-factor | 619:98763 / 619:100106 | 1440x1363 | `—` | — | no | — | no | no | — | — | no |
-| F41.7 | Security — Recovery codes | 619:99388 / 619:100486 | 1440x1363 | `—` | — | no | — | no | no | — | — | no |
-| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | partial | partial | yes | attention detail lines (B-new) | no |
-| F42.2 | Events — invitations, past included | 620:100653 / 620:101035 | 1440x1139 | `—` | — | no | — | no | no | — | — | no |
-| F43.1 | Quest — Tasks, milestones and rewards | 624:103435 / 624:105722 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F43.2 | Quest — Add a task | 624:104032 / 624:105888 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F43.3 | Quest — Milestone and reward | 624:104608 / 624:106099 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F43.4 | Quest — On the day: stations and progress | 624:105130 / 624:106305 | 1440x1127 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F44.1 | Games — Hero Cards set-up | 625:103437 / 625:105443 | 1440x1109 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F44.2 | Games — Scavenger Hunt is live | 625:103989 / 625:105571 | 1440x1024 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F44.3 | Games — Add a QR point | 625:104514 / 625:105686 | 1440x1024 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F44.4 | Games — Shared look and venue screen | 625:104951 / 625:105820 | 1440x1024 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no |
-| F45.1 | Store — Orders to hand over | 626:105383 / 626:106908 | 1440x1024 | `/v2/events/[id]/day/swag` | — | no | — | no | no | — | — | no |
-| F45.2 | Store — Settle an oversold order | 626:105955 / 626:107057 | 1440x1024 | `/v2/events/[id]/day/swag` | — | no | — | no | no | — | — | no |
-| F45.3 | Store — Choose items for this event | 626:106438 / 626:107234 | 1440x1024 | `/v2/events/[id]/day/swag` | — | no | — | no | no | — | — | no |
-| F46.1 | Sign-up form — What this edit changes | 627:106769 / 627:108909 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F46.2 | Sign-up form — Before you save | 627:107245 / 627:108970 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F46.3 | Guest list — Saved, ask the people already signed up? | 627:107570 / 627:109044 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F46.4 | Guest list — Ask for missing answers | 627:108026 / 627:109123 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F46.5 | Messages — Tracking the ask | 627:108422 / 627:109255 | 1440x1024 | `—` | — | no | — | no | no | — | — | no |
-| F47.1 | Details — Interests, label and contact | 628:108970 / 628:110138 | 1440x1024 | `/v2/events/[id]/setup` | — | no | — | no | no | — | — | no |
-| F47.2 | Details — Interests | 628:109416 / 628:110193 | 1440x1024 | `/v2/events/[id]/setup` | — | no | — | no | no | — | — | no |
-| F47.3 | Details — Who to ask | 628:109792 / 628:110283 | 1440x1024 | `/v2/events/[id]/setup` | — | no | — | no | no | — | — | no |
-| F48.1 | Kiosk — Ready to scan | 630:110344 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no |
-| F48.2 | Kiosk — Welcome in, card printing | 630:110657 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no |
-| F48.3 | Kiosk — Refused: not paid | 630:110690 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no |
-| F48.4 | Kiosk — Staff PIN | 630:110721 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no |
-| F48.5 | Kiosk — Staff mode | 630:110769 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no |
-| F48.6 | Kiosk — Not paired | 630:110814 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no |
-| F49.1 | Present — Scan to join | 630:110834 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no |
-| F49.2 | Present — Quiz lobby | 630:111176 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no |
-| F49.3 | Present — Question open | 630:111517 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no |
-| F49.4 | Present — Leaderboard | 630:111881 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no |
-| F49.5 | Present — That’s the quiz | 630:111916 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no |
-| F50.1 | Phone check-in — Your name | 631:110379 / 631:110592 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no |
-| F50.2 | Phone check-in — Code from your email | 631:110413 / 631:110615 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no |
-| F50.3 | Phone check-in — Check me in | 631:110458 / 631:110649 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no |
-| F50.4 | Phone check-in — You’re in, card printing | 631:110495 / 631:110681 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no |
-| F50.5 | Phone check-in — Two people share the name | 631:110523 / 631:110700 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no |
-| F50.6 | Phone check-in — Can’t check in here | 631:110563 / 631:110731 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no |
+| Frame | Screen | Figma light / dark | Size | Route | Preview | Built | Working | Pixel light | Pixel dark | Scale (FE) | Waits on backend | Done in code | Live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D1 | Home — between events | 165:11892 / 184:4078 | 1440x1161 | `/v2` | home | yes | — | no | no | — | — | no | no |
+| D2 | Home — event upcoming (state preview · sample event) | 166:12166 / 184:4202 | 1440x1336 | `/v2` | — | no | — | no | no | — | — | no | no |
+| E1 | Events — upcoming (empty) | 166:12646 / 184:4360 | 1440x1024 | `/v2/events` | events | yes | — | no | no | — | — | no | no |
+| E2 | Events — past | 166:12956 / 184:4382 | 1440x1024 | `/v2/events` | — | no | — | no | no | — | — | no | no |
+| V1 | Event overview — closed | 167:13013 / 184:6371 | 1440x3678 | `/v2/events/[id]` | event-closed | partial | — | no | no | — | — | no | no |
+| F1.1 | Overview — Draft | 218:5794 / 252:39163 | 1440x963 | `/v2/events/[id]` | event-draft | yes | yes | no (2.26) | no (2.6) | yes | — | no | no |
+| F1.2 | Overview — Published | 218:6445 / 252:39252 | 1440x1002 | `/v2/events/[id]` | event-published | yes | yes | yes | yes | yes | waits on deploy (O5 volunteers/reminder, BATCH2) | yes | no |
+| F1.3 | Overview — Live | 219:6029 / 252:39464 | 1440x963 | `/v2/events/[id]` | event-live | yes | yes | yes | no (2.29) | yes | yes (door volunteers, Q&A count) | no | no |
+| F1.4 | Overview — Closed | 215:4208 / 252:39533 | 1440x1175 | `/v2/events/[id]` | event-closed | yes | yes | no (2.53) | no (2.34) | yes | yes (feedback themes) | no | no |
+| F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | no (2.42) | no (3.37) | yes | yes (notice delivery counts) | no | no |
+| F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | no (1.57) | no (1.87) | yes | yes (`is_test`, `test_source`) | no | no |
+| F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | no (3.05) | no (2.83) | yes | — | no | no |
+| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | no (2.99) | no (5.02) | yes | — | no | no |
+| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (3.18) | no (2.95) | yes | yes (walk-up filter, door-mode phones) | no | no |
+| F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=ravi+kumar | yes | yes | no (2.51) | no (3.1) | yes | yes (walk-up filter) | no | no |
+| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.8) | no (7.52) | yes | yes (delivered/bounced split) | no | no |
+| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (5.63) | no (5.37) | yes | — | no | no |
+| F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | — | no | no | — | — | no | no |
+| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | — | no | no | — | — | no | no |
+| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | — | no | — | no | no | — | — | no | no |
+| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | no | no | — | — | no | no |
+| F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no | no | — | — | no | no |
+| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (4.83) | no (4.87) | yes | waits on backend deploy | no | no |
+| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (6.9) | no (6.87) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
+| F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | no (4.97) | no (5.41) | yes | waits on backend deploy | no | no |
+| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | yes | no (5.23) | no (6.13) | yes | waits on backend deploy | no | no |
+| F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.2) | no (6.28) | yes | waits on backend deploy | no | no |
+| F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no | no |
+| F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no | no |
+| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | no (3.69) | no (3.38) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at) | no | no |
+| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (2.33) | no (2.29) | yes | waits on backend deploy | no | no |
+| F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no | no |
+| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (5.16) | no (6.05) | yes | waits on backend deploy | no | no |
+| F6.1 | Live room — Prepare | 229:17201 / 230:19355 | 1440x963 | `/v2/events/[id]/day/live` | live-prepare | yes | — | no | no | — | — | no | no |
+| F6.2 | Live room — Run | 229:17913 / 230:19466 | 1440x1086 | `/v2/events/[id]/day/live` | live-run | yes | — | no | no | — | — | no | no |
+| F6.3 | Live room — Nothing on air yet | 230:17784 / 230:19571 | 1440x1036 | `/v2/events/[id]/day/live` | live-empty | yes | — | no | no | — | — | no | no |
+| F6.4 | Live room — Results | 230:18658 / 230:19861 | 1440x1004 | `/v2/events/[id]/day/live` | live-results | yes | — | no | no | — | — | no | no |
+| F7.1 | Links — No links yet | 231:19421 / 232:22209 | 1440x963 | `/v2/events/[id]/promotion/links` | links-empty | yes | — | no | no | — | — | no | no |
+| F7.2 | Links — Links working | 231:20055 / 232:22259 | 1440x963 | `/v2/events/[id]/promotion/links` | links | yes | — | no | no | — | — | no | no |
+| F7.3 | Links — Link detail | 231:20770 / 232:22394 | 1440x1003 | `/v2/events/[id]/promotion/links` | links-detail | yes | — | no | no | — | — | no | no |
+| F7.4 | Links — New link | 232:20207 / 232:22533 | 1440x963 | `/v2/events/[id]/promotion/links` | links-new | yes | — | no | no | — | — | no | no |
+| F7.5 | Links — On the day | 232:20879 / 232:22635 | 1440x1025 | `—` | — | no | — | no | no | — | — | no | no |
+| F7.6 | Links — Who each link brought | 232:21519 / 232:22739 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | no (4.55) | no (6.03) | yes | — | no | no |
+| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | no (3.28) | no (3.62) | yes | — | no | no |
+| F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | yes | no (3.58) | no (3.74) | yes | — | no | no |
+| F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | no (3.87) | no (5.25) | yes | yes (door sales per type) | no | no |
+| F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | no (4.32) | no (5.81) | yes | — | no | no |
+| F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | no (5.59) | no (5.57) | yes | — | no | no |
+| F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | yes | no (4.62) | no (5.36) | yes | waits on backend deploy | no | no |
+| F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | yes | no (3.28) | no (4.35) | yes | waits on backend deploy | no | no |
+| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | no (5.0) | no (9.25) | yes | waits on backend deploy | no | no |
+| F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | yes | no (4.29) | no (4.12) | yes | waits on backend deploy | no | no |
+| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | no (4.32) | no (4.95) | yes | waits on backend deploy | no | no |
+| F9.6 | Money — After a paid event | 238:27237 / 253:42282 | 1440x963 | `/v2/events/[id]/closeout/money` | money | yes | yes | yes | no (1.51) | yes | — (O16 ledger kept) | no | no |
+| F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | yes | no (4.14) | no (5.61) | yes | waits on backend deploy | no | no |
+| F10.1 | Automatic emails — Before the event | 240:28180 / 253:42465 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic | yes | — | no | no | — | — | no | no |
+| F10.2 | Automatic emails — Edit an email | 240:28906 / 253:42592 | 1440x963 | `/v2/events/[id]/messages/automatic/review/[stage]` | email-edit | yes | — | no | no | — | — | no | no |
+| F10.3 | Automatic emails — Send to people who missed it | 241:28717 / 253:42708 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic-resend | yes | — | no | no | — | — | no | no |
+| F10.4 | Automatic emails — On the day | 241:29183 / 253:42995 | 1440x963 | `/v2/events/[id]/messages/automatic` | automatic-live | yes | — | no | no | — | — | no | no |
+| F10.5 | Automatic emails — After the event | 241:29810 / 253:43074 | 1440x963 | `/v2/events/[id]/messages/automatic` | automatic-after | yes | — | no | no | — | — | no | no |
+| F10.6 | Automatic emails — Credits running low | 253:39655 / 253:42860 | 1440x1409 | `—` | — | no | — | no | no | — | — | no | no |
+| F11.1 | ID cards — Get cards ready | 242:30845 / 243:32484 | 1440x963 | `/v2/events/[id]/day/cards` | cards | yes | — | no | no | — | — | no | no |
+| F11.2 | ID cards — Printing at the door | 242:31502 / 243:32578 | 1440x971 | `/v2/events/[id]/day/cards` | cards-live | yes | — | no | no | — | — | no | no |
+| F11.3 | ID cards — Reprint with a reason | 243:31372 / 243:32692 | 1440x971 | `/v2/events/[id]/day/cards` | cards-again | yes | — | no | no | — | — | no | no |
+| F11.4 | ID cards — Card log | 243:31809 / 243:32837 | 1440x963 | `/v2/events/[id]/day/cards` | cards-after | yes | — | no | no | — | — | no | no |
+| F12.1 | Details — Draft, getting ready | 244:32977 / 245:34836 | 1440x1511 | `/v2/events/[id]/setup` | setup-draft | yes | — | no | no | — | — | no | no |
+| F12.2 | Sign-up form — Questions with conditions | 244:33697 / 245:35010 | 1440x1113 | `/v2/events/[id]/setup/form` | form-draft | yes | — | no | no | — | — | no | no |
+| F12.3 | Sign-up form — Editing a question people answered | 245:33527 / 245:35139 | 1440x1207 | `/v2/events/[id]/setup/form` | form-live | yes | — | no | no | — | — | no | no |
+| F12.4 | Details — On the day | 245:33979 / 245:35281 | 1440x1579 | `/v2/events/[id]/setup` | setup-live | yes | — | no | no | — | — | no | no |
+| F12.5 | Details — After, locked | 245:34404 / 245:35425 | 1440x1593 | `/v2/events/[id]/setup` | setup-closed | yes | — | no | no | — | — | no | no |
+| F13.1 | Team & roles — This event’s team | 249:35640 / 253:43136 | 1440x963 | `/v2/events/[id]/setup/team` | team | yes | — | no | no | — | — | no | no |
+| F13.2 | Team & roles — Add door volunteers | 249:36339 / 253:43248 | 1440x963 | `/v2/events/[id]/setup/team` | team-add | yes | — | no | no | — | — | no | no |
+| F13.3 | Team & roles — Who’s working now | 249:36766 / 253:43538 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F13.4 | Team & roles — After, access ended | 249:37441 / 253:43651 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F13.5 | Team & roles — Invite a club to co-host | 253:40640 / 253:43390 | 1440x963 | `/v2/events/[id]/setup/team` | team-cohost | yes | — | no | no | — | — | no | no |
+| F14.1 | Swag & merch — Items for this event | 255:41507 / 255:43501 | 1440x963 | `/v2/events/[id]/day/swag` | swag | yes | — | no | no | — | — | no | no |
+| F14.2 | Swag & merch — Handing out at the door | 255:42225 / 255:43638 | 1440x963 | `/v2/events/[id]/day/swag` | swag-live | yes | — | no | no | — | — | no | no |
+| F14.3 | Swag & merch — Leftovers | 255:42856 / 255:43726 | 1440x963 | `/v2/events/[id]/day/swag` | swag-after | yes | — | no | no | — | — | no | no |
+| F15.1 | Posts & share kit — Ready to post | 257:43046 / 257:45189 | 1440x963 | `/v2/events/[id]/promotion` | posts | yes | — | no | no | — | — | no | no |
+| F15.2 | Posts & share kit — Editor post waits for approval | 257:43664 / 257:45251 | 1440x1041 | `/v2/events/[id]/promotion` | posts-approval | yes | — | no | no | — | — | no | no |
+| F15.3 | Posts & share kit — On the day | 257:43992 / 257:45326 | 1440x963 | `/v2/events/[id]/promotion` | posts-live | yes | — | no | no | — | — | no | no |
+| F15.4 | Posts & share kit — Recap | 257:44574 / 257:45374 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F16.1 | Designs & look — What this event uses | 259:44960 / 259:47078 | 1440x1293 | `/v2/events/[id]/setup/designs` | designs | yes | — | no | no | — | — | no | no |
+| F16.2 | Designs & look — Edit the ticket | 259:45640 / 259:47182 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F16.3 | Designs & look — On the day | 259:46342 / 259:47305 | 1440x1293 | `—` | — | no | — | no | no | — | — | no | no |
+| F16.4 | Designs & look — After the event | 259:46706 / 259:47412 | 1440x1295 | `—` | — | no | — | no | no | — | — | no | no |
+| F17.1 | Agenda — Sessions and speakers | 269:47044 / 301:61896 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda | yes | — | no | no | — | — | no | no |
+| F17.2 | Agenda — Add a speaker | 269:47836 / 301:62064 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda-few | yes | — | no | no | — | — | no | no |
+| F17.3 | Agenda — Add a session | 301:59993 / 301:62265 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda-add | yes | — | no | no | — | — | no | no |
+| F17.4 | Agenda — Call for talks | 301:60558 / 301:62474 | 1440x1002 | `—` | — | no | — | no | no | — | — | no | no |
+| F17.5 | Agenda — Speaker’s link (what the speaker sees) | 301:61288 / 301:62631 | 1440x934 | `—` | — | no | — | no | no | — | — | no | no |
+| F17.6 | Agenda — Check a speaker’s details | 301:61356 / 301:62662 | 1440x969 | `—` | — | no | — | no | no | — | — | no | no |
+| F17.7 | Agenda — Running late on the day | 269:48371 / 301:62859 | 1440x969 | `/v2/events/[id]/setup/agenda` | agenda-live | yes | — | no | no | — | — | no | no |
+| F17.8 | Agenda — Slides and recordings | 269:49093 / 301:62984 | 1440x969 | `—` | — | no | — | no | no | — | — | no | no |
+| F18.1 | Devices — Set up before the day | 271:49420 / 271:51403 | 1440x963 | `/v2/events/[id]/day/devices` | devices | yes | — | no | no | — | — | no | no |
+| F18.2 | Devices — Health on the day | 271:50070 / 271:51491 | 1440x984 | `/v2/events/[id]/day/devices` | devices-live | yes | — | no | no | — | — | no | no |
+| F18.3 | Devices — What the programme screen shows | 271:50763 / 271:51610 | 1440x810 | `—` | — | no | — | no | no | — | — | no | no |
+| F18.4 | Devices — After the event | 271:50800 / 271:51650 | 1440x963 | `/v2/events/[id]/day/devices` | devices-after | yes | — | no | no | — | — | no | no |
+| F19.1 | Activities — Plan before the day | 280:50971 / 280:53704 | 1440x1045 | `/v2/events/[id]/day/activities` | activities | yes | — | no | no | — | — | no | no |
+| F19.2 | Activities — Hackathon is on | 280:51679 / 280:53816 | 1440x975 | `/v2/events/[id]/day/activities` | activities-live | yes | — | no | no | — | — | no | no |
+| F19.3 | Activities — Judging | 280:52383 / 280:53932 | 1440x963 | `/v2/events/[id]/day/activities` | activities-judging | yes | — | no | no | — | — | no | no |
+| F19.4 | Activities — After the event | 280:53053 / 280:54047 | 1440x963 | `/v2/events/[id]/day/activities` | activities-after | yes | — | no | no | — | — | no | no |
+| F20.1 | Results — Set up prizes | 281:53083 / 281:55770 | 1440x963 | `/v2/events/[id]/closeout/results` | results | yes | — | no | no | — | — | no | no |
+| F20.2 | Results — While judges score | 281:53729 / 281:55852 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F20.3 | Results — Ready to publish | 281:54387 / 281:55957 | 1440x1049 | `/v2/events/[id]/closeout/results` | results-placed | yes | — | no | no | — | — | no | no |
+| F20.4 | Results — Published | 281:55079 / 281:56080 | 1440x963 | `/v2/events/[id]/closeout/results` | results-shown | yes | — | no | no | — | — | no | no |
+| F21.1 | Checklist & report — What’s left | 282:55207 / 282:57670 | 1440x987 | `/v2/events/[id]/closeout` | closeout | yes | — | no | no | — | — | no | no |
+| F21.2 | Checklist & report — Event report | 282:55874 / 282:57766 | 1440x990 | `/v2/events/[id]/closeout` | closeout-report | yes | — | no | no | — | — | no | no |
+| F21.3 | Checklist & report — Share with partners | 282:56553 / 282:57893 | 1440x990 | `—` | — | no | — | no | no | — | — | no | no |
+| F21.4 | Checklist & report — Closed | 282:57023 / 282:58091 | 1440x1044 | `/v2/events/[id]/closeout` | closeout-done | yes | — | no | no | — | — | no | no |
+| F22.1 | Create an event — How to start | 283:57268 / 283:59150 | 1440x960 | `/v2/events/new` | new-event | yes | — | no | no | — | — | no | no |
+| F22.2 | Create an event — Basics | 283:57334 / 283:59201 | 1440x960 | `/v2/events/new` | — | no | — | no | no | — | — | no | no |
+| F22.3 | Create an event — Review | 283:57436 / 283:59282 | 1440x960 | `/v2/events/new` | — | no | — | no | no | — | — | no | no |
+| F22.4 | Publish — Check and publish | 283:57533 / 283:59349 | 1440x963 | `/v2/events/[id]` | — | no | — | no | no | — | — | no | no |
+| F22.5 | Cancel — Cancel the event | 283:57948 / 283:59487 | 1440x1002 | `—` | — | no | — | no | no | — | — | no | no |
+| F22.6 | Duplicate — Copy for next time | 283:58364 / 283:59629 | 1440x1044 | `/v2/events/[id]` | — | no | — | no | no | — | — | no | no |
+| F22.7 | Reopen — Reopen closeout | 283:58787 / 283:59783 | 1440x1044 | `/v2/events/[id]/closeout` | — | no | — | no | no | — | — | no | no |
+| F23.1 | States — Loading (skeleton) | 285:59443 / 285:63063 | 1440x1005 | `(all)` | — | no | — | no | no | — | — | no | no |
+| F23.2 | States — Couldn’t save | 285:60062 / 285:63153 | 1440x963 | `(all)` | — | no | — | no | no | — | — | no | no |
+| F23.3 | States — Offline on the day | 285:60689 / 285:63215 | 1440x963 | `(all)` | — | no | — | no | no | — | — | no | no |
+| F23.4 | States — Something broke on our side | 285:61310 / 285:63296 | 1440x963 | `(all)` | state-error | yes | — | no | no | — | — | no | no |
+| F23.5 | States — No access (Editor opens Money) | 285:61866 / 285:63323 | 1440x963 | `(all)` | state-no-access | yes | — | no | no | — | — | no | no |
+| F23.6 | States — Read-only (co-host club) | 285:62443 / 285:63359 | 1440x963 | `/v2/events/[id]` | — | no | — | no | no | — | — | no | no |
+| F24.1 | Door mode — When a scan isn’t a yes | 286:62285 / 286:62594 | 1440x1000 | `/gate/[id]` | — | no | — | no | no | — | — | no | no |
+| F24.2 | Door mode — Offline and back online | 286:62436 / 286:62637 | 1440x1000 | `/gate/[id]` | — | no | — | no | no | — | — | no | no |
+| F25.1 | Phone — Event on the day | 287:62445 / 287:63024 | 1440x1000 | `/v2/events/[id]` | event-live | yes | — | no | no | — | — | no | no |
+| F25.2 | Tablet — Overview on the day (menu folds into a switcher) | 287:62792 / 287:63142 | 1180x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F26.1 | Guests — Waitlist | 288:63080 / 288:65482 | 1440x963 | `/v2/events/[id]/guests` | waitlist | yes | — | no | no | — | — | no | no |
+| F26.2 | Guests — Refund or move a guest | 288:63748 / 288:65578 | 1440x963 | `/v2/events/[id]/guests` | refund | yes | — | no | no | — | — | no | no |
+| F26.3 | Guests — Refund on its way (undo) | 288:64365 / 288:65678 | 1440x963 | `/v2/events/[id]/guests` | refunded | yes | — | no | no | — | — | no | no |
+| F26.4 | Guests — Transfer a ticket | 288:64425 / 288:65745 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F26.5 | Guests — Refund requests after the event | 288:64851 / 288:65838 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F27.1 | Features — Pick what this event uses | 291:53025 / 291:54904 | 1440x1215 | `/v2/events/[id]/setup/features` | features | yes | — | no | no | — | — | no | no |
+| F27.2 | Features — Paid tickets need payments first | 291:53647 / 291:55010 | 1440x1215 | `/v2/events/[id]/setup/features` | features-paid | yes | — | no | no | — | — | no | no |
+| F27.3 | Features — Locked while doors are open | 291:54278 / 291:55120 | 1440x1215 | `—` | — | no | — | no | no | — | — | no | no |
+| F28.1 | Guest posters — Guests spread the word | 292:54300 / 292:55469 | 1440x996 | `/v2/events/[id]/promotion/posters` | posters | yes | — | no | no | — | — | no | no |
+| F28.2 | Guest posters — “I was there” | 292:54912 / 292:55583 | 1440x963 | `/v2/events/[id]/promotion/posters` | posters-closed | yes | — | no | no | — | — | no | no |
+| F29.1 | Delivery log — Problems first | 292:55651 / 292:57211 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | — | no | no | — | — | no | no |
+| F29.2 | Delivery log — Fix and resend | 292:56258 / 292:57296 | 1440x963 | `/v2/events/[id]/messages/log` | log-fix | yes | — | no | no | — | — | no | no |
+| F29.3 | Delivery log — Sending right now | 292:56649 / 292:57413 | 1440x963 | `/v2/events/[id]/messages/log` | log-sending | yes | — | no | no | — | — | no | no |
+| F30.1 | Notifications — grouped by event | 293:56331 / 293:56978 | 1440x975 | `(shell)` | bell | yes | — | no | no | — | — | no | no |
+| F30.2 | Switch event or club — from the breadcrumb | 293:56501 / 293:57130 | 1440x975 | `(shell)` | — | no | — | no | no | — | — | no | no |
+| F30.3 | Search everything — ⌘K | 293:56658 / 293:57278 | 1440x975 | `(shell)` | — | no | — | no | no | — | — | no | no |
+| F30.4 | Help for this page | 293:56821 / 293:57437 | 1440x975 | `(shell)` | — | no | — | no | no | — | — | no | no |
+| F31.1 | Money — Overview | 616:93410 / 616:94718 | 1440x1436 | `/v2/money` | — | no | — | no | no | — | — | no | no |
+| F31.2 | Money — Ledger | 616:93873 / 616:94916 | 1440x1029 | `/v2/money` | — | no | — | no | no | — | — | no | no |
+| F31.3 | Money — Add to the ledger | 616:94263 / 616:95043 | 1440x1029 | `/v2/money` | — | no | — | no | no | — | — | no | no |
+| F32.1 | Sponsors — None yet | 302:61757 / 302:65341 | 1440x963 | `/v2/events/[id]/setup/sponsors` | sponsors-empty | yes | — | no | no | — | — | no | no |
+| F32.2 | Sponsors — By tier | 302:62354 / 302:65404 | 1440x999 | `/v2/events/[id]/setup/sponsors` | sponsors | yes | — | no | no | — | — | no | no |
+| F32.3 | Sponsors — Add a sponsor | 302:63056 / 302:65557 | 1440x999 | `/v2/events/[id]/setup/sponsors` | sponsors-add | yes | — | no | no | — | — | no | no |
+| F32.4 | Sponsors — Tiers and what each gets | 302:63575 / 302:65752 | 1440x999 | `—` | — | no | — | no | no | — | — | no | no |
+| F32.5 | Sponsors — On the day | 302:64058 / 302:65947 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F32.6 | Sponsors — After the event | 302:64671 / 302:66017 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
+| F33.1 | People — Followers | 294:58269 / 303:66235 | 1440x1024 | `/v2/people` | people | yes | — | no | no | — | — | no | no |
+| F33.2 | People — Speakers | 303:64734 / 303:66323 | 1440x1024 | `/v2/people/speakers` | people-speakers | yes | — | no | no | — | — | no | no |
+| F33.3 | People — Speaker profile | 303:65118 / 303:66433 | 1440x1024 | `/v2/people/speakers` | people-speaker | yes | — | no | no | — | — | no | no |
+| F33.4 | People — Partners | 303:65516 / 303:66572 | 1440x1024 | `/v2/people/partners` | people-partners | yes | — | no | no | — | — | no | no |
+| F33.5 | People — Past guests | 303:65896 / 303:66681 | 1440x1024 | `/v2/people/past` | people-past | yes | — | no | no | — | — | no | no |
+| F34.1 | Inbox — WhatsApp and email together | 294:58650 / 304:66698 | 1440x1024 | `/v2/inbox` | inbox | yes | — | no | no | — | — | no | no |
+| F34.2 | Inbox — Connect WhatsApp | 304:66155 / 304:66762 | 1440x1024 | `/v2/inbox` | inbox-none | yes | — | no | no | — | — | no | no |
+| F34.3 | Inbox — All caught up | 304:66408 / 304:66787 | 1440x1024 | `/v2/inbox` | inbox-empty | yes | — | no | no | — | — | no | no |
+| F35.1 | Posts & templates — Posts | 294:58986 / 304:68070 | 1440x1024 | `/v2/posts` | club-posts | yes | — | no | no | — | — | no | no |
+| F35.2 | Posts & templates — New post | 304:66842 / 304:68126 | 1440x1024 | `/v2/posts` | posts-new | yes | — | no | no | — | — | no | no |
+| F35.3 | Posts & templates — Edit an email template | 304:67171 / 304:68216 | 1440x1024 | `/v2/posts/emails` | posts-emails | yes | — | no | no | — | — | no | no |
+| F35.4 | Posts & templates — Merch | 304:67431 / 304:68263 | 1440x1024 | `/v2/posts/merch` | posts-merch | yes | — | no | no | — | — | no | no |
+| F35.5 | Posts & templates — Add a merch item | 304:67720 / 304:68337 | 1440x1024 | `/v2/posts/merch` | — | no | — | no | no | — | — | no | no |
+| F36.1 | Grow — Overview | 295:58771 / 305:70279 | 1440x1024 | `/v2/grow` | grow-overview | yes | — | no | no | — | — | no | no |
+| F36.2 | Grow — Links | 305:68241 / 305:70399 | 1440x1024 | `/v2/grow/links` | grow-links | yes | — | no | no | — | — | no | no |
+| F36.3 | Grow — Discount codes | 305:68611 / 305:70481 | 1440x1024 | `/v2/grow/codes` | grow-codes | yes | — | no | no | — | — | no | no |
+| F36.4 | Grow — Confirm a free-ticket code | 305:68935 / 305:70535 | 1440x1024 | `/v2/grow/codes` | — | no | — | no | no | — | — | no | no |
+| F36.5 | Grow — Website | 305:69215 / 305:70614 | 1440x1024 | `/v2/grow/website` | grow-website | yes | — | no | no | — | — | no | no |
+| F36.6 | Grow — Social | 305:69575 / 305:70697 | 1440x1024 | `/v2/grow/social` | grow-social | yes | — | no | no | — | — | no | no |
+| F36.7 | Grow — Templates | 305:69938 / 305:70761 | 1440x1024 | `/v2/grow/templates` | grow-templates | yes | — | no | no | — | — | no | no |
+| F37.1 | Settings — Club profile | 295:59170 / 307:72309 | 1440x1041 | `/v2/settings` | settings-profile | yes | — | no | no | — | — | no | no |
+| F37.2 | Settings — People & roles | 306:70199 / 307:72383 | 1440x1024 | `/v2/settings/people` | settings-people | yes | — | no | no | — | — | no | no |
+| F37.3 | Settings — Your account | 306:70570 / 307:72513 | 1440x1024 | `/v2/settings/account` | settings-account | yes | — | no | no | — | — | no | no |
+| F37.4 | Settings — Plan & messages | 306:70869 / 307:72592 | 1440x1024 | `/v2/settings/plan` | settings-plan | yes | — | no | no | — | — | no | no |
+| F37.5 | Settings — Payments | 307:71171 / 307:72681 | 1440x1024 | `/v2/settings/payments` | settings-payments | yes | — | no | no | — | — | no | no |
+| F37.6 | Settings — Integrations | 307:71444 / 307:72757 | 1440x1024 | `/v2/settings/integrations` | settings-integrations | yes | — | no | no | — | — | no | no |
+| F37.7 | Settings — AI assistants | 307:71735 / 307:72831 | 1440x1024 | `/v2/settings/ai` | settings-ai | yes | — | no | no | — | — | no | no |
+| F37.8 | Settings — Help | 307:72016 / 307:72911 | 1440x1024 | `/v2/settings/help` | settings-help | yes | — | no | no | — | — | no | no |
+| F38.1 | Sign in — Email | 310:72380 / 310:72858 | 1440x1024 | `/login` | auth-login | yes | — | no | no | — | — | no | no |
+| F38.2 | Sign in — Password | 310:72437 / 310:72895 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no | no |
+| F38.3 | Sign in — Wrong password | 310:72493 / 310:72930 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no | no |
+| F38.4 | Sign in — Two-factor code | 310:72549 / 310:72965 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no | no |
+| F38.5 | Sign in — Pick a club | 310:72606 / 310:73010 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no | no |
+| F38.6 | Forgot password — Check your email | 310:72667 / 310:73055 | 1440x1024 | `/forgot-password` | auth-forgot | yes | — | no | no | — | — | no | no |
+| F38.7 | Forgot password — Set a new one | 310:72718 / 310:73086 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no | no |
+| F38.8 | Sign in — Signed out, work saved | 310:72769 / 310:73122 | 1440x1024 | `/login` | — | no | — | no | no | — | — | no | no |
+| F38.9 | Sign in — Phone | 310:72827 / 310:73159 | 390x844 | `/login` | — | no | — | no | no | — | — | no | no |
+| F39.1 | Sign up — Create your account | 311:72564 / 311:73371 | 1440x1024 | `/signup` | auth-signup | yes | — | no | no | — | — | no | no |
+| F39.2 | Sign up — Check your email | 311:72636 / 311:73414 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.3 | Sign up — Code expired | 311:72694 / 311:73458 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.4 | Sign up — What brings you here | 311:72747 / 311:73503 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.5 | Start a club — Your club | 311:72794 / 311:73534 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.6 | Start a club — Verify | 311:72871 / 311:73574 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.7 | Start a club — First look while we check | 311:72955 / 311:73613 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.8 | Invite — Accept and join | 311:73267 / 311:73636 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F39.9 | Invite — Link has ended | 311:73331 / 311:73679 | 1440x1024 | `/signup` | — | no | — | no | no | — | — | no | no |
+| F40.1 | Announcements — Sent | 617:94748 / 617:97300 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F40.2 | Announcements — New announcement | 617:95074 / 617:97383 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F40.3 | Threads — Club posts to followers | 617:95431 / 617:97494 | 1440x1494 | `—` | — | no | — | no | no | — | — | no | no |
+| F40.4 | WhatsApp — Broadcasts | 617:95829 / 617:97604 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F40.5 | WhatsApp — New broadcast | 617:96180 / 617:97702 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F40.6 | WhatsApp — Templates | 617:96573 / 617:97841 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F40.7 | WhatsApp — New template | 617:96918 / 617:97933 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.1 | Inbox — Set up the club’s address | 618:97648 / 619:99780 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.2 | Inbox — Mail settings | 618:97903 / 619:99814 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.3 | Settings — WhatsApp number | 618:98166 / 619:99849 | 1440x1260 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.4 | Settings — Connect a WhatsApp number | 618:98471 / 619:99931 | 1440x1446 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.5 | Settings — Security | 619:98362 / 619:99974 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.6 | Security — Turn on two-factor | 619:98763 / 619:100106 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
+| F41.7 | Security — Recovery codes | 619:99388 / 619:100486 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
+| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | no (1.56) | no (1.40) | yes | waits on deploy (row hint + attention lines, BATCH2) | no | no |
+| F42.2 | Events — invitations, past included | 620:100653 / 620:101035 | 1440x1139 | `—` | — | no | — | no | no | — | — | no | no |
+| F43.1 | Quest — Tasks, milestones and rewards | 624:103435 / 624:105722 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F43.2 | Quest — Add a task | 624:104032 / 624:105888 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F43.3 | Quest — Milestone and reward | 624:104608 / 624:106099 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F43.4 | Quest — On the day: stations and progress | 624:105130 / 624:106305 | 1440x1127 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F44.1 | Games — Hero Cards set-up | 625:103437 / 625:105443 | 1440x1109 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F44.2 | Games — Scavenger Hunt is live | 625:103989 / 625:105571 | 1440x1024 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F44.3 | Games — Add a QR point | 625:104514 / 625:105686 | 1440x1024 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F44.4 | Games — Shared look and venue screen | 625:104951 / 625:105820 | 1440x1024 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
+| F45.1 | Store — Orders to hand over | 626:105383 / 626:106908 | 1440x1024 | `/v2/events/[id]/day/swag` | — | no | — | no | no | — | — | no | no |
+| F45.2 | Store — Settle an oversold order | 626:105955 / 626:107057 | 1440x1024 | `/v2/events/[id]/day/swag` | — | no | — | no | no | — | — | no | no |
+| F45.3 | Store — Choose items for this event | 626:106438 / 626:107234 | 1440x1024 | `/v2/events/[id]/day/swag` | — | no | — | no | no | — | — | no | no |
+| F46.1 | Sign-up form — What this edit changes | 627:106769 / 627:108909 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F46.2 | Sign-up form — Before you save | 627:107245 / 627:108970 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F46.3 | Guest list — Saved, ask the people already signed up? | 627:107570 / 627:109044 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F46.4 | Guest list — Ask for missing answers | 627:108026 / 627:109123 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F46.5 | Messages — Tracking the ask | 627:108422 / 627:109255 | 1440x1024 | `—` | — | no | — | no | no | — | — | no | no |
+| F47.1 | Details — Interests, label and contact | 628:108970 / 628:110138 | 1440x1024 | `/v2/events/[id]/setup` | — | no | — | no | no | — | — | no | no |
+| F47.2 | Details — Interests | 628:109416 / 628:110193 | 1440x1024 | `/v2/events/[id]/setup` | — | no | — | no | no | — | — | no | no |
+| F47.3 | Details — Who to ask | 628:109792 / 628:110283 | 1440x1024 | `/v2/events/[id]/setup` | — | no | — | no | no | — | — | no | no |
+| F48.1 | Kiosk — Ready to scan | 630:110344 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no | no |
+| F48.2 | Kiosk — Welcome in, card printing | 630:110657 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no | no |
+| F48.3 | Kiosk — Refused: not paid | 630:110690 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no | no |
+| F48.4 | Kiosk — Staff PIN | 630:110721 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no | no |
+| F48.5 | Kiosk — Staff mode | 630:110769 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no | no |
+| F48.6 | Kiosk — Not paired | 630:110814 / — | 1194x834 | `/kiosk` | — | no | — | no | no | — | — | no | no |
+| F49.1 | Present — Scan to join | 630:110834 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no | no |
+| F49.2 | Present — Quiz lobby | 630:111176 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no | no |
+| F49.3 | Present — Question open | 630:111517 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no | no |
+| F49.4 | Present — Leaderboard | 630:111881 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no | no |
+| F49.5 | Present — That’s the quiz | 630:111916 / — | 1920x1080 | `/present/[id]` | — | no | — | no | no | — | — | no | no |
+| F50.1 | Phone check-in — Your name | 631:110379 / 631:110592 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no | no |
+| F50.2 | Phone check-in — Code from your email | 631:110413 / 631:110615 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no | no |
+| F50.3 | Phone check-in — Check me in | 631:110458 / 631:110649 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no | no |
+| F50.4 | Phone check-in — You’re in, card printing | 631:110495 / 631:110681 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no | no |
+| F50.5 | Phone check-in — Two people share the name | 631:110523 / 631:110700 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no | no |
+| F50.6 | Phone check-in — Can’t check in here | 631:110563 / 631:110731 | 390x844 | `/s/[token]` | — | no | — | no | no | — | — | no | no |
 
 ## Owner decisions needed
 
@@ -274,8 +274,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 
 | # | Screen | Question | Default taken meanwhile |
 |---|---|---|---|
-| O1 | F42.1 | ~~Neutral "Live" / "Selling" badges or the stages used elsewhere?~~ **Decided: follow Figma.** | To do on F42.1 |
-| O2 | F42.1 | ~~Drop the per-row signal line?~~ **Decided: keep it.** Needs per-row data (see Waits on backend) | To do on F42.1 |
+| O1 | F42.1 | ~~Neutral "Live" / "Selling" badges or the stages used elsewhere?~~ **Decided: follow Figma.** | Done (grey Live / Selling on rows) |
+| O2 | F42.1 | ~~Drop the per-row signal line?~~ **Decided: keep it.** Needs per-row data (see Waits on backend) | Done: one line from the list `hint` (BATCH2), waits on deploy |
 | O3 | F42.1 | ~~Pager footer when everything fits?~~ **Decided: only with more than one page.** | Done |
 | O4 | F1.2 | ~~30 days or all time?~~ **Decided: all time, labelled "All time".** | Done |
 | O5 | F1.2 | ~~Build volunteers / reminder to-dos?~~ **Decided: yes.** Frontend reads `summary.volunteers {needed, confirmed}` and `summary.reminder {scheduled_at}` (optional; rows appear when the API sends them) | Waits on backend |
@@ -287,12 +287,14 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O12 | F8.2/F8.6 | The CLUBMEMBER discount row is 125 tall (a 100px spacer): auto-layout slip? | Rows 53 like the others |
 | O8 | V1 vs F1.4 | V1 (3678 tall, the older closed overview with Networking etc.) and F1.4 draw the same route and state differently. Is V1 superseded by F1.4? | F1.4 is built; V1's extra panels (networking, arrivals) live on Closeout › Report |
 | O13 | F5.1 | Figma has no "Shuts after the end" control under "Opens and shuts itself" (only its caption says "30 min after the end"). Where does a club change it? | Kept the select under the choice |
-| O14 | F5.1 | Figma opens the door at 08:30 for a 09:00 start; the product opens it a day before the start. Which is right? | Kept the product rule |
+| O14 | F5.1 | ~~Figma opens the door at 08:30 for a 09:00 start; the product opens it a day before the start. Which is right?~~ **Decided: the door opens a per-event number of minutes before the start, default 30 (backend batch 3). Built as "Opens before the start" under "Opens and shuts itself"; waits on deploy.** | Kept the product rule |
 | O15 | F5.4 | "Who ran the door" shows "scans" only on the first row ("256 scans · 89%", then "18 · 6%"). Slip? | "scans" on every row |
-| O16 | F9.6 | Figma's Money is a payout statement (Sold / Taken off / To your account, fees, a payout row with status, by ticket type, GST note); ours is a club ledger (came in / went out / left, merch, logged costs, how people paid). Clubs take money in their own Razorpay, so there is no platform payout. Which one? | Kept the ledger; amounts in sans like Figma |
+| O16 | F9.6 | ~~Figma's Money is a payout statement (Sold / Taken off / To your account, fees, a payout row with status, by ticket type, GST note); ours is a club ledger (came in / went out / left, merch, logged costs, how people paid). Clubs take money in their own Razorpay, so there is no platform payout. Which one?~~ **Decided: keep the club ledger. The layout difference is approved and masked in the pixel check.** | Kept the ledger; amounts in sans like Figma |
 | O17 | F9.3 | Ready-to-issue shows only the chosen rule ("Everyone who checked in"). Where does a club pick another rule there? | All three rules stay as choices |
 | O18 | F9.5 | Figma shows multi-choice results (Best parts / What to fix), names + session under each quote, and an "On the club page · show chosen reviews" switch; the header action is "Download CSV". | Questions drawn from the survey we have; "Edit questions" kept |
-| O19 | F4.2 | Figma's audiences are Everyone registered / Confirmed / Waiting for review / Not in yet; the product sends to everyone, inside, or not in yet (the last two on the event day). Add "Confirmed" and "Waiting for review" (backend audience values)? | Product's audiences |
+| O19 | F4.2 | ~~Figma's audiences are Everyone registered / Confirmed / Waiting for review / Not in yet; the product sends to everyone, inside, or not in yet (the last two on the event day). Add "Confirmed" and "Waiting for review" (backend audience values)?~~ **Decided: add Figma's "Confirmed" and "Waiting for review" (backend batch 3 audience values). Built; waits on deploy (email only: the app push has no such audience).** | Product's audiences |
+| O20 | F1.2 | Figma's "+23 this week" and "today · 25" don't match its own chart (the last 7 bars add up to far more), and the chart starts 30 Nov for a 14-day window ending 14 Dec. Slip? | Numbers come from the data |
+| O21 | F9.x | Every closeout frame's header shows an amber "Ended" badge with "Finish closeout": a stage between Live and Closed that the product doesn't have (ours: Upcoming/Live/Closed). Add it (ended, not closed)? | Not built; it is the main dark-header diff on F9.x |
 
 ## Log
 
@@ -369,6 +371,15 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F4.3: one "Messages" header, Send an update under it (no second title); panels top-aligned.
 - Pixel (light): means 4.9 / 6.6 / 4.9 / 5.2 / 5.2 (fixture copy, O19). Baselines `F4-{1..5}-*`, spec `e2e/messages.spec.ts`. F4.6 (AI draft) not built; F4.7 (update by channel, mean 13.8) waits on backend.
 - **Waits on backend:** read rate (app + WhatsApp) for "This month"/"read 71%"; pushes left today (quota); update kinds "Food & breaks"; update audience "not in yet"; update channels WhatsApp/email (F4.7); bounced count per update; compose "Save draft".
+
+### Pixel check against Figma, light and dark (8 Dec)
+
+- References: 68 renders at 1x (both themes for F42.1, F1.1–F1.6, F2.1–F2.6, F8.1–F8.6, F5.1/5.2/5.4, F9.1–F9.7, F4.1–F4.5) in `apps/clubs/e2e/figma-refs/`. Tool: `e2e/tools/pixel_compare.py` (mean, worst 64px tile, 128px tiles that align better off by more than 1px, masks); runner `e2e/tools/pixel_all.sh` (with `e2e/pixel.spec.ts`); masks in `e2e/tools/pixel_masks.txt` (O4 "All time" on F1.2, O16 ledger on F9.6).
+- Frames now carry Figma's clock (`now` in e2e/frames.ts): before = Mon 14 Dec 09:00, day = Sun 20 Dec 11:00, after = Tue 5 Jan 09:00, so the Gemini Hackathon reads "Sun 20 Dec · 09:00–18:00 · 6 days to go" as in Figma. Baselines regenerated.
+- Pass: F1.2 light + dark, F1.3 light, F9.6 light. Close: F42.1 (1.56 / 1.40, three tiles 2px off from row copy), F1.6 (1.57 / 1.87, test-event header), F1.3 dark (2.29).
+- Why the rest fail: fixture copy differs from Figma's sample data (names, counts, dates, quotes), content that waits on backend (Q&A count, per-door volunteers, read rates, test-scan note), Figma slips (O7, O12, O20) and O21 (the "Ended" header on every F9 frame). Means per frame are in the Pixel columns.
+- fix(dc): DcTaskRow's tag hangs in a 24-tall slot like Figma's Task (2px below centre).
+- Backend batch 2 (BATCH2.md) wired: list row `hint` (O2, one line under the row), figures attention counts (F42.1 second lines), summary `volunteers`/`reminder` (O5), volunteer `confirmed_at`; O1 grey "Live"/"Selling" badges on rows. All wait on deploy.
 
 ### Next (handover, 8 Dec)
 

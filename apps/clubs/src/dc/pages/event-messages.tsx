@@ -43,8 +43,10 @@ const hm = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit"
 const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const at = (iso: string) => `${whenFmt.format(new Date(iso))} · ${hm.format(new Date(iso))}`;
 
-type Who = "ALL" | "CHECKED_IN" | "NOT_CHECKED_IN";
-const WHO_LABEL: Record<string, string> = { ALL: "Everyone registered", CHECKED_IN: "Checked in", NOT_CHECKED_IN: "Not checked in" };
+type Who = "ALL" | "CHECKED_IN" | "NOT_CHECKED_IN" | "CONFIRMED" | "WAITING_FOR_REVIEW";
+/** The app push has no confirmed / waiting audience: those go by email only. */
+const PUSH_AUDIENCE: Partial<Record<Who, "all" | "attendees" | "non_attendees">> = { ALL: "all", CHECKED_IN: "attendees", NOT_CHECKED_IN: "non_attendees" };
+const WHO_LABEL: Record<string, string> = { ALL: "Everyone registered", CHECKED_IN: "Checked in", NOT_CHECKED_IN: "Not checked in", CONFIRMED: "Confirmed", WAITING_FOR_REVIEW: "Waiting for review" };
 const JOURNEY_WHEN: Record<string, string> = { INVITE: "with the ticket", PRE_EVENT: "the day before", REMINDER: "as doors open", POST_EVENT: "after the close" };
 
 export function DcEventMessages({ eventId, compose }: { eventId: number; compose?: boolean }) {
@@ -269,13 +271,16 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
   const all = useAudienceCount(eventId, { who: "ALL", roles: [] });
   const inside = useAudienceCount(eventId, { who: "CHECKED_IN", roles: [] }, live);
   const outside = useAudienceCount(eventId, { who: "NOT_CHECKED_IN", roles: [] }, live);
+  const confirmed = useAudienceCount(eventId, { who: "CONFIRMED", roles: [] });
+  const waiting = useAudienceCount(eventId, { who: "WAITING_FOR_REVIEW", roles: [] });
   const reach = usePushAudience(eventId);
   const sendMail = useSendMessage(eventId);
   const sendPush = useSendAnnouncement();
-  const count = (who === "ALL" ? all : who === "CHECKED_IN" ? inside : outside).data?.recipients ?? null;
-  const pushReach = reach.data?.by_audience[who === "ALL" ? "all" : who === "CHECKED_IN" ? "attendees" : "non_attendees"].reachable ?? null;
+  const count = { ALL: all, CHECKED_IN: inside, NOT_CHECKED_IN: outside, CONFIRMED: confirmed, WAITING_FOR_REVIEW: waiting }[who].data?.recipients ?? null;
+  const pushTo = PUSH_AUDIENCE[who];
+  const pushReach = pushTo ? (reach.data?.by_audience[pushTo].reachable ?? null) : null;
   const tokens = (ctx.data?.tokens ?? []).filter((t) => ["first_name", "event_name", "ticket_link", "event_date"].includes(t.key));
-  const ok = subject.trim().length > 0 && body.trim().length > 0 && (email || push);
+  const ok = subject.trim().length > 0 && body.trim().length > 0 && (email || (push && Boolean(pushTo)));
   const busy = sendMail.isPending || sendPush.isPending;
 
   const insert = (key: string) => {
@@ -294,10 +299,10 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
   const send = async () => {
     try {
       if (email) await sendMail.mutateAsync({ subject: subject.trim(), body, audience: { who, roles: [] }, attachments: { ticketPdf: ticket, certificatePdf: false }, clientRef: ref });
-      if (push) {
+      if (push && pushTo) {
         // A push can't carry tokens: they're taken out of its text.
         const plain = body.replace(/\{\{[^}]+\}\}/g, "").replace(/\s+/g, " ").trim().slice(0, 1000);
-        await sendPush.mutateAsync({ eventId, input: { title: subject.trim().slice(0, 120), body: plain, audience: who === "ALL" ? "all" : who === "CHECKED_IN" ? "attendees" : "non_attendees" } });
+        await sendPush.mutateAsync({ eventId, input: { title: subject.trim().slice(0, 120), body: plain, audience: pushTo } });
       }
       setReview(false);
       setSubject("");
@@ -319,8 +324,11 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
       </header>
       <p className="dc-eyebrow text-dc-muted">Who gets it</p>
       <div className="flex flex-col gap-2">
-        <AudienceCard who={who} setWho={setWho} value="ALL" title="Everyone registered" note="everyone with a ticket" count={all.data?.recipients ?? null} />
-        <AudienceCard who={who} setWho={setWho} value="CHECKED_IN" title="Inside" note={live ? "checked in at the door" : "available on the event day"} count={inside.data?.recipients ?? null} disabled={!live} />
+        {/* F4.2 (O19): Everyone · Confirmed · Waiting for review · Not in yet; "Inside" joins them on the day. */}
+        <AudienceCard who={who} setWho={setWho} value="ALL" title="Everyone registered" note="confirmed and waiting" count={all.data?.recipients ?? null} />
+        <AudienceCard who={who} setWho={setWho} value="CONFIRMED" title="Confirmed" note="have a ticket" count={confirmed.data?.recipients ?? null} />
+        <AudienceCard who={who} setWho={setWho} value="WAITING_FOR_REVIEW" title="Waiting for review" note="not decided yet" count={waiting.data?.recipients ?? null} />
+        {live ? <AudienceCard who={who} setWho={setWho} value="CHECKED_IN" title="Inside" note="checked in at the door" count={inside.data?.recipients ?? null} /> : null}
         <AudienceCard who={who} setWho={setWho} value="NOT_CHECKED_IN" title="Not in yet" note={live ? "have a ticket, not checked in" : "available on the event day"} count={outside.data?.recipients ?? null} disabled={!live} />
       </div>
       <p className="dc-eyebrow pt-1 text-dc-muted">Channels</p>
@@ -329,7 +337,7 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
           <DcSwitch on={email} onChange={setEmail} label="Email" /> Email
         </label>
         <label className="dc-body flex items-center gap-2 text-dc-ink">
-          <DcSwitch on={push} onChange={setPush} label="App push" /> App {pushReach != null ? <span className="dc-mono text-[11px] text-dc-muted">{n(pushReach)}</span> : null}
+          <DcSwitch on={push && Boolean(pushTo)} onChange={setPush} label="App push" disabled={!pushTo} /> App {pushReach != null ? <span className="dc-mono text-[11px] text-dc-muted">{n(pushReach)}</span> : null}
         </label>
       </div>
       <label className="flex flex-col gap-1.5">

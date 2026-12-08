@@ -269,7 +269,7 @@ export function AudienceFields({
       live,
     ),
   };
-  const picked = counts[audience.who].data;
+  const picked = audience.who in counts ? counts[audience.who as keyof typeof counts].data : undefined;
   const toggle = (r: string) =>
     onChange({
       ...audience,

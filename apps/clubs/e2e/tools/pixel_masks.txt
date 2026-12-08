@@ -1,0 +1,2 @@
+F9.6-money both 397,276,1426,963
+F1.2-overview-published both 1255,450,1325,475

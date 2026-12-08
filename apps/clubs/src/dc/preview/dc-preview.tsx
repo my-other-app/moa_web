@@ -587,7 +587,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...ek, "context"], emailContextSchema.parse(emailContext), forever);
       qc.setQueryData([...ek, "review"], reviewEmailsSchema.parse(reviewEmails(o.id)), forever);
       for (const [st, c] of [["REQUEST_RECEIVED", 12], ["REQUEST_APPROVED", 141], ["REQUEST_APPROVED_PAY", 6], ["REQUEST_DECLINED", 9]] as const) qc.setQueryData([...ek, "review", "count", st], { eligible: c, withoutEmail: 0 }, forever);
-      for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
+      for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177], ["CONFIRMED", 141], ["WAITING_FOR_REVIEW", 41]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
       qc.setQueryData([...qk.notifications.all, "audience", o.id], pushAudienceSchema.parse({ event: { id: o.id, name: "Build with AI", starts_at: null }, registered: 182, checked_in: 0, reachable: 141, by_audience: { all: { people: 182, reachable: 141 }, attendees: { people: 0, reachable: 0 }, non_attendees: { people: 182, reachable: 141 } } }), forever);
       qc.setQueryData(["live", o.id, "updates"], updatesPageSchema.parse(liveUpdates), forever);
       // Door (F5): the team, and the admissions as the live list and the report ask for them.

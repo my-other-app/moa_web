@@ -183,7 +183,7 @@ function detailOf(id: number, status: string, over: Record<string, unknown> = {}
     event_datetime: at(6 * 24 * H),
     duration: 9,
     reg_startdate: at(-20 * 24 * H),
-    reg_enddate: at(5 * 24 * H),
+    reg_enddate: at(5 * 24 * H + 9 * H),
     location_name: "Technopark Phase 3",
     is_online: false,
     page_views: 1204,
@@ -272,12 +272,12 @@ const dayArrivals = [3, 9, 32, 99, 77, 36, 19, 9, 6, 4, 3, 2, 2, 3, 2, 2, 1, 2, 
 
 export const OVERVIEWS: Record<string, { id: number; detail: object; summary: object; cancel?: object }> = {
   "event-draft": { id: 201, detail: detailOf(201, "draft", { page_views: 0 }), summary: summaryOf(201, "draft", { registered: 0, requests_pending: 0, requests: null, by_source: [], tickets: { issued: 0, missing: 0, pending: 0, older_design: 0, revoked: 0, design_version: 1 } }) },
-  "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published") },
+  "event-published": { id: 202, detail: detailOf(202, "published", { max_participants: null }), summary: summaryOf(202, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H + 9 * H) } }) },
   // F1.6: made by an integration with a test key; the API's volunteers/reminder fields (O5) filled in.
   "event-test": {
     id: 206,
     detail: detailOf(206, "published", { max_participants: null, is_test: true, test_source: "College ERP" }),
-    summary: summaryOf(206, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H) } }),
+    summary: summaryOf(206, "published", { volunteers: { needed: 4, confirmed: 2 }, reminder: { scheduled_at: at(5 * 24 * H + 9 * H) } }),
   },
   "event-paid": {
     id: 205,
@@ -328,10 +328,10 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
   },
   "event-cancelled": {
     id: 204,
-    detail: detailOf(204, "cancelled", { name: "Flutter Study Jam — Kochi", location_name: "Kerala Startup Mission", has_fee: true, reg_fee: 199 }),
-    summary: summaryOf(204, "cancelled", { registered: 120, requests_pending: 0, requests: null }),
+    detail: detailOf(204, "cancelled", { name: "Flutter Study Jam — Kochi", location_name: "Kerala Startup Mission", has_fee: true, reg_fee: 199, event_datetime: at(-2 * 24 * H) }),
+    summary: summaryOf(204, "cancelled", { registered: 120, requests_pending: 0, requests: null, starts_at: at(-2 * 24 * H), ends_at: at(-2 * 24 * H + 9 * H) }),
     cancel: {
-      status: "cancelled", cancelled: true, reason: "venue unavailable", cancelled_at: at(-5 * 24 * H), cancelled_by: "Rahul P.", can_cancel: false, blocked_reason: null,
+      status: "cancelled", cancelled: true, reason: "venue unavailable", cancelled_at: at(-13 * 24 * H), cancelled_by: "Rahul P.", can_cancel: false, blocked_reason: null,
       registrations: 120, paid_online: 64, refund_total: 12736, paid_at_door: 0, paid_at_door_total: 0,
       refunds: { total: 64, succeeded: 58, pending: 4, failed: 2, refunded_amount: 11542 }, failures: [],
       notice: { email_message_id: "m1", push_sent: 96, whatsapp_sent: 0, whatsapp_skipped: 0 },
@@ -1197,11 +1197,11 @@ export const seasonFigures = () => ({
   collected: 234000,
   outstanding: 12000,
   attention: {
-    doors_open: [{ id: 211, name: "DevJam Kochi", at: istAt(0, 10, 0) }],
+    doors_open: [{ id: 211, name: "DevJam Kochi", at: istAt(0, 10, 0), checked_in: 41, registered: 96 }],
     requests_pending: [{ id: 202, name: "Build with AI: Gemini Hackathon", count: 23 }],
-    closing_soon: [{ id: 202, name: "Gemini Hackathon", at: istAt(6, 23, 59) }],
+    closing_soon: [{ id: 202, name: "Gemini Hackathon", at: istAt(6, 23, 59), registered: 268, places: 333 }],
     unmarked: [],
-    stale_drafts: [{ id: 205, name: "Flutter Forward Kochi", at: istAt(28, 10, 0) }],
+    stale_drafts: [{ id: 205, name: "Flutter Forward Kochi", at: istAt(28, 10, 0), missing: ["price", "venue"] }],
   },
   past: 9,
   drafts: 1,
