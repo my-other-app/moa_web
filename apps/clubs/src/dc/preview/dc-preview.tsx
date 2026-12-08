@@ -425,6 +425,9 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
     qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
+    // Batch 6/7 sections with no Figma frame yet (teams, payouts) stay off in previews, as on a server without them.
+    qc.setQueryData(["club-access", "teams"], { pages: [null], pageParams: [null] }, forever);
+    qc.setQueryData(["club-payouts"], { pages: [null], pageParams: [null] }, forever);
     // O26 (BATCH6 E6): the club's own login on a server with teams: "Owner · Core team" under the name.
     qc.setQueryData(["club-access", "me"], { role: "owner", role_label: "Owner", role_description: "", can: OWNER_CAN, club_id: 1, club_name: myClub.name, member: null, team_name: "Core team", role_line: "Owner · Core team" }, forever);
     // F8.2 draws a club with its own Razorpay; F8.6 (tickets-money) and every other frame, one without.
