@@ -56,7 +56,7 @@ export interface V2Group {
 const it = (id: string, label: string, path: string, legacy: string, extra: Partial<V2Item> = {}): V2Item => ({ id, label, href: `${V2}${path}`, legacy, ...extra });
 
 export const V2_NAV: V2Group[] = [
-  { id: "home", label: "Home", icon: HomeIcon, href: V2, legacy: "/", items: [] },
+  { id: "home", label: "Home", icon: HomeIcon, href: V2, legacy: "/", built: true, items: [] },
   {
     id: "needs",
     label: "Needs you",

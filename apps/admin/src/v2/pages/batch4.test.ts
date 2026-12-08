@@ -110,3 +110,35 @@ describe("small batch 4 rules", () => {
     expect(validOwnerQuestion("  ")).toBe(false);
   });
 });
+
+describe("H1 Home", () => {
+  it("greets by India time", async () => {
+    const { greeting } = await import("./home");
+    expect(greeting(new Date("2026-12-09T03:00:00Z"))).toBe("Good morning");
+    expect(greeting(new Date("2026-12-09T08:00:00Z"))).toBe("Good afternoon");
+    expect(greeting(new Date("2026-12-09T14:00:00Z"))).toBe("Good evening");
+  });
+  it("lists queues the admin can open, urgent first, empty ones dropped", async () => {
+    const { shownQueues, fallbackQueues } = await import("./home");
+    const q = (key: string, count: number, late = 0) => ({ key, label: key, count, late, oldest_at: null, due_at: null, due_soon: null, dead_today: null });
+    const all = [q("support", 2, 1), q("flagged_content", 9), q("disputes", 0), q("jobs_stuck", 4), q("unknown", 5)];
+    expect(shownQueues(all, () => true).map((x) => x.key)).toEqual(["support", "flagged_content", "jobs_stuck"]);
+    expect(shownQueues(all, (h) => h !== "/v2/jobs").map((x) => x.key)).toEqual(["support", "flagged_content"]);
+    expect(fallbackQueues({ "my-day": 1, support: 3, mail: 0, whatsapp: 2, flagged: 0 }).filter((x) => x.count).map((x) => x.key)).toEqual(["support", "whatsapp_unanswered"]);
+  });
+  it("words a queue's age and lateness", async () => {
+    const { queueMeta } = await import("../data/home");
+    const now = new Date("2026-12-09T12:00:00Z");
+    expect(queueMeta({ key: "support", late: 2, oldest_at: "2026-12-09T09:00:00Z", due_at: null, due_soon: null, dead_today: null }, now)).toBe("2 past their reply time · oldest 3 h ago");
+    expect(queueMeta({ key: "disputes", late: null, due_soon: 1, oldest_at: null, due_at: "2026-12-11T12:00:00Z", dead_today: null }, now)).toBe("1 due within 48 h · next due in 2 days");
+    expect(queueMeta({ key: "x", late: null, due_soon: null, oldest_at: null, due_at: null, dead_today: null }, now)).toBeNull();
+  });
+  it("describes health parts", async () => {
+    const { healthDetail } = await import("../data/home");
+    expect(healthDetail("mail", { last_24h: { delivered_pct: 98.2 } })).toBe("98.2% delivered, last 24 h");
+    expect(healthDetail("webhooks", { failing: 0 })).toBe("none failing");
+    expect(healthDetail("queue", { stuck: 2, waiting: 10 })).toBe("2 stuck · 10 waiting");
+    expect(healthDetail("payments", {})).toBe("no trouble");
+    expect(healthDetail("mail", null)).toBeNull();
+  });
+});

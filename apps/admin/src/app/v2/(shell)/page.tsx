@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+import { Home } from "@/v2/pages/home";
 
-/** Home (H1) is wave W6: until it is built, the v2 home opens today's overview. */
+/** H1 Home — what needs you (RS1–RS3 are its widths). */
 export default function V2Home() {
-  redirect("/");
+  return <Home />;
 }

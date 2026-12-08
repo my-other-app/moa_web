@@ -9,7 +9,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | A0.3 Set up two-factor | 713:12119 | yes | yes | not checked yet | not checked yet | code | waits on deploy: 10 backup codes (batch 2; copy already says 10) | no |
 | A0.4 Accept invite | 713:12153 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: invited_by_name, full_name, 12-char rule (batch 2) | no |
 | A0.5 Can't sign in | 713:12183 | yes | yes (forgot link + reset page; Lost both copy) | not checked yet | not checked yet | code + unit tests | waits on deploy: /admin/password/forgot, /reset/check, /reset; owner-side reset on old Admins page | no |
-| H1 Home — what needs you | 693:3642 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| H1 Home — what needs you | 693:3642 | yes (`/v2`) | yes (greeting; KPIs events today / check-ins / new people / collected from `/admin/overview`; Waiting on the team from `/admin/needs-you` with oldest / due / late and one action each, role-filtered; Health from `/admin/health`; Money this month (plans, credit packs, MRR, ticket sales) for roles with Money) | not checked yet | not checked yet | code + unit tests | waits on deploy: needs-you + health (batch 3; older server: waiting list from the sidebar counts, Health "not on this server yet"), credit packs (batch 4 G); waits on backend: collected split tickets / plans (D1), check-ins vs last week | no |
 | K1 ⌘K | 699:3940 | slot only | old palette | not checked yet | not checked yet | — | Actions group + payments search: later wave | no |
 | NT1 Bell panel | 718:18746 | slot only | old bell link | not checked yet | not checked yet | — | later wave | no |
 | NT2 Notifications — all | 718:19026 | no | — | not checked yet | not checked yet | — | see PARITY | no |
@@ -64,9 +64,9 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | X1 Person page as Support | 711:11835 | yes | yes (owner actions disabled with the reason; owner picker "Ask … · Write to …", O16) | not checked yet | not checked yet | code + unit tests | waits on deploy: owners' names for every role from `owners` on `/admin/ops/me` (batch 4 A); on a case the ask goes to the owner's bell + email; elsewhere names only (mail when the address is known); Finance/Content roles (batch 2) | no |
 | X2 Home — a section couldn't load | 711:12307 | yes | yes | not checked yet | not checked yet | code + unit tests | — | no |
 | X3 My day — nothing due | 711:12624 | yes (`/v2/my-day` empty state) | yes | not checked yet | not checked yet | code + unit tests | — | no |
-| RS1 Home at 1280 | 727:22839 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
-| RS2 Home at 1024 | 727:22909 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
-| RS3 Home at 390 | 727:23169 | shell only | yes | not checked yet | not checked yet | code | — (Home itself is W6) | no |
+| RS1 Home at 1280 | 727:22839 | yes | yes (same layout narrower (flex + 360 side column)) | not checked yet | not checked yet | code | — (as H1) | no |
+| RS2 Home at 1024 | 727:22909 | yes | yes (shell rail + Home stacks the side column under the list below lg) | not checked yet | not checked yet | code | — (as H1) | no |
+| RS3 Home at 390 | 727:23169 | yes | yes (KPIs 2 × 2, waiting list rows open the page (action buttons hidden), Health and Money left out (O7)) | not checked yet | not checked yet | code | — (as H1) | no |
 | RS4 Phone — menu open | 727:23251 | yes | yes | not checked yet | not checked yet | code | — | no |
 | MO1 Motion & transitions | 727:23529 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 
