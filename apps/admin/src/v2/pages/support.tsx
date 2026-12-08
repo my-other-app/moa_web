@@ -72,7 +72,7 @@ function Reader({ id }: { id: number }) {
             </DcButton>
           ) : null}
           {c.lead_id ? (
-            <DcButton size="sm" href={`/teamwork/leads/${c.lead_id}`}>
+            <DcButton size="sm" href={`/v2/leads/${c.lead_id}`}>
               Its lead
             </DcButton>
           ) : null}

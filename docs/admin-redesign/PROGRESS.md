@@ -34,6 +34,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - E2 `/v2/events/[eventId]` with Hide from discovery (O10); E1 gains the batch-3 views, capacity and stage (rows from an older server that ignored `view=` are not shown as if filtered).
 - OR2 `/v2/organisations/[orgId]`; OR1 per-org counts (batch 3).
 - SPD1 `/v2/speakers/[speakerId]` (+ Move to Trash, batch 3).
+- LD1 `/v2/leads/[leadId]` (today's lead parts in the new frame).
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)

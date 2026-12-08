@@ -25,7 +25,7 @@ function Panel({ title, action, children, className }: { title: string; action?:
 }
 
 /** The stage bar: where the lead is, and (for its owner) a click to move it on. */
-function StageBar({ lead, canMove, onMove }: { lead: LeadDetail; canMove: boolean; onMove: (to: string) => void }) {
+export function StageBar({ lead, canMove, onMove }: { lead: LeadDetail; canMove: boolean; onMove: (to: string) => void }) {
   const at = STAGES.indexOf(lead.stage as (typeof STAGES)[number]);
   return (
     <ol className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="Stage">
@@ -62,7 +62,7 @@ function StageBar({ lead, canMove, onMove }: { lead: LeadDetail; canMove: boolea
   );
 }
 
-function EditLeadDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function EditLeadDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
   const update = useUpdateLead();
   const [name, setName] = React.useState(lead.name);
   const [type, setType] = React.useState(lead.type);
@@ -207,7 +207,7 @@ function ContactDialog({ leadId, contact, open, onOpenChange }: { leadId: number
   );
 }
 
-function Contacts({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
+export function Contacts({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   const remove = useDeleteContact(lead.id);
   const [editing, setEditing] = React.useState<Contact | "new" | null>(null);
   const [removing, setRemoving] = React.useState<Contact | null>(null);
@@ -252,7 +252,7 @@ function Contacts({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   );
 }
 
-function FollowUps({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
+export function FollowUps({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   const rights = useTeamRights();
   const teams = useTeams();
   const done = useCompleteFollowUp();
@@ -350,7 +350,7 @@ function LogActivity({ lead }: { lead: LeadDetail }) {
   );
 }
 
-function Timeline({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
+export function Timeline({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   return (
     <Panel title="Timeline">
       {editable ? <LogActivity lead={lead} /> : null}
@@ -376,7 +376,7 @@ function Timeline({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   );
 }
 
-function Files({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
+export function Files({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   const upload = useUploadLeadFile(lead.id);
   return (
     <Panel
@@ -421,7 +421,7 @@ function Files({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
 }
 
 /** What the lead is on the platform: its club and subscription, partners, events at the venue — each with its admin page. */
-function Linked({ linked }: { linked: Record<string, unknown> | null }) {
+export function Linked({ linked }: { linked: Record<string, unknown> | null }) {
   const sections = Object.entries(linked ?? {}).flatMap(([key, value]) => {
     const rows = (Array.isArray(value) ? value : value && typeof value === "object" ? [value] : []) as Record<string, unknown>[];
     const items = rows
@@ -464,7 +464,7 @@ function Linked({ linked }: { linked: Record<string, unknown> | null }) {
   );
 }
 
-function MergeLeadDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function MergeLeadDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const merge = useMergeLead(lead.id);
   const [q, setQ] = React.useState("");

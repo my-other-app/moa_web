@@ -1,5 +1,8 @@
 export { LeadsPage } from "./components/leads-page";
 export { LeadPage } from "./components/lead-page";
+// The lead page's parts, for the redesigned admin (LD1).
+export { StageBar as LeadStageBar, EditLeadDialog, Contacts as LeadContacts, FollowUps as LeadFollowUps, Timeline as LeadTimeline, Files as LeadFiles, Linked as LeadLinked, MergeLeadDialog } from "./components/lead-page";
+export { useUpdateLead } from "./queries";
 export { LeadBoard } from "./components/lead-board";
 export { NewLeadDialog } from "./components/new-lead-dialog";
 export { ImportDialog } from "./components/import-dialog";

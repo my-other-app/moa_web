@@ -86,7 +86,7 @@ export function Leads() {
   const mover = useStageMover();
   const [adding, setAdding] = React.useState(false);
   const [importing, setImporting] = React.useState(false);
-  const open = (l: LeadRow) => router.push(`/teamwork/leads/${l.id}`);
+  const open = (l: LeadRow) => router.push(`/v2/leads/${l.id}`);
   const move = (l: LeadRow, to: string) => mover.request({ id: l.id, name: l.name, stage: l.stage, ownerId: l.owner?.id }, to);
   const page = leads.data ? { items: leads.data.items, total: leads.data.total } : undefined;
   const actions = rights.createLeads ? (
