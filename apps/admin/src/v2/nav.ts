@@ -120,6 +120,8 @@ export const V2_NAV: V2Group[] = [
     items: [
       it("leads", "Leads", "/leads", "/teamwork/leads", { probe: "teamwork" }),
       it("team-reports", "Team reports", "/team-reports", "/teamwork/reports", { probe: "teamwork" }),
+      // O3: Team settings under Sales, as drawn (G31: its own item).
+      it("team-settings", "Team settings", "/team-settings", "/teamwork/settings", { probe: "teamwork" }),
     ],
   },
   {
@@ -148,7 +150,7 @@ export const V2_PAGES = {
 } as const;
 
 /** Items with a v2 page. Kept here so one line flips an item over when its page lands. */
-export const BUILT = new Set<string>(["people", "organisations", "clubs", "events", "speakers", "badges", "payments", "avatars", "topics", "activity", "delivery", "trash", "payouts", "disputes", "leads", "team-reports", "backups", "my-day", "support", "mail", "whatsapp", "flagged"]);
+export const BUILT = new Set<string>(["people", "organisations", "clubs", "events", "speakers", "badges", "payments", "avatars", "topics", "activity", "delivery", "trash", "payouts", "disputes", "leads", "team-reports", "team-settings", "backups", "my-day", "support", "mail", "whatsapp", "flagged"]);
 
 export interface NavGate {
   role: RoleOrNone;

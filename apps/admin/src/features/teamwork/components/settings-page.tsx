@@ -180,7 +180,7 @@ function MembersForm({ team, current, onDone }: { team: TeamKey; current: number
   );
 }
 
-function TeamsSection({ owner }: { owner: boolean }) {
+export function TeamsSection({ owner }: { owner: boolean }) {
   const teams = useTeams();
   const [editing, setEditing] = React.useState<TeamKey | null>(null);
   if (teams.isPending) return <Skeleton className="h-48 w-full" />;
@@ -306,7 +306,7 @@ function TopicForm({ topic, onDone }: { topic: Topic | null; onDone: () => void 
   );
 }
 
-function TopicsSection({ owner }: { owner: boolean }) {
+export function TopicsSection({ owner }: { owner: boolean }) {
   const topics = useTopics();
   const teams = useTeams();
   const remove = useDeleteTopic();
@@ -390,7 +390,7 @@ function SavedReplyForm({ reply, onDone }: { reply: SavedReply | null; onDone: (
   );
 }
 
-function SavedRepliesSection({ owner }: { owner: boolean }) {
+export function SavedRepliesSection({ owner }: { owner: boolean }) {
   const replies = useSavedReplies();
   const remove = useDeleteSavedReply();
   const [editing, setEditing] = React.useState<SavedReply | "new" | null>(null);
@@ -479,7 +479,7 @@ function HelpAnswerForm({ answer, nextOrder, onDone }: { answer: HelpAnswer | nu
   );
 }
 
-function HelpAnswersSection({ owner }: { owner: boolean }) {
+export function HelpAnswersSection({ owner }: { owner: boolean }) {
   const answers = useHelpAnswers();
   const remove = useDeleteHelpAnswer();
   const [editing, setEditing] = React.useState<HelpAnswer | "new" | null>(null);
@@ -512,7 +512,7 @@ function HelpAnswersSection({ owner }: { owner: boolean }) {
 
 // --- lost reasons ----------------------------------------------------------------------------------
 
-function LostReasonsSection({ owner }: { owner: boolean }) {
+export function LostReasonsSection({ owner }: { owner: boolean }) {
   const reasons = useLostReasons();
   const save = useSaveLostReason();
   const remove = useDeleteLostReason();
@@ -562,7 +562,7 @@ function LostReasonsSection({ owner }: { owner: boolean }) {
 
 // --- desk settings ---------------------------------------------------------------------------------
 
-function DeskSection({ owner }: { owner: boolean }) {
+export function DeskSection({ owner }: { owner: boolean }) {
   const settings = useDeskSettings();
   const save = useSaveDeskSettings();
   const data = settings.data;

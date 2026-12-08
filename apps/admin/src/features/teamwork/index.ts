@@ -2,6 +2,8 @@ export { TeamworkGate } from "./components/teamwork-gate";
 export { MyDayPage } from "./components/my-day-page";
 export { TeamworkReportsPage } from "./components/reports-page";
 export { TeamworkSettingsPage } from "./components/settings-page";
+// Its sections, for the redesigned admin (TS1).
+export { TeamsSection, TopicsSection as DeskTopicsSection, SavedRepliesSection, HelpAnswersSection, LostReasonsSection, DeskSection } from "./components/settings-page";
 export { AwaySwitch } from "./components/away-switch";
 export { FollowUpDialog, NextFollowUpDialog } from "./components/follow-up-dialog";
 export {
