@@ -92,7 +92,11 @@ export function AdminSidebar({
   const here = locate(pathname, groups);
   const [picked, setPicked] = React.useState<NavGroupId | null>(null);
   // A new page settles the open group again.
-  React.useEffect(() => setPicked(null), [pathname]);
+  const [seenPath, setSeenPath] = React.useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setPicked(null);
+  }
   const open = picked ?? here.group;
 
   if (rail) {

@@ -11,11 +11,12 @@ import * as React from "react";
 import { googleClientId, googleSignInMissing, renderGoogleButton, setCredentialHandler, subscribeGoogleSignInMissing } from "@moa/app-kit";
 
 const never = () => false;
+const noSubscribe = () => () => undefined;
+const hasClientId = () => Boolean(googleClientId());
 
 export function useGoogleShown(): boolean {
   const missing = React.useSyncExternalStore(subscribeGoogleSignInMissing, googleSignInMissing, never);
-  const [id, setId] = React.useState(false);
-  React.useEffect(() => setId(Boolean(googleClientId())), []);
+  const id = React.useSyncExternalStore(noSubscribe, hasClientId, never);
   return id && !missing;
 }
 

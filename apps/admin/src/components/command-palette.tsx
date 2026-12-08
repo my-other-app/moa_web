@@ -140,7 +140,9 @@ export function CommandPalette({ open: openProp, onOpenChange, hideTrigger }: { 
   const [openState, setOpenState] = React.useState(false);
   const open = openProp ?? openState;
   const latest = React.useRef(open);
-  latest.current = open;
+  React.useLayoutEffect(() => {
+    latest.current = open;
+  });
   const setOpen = React.useCallback(
     (next: boolean | ((v: boolean) => boolean)) => {
       const value = typeof next === "function" ? next(latest.current) : next;

@@ -25,18 +25,19 @@ export function referenceFor(eventId: string | undefined | null): string {
 
 /** Reports the error once and returns its reference. */
 export function useErrorReference(error: unknown): string | null {
-  const [ref, setRef] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    if (!error) {
-      setRef(null);
-      return;
-    }
-    const id = Sentry.captureException(error);
-    const r = referenceFor(id);
-    Sentry.setTag("ref", r);
-    setRef(r);
-  }, [error]);
-  return ref;
+  return React.useMemo(() => (error ? reportOnce(error) : null), [error]);
+}
+
+const reported = new WeakMap<object, string>();
+
+/** One Sentry report per error object, however often it renders. */
+function reportOnce(error: unknown): string {
+  const known = typeof error === "object" && error ? reported.get(error) : undefined;
+  if (known) return known;
+  const r = referenceFor(Sentry.captureException(error));
+  Sentry.setTag("ref", r);
+  if (typeof error === "object" && error) reported.set(error, r);
+  return r;
 }
 
 /** The body of a failed panel (X2's "error" frame: 20 padding, gap 10). */

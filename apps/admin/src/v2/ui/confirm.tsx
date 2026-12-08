@@ -63,13 +63,16 @@ export function AdminConfirm({
   const busy = React.useRef(false);
 
   // A fresh dialog every time it opens.
-  React.useEffect(() => {
-    if (!open) return;
-    setReason("");
-    setTyped("");
-    setField("");
-    setProblem(null);
-  }, [open]);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setReason("");
+      setTyped("");
+      setField("");
+      setProblem(null);
+    }
+  }
 
   const ready = confirmReady(spec, { reason, typed, field });
 

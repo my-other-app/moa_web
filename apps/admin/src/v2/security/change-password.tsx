@@ -34,13 +34,16 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
   const [again, setAgain] = React.useState("");
   const [problem, setProblem] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (!open) return;
-    setCurrent("");
-    setNext("");
-    setAgain("");
-    setProblem(null);
-  }, [open]);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setCurrent("");
+      setNext("");
+      setAgain("");
+      setProblem(null);
+    }
+  }
 
   const nextProblem = next ? newPasswordProblem(next, again, current) : null;
   const ready = current.length > 0 && next.length > 0 && again === next && !nextProblem;
