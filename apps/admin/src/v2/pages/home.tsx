@@ -34,9 +34,10 @@ import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone } from
 
 import { useAdminOverview } from "@/features/analytics/queries";
 import { formatPaise, useRevenue } from "@/features/revenue";
-import { HEALTH_ROWS, HEALTH_WORD, QUEUE_TARGET, healthDetail, queueMeta, useNeedsYou, usePlatformHealth, type HealthState, type NeedsQueue } from "../data/home";
+import { HEALTH_ROWS, QUEUE_TARGET, healthDetail, healthTag, queueLines, useNeedsYou, usePlatformHealth, type HealthState, type NeedsQueue, type QueueLine } from "../data/home";
 import { locate } from "../nav";
 import { useAdminCrumbs } from "../shell/admin-shell";
+import { AdminPageHeader } from "../ui/page-header";
 import { useAdminNav, type NeedsCounts } from "../shell/use-admin-nav";
 import { KpiRow } from "../ui/detail";
 import { num, rupees } from "../ui/list-screen";
@@ -60,28 +61,24 @@ export function fallbackQueues(counts: NeedsCounts): NeedsQueue[] {
   return rows.map(([key, label, count]) => ({ key, label, count, oldest_at: null, due_at: null, late: null, due_soon: null, dead_today: null }));
 }
 
-/** Queues this admin can open, busiest first; empty ones dropped (exported for tests). */
+/** Queues this admin can open (exported for tests). */
 export function shownQueues(queues: readonly NeedsQueue[], canOpen: (href: string) => boolean): NeedsQueue[] {
-  return queues.filter((q) => q.count > 0 && QUEUE_TARGET[q.key] && canOpen(QUEUE_TARGET[q.key]!.href.split("?")[0]!)).sort((a, b) => (b.late ?? 0) + (b.due_soon ?? 0) - ((a.late ?? 0) + (a.due_soon ?? 0)) || b.count - a.count);
+  return queues.filter((q) => q.count > 0 && QUEUE_TARGET[q.key] && canOpen(QUEUE_TARGET[q.key]!.href.split("?")[0]!));
 }
 
 const HEALTH_TONE: Record<HealthState, TagTone> = { ok: "good", warn: "warn", down: "bad", off: "neutral" };
 
-function QueueRow({ q }: { q: NeedsQueue }) {
-  const t = QUEUE_TARGET[q.key]!;
-  const meta = queueMeta(q);
-  const urgent = Boolean(q.late || q.due_soon || q.dead_today);
+/** Figma "Row / Waiting": title + one line, the urgency tag, one secondary action (61 tall). */
+function QueueRow({ line }: { line: QueueLine }) {
   return (
     <li className="flex items-center gap-3 border-t border-dc-line px-5 py-3 first:border-t-0">
-      <Link href={t.href} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={cn("dc-mono flex h-8 min-w-8 items-center justify-center rounded-dc-img px-2 text-dc-ink", urgent ? "bg-dc-bad-bg" : "bg-dc-sunken")}>{num(q.count)}</span>
-        <span className="min-w-0 flex-1">
-          <span className="dc-small-medium block truncate text-dc-ink">{q.label}</span>
-          {meta ? <span className={cn("dc-caption block truncate", urgent ? "text-dc-bad-ink" : "text-dc-muted")}>{meta}</span> : null}
-        </span>
+      <Link href={line.href} className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="dc-small-medium truncate text-dc-ink">{line.title}</span>
+        {line.detail ? <span className="dc-caption truncate text-dc-muted">{line.detail}</span> : null}
       </Link>
-      <DcButton size="sm" tone="ghost" href={t.href} className="hidden sm:inline-flex">
-        {t.action}
+      <DcTag tone={line.tag.tone}>{line.tag.text}</DcTag>
+      <DcButton size="sm" tone="secondary" href={line.href} className="hidden sm:inline-flex">
+        {line.action}
       </DcButton>
     </li>
   );
@@ -91,20 +88,20 @@ function Waiting({ canOpen }: { canOpen: (href: string) => boolean }) {
   const needs = useNeedsYou();
   const { counts } = useAdminNav();
   const fromServer = needs.data;
-  const queues = shownQueues(fromServer ? fromServer.queues : fallbackQueues(counts), canOpen);
+  const lines = queueLines(shownQueues(fromServer ? fromServer.queues : fallbackQueues(counts), canOpen));
   return (
     <DcPanel>
-      <DcPanelHeader eyebrow="Waiting on the team" meta={fromServer?.total != null ? `${num(fromServer.total)} in all` : fromServer === null ? "from the inbox counts" : undefined} />
+      <DcPanelHeader eyebrow="Waiting on the team" meta={fromServer === null ? "from the inbox counts" : "Most urgent first"} />
       {needs.isError ? (
         <SectionError what="What needs you" error={needs.error} onRetry={() => void needs.refetch()} retrying={needs.isFetching} />
       ) : needs.isPending ? (
         <SectionLoading rows={4} />
-      ) : queues.length === 0 ? (
+      ) : lines.length === 0 ? (
         <ListEmpty>Nothing is waiting. Nice.</ListEmpty>
       ) : (
         <ul>
-          {queues.map((q) => (
-            <QueueRow key={q.key} q={q} />
+          {lines.map((l) => (
+            <QueueRow key={l.key} line={l} />
           ))}
         </ul>
       )}
@@ -112,12 +109,20 @@ function Waiting({ canOpen }: { canOpen: (href: string) => boolean }) {
   );
 }
 
-function HealthPanel() {
+/** "Checked 2 min ago" from the statement's time. */
+function checked(at: string | null | undefined, now: Date): string | undefined {
+  const t = at ? new Date(at).getTime() : NaN;
+  if (Number.isNaN(t)) return undefined;
+  const m = Math.max(0, Math.round((now.getTime() - t) / 60_000));
+  return m < 1 ? "Checked just now" : m < 60 ? `Checked ${m} min ago` : `Checked ${Math.round(m / 60)} h ago`;
+}
+
+function HealthPanel({ now }: { now: Date }) {
   const h = usePlatformHealth();
   const d = h.data;
   return (
     <DcPanel className="hidden sm:block">
-      <DcPanelHeader eyebrow="Health" meta={d ? <DcTag tone={HEALTH_TONE[d.status]}>{HEALTH_WORD[d.status]}</DcTag> : undefined} />
+      <DcPanelHeader eyebrow="Health" meta={d ? checked(d.generated_at, now) : undefined} />
       {h.isError ? (
         <SectionError what="Health" error={h.error} onRetry={() => void h.refetch()} retrying={h.isFetching} />
       ) : h.isPending ? (
@@ -125,58 +130,64 @@ function HealthPanel() {
       ) : d === null ? (
         <p className="dc-small px-5 py-4 text-dc-muted">Health isn’t on this server yet (it arrives with the next server update).</p>
       ) : d ? (
-        HEALTH_ROWS.map((r) => {
-          const p = d[r.key] as ({ status: HealthState } & Record<string, unknown>) | null | undefined;
-          if (!p) return null;
-          const row = (
-            <SectionRow title={r.label} meta={healthDetail(r.key, p) ?? undefined}>
-              <DcTag tone={HEALTH_TONE[p.status]}>{HEALTH_WORD[p.status]}</DcTag>
-            </SectionRow>
-          );
-          return r.href ? (
-            <Link key={r.key} href={r.href} className="block hover:bg-dc-subtle">
-              {row}
-            </Link>
-          ) : (
-            <div key={r.key}>{row}</div>
-          );
-        })
+        <div className="[&>*:first-child>div]:border-t-0">
+          {HEALTH_ROWS.map((r) => {
+            const p = d[r.key] as ({ status: HealthState } & Record<string, unknown>) | null | undefined;
+            if (!p) return null;
+            const row = (
+              <SectionRow title={r.label} meta={healthDetail(r.key, p) ?? undefined}>
+                <DcTag tone={HEALTH_TONE[p.status]}>{healthTag(r.key, p)}</DcTag>
+              </SectionRow>
+            );
+            return r.href ? (
+              <Link key={r.key} href={r.href} className="block hover:bg-dc-subtle">
+                {row}
+              </Link>
+            ) : (
+              <div key={r.key}>{row}</div>
+            );
+          })}
+        </div>
       ) : null}
     </DcPanel>
   );
 }
 
-function MoneyPanel() {
+/** Figma "Row / Figure": a label and a mono figure, 41 tall. */
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 border-t border-dc-line px-5 py-2.5 first:border-t-0">
+      <span className="dc-body min-w-0 flex-1 truncate text-dc-text">{label}</span>
+      <span className="dc-body-medium text-dc-ink tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+function MoneyPanel({ now }: { now: Date }) {
   const revenue = useRevenue(12);
   const d = revenue.data;
+  const month = new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "Asia/Kolkata" }).format(now);
+  const thisMonth = d?.series.at(-1);
   return (
     <DcPanel className="hidden sm:block">
-      <DcPanelHeader eyebrow="Money this month" action="Open Money" href="/v2/money" />
+      <DcPanelHeader eyebrow={`Money · ${month}`} action="Open Money" href="/v2/money" />
       {revenue.isError ? (
         <SectionError what="Money this month" error={revenue.error} onRetry={() => void revenue.refetch()} retrying={revenue.isFetching} />
       ) : !d ? (
         <SectionLoading rows={3} />
       ) : (
-        <>
-          <SectionRow title="Plans collected" meta={d.collected.refunded_paise ? `${formatPaise(d.collected.refunded_paise)} refunded in all` : undefined}>
-            <span className="dc-mono text-dc-ink">{formatPaise(d.collected.this_month_paise)}</span>
-          </SectionRow>
-          <SectionRow title="Credit packs" meta={d.credit_packs ? `${num(d.credit_packs.packs_this_month)} bought` : "not on this server yet"}>
-            <span className="dc-mono text-dc-ink">{d.credit_packs ? formatPaise(d.credit_packs.this_month_paise) : "—"}</span>
-          </SectionRow>
-          <SectionRow title="MRR" meta={`${num(d.counts.paying)} paying clubs`}>
-            <span className="dc-mono text-dc-ink">{formatPaise(d.mrr_paise)}</span>
-          </SectionRow>
-          {d.ticket_sales ? (
-            <SectionRow title="Ticket sales" meta="The clubs’ money, not revenue">
-              <span className="dc-mono text-dc-ink">{formatPaise(d.ticket_sales.this_month_paise)}</span>
-            </SectionRow>
-          ) : null}
-        </>
+        <div>
+          <Figure label="Monthly recurring" value={formatPaise(d.mrr_paise)} />
+          <Figure label="Collected so far" value={formatPaise(d.collected.this_month_paise)} />
+          {d.ticket_sales ? <Figure label="Owed to clubs" value={formatPaise(d.ticket_sales.this_month_paise)} /> : null}
+          <Figure label="Refunded" value={formatPaise(thisMonth?.refunded_paise ?? 0)} />
+        </div>
       )}
     </DcPanel>
   );
 }
+
+const pct = (now: number, then: number | null | undefined) => (then ? `${now >= then ? "+" : "−"}${Math.round((Math.abs(now - then) / then) * 100)}%` : null);
 
 export function Home() {
   const { data: user } = useSession();
@@ -188,27 +199,28 @@ export function Home() {
   const first = (user?.full_name || user?.username || "").split(" ")[0];
   const canOpen = React.useCallback((href: string) => locate(href, groups).group != null, [groups]);
   const seesMoney = groups.some((g) => g.id === "money");
-  const date = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now);
+  const date = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(now).replace(",", "");
+  const weekday = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" }).format(now);
+  const doorsOpen = overview.data?.running.filter((r) => r.is_today).length ?? 0;
+  const vsLastWeek = t ? pct(t.check_ins, t.check_ins_last_week) : null;
 
   return (
-    <div className="flex flex-col gap-5 p-4 sm:p-6">
-      <header className="flex flex-col gap-1">
-        <p className="dc-caption text-dc-muted">{date}</p>
-        <h1 className="dc-title-l text-dc-ink">
-          {greeting(now)}
-          {first ? `, ${first}` : ""}
-        </h1>
-      </header>
+    <div className="flex flex-col gap-6">
+      <AdminPageHeader
+        title={`${greeting(now)}${first ? `, ${first}` : ""}`}
+        subtitle={`${date} · what needs you, and how the platform is doing`}
+        actions={canOpen("/v2/revenue") ? <DcButton tone="secondary" href="/v2/revenue">Platform in numbers</DcButton> : undefined}
+      />
       {overview.isError ? (
         <DcPanel>
           <SectionError what="Today’s figures" error={overview.error} onRetry={() => void overview.refetch()} retrying={overview.isFetching} />
         </DcPanel>
       ) : (
         <KpiRow>
-          <DcKpiCard label="Events today" value={t ? num(t.events_today) : "—"} caption={overview.data ? `${num(overview.data.running.filter((r) => r.is_today).length)} on now` : undefined} href="/v2/events?view=today" />
-          <DcKpiCard label="Check-ins today" value={t ? num(t.check_ins) : "—"} caption={t ? `${num(t.registrations)} signed up today` : undefined} />
-          <DcKpiCard label="New people" value={t ? num(t.new_users) : "—"} caption="today" href="/v2/people" />
-          <DcKpiCard label="Collected today" value={t ? rupees(t.collected) : "—"} caption="tickets and plans" />
+          <DcKpiCard label="Events today" value={t ? num(t.events_today) : "—"} caption={overview.data ? `${num(doorsOpen)} with doors open now` : undefined} href="/v2/events?view=today" />
+          <DcKpiCard label="Check-ins today" value={t ? num(t.check_ins) : "—"} caption={t ? (vsLastWeek ? `${vsLastWeek} on last ${weekday}` : `${num(t.registrations)} signed up today`) : undefined} />
+          <DcKpiCard label="New people" value={t ? num(t.new_users) : "—"} caption={t ? (t.new_users_week != null ? `${num(t.new_users_week)} this week` : "today") : undefined} href="/v2/people" />
+          <DcKpiCard label="Collected today" value={t ? rupees(t.collected) : "—"} caption={t ? (t.collected_tickets != null && t.collected_plans != null ? `Tickets ${rupees(t.collected_tickets)} · plans ${rupees(t.collected_plans)}` : "tickets and plans") : undefined} />
         </KpiRow>
       )}
       <div className="flex flex-col items-start gap-4 lg:flex-row">
@@ -216,8 +228,8 @@ export function Home() {
           <Waiting canOpen={canOpen} />
         </div>
         <div className="flex w-full flex-col gap-4 lg:w-[360px] lg:shrink-0">
-          <HealthPanel />
-          {seesMoney ? <MoneyPanel /> : null}
+          <HealthPanel now={now} />
+          {seesMoney ? <MoneyPanel now={now} /> : null}
         </div>
       </div>
     </div>

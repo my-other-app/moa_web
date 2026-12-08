@@ -4,16 +4,17 @@ import type { SessionUser } from "@moa/auth";
 
 export const previewUser: SessionUser = {
   id: 1,
-  username: "aisha",
-  email: "aisha@myotherapp.in",
-  full_name: "Aisha Rahman",
+  username: "nikhil",
+  email: "nikhil@myotherapp.in",
+  full_name: "Nikhil Varma",
   user_type: "admin",
   admin_role: "owner",
 };
 
 export function opsMe(role: string) {
   return {
-    features: [],
+    // Every feature on, as the Figma frames draw the owner's full menu.
+    features: ["admins", "disputes", "jobs", "payouts", "push", "settings", "suppressions"],
     role,
     two_factor: { required: true, enabled: true, grace_ends_at: null, grace_days: null, blocked: false },
     maintenance_banner: null,

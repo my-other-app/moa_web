@@ -69,16 +69,18 @@ export function DcFrame({
   // Below 1280 the sidebar is always its rail; above, the app's default unless toggled.
   const rail = !wide || (railPref ?? Boolean(railByDefault));
 
-  const mainRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   }, [pathname]);
 
   const hasSecondary = secondary != null;
 
   return (
-    <div className="dc flex h-dvh gap-4 overflow-clip sm:p-4">
-      <aside className="hidden shrink-0 overflow-y-auto rounded-dc-3xl border border-dc-line bg-dc-bg transition-[width] duration-200 lg:block" style={{ width: rail ? railWidth : 264 }}>
+    // Figma's model (clubs and admin): the page scrolls as a document; the
+    // sidebar is a fixed-height card that stays put, and the content card
+    // ends 16px under its content (admin H1: 941 tall in a 1024 frame).
+    <div className="dc flex min-h-dvh items-start gap-4 sm:p-4">
+      <aside className="sticky top-4 hidden h-[calc(100dvh-32px)] shrink-0 overflow-y-auto rounded-dc-3xl border border-dc-line bg-dc-bg transition-[width] duration-200 lg:block" style={{ width: rail ? railWidth : 264 }}>
         {sidebar({ rail, onToggle: () => setRailPref(!rail) })}
       </aside>
 
@@ -93,9 +95,9 @@ export function DcFrame({
 
       <div className="flex min-w-0 flex-1 flex-col overflow-clip sm:rounded-dc-4xl sm:border sm:border-dc-line sm:bg-dc-bg">
         <div className={cn("shrink-0 max-sm:p-4 max-sm:pb-0", flushTopBar ? "sm:p-0" : "sm:p-4 sm:pb-0")}>{topBar({ onMenu: () => setMobileOpen(true) })}</div>
-        <div className="flex min-h-0 flex-1">
+        <div className="flex flex-1">
           {hasSecondary ? <aside className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-dc-line px-3.5 pt-5 pb-6 lg:block">{secondary}</aside> : null}
-          <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
+          <div className="min-w-0 flex-1">
             <div className={cn("mx-auto w-full max-w-[1200px] px-4 pt-4", hasSecondary ? "pb-8 sm:px-7 sm:pt-5" : "pb-12 sm:px-8 sm:pt-7")}>
               {phoneNav ? <div className="mb-4 flex flex-col gap-3 sm:mb-5 lg:hidden">{phoneNav}</div> : null}
               <DcOfflineBanner />

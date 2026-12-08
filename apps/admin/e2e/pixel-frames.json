@@ -1,0 +1,518 @@
+{
+ "_doc": "Figma frame -> /dc-preview key -> size (file HWxdE3fIrxxKkVdZvjIqLF, page 651:2426). fixture defaults to preview; now defaults to the top-level now (Figma's Mon 7 Dec 2026 morning). Used by e2e/tools/capture.mjs.",
+ "now": "2026-12-07T09:30:00+05:30",
+ "frames": [
+  {
+   "name": "H1-home",
+   "preview": "home",
+   "width": 1440,
+   "height": 1024,
+   "light": "693:3642",
+   "dark": "701:4843"
+  },
+  {
+   "name": "K1-cmdk",
+   "preview": "home",
+   "width": 1440,
+   "height": 1024,
+   "light": "699:3940",
+   "dark": "701:4913"
+  },
+  {
+   "name": "NT1-bell",
+   "preview": "home",
+   "width": 1440,
+   "height": 1024,
+   "light": "718:18746",
+   "dark": "720:19186"
+  },
+  {
+   "name": "NT2-notifications",
+   "preview": "notifications",
+   "width": 1440,
+   "height": 1339,
+   "light": "718:19026",
+   "dark": "720:19314"
+  },
+  {
+   "name": "N1-support-case",
+   "preview": "support-case",
+   "width": 1440,
+   "height": 1046,
+   "light": "694:2669",
+   "dark": "701:5035"
+  },
+  {
+   "name": "N2-my-day",
+   "preview": "my-day",
+   "width": 1440,
+   "height": 1024,
+   "light": "703:6935",
+   "dark": "713:12222"
+  },
+  {
+   "name": "N3-mail",
+   "preview": "mail",
+   "width": 1440,
+   "height": 1024,
+   "light": "703:7933",
+   "dark": "713:12283"
+  },
+  {
+   "name": "N4-whatsapp",
+   "preview": "whatsapp",
+   "width": 1440,
+   "height": 1024,
+   "light": "704:7565",
+   "dark": "713:12348"
+  },
+  {
+   "name": "N5-flagged",
+   "preview": "flagged",
+   "width": 1440,
+   "height": 1024,
+   "light": "703:7518",
+   "dark": "713:12418"
+  },
+  {
+   "name": "CL1-clubs-applications",
+   "preview": "clubs",
+   "width": 1440,
+   "height": 1024,
+   "light": "700:4221",
+   "dark": "701:5123"
+  },
+  {
+   "name": "C1-club",
+   "preview": "club",
+   "width": 1440,
+   "height": 1128,
+   "light": "696:3170",
+   "dark": "701:5214"
+  },
+  {
+   "name": "P1-person",
+   "preview": "person",
+   "width": 1440,
+   "height": 1179,
+   "light": "695:2902",
+   "dark": "701:5275"
+  },
+  {
+   "name": "E1-events",
+   "preview": "events",
+   "width": 1440,
+   "height": 1024,
+   "light": "704:7979",
+   "dark": "713:12489"
+  },
+  {
+   "name": "E2-event",
+   "preview": "event",
+   "width": 1440,
+   "height": 1024,
+   "light": "704:8436",
+   "dark": "713:12572"
+  },
+  {
+   "name": "OR1-organisations",
+   "preview": "organisations",
+   "width": 1440,
+   "height": 1024,
+   "light": "715:17215",
+   "dark": "715:19098"
+  },
+  {
+   "name": "PL1-people",
+   "preview": "people",
+   "width": 1440,
+   "height": 1024,
+   "light": "723:19624",
+   "dark": "728:23431"
+  },
+  {
+   "name": "CLL1-clubs-all",
+   "preview": "clubs",
+   "width": 1440,
+   "height": 1024,
+   "light": "723:20106",
+   "dark": "728:23509"
+  },
+  {
+   "name": "OR2-organisation",
+   "preview": "organisation",
+   "width": 1440,
+   "height": 1024,
+   "light": "723:20572",
+   "dark": "728:23586"
+  },
+  {
+   "name": "CD1-club-domains",
+   "preview": "clubs",
+   "width": 1440,
+   "height": 1024,
+   "light": "723:21076",
+   "dark": "728:23655"
+  },
+  {
+   "name": "GM1-games",
+   "preview": "games",
+   "width": 1440,
+   "height": 1024,
+   "light": "723:21528",
+   "dark": "728:23716"
+  },
+  {
+   "name": "M1-money",
+   "preview": "money",
+   "width": 1440,
+   "height": 1068,
+   "light": "697:3414",
+   "dark": "701:5355"
+  },
+  {
+   "name": "M2-payments",
+   "preview": "payments",
+   "width": 1440,
+   "height": 1024,
+   "light": "698:3655",
+   "dark": "701:5447"
+  },
+  {
+   "name": "M3-plans",
+   "preview": "plans",
+   "width": 1440,
+   "height": 1089,
+   "light": "705:8196",
+   "dark": "713:12643"
+  },
+  {
+   "name": "M4-payouts",
+   "preview": "payouts",
+   "width": 1440,
+   "height": 1024,
+   "light": "705:8701",
+   "dark": "713:12722"
+  },
+  {
+   "name": "M5-disputes",
+   "preview": "disputes",
+   "width": 1440,
+   "height": 1024,
+   "light": "705:9196",
+   "dark": "713:12800"
+  },
+  {
+   "name": "RV1-revenue",
+   "preview": "revenue",
+   "width": 1440,
+   "height": 1252,
+   "light": "724:20704",
+   "dark": "728:23784"
+  },
+  {
+   "name": "MS1-payout-statement",
+   "preview": "payout-statement",
+   "width": 1440,
+   "height": 1024,
+   "light": "724:21293",
+   "dark": "728:23896"
+  },
+  {
+   "name": "GW1-gateways",
+   "preview": "payments",
+   "width": 1440,
+   "height": 1024,
+   "light": "724:21754",
+   "dark": "728:23962"
+  },
+  {
+   "name": "S1-admins",
+   "preview": "admins",
+   "width": 1440,
+   "height": 1024,
+   "light": "700:4717",
+   "dark": "701:5551"
+  },
+  {
+   "name": "S2-activity",
+   "preview": "activity",
+   "width": 1440,
+   "height": 1024,
+   "light": "709:10133",
+   "dark": "713:12852"
+  },
+  {
+   "name": "S3-jobs",
+   "preview": "jobs",
+   "width": 1440,
+   "height": 1024,
+   "light": "709:10566",
+   "dark": "713:12907"
+  },
+  {
+   "name": "S4-settings",
+   "preview": "settings",
+   "width": 1440,
+   "height": 1024,
+   "light": "709:11085",
+   "dark": "713:12994"
+  },
+  {
+   "name": "S5-trash",
+   "preview": "trash",
+   "width": 1440,
+   "height": 1024,
+   "light": "709:11591",
+   "dark": "713:13041"
+  },
+  {
+   "name": "S6-developers",
+   "preview": "developers",
+   "width": 1440,
+   "height": 1024,
+   "light": "711:10995",
+   "dark": "713:13080"
+  },
+  {
+   "name": "S7-backups",
+   "preview": "backups",
+   "width": 1440,
+   "height": 1024,
+   "light": "711:11425",
+   "dark": "713:13125"
+  },
+  {
+   "name": "SEC1-my-security",
+   "preview": "sec1",
+   "width": 1440,
+   "height": 1024,
+   "light": "726:23729",
+   "dark": "728:24009"
+  },
+  {
+   "name": "A0.1-sign-in",
+   "preview": "a0-1",
+   "width": 1440,
+   "height": 1024,
+   "light": "713:12057",
+   "dark": "713:13173"
+  },
+  {
+   "name": "A0.2-code",
+   "preview": "a0-2",
+   "width": 1440,
+   "height": 1024,
+   "light": "713:12092",
+   "dark": "713:13187"
+  },
+  {
+   "name": "A0.3-setup-2fa",
+   "preview": "a0-3",
+   "width": 1440,
+   "height": 1024,
+   "light": "713:12119",
+   "dark": "713:13210"
+  },
+  {
+   "name": "A0.4-accept-invite",
+   "preview": "a0-4",
+   "width": 1440,
+   "height": 1024,
+   "light": "713:12153",
+   "dark": "713:13236"
+  },
+  {
+   "name": "A0.5-get-back-in",
+   "preview": "a0-5",
+   "width": 1440,
+   "height": 1024,
+   "light": "713:12183",
+   "dark": "713:13249"
+  },
+  {
+   "name": "T1-topics",
+   "preview": "topics",
+   "width": 1440,
+   "height": 1024,
+   "light": "706:8831",
+   "dark": "713:13274"
+  },
+  {
+   "name": "B1-badge",
+   "preview": "badge",
+   "width": 1440,
+   "height": 1024,
+   "light": "706:9472",
+   "dark": "713:13366"
+  },
+  {
+   "name": "SP1-speaker-duplicates",
+   "preview": "speaker-duplicates",
+   "width": 1440,
+   "height": 1024,
+   "light": "706:9947",
+   "dark": "713:13412"
+  },
+  {
+   "name": "AV1-avatars",
+   "preview": "avatars",
+   "width": 1440,
+   "height": 1024,
+   "light": "715:17676",
+   "dark": "715:19172"
+  },
+  {
+   "name": "BL1-badges",
+   "preview": "badges",
+   "width": 1440,
+   "height": 1024,
+   "light": "724:22165",
+   "dark": "728:24045"
+  },
+  {
+   "name": "SPL1-speakers",
+   "preview": "speakers",
+   "width": 1440,
+   "height": 1024,
+   "light": "724:22551",
+   "dark": "728:24089"
+  },
+  {
+   "name": "SPD1-speaker",
+   "preview": "speaker",
+   "width": 1440,
+   "height": 1024,
+   "light": "724:22986",
+   "dark": "728:24146"
+  },
+  {
+   "name": "O1-push",
+   "preview": "push",
+   "width": 1440,
+   "height": 1024,
+   "light": "707:9538",
+   "dark": "713:13450"
+  },
+  {
+   "name": "O2-delivery",
+   "preview": "delivery",
+   "width": 1440,
+   "height": 1024,
+   "light": "707:10037",
+   "dark": "713:13494"
+  },
+  {
+   "name": "CA1-announcements",
+   "preview": "announcements",
+   "width": 1440,
+   "height": 1024,
+   "light": "715:18094",
+   "dark": "715:19240"
+  },
+  {
+   "name": "BA1-blocked",
+   "preview": "delivery",
+   "width": 1440,
+   "height": 1024,
+   "light": "726:21906",
+   "dark": "728:24207"
+  },
+  {
+   "name": "WT1-wa-templates",
+   "preview": "delivery",
+   "width": 1440,
+   "height": 1024,
+   "light": "726:22302",
+   "dark": "728:24254"
+  },
+  {
+   "name": "L1-leads",
+   "preview": "leads",
+   "width": 1440,
+   "height": 1024,
+   "light": "707:10541",
+   "dark": "713:13547"
+  },
+  {
+   "name": "TR1-team-reports",
+   "preview": "team-reports",
+   "width": 1440,
+   "height": 1024,
+   "light": "715:18518",
+   "dark": "715:19298"
+  },
+  {
+   "name": "LD1-lead",
+   "preview": "lead",
+   "width": 1440,
+   "height": 1024,
+   "light": "726:22702",
+   "dark": "728:24306"
+  },
+  {
+   "name": "TS1-team-settings",
+   "preview": "team-settings",
+   "width": 1440,
+   "height": 1024,
+   "light": "726:23296",
+   "dark": "728:24364"
+  },
+  {
+   "name": "X1-person-support",
+   "preview": "person",
+   "width": 1440,
+   "height": 1236,
+   "light": "711:11835",
+   "dark": "713:13645"
+  },
+  {
+   "name": "X2-home-error",
+   "preview": "home",
+   "width": 1440,
+   "height": 1024,
+   "light": "711:12307",
+   "dark": "713:13726"
+  },
+  {
+   "name": "X3-my-day-empty",
+   "preview": "my-day",
+   "width": 1440,
+   "height": 1024,
+   "light": "711:12624",
+   "dark": "713:13793"
+  },
+  {
+   "name": "RS1-home-1280",
+   "preview": "home",
+   "width": 1280,
+   "height": 1024,
+   "light": "727:22839",
+   "dark": "728:24405"
+  },
+  {
+   "name": "RS2-home-1024",
+   "preview": "home",
+   "width": 1024,
+   "height": 1024,
+   "light": "727:22909",
+   "dark": "728:24475"
+  },
+  {
+   "name": "RS3-home-390",
+   "preview": "home",
+   "width": 390,
+   "height": 844,
+   "light": "727:23169",
+   "dark": "728:24566"
+  },
+  {
+   "name": "RS4-phone-menu",
+   "preview": "home",
+   "width": 390,
+   "height": 844,
+   "light": "727:23251",
+   "dark": "728:24613"
+  }
+ ]
+}

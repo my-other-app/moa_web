@@ -118,7 +118,7 @@ describe("H1 Home", () => {
     expect(greeting(new Date("2026-12-09T08:00:00Z"))).toBe("Good afternoon");
     expect(greeting(new Date("2026-12-09T14:00:00Z"))).toBe("Good evening");
   });
-  it("lists queues the admin can open, urgent first, empty ones dropped", async () => {
+  it("lists queues the admin can open, empty ones dropped", async () => {
     const { shownQueues, fallbackQueues } = await import("./home");
     const q = (key: string, count: number, late = 0) => ({ key, label: key, count, late, oldest_at: null, due_at: null, due_soon: null, dead_today: null });
     const all = [q("support", 2, 1), q("flagged_content", 9), q("disputes", 0), q("jobs_stuck", 4), q("unknown", 5)];
@@ -126,19 +126,32 @@ describe("H1 Home", () => {
     expect(shownQueues(all, (h) => h !== "/v2/jobs").map((x) => x.key)).toEqual(["support", "flagged_content"]);
     expect(fallbackQueues({ "my-day": 1, support: 3, mail: 0, whatsapp: 2, flagged: 0 }).filter((x) => x.count).map((x) => x.key)).toEqual(["support", "whatsapp_unanswered"]);
   });
-  it("words a queue's age and lateness", async () => {
-    const { queueMeta } = await import("../data/home");
-    const now = new Date("2026-12-09T12:00:00Z");
-    expect(queueMeta({ key: "support", late: 2, oldest_at: "2026-12-09T09:00:00Z", due_at: null, due_soon: null, dead_today: null }, now)).toBe("2 past their reply time · oldest 3 h ago");
-    expect(queueMeta({ key: "disputes", late: null, due_soon: 1, oldest_at: null, due_at: "2026-12-11T12:00:00Z", dead_today: null }, now)).toBe("1 due within 48 h · next due in 2 days");
-    expect(queueMeta({ key: "x", late: null, due_soon: null, oldest_at: null, due_at: null, dead_today: null }, now)).toBeNull();
+  it("words H1's rows as drawn, most urgent first, mail and WhatsApp as one row", async () => {
+    const { queueLines } = await import("../data/home");
+    const now = new Date("2026-12-07T04:00:00Z");
+    const q = (key: string, count: number, more: Record<string, unknown> = {}) => ({ key, label: "", count, late: null, oldest_at: null, due_at: null, due_soon: null, dead_today: null, ...more });
+    const lines = queueLines(
+      [q("duplicate_speakers", 3), q("whatsapp_unanswered", 2), q("support", 12, { late: 3 }), q("disputes", 2, { due_at: "2026-12-09T12:30:00Z" }), q("mail_unanswered", 3), q("jobs_stuck", 1, { oldest_at: "2026-12-07T03:20:00Z", job_name: "Send certificate emails" }), q("flagged_content", 5, { top_reason: { label: "harassment", count: 2 } })],
+      now,
+    );
+    expect(lines.map((l) => [l.title, l.detail, l.tag.text])).toEqual([
+      ["Disputes", "2 open · the first must be answered by Wed 9 Dec", "Due in 2 days"],
+      ["Support cases", "12 open · 3 past their reply time", "3 late"],
+      ["Flagged content", "5 reports · 2 for harassment", "5 new"],
+      ["Mail and WhatsApp", "3 unread emails · 2 WhatsApp chats waiting", "5 unread"],
+      ["Background jobs", "“Send certificate emails” stuck for 40 minutes", "1 stuck"],
+      ["Duplicate speakers", "3 possible duplicates to merge", "3 pairs"],
+    ]);
   });
   it("describes health parts", async () => {
     const { healthDetail } = await import("../data/home");
     expect(healthDetail("mail", { last_24h: { delivered_pct: 98.2 } })).toBe("98.2% delivered, last 24 h");
+    expect(healthDetail("mail", { today: { delivered_pct: 98.6 } })).toBe("98.6% delivered today");
+    expect(healthDetail("webhooks", { failing: 2 })).toBe("2 endpoints failing");
+    expect(healthDetail("whatsapp", { templates: { approved: 5, total: 5 } })).toBe("Templates approved");
     expect(healthDetail("webhooks", { failing: 0 })).toBe("none failing");
     expect(healthDetail("queue", { stuck: 2, waiting: 10 })).toBe("2 stuck · 10 waiting");
-    expect(healthDetail("payments", {})).toBe("no trouble");
+    expect(healthDetail("payments", {})).toBe("Razorpay answering");
     expect(healthDetail("mail", null)).toBeNull();
   });
 });

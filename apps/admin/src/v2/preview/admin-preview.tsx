@@ -27,8 +27,9 @@ import { AdminPageHeader } from "../ui/page-header";
 import { LimitedButton, RoleReason } from "../ui/role-limit";
 import { SectionRow } from "../ui/section";
 import * as fx from "./fixtures";
+import { PAGE_ELEMENTS } from "./pages";
+import { PAGE_SCREENS, type PageScreen } from "./screens";
 
-export const PREVIEW_SCREENS = ["sec1", "sec1-error", "a0-1", "a0-2", "a0-2-backup", "a0-3", "a0-4", "a0-5", "x1", "shell"] as const;
 
 function stubFlow(mode: "app" | "backup"): ReturnType<typeof useSignIn> {
   const none = async () => undefined;
@@ -73,6 +74,7 @@ function RoleDemo() {
 }
 
 function Screen({ screen }: { screen: string }) {
+  if (screen in PAGE_SCREENS) return <AdminShell user={fx.previewUser}>{PAGE_ELEMENTS[screen as PageScreen]()}</AdminShell>;
   switch (screen) {
     case "a0-1":
       return <SignIn />;
@@ -111,7 +113,7 @@ function Screen({ screen }: { screen: string }) {
 
 export function AdminPreview({ screen }: { screen: string }) {
   useSeed(screen);
-  const path = screen.startsWith("sec1") ? V2_PAGES.security : "/v2";
+  const path = screen in PAGE_SCREENS ? PAGE_SCREENS[screen as PageScreen] : screen.startsWith("sec1") ? V2_PAGES.security : "/v2";
   return (
     <DcPreviewPath.Provider value={path}>
       <Screen screen={screen} />

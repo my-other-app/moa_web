@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * Pixel capture for the admin redesign (docs/clubs-redesign/QUALITY_BAR_PIXEL.md §5).
+ *
+ *   node e2e/tools/capture.mjs <frame-name-regex> [light|dark|both]
+ *
+ * For each frame in e2e/pixel-frames.json that matches: opens /dc-preview/<preview>
+ * at the frame's size in ONE chrome-headless-shell (one page at a time), with
+ * the clock frozen at the frame's "now", the theme set, and every /api/gateway
+ * call answered from e2e/fixtures/<fixture>.json ({"GET /api/v1/x": body,
+ * "GET /api/v1/x?a=1": body, ...}; the exact path+query wins over the path).
+ * e2e/fixtures/_shell.json answers the shell's own calls under every frame.
+ * Unanswered calls get a 404 and are listed, so a fixture can be completed.
+ * Saves to $PX_OUT (default /tmp/admin-px)/<name>-<theme>.png, padded to the
+ * frame's height with the page background.
+ *
+ * Env: DC_BASE_URL (default http://localhost:3101), DC_CHROME (default the
+ * Playwright chrome-headless-shell in ~/Library/Caches/ms-playwright).
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const E = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const frames = JSON.parse(fs.readFileSync(path.join(E, "pixel-frames.json"), "utf8"));
+const only = new RegExp(process.argv[2] ?? ".");
+const themes = (process.argv[3] ?? "both") === "both" ? ["light", "dark"] : [process.argv[3]];
+const base = process.env.DC_BASE_URL ?? "http://localhost:3101";
+const out = process.env.PX_OUT ?? "/tmp/admin-px";
+const chrome =
+  process.env.DC_CHROME ??
+  path.join(os.homedir(), "Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell");
+fs.mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch({ executablePath: chrome, args: ["--disable-gpu", "--js-flags=--max-old-space-size=256"] });
+try {
+  for (const f of frames.frames.filter((x) => only.test(x.name))) {
+    for (const theme of themes) {
+      if (theme === "dark" && !f.dark) continue;
+      const fixture = f.fixture ?? f.name;
+      const fp = path.join(E, "fixtures", `${fixture}.json`);
+      const read = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {});
+      const stubs = { ...read(path.join(E, "fixtures", "_shell.json")), ...read(fp) };
+      const ctx = await browser.newContext({
+        viewport: { width: f.width, height: f.window ?? f.height },
+        deviceScaleFactor: 1,
+        colorScheme: theme,
+        reducedMotion: "reduce",
+        timezoneId: "Asia/Kolkata",
+        locale: "en-IN",
+      });
+      const page = await ctx.newPage();
+      const missing = new Set();
+      await page.route("**/api/gateway/**", async (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        const p = u.pathname.replace(/^\/api\/gateway/, "");
+        const body = stubs[`${req.method()} ${p}${u.search}`] ?? stubs[`${req.method()} ${p}`];
+        if (body === undefined) {
+          missing.add(`${req.method()} ${p}${u.search}`);
+          return route.fulfill({ status: 404, contentType: "application/json", body: '{"detail":"Not Found"}' });
+        }
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      });
+      await page.clock.setFixedTime(new Date(f.now ?? frames.now));
+      await page.addInitScript((t) => window.localStorage.setItem("moa.theme", t), theme);
+      await page.goto(`${base}/dc-preview/${f.preview}${f.query ?? ""}`, { waitUntil: "networkidle", timeout: 90_000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() =>
+        document.querySelectorAll("nextjs-portal,.tsqd-parent-container").forEach((el) => el.style.setProperty("display", "none", "important")),
+      );
+      if (f.click) await page.getByRole("button", { name: f.click }).first().click();
+      if (f.focus) await page.focus(f.focus);
+      await page.waitForTimeout(250);
+      const file = path.join(out, `${f.name}-${theme}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      console.log(`${f.name}-${theme}${missing.size ? `  unanswered: ${[...missing].join(" , ")}` : ""}`);
+      await ctx.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

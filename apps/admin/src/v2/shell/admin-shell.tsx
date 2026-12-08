@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import type { SessionUser } from "@moa/auth";
 import { initials, useLogout } from "@moa/app-kit";
 import { DcCrumbs, DcFrame, DcTopBar, useDcPath, type Crumb } from "@moa/dc/shell";
+import { DcKpiCompact } from "@moa/dc";
 
 import { OpsBanners } from "@/features/ops";
 
@@ -88,6 +89,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
 
   return (
     <CrumbsContext.Provider value={crumbsCtx}>
+      <DcKpiCompact.Provider value={true}>
       <DcFrame
         railWidth={68}
         drawerClassName="top-3 bottom-3 left-2 h-auto w-[300px] rounded-dc-3xl border border-dc-line"
@@ -111,6 +113,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
           {role === "none" ? <NoRoleYet /> : children}
         </div>
       </DcFrame>
+      </DcKpiCompact.Provider>
     </CrumbsContext.Provider>
   );
 }

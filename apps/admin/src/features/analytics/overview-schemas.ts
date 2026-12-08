@@ -42,6 +42,11 @@ export const adminOverviewSchema = z.object({
     check_ins: z.number(),
     collected: z.number(),
     new_users: z.number(),
+    /* H1 (D1/D2, backend batch 3; null on an older server). */
+    check_ins_last_week: z.number().nullish(),
+    new_users_week: z.number().nullish(),
+    collected_tickets: z.number().nullish(),
+    collected_plans: z.number().nullish(),
   }),
 
   running: z

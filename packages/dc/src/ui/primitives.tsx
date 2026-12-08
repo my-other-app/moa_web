@@ -235,8 +235,12 @@ export function DcPanelHeader({ eyebrow, meta, action, href, onAction }: { eyebr
 
 /* ── KPI Card ─────────────────────────────────────────────────────────── */
 
+/** Admin draws every KPI as Figma's Stat card (104 tall, eyebrow label): its shell sets this. */
+export const DcKpiCompact = React.createContext(false);
+
 export function DcKpiCard({ label, value, caption, href, compact }: { label: string; value: React.ReactNode; caption?: React.ReactNode; href?: string; compact?: boolean }) {
-  if (compact) return <DcStatCard label={label} value={value} caption={caption} href={href} />;
+  const compactByApp = React.useContext(DcKpiCompact);
+  if (compact ?? compactByApp) return <DcStatCard label={label} value={value} caption={caption} href={href} />;
   const body = (
     <>
       {/* Figma KPI Card (159:11978): the label row is as tall as what it holds: 28 with the link (card 148, D1), 18 without (card 138, F1.2). */}

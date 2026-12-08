@@ -1,0 +1,12 @@
+{
+ "_doc": "Answers every frame's shell calls (sidebar counts: Needs you 26 = my day 4 + support 12 + mail 3 + WhatsApp 2 + flagged 5; the bell's red dot). Merged under each frame's own fixture.",
+ "GET /api/v1/admin/teams": [],
+ "GET /api/v1/admin/teamwork/badge": {"due": 3, "overdue": 1, "cases": 12},
+ "GET /api/v1/admin/mail": {"addresses": [], "unread_total": 3, "can_delete": true},
+ "GET /api/v1/admin/whatsapp/inbox/unread": {"unread_conversations": 2, "unread_messages": 4},
+ "GET /api/v1/admin/reports": {"items": [], "total": 5},
+ "GET /api/v1/admin/speakers": {"items": [], "total": 0},
+ "GET /api/v1/admin/integrations/clubs": {"clubs": []},
+ "GET /api/v1/admin/my-alerts/unread-count": {"unread": 2},
+ "GET /api/v1/admin/alerts/unread-count": {"unread": 2}
+}
