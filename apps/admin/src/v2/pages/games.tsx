@@ -88,7 +88,7 @@ export function Games() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(r) => (
-        <ListRow key={String(r.event_id)} grid={GRID} onOpen={() => router.push(`/events/${r.event_id}`)} label={`Open ${r.event_name}`}>
+        <ListRow key={String(r.event_id)} grid={GRID} onOpen={() => router.push(`/v2/events/${r.event_id}`)} label={`Open ${r.event_name}`}>
           <PersonCell name={r.event_name} sub={[r.club_name, dayLabel(r.event_datetime)].filter(Boolean).join(" · ")} />
           <span className="truncate">{gamesOf(r)}</span>
           <span className="dc-mono">{num(r.players)}</span>

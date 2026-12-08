@@ -48,6 +48,13 @@ export const adminEventSchema = z.object({
   ...approvalShape,
   /** Co-hosted events: the accepted co-hosts (`club` stays the host). Null from a server before co-hosts. */
   cohosts: cohostsField,
+  /* Backend batch 3: capacity (null = no limit), places left, the stage
+     (status plus "ended"), hidden from discovery. Absent (undefined) from an
+     older server, which is how E1 knows the new views aren't there yet. */
+  max_participants: z.number().nullish(),
+  places_left: z.number().nullish(),
+  stage: z.string().nullish(),
+  hidden_from_discovery: z.boolean().optional(),
 });
 
 export const adminEventPageSchema = paginatedSchema(adminEventSchema);

@@ -93,3 +93,29 @@ describe("console helpers", () => {
     expect(validTrialDays("7.5")).toBe(false);
   });
 });
+
+describe("E1 batch-3 views", () => {
+  it("knows when a server ignored view=", async () => {
+    const { viewIgnored, capacityLabel, stageBadge } = await import("./events");
+    expect(viewIgnored("live", [{}, {}])).toBe(true);
+    expect(viewIgnored("live", [{ stage: "live" }])).toBe(false);
+    expect(viewIgnored("live", [])).toBe(false);
+    expect(viewIgnored("upcoming", [{}])).toBe(false);
+    expect(capacityLabel(120, 200)).toBe("120 / 200");
+    expect(capacityLabel(120, null)).toBe("120");
+    expect(stageBadge("ended")).toBe("Closed");
+    expect(stageBadge("draft")).toBe("Draft");
+    expect(stageBadge(null)).toBeNull();
+  });
+});
+
+describe("E2 hidden from discovery", () => {
+  it("reads the hidden list, and says null for an older server", async () => {
+    const { hiddenFrom } = await import("./event");
+    expect(hiddenFrom([{ id: 3, hidden_from_discovery: true }], 3)).toBe(true);
+    expect(hiddenFrom([{ id: 4, hidden_from_discovery: true }], 3)).toBe(false);
+    expect(hiddenFrom([], 3)).toBe(false);
+    expect(hiddenFrom([{ id: 3 }], 3)).toBeNull();
+    expect(hiddenFrom([{ id: 4 }], 3)).toBeNull();
+  });
+});

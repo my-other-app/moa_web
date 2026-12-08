@@ -5,16 +5,18 @@
  * and Past (latest first) with counts; search, type (category), paid or
  * free; Export. A row opens today's event page until E2.
  *
- * Waits on backend (D15): Today, Live now, Closed without attendance, With
- * games and Drafts views; the Capacity column (not in the list). The club
- * filter is today's server-searched picker. Status is read from the date
- * and duration.
+ * Backend batch 3 (waits on deploy): Today, Live now, Closed without
+ * attendance, With games, Drafts and Hidden views (`view=`), capacity
+ * ("120 / 200") and the server's stage. An older server ignores `view` and
+ * sends rows without `stage`: those views then say they aren't on this
+ * server yet rather than show the wrong rows. The club filter is today's
+ * server-searched picker.
  */
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useListParams } from "@moa/app-kit";
-import { DcButton, DcSearchField, DcSelect, DcStatusBadge, type EventStage } from "@moa/dc";
+import { DcButton, DcSearchField, DcSelect, DcStatusBadge, DcTag, type EventStage } from "@moa/dc";
 
 import { fetchEvents, useEventCategories, useEvents } from "@/features/events";
 import type { EventListQuery } from "@/features/events/api";
@@ -27,9 +29,23 @@ import { ListRow, PersonCell } from "../ui/table";
 
 export const EVENT_VIEWS = [
   { id: "upcoming", label: "Coming up" },
+  { id: "today", label: "Today" },
+  { id: "live", label: "Live now" },
   { id: "past", label: "Past" },
+  { id: "no_attendance", label: "Closed without attendance" },
+  { id: "games", label: "With games" },
+  { id: "drafts", label: "Drafts" },
+  { id: "hidden", label: "Hidden" },
   { id: "all", label: "All" },
 ] as const;
+
+/** Views only a batch-3 server knows (an older one ignores `view`). */
+export const NEW_EVENT_VIEWS: readonly string[] = ["today", "live", "no_attendance", "games", "drafts", "hidden"];
+
+/** Rows from a server that ignored `view`: no row carries `stage` (exported for tests). */
+export function viewIgnored(view: string, rows: readonly { stage?: string | null }[] | undefined): boolean {
+  return NEW_EVENT_VIEWS.includes(view) && Boolean(rows && rows.length > 0 && rows.every((r) => r.stage === undefined));
+}
 export type EventView = (typeof EVENT_VIEWS)[number]["id"];
 
 export const EVENT_SORTS = [
@@ -50,20 +66,36 @@ export function eventViewOf(v: string | undefined): EventView {
   return EVENT_VIEWS.some((x) => x.id === v) ? (v as EventView) : "upcoming";
 }
 
-/** Coming up reads soonest first; Past and All latest first. */
+/** Coming up and Today read soonest first; the rest latest first. */
 export function eventQuery(view: EventView, sort: EventSort, search: string, category: string | undefined, fee: string | undefined, offset: number, limit: number, club?: string): EventListQuery {
-  const order = sort === "name" ? "asc" : sort === "date" ? (view === "upcoming" ? "asc" : "desc") : "desc";
+  const order = sort === "name" ? "asc" : sort === "date" ? (view === "upcoming" || view === "today" || view === "live" ? "asc" : "desc") : "desc";
   return {
     search: search.trim() || undefined,
     categoryId: category ? Number(category) : undefined,
     clubId: pickedClub(club)?.id,
     hasFee: fee === "paid" ? true : fee === "free" ? false : undefined,
     isEnded: view === "upcoming" ? false : view === "past" ? true : undefined,
+    view: NEW_EVENT_VIEWS.includes(view) ? view : undefined,
     sort,
     order,
     offset,
     limit,
   };
+}
+
+/** "120 / 200" with a limit, "120" without (exported for tests). */
+export function capacityLabel(signedUp: number, max: number | null | undefined): string {
+  return max ? `${num(signedUp)} / ${num(max)}` : num(signedUp);
+}
+
+/** The server's stage as the badge draws it; null when it sent none (older server). */
+export function stageBadge(stage: string | null | undefined): EventStage | null {
+  if (!stage) return null;
+  if (stage === "live") return "Live";
+  if (stage === "draft") return "Draft";
+  if (stage === "cancelled") return "Cancelled";
+  if (stage === "ended" || stage === "closed" || stage === "archived") return "Closed";
+  return "Upcoming";
 }
 
 /** The badge from the date: Live between start and end, Closed after, else Upcoming. */
@@ -105,7 +137,9 @@ export function Events() {
   const query = eventQuery(view, sort, params.search, category, fee, params.offset, params.pageSize, club);
   const page = useEvents(query);
   const categories = useEventCategories();
-  const counts: Record<EventView, number | null> = { upcoming: useCount("upcoming"), past: useCount("past"), all: useCount("all") };
+  const counts: Partial<Record<EventView, number | null>> = { upcoming: useCount("upcoming"), today: useCount("today"), live: useCount("live"), past: useCount("past"), all: useCount("all") };
+  const ignored = viewIgnored(view, page.data?.items);
+  const shown = ignored ? { ...page, data: { ...page.data!, items: [], total: 0 } } : page;
   const typeOptions = [{ value: "", label: "Any type" }, ...(categories.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))];
   const sortLabel = sort === "date" ? (view === "upcoming" ? "Soonest first" : "Latest first") : EVENT_SORTS.find((s) => s.value === sort)!.label;
   const eyebrowWord = view === "upcoming" ? ["coming up", "coming up"] : view === "past" ? ["past event", "past events"] : ["event", "events"];
@@ -136,7 +170,7 @@ export function Events() {
           />
         </>
       }
-      views={<ViewChips views={EVENT_VIEWS.map((v) => ({ ...v, count: counts[v.id] }))} value={view} onPick={(v) => params.setParam("view", v === "upcoming" ? undefined : v)} />}
+      views={<ViewChips views={EVENT_VIEWS.map((v) => ({ ...v, count: counts[v.id] ?? null }))} value={view} onPick={(v) => params.setParam("view", v === "upcoming" ? undefined : v)} />}
       filters={
         <>
           <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Event or type…" label="Search events" className="min-w-60 flex-1" />
@@ -150,22 +184,22 @@ export function Events() {
       meta={sortLabel}
       grid={GRID}
       head={["Date", "Event", "Type", <span key="s" className="block text-right">Signed up</span>, <span key="f" className="block text-right">Fee</span>, "Status"]}
-      query={page}
+      query={shown}
       what="Events"
-      empty={params.search || category || fee || club ? "No event matches these filters." : view === "upcoming" ? "Nothing coming up." : "No events here."}
+      empty={ignored ? "This view isn’t on this server yet (backend batch 3)." : params.search || category || fee || club ? "No event matches these filters." : view === "upcoming" ? "Nothing coming up." : "No events here."}
       offset={params.offset}
       page={params.page}
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(e) => (
-        <ListRow key={e.id} grid={GRID} onOpen={() => router.push(`/events/${e.id}`)} label={`Open ${e.name}`}>
+        <ListRow key={e.id} grid={GRID} onOpen={() => router.push(`/v2/events/${e.id}`)} label={`Open ${e.name}`}>
           <span>{eventDay(e.event_datetime)}</span>
           <PersonCell name={e.name} sub={[e.club?.name, e.is_online ? "Online" : e.location_name].filter(Boolean).join(" · ")} />
           <span className="truncate">{e.category?.name ?? "—"}</span>
-          <span className="dc-mono text-right">{num(e.registration_count)}</span>
+          <span className="dc-mono text-right">{capacityLabel(e.registration_count, e.max_participants)}</span>
           <span className="text-right">{e.has_fee && e.reg_fee ? rupees(e.reg_fee) : "Free"}</span>
           <span>
-            <DcStatusBadge stage={eventStage(e.event_datetime, e.duration)} />
+            {e.hidden_from_discovery ? <DcTag tone="neutral">Hidden</DcTag> : <DcStatusBadge stage={stageBadge(e.stage) ?? eventStage(e.event_datetime, e.duration)} />}
           </span>
         </ListRow>
       )}

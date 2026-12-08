@@ -31,6 +31,7 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Shared: `v2/ui/detail.tsx` (header, banner, KPI row, URL tabs, two columns, Facts, ActionsPanel, DetailGate: 404 → "isn't here any more", else X2), `v2/ui/record-lists.tsx` (PagedPanel: server-paged sub-lists with their own offset; RecordHistory: audit rows for one record), `v2/data/console.ts` (batch 3 clients; every read `nullIfRouteMissing`).
 - P1 `/v2/people/[userId]` (People rows open it; payments rows too). DPDP export: confirm with reason → the browser downloads the server's NDJSON (streamed, audited).
 - C1 `/v2/clubs/[clubId]` (Clubs rows open it): checks, similar clubs, standing (Warned / Blocked / pushes paused, `v2/pages/club-moderation.tsx`, reused by N5). CL1 gains the Checks column; CLL1 the Paying view and Plan column.
+- E2 `/v2/events/[eventId]` with Hide from discovery (O10); E1 gains the batch-3 views, capacity and stage (rows from an older server that ignored `view=` are not shown as if filtered).
 - X1 / O16: owner picker under the reason; names for Support need `owners` on `/admin/ops/me` (backend, not built).
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)

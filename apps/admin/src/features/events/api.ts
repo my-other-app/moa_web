@@ -18,6 +18,8 @@ export interface EventListQuery {
   categoryId?: number | undefined;
   isEnded?: boolean | undefined;
   hasFee?: boolean | undefined;
+  /** Backend batch 3: upcoming | today | live | past | no_attendance | games | drafts | hidden. */
+  view?: string | undefined;
   sort?: string | undefined;
   order?: string | undefined;
   offset: number;
@@ -33,6 +35,7 @@ export async function fetchEvents(query: EventListQuery) {
       category_id: query.categoryId,
       is_ended: query.isEnded,
       has_fee: query.hasFee,
+      view: query.view,
       sort: query.sort,
       order: query.order,
       offset: query.offset,
