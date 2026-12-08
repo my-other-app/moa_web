@@ -28,7 +28,7 @@ import { useSendDocuments } from "@/features/deliveries/queries";
 
 import { dayLabel } from "../event/event-frame";
 import { V2 } from "../shell/nav";
-import { DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage } from "@moa/dc";
+import { DcChip, DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
 
 const ROLES = [
@@ -163,13 +163,13 @@ function Issue({ eventId, design }: { eventId: number; design: number }) {
   return (
     <>
       <CloseoutTitle title="Certificates" subtitle={p ? `${n(p.eligible)} ${plural(p.eligible, "person", "people")} earned one · nothing issued yet` : "Nothing issued yet"} />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_440px]">
         <DesignPanel eventId={eventId} version={design} />
         <DcPanel className="overflow-hidden">
           <DcPanelHeader eyebrow="Issue" />
-          <div className="flex flex-col gap-4 px-5 py-4">
+          <div className="flex flex-col gap-3.5 p-5">
             <Audience value={audience} onChange={setAudience} roles={roles} onRoles={setRoles} />
-            <dl className="grid grid-cols-3 gap-3">
+            <dl className="flex flex-wrap gap-6">
               {[
                 ["Earned", p?.eligible],
                 ["Have one", p?.already_issued],
@@ -181,9 +181,11 @@ function Issue({ eventId, design }: { eventId: number; design: number }) {
                 </div>
               ))}
             </dl>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Send by">
               <span className="dc-small text-dc-text">Send by</span>
-              <DcSegmented label="Send by" options={ch.options} value={ch.mode} onChange={ch.set} />
+              {ch.options.map((o) => (
+                <DcChip key={o.value} on={ch.mode === o.value} label={o.label} onClick={() => ch.mode !== o.value && ch.set(o.value)} />
+              ))}
             </div>
             <IssueButton eventId={eventId} body={{ audience, roles }} count={p?.to_issue ?? 0} channel={ch.mode} disabled={!design} />
             <p className="dc-caption text-dc-muted">{design ? "Each one goes out as it’s made." : "Make the design first."}</p>

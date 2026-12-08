@@ -18,7 +18,6 @@ export const PILOT: DcFrame[] = [
   { name: "event-published", preview: "event-published", width: 1440, height: 1002, light: "218:6445", dark: "252:39252" },
   { name: "guests", preview: "guests", width: 1440, height: 1078, light: "220:7836", dark: "221:10209" },
   { name: "tickets-paid", preview: "tickets-paid", width: 1440, height: 969, light: "234:23139", dark: "253:41181" },
-  { name: "closeout-live", preview: "closeout-live", width: 1440, height: 963, light: "237:24935", dark: "253:41818" },
   { name: "phone-event-live", preview: "event-live", width: 372, height: 800, light: "287:62512" },
 ];
 
@@ -72,3 +71,13 @@ export const DOOR: DcFrame[] = [
  * morning in India, while an event's doors are open.
  */
 export const FROZEN_NOW = new Date("2026-12-12T10:15:00+05:30");
+
+export const CLOSEOUT: DcFrame[] = [
+  { name: "F9.1-certificates-setup", preview: "certificates", width: 1440, height: 963, light: "237:24316", dark: "253:41755" },
+  { name: "F9.2-closeout-wrap-up", preview: "closeout-live", width: 1440, height: 963, light: "237:24935", dark: "253:41818" },
+  { name: "F9.3-certificates-issue", preview: "certificates-issue", width: 1440, height: 963, light: "237:25581", dark: "253:41903" },
+  { name: "F9.4-certificates-issued", preview: "certificates-issued", width: 1440, height: 1087, light: "238:25841", dark: "253:42039" },
+  { name: "F9.5-feedback-results", preview: "feedback-results", width: 1440, height: 963, light: "238:26573", dark: "253:42165" },
+  { name: "F9.6-money", preview: "money", width: 1440, height: 963, light: "238:27237", dark: "253:42282" },
+  { name: "F9.7-guest-data", preview: "guest-data", width: 1440, height: 963, light: "253:40019", dark: "253:42404" },
+];

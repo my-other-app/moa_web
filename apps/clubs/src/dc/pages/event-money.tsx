@@ -107,7 +107,7 @@ function Body({ eventId }: { eventId: number }) {
                       </span>
                       {l.detail ? <span className="dc-caption block truncate text-dc-muted">{l.detail}</span> : null}
                     </td>
-                    <td className="dc-mono py-3 pr-5 text-right text-[13px] text-dc-ink max-md:self-center max-md:p-0">{l.amount > 0 ? `+${rupees(l.amount)}` : rupees(l.amount)}</td>
+                    <td className="dc-small-medium py-3 pr-5 text-right text-dc-ink tabular-nums max-md:self-center max-md:p-0">{l.amount > 0 ? `+${rupees(l.amount)}` : rupees(l.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -115,7 +115,7 @@ function Body({ eventId }: { eventId: number }) {
                 <tr className="border-t border-dc-line bg-dc-sunken max-md:flex max-md:justify-between max-md:px-5 max-md:py-3">
                   <td className="max-md:hidden" />
                   <td className="dc-small-medium py-3 pr-3 text-dc-ink max-md:p-0">Left</td>
-                  <td className="dc-mono py-3 pr-5 text-right text-[13px] font-medium text-dc-ink max-md:p-0">{rupees(x.net)}</td>
+                  <td className="dc-small-medium py-3 pr-5 text-right text-dc-ink tabular-nums max-md:p-0">{rupees(x.net)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -137,7 +137,7 @@ function Body({ eventId }: { eventId: number }) {
                 {f.by_category.map((c) => (
                   <li key={c.category} className="flex items-center justify-between gap-3">
                     <span className="dc-small text-dc-ink">{categoryLabel(c.category)}</span>
-                    <span className="dc-mono text-[13px] text-dc-ink">{rupees(c.amount)}</span>
+                    <span className="dc-small-medium text-dc-ink tabular-nums">{rupees(c.amount)}</span>
                   </li>
                 ))}
               </ul>

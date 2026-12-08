@@ -164,7 +164,7 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
         title="Checklist & report"
         subtitle={`Ends at ${clock(endsAt, tz)} · the report fills in as you finish these`}
         actions={
-          <DcButton tone="accent" size="sm" disabled={update.isPending} onClick={() => update.mutate({ status: "closed" }, { onSuccess: () => toast.success("Event closed", { description: "Settings are locked and the door is shut. An owner can move it back to Live." }) })}>
+          <DcButton tone="accent" disabled={update.isPending} onClick={() => update.mutate({ status: "closed" }, { onSuccess: () => toast.success("Event closed", { description: "Settings are locked and the door is shut. An owner can move it back to Live." }) })}>
             Close the event
           </DcButton>
         }

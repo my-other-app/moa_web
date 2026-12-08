@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 137 · Working yes: 17 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 22 · rows waiting on backend: 13.
+**Done 0 / 252.** Built yes: 137 · Working yes: 24 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 29 · rows waiting on backend: 20.
 
 ## Screens
 
@@ -64,13 +64,13 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | partial | partial | yes | yes (door sales per type) | no |
 | F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | partial | partial | yes | — | no |
 | F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | partial | partial | yes | — | no |
-| F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | — | no | no | — | — | no |
-| F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | — | no | no | — | — | no |
-| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | — | no | no | — | — | no |
-| F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | — | no | no | — | — | no |
-| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | — | no | no | — | — | no |
-| F9.6 | Money — After a paid event | 238:27237 / 253:42282 | 1440x963 | `/v2/events/[id]/closeout/money` | money | yes | — | no | no | — | — | no |
-| F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | — | no | no | — | — | no |
+| F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F9.6 | Money — After a paid event | 238:27237 / 253:42282 | 1440x963 | `/v2/events/[id]/closeout/money` | money | yes | yes | partial | partial | yes | waits on backend deploy | no |
+| F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | yes | partial | partial | yes | waits on backend deploy | no |
 | F10.1 | Automatic emails — Before the event | 240:28180 / 253:42465 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic | yes | — | no | no | — | — | no |
 | F10.2 | Automatic emails — Edit an email | 240:28906 / 253:42592 | 1440x963 | `/v2/events/[id]/messages/automatic/review/[stage]` | email-edit | yes | — | no | no | — | — | no |
 | F10.3 | Automatic emails — Send to people who missed it | 241:28717 / 253:42708 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic-resend | yes | — | no | no | — | — | no |
@@ -289,6 +289,9 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O13 | F5.1 | Figma has no "Shuts after the end" control under "Opens and shuts itself" (only its caption says "30 min after the end"). Where does a club change it? | Kept the select under the choice |
 | O14 | F5.1 | Figma opens the door at 08:30 for a 09:00 start; the product opens it a day before the start. Which is right? | Kept the product rule |
 | O15 | F5.4 | "Who ran the door" shows "scans" only on the first row ("256 scans · 89%", then "18 · 6%"). Slip? | "scans" on every row |
+| O16 | F9.6 | Figma's Money is a payout statement (Sold / Taken off / To your account, fees, a payout row with status, by ticket type, GST note); ours is a club ledger (came in / went out / left, merch, logged costs, how people paid). Clubs take money in their own Razorpay, so there is no platform payout. Which one? | Kept the ledger; amounts in sans like Figma |
+| O17 | F9.3 | Ready-to-issue shows only the chosen rule ("Everyone who checked in"). Where does a club pick another rule there? | All three rules stay as choices |
+| O18 | F9.5 | Figma shows multi-choice results (Best parts / What to fix), names + session under each quote, and an "On the club page · show chosen reviews" switch; the header action is "Download CSV". | Questions drawn from the survey we have; "Edit questions" kept |
 
 ## Log
 
@@ -349,6 +352,14 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - F5.4: subtitle leads with how the door shut; "message them →" is a link in the caption (cards stay 138); arrivals + "Who ran the door" (no header bar, like Figma) top-aligned; the by-hand row takes the desk door's name when there is one desk.
 - Pixel (light): means 3.9 / 2.3 / 5.3 (F5.1 and F5.4 carry fixture dates and the missing test-scan note). Baselines `F5-{1,2,4}-door-*`, spec `e2e/door.spec.ts`. F5.3 (door mode on a phone) is not built.
 - **Waits on backend:** volunteer `invited_at` ("Invited 2 days ago"); excluded test scans `{count, at}` for the F5.4 note + "Show them"; the door's actual open time ("doors opened 08:30"); check-ins `export.csv` + an offset pager for the log (CLUBS_V2_SCALE, not deployed).
+
+### F9.x Closeout (8 Dec)
+
+- F9.2: "Close the event" at full size; rows already on DcTaskRow from F1.4.
+- F9.3: Design 1fr / Issue 440, 16 apart; Issue body p-5 gap 14; counts side by side 24 apart; "Send by" as chips like Figma.
+- F9.6: ledger, totals and costs in sans (Figma), not mono.
+- Pixel (light): means 4.7 / 3.4 / 4.6 / 4.3 / 4.2 / 5.1 / 3.8, mostly O16–O18 and fixture copy. Baselines `F9-{1..7}-*`, spec `e2e/closeout.spec.ts`.
+- **Waits on backend:** certificate design `updated_at` ("v2 · made 17 Dec") and a sample holder for the preview; an issue-time estimate; survey quote author + session; "show chosen reviews" on the club page; payout/settlement data if O16 goes Figma's way.
 
 ### Next (handover, 8 Dec)
 
