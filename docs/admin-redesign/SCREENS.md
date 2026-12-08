@@ -33,7 +33,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | M2 Payments — refund a ticket | 698:3655 | list part (`/v2/payments`) | yes (refund confirm, part refunds) | not checked yet | not checked yet | code + unit tests | refund drawer is W5; Tickets / Store / Plan charges views + "goes back to UPI" (D19) | no |
 | M3 Plans & subscribers | 705:8196 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | M4 Payouts — record a payout | 705:8701 | yes (`/v2/payouts`) | yes (record dialog with over-balance 'Record anyway', fetch fees, server search/sort/paging) | not checked yet | not checked yet | code + unit tests | next payout run (D20); paid-out / fees 'this month' (tiles say all time); club isn't emailed the UTR; overview sums all clubs in Python before paging | no |
-| M5 Disputes | 705:9196 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| M5 Disputes | 705:9196 | yes (`/v2/disputes`) | yes (list + reader, notes, Open in Razorpay, server search/sort/paging) | not checked yet | not checked yet | code + unit tests | Waiting on bank / Won / Lost views need a per-status filter (server: open/closed/all); 'who signed up the card', 'earlier disputes' | no |
 | RV1 Revenue | 724:20704 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | MS1 Payout statement | 724:21293 | yes (`/v2/payouts/[clubId]`) | yes (date range, Void… with reason, CSV/Excel, record payout) | not checked yet | not checked yet | code + unit tests | statement payments: newest 500, no offset (paged 25 in the browser); 'due {next run}' (D20) | no |
 | GW1 Club gateways | 724:21754 | yes (`/v2/payments?view=gateways`) | yes | not checked yet | not checked yet | code | — | no |

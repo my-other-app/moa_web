@@ -32,3 +32,22 @@ describe("MS1 statement", () => {
     expect(shortId(null)).toBe("—");
   });
 });
+
+import { daysLeft, disputeQuery, dueTag } from "./disputes";
+import type { Dispute } from "@/features/disputes";
+
+describe("M5 disputes", () => {
+  const now = new Date("2026-12-07T06:00:00Z");
+  const base = { is_open: true, overdue: false, status: "open", respond_by: "2026-12-09T06:00:00Z" } as Dispute;
+  it("counts days to the answer and flags the last two", () => {
+    expect(daysLeft("2026-12-09T06:00:00Z", now)).toBe(2);
+    expect(dueTag(base, now)).toEqual({ label: "2 days left", tone: "bad" });
+    expect(dueTag({ ...base, respond_by: "2026-12-14T06:00:00Z" }, now)).toEqual({ label: "7 days left", tone: "warn" });
+    expect(dueTag({ ...base, overdue: true }, now)?.label).toBe("Past the date");
+    expect(dueTag({ ...base, is_open: false, status: "won" }, now)).toEqual({ label: "Won", tone: "good" });
+  });
+  it("sends the view as the server's status", () => {
+    expect(disputeQuery("open", " pay_1 ", undefined, 0, 20)).toEqual({ status: "open", q: "pay_1", sort: undefined, order: undefined, offset: 0, limit: 20 });
+    expect(disputeQuery("closed", "", "amount", 20, 20)).toMatchObject({ status: "closed", sort: "amount", order: "desc" });
+  });
+});
