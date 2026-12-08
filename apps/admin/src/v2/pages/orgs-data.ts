@@ -5,8 +5,9 @@
  * is_blocked; paged, admin-only). The old screen read /orgs/list, which
  * returns every row with no auth (PARITY S1); v2 never calls it.
  *
- * Waits on backend: clubs / events / followers per organisation (D16) and
- * a sort param; the list comes in the server's own order (name).
+ * Backend batch 3 (waits on deploy): clubs / events / followers per row
+ * (`clubs_count`, `events_count`, `followers_count`); null on an older
+ * server, drawn "—". Waits on backend: a sort param (server order: name).
  */
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -24,6 +25,9 @@ export const orgRowSchema = z.object({
   website: z.string().nullish(),
   is_verified: z.boolean().catch(false).default(false),
   is_blocked: z.boolean().catch(false).default(false),
+  clubs_count: z.number().nullish().catch(null),
+  events_count: z.number().nullish().catch(null),
+  followers_count: z.number().nullish().catch(null),
 });
 export type OrgRow = z.infer<typeof orgRowSchema>;
 

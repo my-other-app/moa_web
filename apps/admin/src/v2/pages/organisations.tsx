@@ -3,9 +3,8 @@
 /**
  * OR1 Organisations (715:17215) on GET /orgs/admin/list: views with counts
  * (one limit=1 call each), search, type, Export, New organisation; Block /
- * Unblock with a confirm. A row opens today's organisation page until OR2.
- * Waits on backend: clubs / events / followers per organisation (D16), so
- * those columns aren't drawn; no sort param.
+ * Unblock with a confirm. A row opens OR2. Clubs / events / followers per
+ * row come with backend batch 3 (waits on deploy; "—" before); no sort param.
  */
 
 import * as React from "react";
@@ -16,12 +15,12 @@ import { DcSearchField, DcSelect, DcTag } from "@moa/dc";
 import { NewOrgButton, useSetOrgBlocked } from "@/features/orgs";
 import { AdminConfirm } from "../ui/confirm";
 import { ListExport } from "../ui/export";
-import { ListScreen, ViewChips, countEyebrow, useRowAction } from "../ui/list-screen";
+import { ListScreen, ViewChips, countEyebrow, num, useRowAction } from "../ui/list-screen";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { ORG_TYPE_LABEL, ORG_TYPE_OPTIONS, ORG_VIEWS, fetchOrgPage, orgQuery, orgViewOf, useOrgPage, type OrgRow, type OrgView } from "./orgs-data";
 
-const GRID = "grid-cols-[minmax(0,2.4fr)_minmax(0,0.9fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]";
+const GRID = "grid-cols-[minmax(0,2.4fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]";
 const PAGE = 25;
 
 function useViewCount(view: OrgView): number | null {
@@ -66,6 +65,9 @@ export function Organisations() {
               { header: "Phone", value: (o) => o.phone ?? "" },
               { header: "Website", value: (o) => o.website ?? "" },
               { header: "Address", value: (o) => o.address ?? "" },
+              { header: "Clubs", value: (o) => o.clubs_count ?? "" },
+              { header: "Events", value: (o) => o.events_count ?? "" },
+              { header: "Followers", value: (o) => o.followers_count ?? "" },
               { header: "Blocked", value: (o) => (o.is_blocked ? "yes" : "no") },
             ]}
             fetchPage={(offset, limit) => fetchOrgPage({ ...query, offset, limit })}
@@ -84,7 +86,7 @@ export function Organisations() {
       eyebrow={countEyebrow(page.data?.total, "organisation", "organisations")}
       meta="Name A–Z"
       grid={GRID}
-      head={["Organisation", "Type", "Contact", "Status", ""]}
+      head={["Organisation", "Type", "Clubs", "Events", "Followers", "Contact", "Status", ""]}
       query={page}
       what="Organisations"
       empty={params.search ? "No organisation matches that search." : "No organisations here."}
@@ -93,9 +95,12 @@ export function Organisations() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(o) => (
-        <ListRow key={o.id} grid={GRID} onOpen={() => router.push(`/organizations/${o.id}`)} label={`Open ${o.name}`}>
+        <ListRow key={o.id} grid={GRID} onOpen={() => router.push(`/v2/organisations/${o.id}`)} label={`Open ${o.name}`}>
           <PersonCell name={o.name} sub={o.address} />
           <span>{ORG_TYPE_LABEL[o.type ?? ""] ?? o.type ?? "—"}</span>
+          <span className="dc-mono">{num(o.clubs_count)}</span>
+          <span className="dc-mono">{num(o.events_count)}</span>
+          <span className="dc-mono">{num(o.followers_count)}</span>
           <span className="truncate">{o.email || o.phone || o.website || "—"}</span>
           <span>{o.is_blocked ? <DcTag tone="bad">Blocked</DcTag> : o.is_verified ? <DcTag tone="good">Verified</DcTag> : <DcTag tone="neutral">Listed</DcTag>}</span>
           <span className="flex justify-end" onClick={(e) => e.stopPropagation()}>
