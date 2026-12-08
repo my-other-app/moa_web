@@ -17,7 +17,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | N2 My day | 703:6935 | yes (`/v2/my-day`) | yes (overdue / due today with Done + Open, my open cases, availability, add a follow-up) | not checked yet | not checked yet | code + unit tests | waits on deploy: This week (GET /admin/my-week, batch 3; says 'not on this server yet' on 404) | no |
 | N3 Mail — shared inbox | 703:7933 | yes (`/v2/mail`) | yes (All / each address / Sent with unread counts, search, server-paged list + reader, reply / forward / new email; owners + support only) | not checked yet | not checked yet | code + unit tests | Turn into a case (thread → case, batch 3), Turn into a lead, 'already a lead' panel; thread reader + composer are @moa/mail-ui's (restyle in the pixel pass) | no |
 | N4 WhatsApp | 704:7565 | yes (`/v2/whatsapp`) | yes (Waiting / All chats, search, club, server paging 30; today's reader: 24-hour window, templates, mark read) | not checked yet | not checked yet | code + unit tests | Wrote STOP view (no opted-out filter); event picker; thread → case and 'also case #' (batch 3) | no |
-| N5 Flagged content | 703:7518 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| N5 Flagged content | 703:7518 | in part (`/v2/flagged`) | yes (Open / Resolved with count, type filter, server paging; today's report card: Dismiss / Remove / Suspend author with note, profile items) | not checked yet | not checked yet | code + unit tests | O6 not built: Hide while we check, club pushes reportable, warn/pause pushes (G7); reason filter; author's earlier reports + moderators' action (D11) | no |
 | CL1 Clubs — Applications | 700:4221 | yes (`/v2/clubs?view=waiting`) | yes | not checked yet | not checked yet | code + unit tests | Checks column + bulk-approve-when-checks-clear (G8); Blocked clubs (D13); Paying view; bulk approve is a loop of single approves | no |
 | C1 Club page — application waiting | 696:3170 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | P1 Person page | 695:2902 | no | — | not checked yet | not checked yet | — | see PARITY | no |
@@ -70,4 +70,4 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | RS4 Phone — menu open | 727:23251 | yes | yes | not checked yet | not checked yet | code | — | no |
 | MO1 Motion & transitions | 727:23529 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 
-Counts (W0+W1+W2 so far): 24 built, 9 in part, 0 pixel-checked, 0 done (of 65). "waits on deploy" = built in backend batch 2 (feat/scale-clubs-v2, not deployed).
+Counts (W0–W3 so far): 38 built, 7 in part, 2 old pages patched, 18 not started, 0 pixel-checked, 0 done (of 65). "waits on deploy" = built in backend batch 2 (feat/scale-clubs-v2, not deployed).

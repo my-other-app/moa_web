@@ -1,0 +1,117 @@
+"use client";
+
+/**
+ * N5 Flagged content (703:7518) on GET /admin/reports: Open / Resolved
+ * (open count), what was reported (thread, comment, person, club, profile),
+ * server paging, the list and the reader side by side. The reader is
+ * today's report card, already wired and tested: the reported words, who
+ * wrote it and where, who reported it and why, "hidden from users" at 3
+ * reports, a profile's links and projects, and Dismiss / Remove / Suspend
+ * author through today's dialog (with its note).
+ *
+ * Not built, waits on owner decision O6 (G7): "Hide while we check", club
+ * pushes as reportable items, warn / pause a club's pushes.
+ * Waits on backend: reason filter (the list takes none), the author's
+ * earlier reports and the club moderators' action (D11).
+ */
+
+import * as React from "react";
+import { DcPanel, DcSelect, DcTag } from "@moa/dc";
+import { useListParams } from "@moa/app-kit";
+import { cn } from "@moa/ui";
+
+import { ReportRow, TARGET_TYPES, isTargetType, reasonLabel, reasonTone, reportCountText, targetLabel, useOpenReportCount, useReports, type Report, type ReportStatus } from "@/features/reports";
+import { ViewChips } from "../ui/list-screen";
+import { AdminPageHeader } from "../ui/page-header";
+import { useCanV2 } from "../ui/role-limit";
+import { SectionError, SectionLoading } from "../ui/section";
+import { ListEmpty, ListPager } from "../ui/table";
+import { whenLabel } from "./support-list";
+
+const PAGE = 20;
+
+/** The reason's tag colour on the v2 palette (exported for tests). */
+export function reasonDcTone(reason: string): "bad" | "warn" | "info" | "neutral" {
+  const t = reasonTone(reason);
+  return t === "refuse" ? "bad" : t === "caution" ? "warn" : t === "info" ? "info" : "neutral";
+}
+
+function Row({ r, active, onPick }: { r: Report; active: boolean; onPick: () => void }) {
+  return (
+    <li>
+      <button type="button" onClick={onPick} aria-current={active || undefined} className={cn("flex w-full flex-col gap-1.5 border-t border-dc-line px-4 py-3 text-left hover:bg-dc-subtle", active && "bg-dc-sunken")}>
+        <span className="flex items-center gap-2">
+          <span className="dc-small-medium min-w-0 flex-1 truncate text-dc-ink">{r.target_author?.name || r.club?.name || targetLabel(r.target_type)}</span>
+          <span className="dc-caption text-dc-muted">{whenLabel(r.created_at)}</span>
+        </span>
+        <span className="dc-small truncate text-dc-text">{r.target_preview || "Nothing to show"}</span>
+        <span className="flex flex-wrap gap-1.5">
+          <DcTag tone={reasonDcTone(r.reason)}>{reasonLabel(r.reason)}</DcTag>
+          <DcTag tone="neutral" dot={false}>{targetLabel(r.target_type)}</DcTag>
+          {r.report_count > 1 ? <DcTag tone="warn" dot={false}>{reportCountText(r.report_count)}</DcTag> : null}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+export function Flagged() {
+  const params = useListParams({ pageSize: PAGE });
+  const canModerate = useCanV2("moderate");
+  const [now] = React.useState(() => new Date());
+  const status: ReportStatus = params.param("status") === "resolved" ? "resolved" : "open";
+  const rawType = params.param("type");
+  const type = isTargetType(rawType) ? rawType : "";
+  const list = useReports({ status, targetType: type || undefined, offset: params.offset, limit: params.pageSize });
+  const open = useOpenReportCount().data;
+  const rows = list.data?.items ?? [];
+  const total = list.data?.total ?? 0;
+  const pickedId = Number(params.param("r")) || rows[0]?.id || null;
+  const picked = rows.find((r) => r.id === pickedId) ?? rows[0] ?? null;
+
+  return (
+    <div className="flex flex-col gap-5 p-6">
+      <AdminPageHeader title="Flagged content" subtitle={`${open != null ? `${open.toLocaleString("en-IN")} open · ` : ""}threads, comments, people, clubs and profiles reported in the app`} />
+      <ViewChips
+        views={[{ id: "open", label: "Open", count: open ?? null }, { id: "resolved", label: "Resolved" }]}
+        value={status}
+        onPick={(v) => {
+          params.setParam("r", undefined);
+          params.setParam("status", v === "resolved" ? "resolved" : undefined);
+        }}
+      />
+      <div className="flex flex-col items-start gap-4 lg:flex-row">
+        <DcPanel className="w-full lg:w-[380px] lg:shrink-0">
+          <div className="p-3">
+            <DcSelect label="What" value={type} options={[{ value: "", label: "Anything" }, ...TARGET_TYPES.map((t) => ({ value: t, label: targetLabel(t) }))]} onChange={(v) => params.setParam("type", v || undefined)} />
+          </div>
+          {list.isError && !list.data ? (
+            <SectionError what="Reports" error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
+          ) : !list.data ? (
+            <SectionLoading rows={5} />
+          ) : rows.length === 0 ? (
+            <ListEmpty>{status === "open" ? "Nothing flagged right now." : "No resolved reports yet."}</ListEmpty>
+          ) : (
+            <ul aria-label="Reports">
+              {rows.map((r) => (
+                <Row key={r.id} r={r} active={picked?.id === r.id} onPick={() => params.setParam("r", String(r.id))} />
+              ))}
+            </ul>
+          )}
+          {list.data && rows.length > 0 ? (
+            <ListPager offset={params.offset} shown={rows.length} total={total} hasPrev={params.page > 1} hasNext={params.offset + rows.length < total} onPrev={() => params.setPage(params.page - 1)} onNext={() => params.setPage(params.page + 1)} busy={list.isPlaceholderData} />
+          ) : null}
+        </DcPanel>
+        <DcPanel className="min-w-0 flex-1">
+          {picked ? (
+            <ul aria-label="Report">
+              <ReportRow key={picked.id} report={picked} now={now} canModerate={canModerate} />
+            </ul>
+          ) : (
+            <p className="dc-small p-6 text-dc-muted">Pick a report.</p>
+          )}
+        </DcPanel>
+      </div>
+    </div>
+  );
+}

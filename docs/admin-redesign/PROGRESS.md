@@ -20,7 +20,12 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Built (9 Dec batch): M4 `/v2/payouts` + MS1 `/v2/payouts/[clubId]` (record dialog, over-balance 'Record anyway', void with reason), M5 `/v2/disputes` (list + reader, notes), RV1 `/v2/revenue` (Money › Overview opens it until M1), L1 `/v2/leads` (board + table), TR1 `/v2/team-reports`, GM1 `/v2/games` (linked from E1), SP1 `/v2/speakers/duplicates`, S7 `/v2/backups`.
 - Audit defects fixed: lead contact remove confirms; Teamwork settings deletes confirm; admin role change confirms (user drawer); club message limits 'Back to the plan's' confirms; Subscriptions totals / Plans / Compare show an error, never ₹0 or empty; support-case tag changes no longer race.
 
-## W3 Needs you — in progress
+## W3 Needs you — built (8 Dec, code + unit tests)
+- N1 Support cases `/v2/support` (+ `/v2/support/{id}`), N2 My day + X3 `/v2/my-day`, N3 Mail `/v2/mail`, N4 WhatsApp `/v2/whatsapp`, N5 Flagged content `/v2/flagged` (in part). Readers reuse today's tested parts (case reader, mail-ui, WhatsApp thread, report card); pixel restyle of those later.
+- N5: owner decision O6 open, so Hide while we check, club pushes as reportable, warn / pause pushes are NOT built (G7).
+- Waits on backend: thread → case (mail, WhatsApp; batch 3), "Any channel" + overdue count on cases, WhatsApp opted-out filter + event picker, reports reason filter + author history + moderators' action (D11), mail → lead.
+- Waits on deploy (batch 3, committed): My week (`/admin/my-week`) on N2's This week; Support role trimmed to no Sales/System.
+- O8/O13 decided 8 Dec (see PARITY §7); B1 tile + M2 drawer follow in W4/W5.
 
 ## Backend batch 2 wired (feat/scale-clubs-v2, not deployed)
 - Role map = the server's `ROLE_CAPABILITIES` exactly (`v2/roles.ts` `CAPS`, pinned by a test): Finance has no export_data, Content moderates, `handle_disputes` and `see_internal` added. Support has no see_internal (owner, 8 Dec later; server tightened in batch 3): no Sales or System, as X1 draws it.

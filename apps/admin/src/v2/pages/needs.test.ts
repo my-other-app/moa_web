@@ -61,3 +61,13 @@ describe("N4 maskPhone", () => {
     expect(maskPhone("12")).toBe("12");
   });
 });
+
+describe("N5 reasonDcTone", () => {
+  it("maps each reason to a v2 tag colour", async () => {
+    const { reasonDcTone } = await import("./flagged");
+    expect(reasonDcTone("harassment")).toBe("bad");
+    expect(reasonDcTone("spam")).toBe("warn");
+    expect(reasonDcTone("misinformation")).toBe("info");
+    expect(reasonDcTone("something-new")).toBe("neutral");
+  });
+});
