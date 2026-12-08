@@ -458,6 +458,13 @@ From `apps/clubs/src/dc` (worktree `clubs-redesign`):
 | Q-paging | GM1 Games and MS1 Payout statement still page in the browser (the server sends the range whole / newest 500). Add server paging (backend) now, or after the switch? | Browser paging as today, with the panel saying when the range holds more |
 | Q-badge-why | Giving a badge by hand now asks "why" (shown with the badge, batch 4 D). Required, or optional? | Required (3+ characters), as it lands in the audit log and on their profile |
 
+**Owner answers, 9 Dec (pixel lane):**
+- **Q-pronoun — approved copy difference.** Keep "them". Figma's "her" / "his" is sample text about real people whose pronouns we don't know. Pixel masks cover only those words, each with this reason (`e2e/tools/pixel_masks.txt`).
+- **Text width — settled.** Body-text letter-spacing in `@moa/dc` will be tuned so browser text matches Figma's width, as a separate calibration task after both visual lanes stop. Neither lane changes shared letter-spacing. Until then, a right-aligned value that sits 2–4px left only because the text is narrower is noted per screen as "text-width drift" (with the px offsets, for the calibration) and does not fail the screen alone. The list is kept in SCREENS.md.
+- **Batch 7 contracts (BATCH7.md item 5) replace the guessed fields.** `held` / `next_run` / `next_run_on` are gone; M1 and M4 read `GET /admin/payouts/summary` (`held`, `available`, `owed`, `paid_out_this_month`, `owed_payouts`, `owed_clubs`, `next_payout_run_at`, `runs_on`, `hold_days`), MS1 reads `GET /admin/payouts/clubs/{id}/balance` (`next_payout {on, amount}`, lines), and `/records(/{id})`, `…/sent`, `…/failed` are in `v2/data/batch7.ts`. Payout runs start OFF after deploy: the tiles then say "Runs off". Batch 8 adds a "first run review" and a commission % per plan (BATCH8.md); wire them when written.
+- **Batch 8 data (optional when wired):** owner name, email-confirmed time, org short name / city, similar clubs' org and followers, plan trial length.
+- **Small product calls** made by the lanes so far: accepted.
+
 ---
 
 ## 8. Design spec

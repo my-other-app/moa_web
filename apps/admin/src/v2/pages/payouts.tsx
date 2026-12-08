@@ -25,6 +25,7 @@ import { ListScreen, ViewChips, countEyebrow, dayLabel, num, rupees } from "../u
 import { LimitedButton } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { RecordPayoutDialog } from "./record-payout";
+import { nextRunWords, usePayoutSummary } from "../data/batch7";
 
 const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]";
 const PAGE = 25;
@@ -44,15 +45,6 @@ export function payoutQuery(view: View, q: string, sort: string | undefined, off
   return { q: q.trim() || undefined, owing: view === "owed" ? true : undefined, sort: known, order: known === "club" ? "asc" : known ? "desc" : undefined, offset, limit };
 }
 
-/** "Mon 14 Dec" for the next payout run, else what the server can't say yet. */
-export function nextRunWords(o: { next_run?: { on?: string | null; clubs?: number | null; amount?: number | null } | null } | undefined): { value: string; caption: string } {
-  if (!o) return { value: "—", caption: "" };
-  if (!o.next_run) return { value: "—", caption: "waits on deploy (batch 7)" };
-  const on = o.next_run.on ? new Date(o.next_run.on).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).replace(",", "") : "Not scheduled";
-  const parts = [o.next_run.amount != null ? rupees(o.next_run.amount) : null, o.next_run.clubs != null ? `${num(o.next_run.clubs)} clubs` : null].filter(Boolean);
-  return { value: on, caption: parts.join(" to ") };
-}
-
 export function Payouts() {
   const router = useRouter();
   const params = useListParams({ pageSize: PAGE });
@@ -63,6 +55,8 @@ export function Payouts() {
   // The other view's count, one row only.
   const other = usePayoutOverview(payoutQuery(view === "owed" ? "all" : "owed", "", undefined, 0, 1));
   const fees = useFetchFees();
+  const summary = usePayoutSummary();
+  const run = nextRunWords(summary.data, rupees);
   const [recording, setRecording] = React.useState<OverviewRow | null>(null);
   const totals = page.data?.totals;
   const counts = view === "owed" ? { owed: page.data?.total, all: other.data?.total } : { owed: other.data?.total, all: page.data?.total };
@@ -106,10 +100,10 @@ export function Payouts() {
             onPick={(v) => (v === "accounts" ? router.push("/v2/payments?view=gateways") : params.setParam("view", v === "owed" ? undefined : v))}
           />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <DcKpiCard label="Owed to clubs" value={rupees(totals?.outstanding ?? null)} caption={page.data ? `${num(page.data.owing_clubs)} clubs` : undefined} />
+            <DcKpiCard label="Owed to clubs" value={rupees(summary.data ? summary.data.owed : (totals?.outstanding ?? null))} caption={summary.data ? `${num(summary.data.owed_clubs)} clubs` : page.data ? `${num(page.data.owing_clubs)} clubs` : undefined} />
             <DcKpiCard label="Paid out" value={rupees(totals?.paid_out ?? null)} caption={totals ? `${num(totals.payouts ?? 0)} payouts, all time` : undefined} />
             <DcKpiCard label="Fees" value={rupees(totals?.fees ?? null)} caption="Razorpay, all time" />
-            <DcKpiCard label="Next payout run" value={nextRunWords(page.data).value} caption={nextRunWords(page.data).caption || undefined} />
+            <DcKpiCard label="Next payout run" value={run.value} caption={run.caption || undefined} />
           </div>
         </div>
       }

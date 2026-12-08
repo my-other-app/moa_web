@@ -13,13 +13,14 @@
  * the whole period and the KPIs stay all-time. An older server sends the
  * newest 500 unpaged (no `payments_next_cursor`): they are searched and
  * paged here 25 at a time and the panel says when the range holds more. "Owed now" says "due {next run}" from the
- * statement's `next_run_on` (backend batch 7, waits on deploy).
+ * club's balance (`/admin/payouts/clubs/{id}/balance` `next_payout`, backend batch 7, waits on deploy).
  */
 
 import * as React from "react";
 import { useListParams, withFormat } from "@moa/app-kit";
 import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSearchField, DcTag } from "@moa/dc";
 
+import { useClubBalance } from "../data/batch7";
 import { statementCsvUrl, useStatement, useVoidPayout, type Payout, type StatementPayment } from "@/features/payouts";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
@@ -63,6 +64,8 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
   const find = term.startsWith("pay_") || searchable(term) ? term : undefined;
   const cursor = useCursorPages(`${from ?? ""}|${to ?? ""}|${find ?? ""}`, params.page, params.setPage, paged);
   const statement = useStatement(clubId, { from, to, limit: PAGE, after: cursor.after, q: find });
+  const balance = useClubBalance(clubId, { limit: 1 });
+  const nextOn = balance.data?.next_payout?.on ?? null;
   const voider = useVoidPayout();
   const canExport = useCanV2("export_data");
   const [recording, setRecording] = React.useState(false);
@@ -113,7 +116,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
         <DcKpiCard label="Net ticket money" value={rupees(s?.net ?? null)} caption="after fees and refunds" />
         <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}` : undefined} />
         <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${dayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
-        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={data?.next_run_on ? `due ${dayLabel(data.next_run_on)}` : data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
+        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={nextOn ? `due ${dayLabel(nextOn)}` : balance.data === null && data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
       </div>
 
       <div className="flex flex-wrap items-end gap-2">

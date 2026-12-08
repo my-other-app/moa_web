@@ -32,7 +32,7 @@ import { useTrialsEnding } from "../data/console";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { KpiRow } from "../ui/detail";
 import { num, rupees } from "../ui/list-screen";
-import { nextRunWords } from "./payouts";
+import { nextRunWords, usePayoutSummary } from "../data/batch7";
 import { AdminPageHeader } from "../ui/page-header";
 import { Section, SectionError, SectionLoading, SectionRow } from "../ui/section";
 import { ListEmpty } from "../ui/table";
@@ -72,6 +72,9 @@ export function Money() {
   const months = Number(range);
   const revenue = useRevenue(12);
   const payouts = usePayoutOverview({ offset: 0, limit: 1 });
+  const summary = usePayoutSummary();
+  const sum = summary.data;
+  const run = nextRunWords(sum, rupees);
   const disputes = useDisputes({ status: "open", offset: 0, limit: 1 });
   const trials = useTrialsEnding(7, null, 1);
   useAdminCrumbs([{ label: "Money" }, { label: "Overview" }]);
@@ -117,7 +120,7 @@ export function Money() {
           <ActionRow title="Open disputes" meta="Razorpay holds the money until they close" count={disputes.data?.total ?? (disputes.isError ? null : undefined)} href="/v2/disputes" tone="bad" />
           <ActionRow title="Failed plan charges" meta="Past due; Retry from Plans & subscribers" count={d?.counts.past_due} href="/v2/plans" tone="bad" />
           <ActionRow title="Clubs in grace" meta="Plan kept on after a failed charge" count={d?.counts.in_grace} href="/v2/plans" />
-          <ActionRow title="Payouts to record" meta="Clubs we owe ticket money" count={payouts.data?.owing_clubs} href="/v2/payouts" />
+          <ActionRow title="Payouts to record" meta="Clubs we owe ticket money" count={sum ? sum.owed_payouts : payouts.data?.owing_clubs} href="/v2/payouts" />
           <ActionRow title="Trials ending this week" meta={trials.data === null ? "not on this server yet" : undefined} count={trials.data?.count} href="/v2/plans?tab=trials" tone="info" />
         </DcPanel>
         <DcPanel>
@@ -129,13 +132,13 @@ export function Money() {
           ) : (
             <>
               <SectionRow title="Held for clubs" meta="Events not yet 7 days past their end">
-                <span className={payouts.data?.held != null ? "dc-mono text-dc-ink" : "dc-caption text-dc-muted"}>{payouts.data?.held != null ? rupees(payouts.data.held) : "waits on deploy"}</span>
+                <span className={sum ? "dc-mono text-dc-ink" : "dc-caption text-dc-muted"}>{sum ? rupees(sum.held) : sum === null ? "waits on deploy" : "—"}</span>
               </SectionRow>
               <SectionRow title="Paid out" meta={pay.last_payout_on ? `last on ${pay.last_payout_on}` : undefined}>
                 <span className="dc-mono text-dc-ink">{rupees(pay.paid_out ?? 0)}</span>
               </SectionRow>
-              <SectionRow title="Next payout run" meta={nextRunWords(payouts.data).caption || undefined}>
-                <span className={payouts.data?.next_run ? "dc-mono text-dc-ink" : "dc-caption text-dc-muted"}>{nextRunWords(payouts.data).value}</span>
+              <SectionRow title="Next payout run" meta={run.caption || undefined}>
+                <span className={sum?.next_payout_run_at && sum.runs_on ? "dc-mono text-dc-ink" : "dc-caption text-dc-muted"}>{run.value}</span>
               </SectionRow>
               {d?.credit_packs ? (
                 <SectionRow title="Credit packs" meta={`${formatPaise(d.credit_packs.year_to_date_paise)} this year${d.credit_packs.refunded_paise ? ` · ${formatPaise(d.credit_packs.refunded_paise)} refunded` : ""}`}>
