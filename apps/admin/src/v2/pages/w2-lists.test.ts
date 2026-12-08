@@ -4,6 +4,7 @@ import { countEyebrow, rupees } from "../ui/list-screen";
 import { clubQuery, clubSortOf, clubViewOf } from "./clubs";
 import { eventDay, eventQuery, eventStage } from "./events";
 import { orgQuery, orgViewOf } from "./orgs-data";
+import { pickedClub, speakerQuery } from "./speakers";
 
 describe("W2 lists", () => {
   it("maps club views and sorts to the list's params", () => {
@@ -34,5 +35,11 @@ describe("W2 lists", () => {
     expect(eventStage("2026-12-13T09:00:00+05:30", 3, now)).toBe("Upcoming");
     expect(eventDay("2026-12-12T18:00:00+05:30", new Date(now))).toBe("Today");
     expect(eventDay("2026-12-19T18:00:00+05:30", new Date(now))).toBe("Sat 19 Dec");
+  });
+  it("maps speaker views and keeps a picked club's name in the URL", () => {
+    expect(speakerQuery("unclaimed", { club: "12:Kayal Labs" }, 2, 25)).toMatchObject({ status: "active", claimed: false, clubId: 12, sort: "last_talk", page: 2 });
+    expect(speakerQuery("hidden", {}, 1, 25)).toMatchObject({ status: "hidden", claimed: undefined });
+    expect(pickedClub("12:Kayal: Labs")).toEqual({ id: 12, name: "Kayal: Labs" });
+    expect(pickedClub("x")).toBeNull();
   });
 });

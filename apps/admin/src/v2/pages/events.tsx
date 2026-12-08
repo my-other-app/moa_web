@@ -6,9 +6,9 @@
  * free; Export. A row opens today's event page until E2.
  *
  * Waits on backend (D15): Today, Live now, Closed without attendance, With
- * games and Drafts views; the Capacity column (not in the list); a club
- * filter that scales (the list takes club_id, but there is no club picker
- * search yet). Status is read from the date and duration.
+ * games and Drafts views; the Capacity column (not in the list). The club
+ * filter is today's server-searched picker. Status is read from the date
+ * and duration.
  */
 
 import * as React from "react";
@@ -19,7 +19,9 @@ import { DcSearchField, DcSelect, DcStatusBadge, type EventStage } from "@moa/dc
 import { fetchEvents, useEventCategories, useEvents } from "@/features/events";
 import type { EventListQuery } from "@/features/events/api";
 import type { AdminEvent } from "@/features/events/schemas";
+import { ClubPicker } from "@/components/club-picker";
 import { ListExport } from "../ui/export";
+import { pickedClub } from "./speakers";
 import { ListScreen, ViewChips, num, rupees } from "../ui/list-screen";
 import { ListRow, PersonCell } from "../ui/table";
 
@@ -49,11 +51,12 @@ export function eventViewOf(v: string | undefined): EventView {
 }
 
 /** Coming up reads soonest first; Past and All latest first. */
-export function eventQuery(view: EventView, sort: EventSort, search: string, category: string | undefined, fee: string | undefined, offset: number, limit: number): EventListQuery {
+export function eventQuery(view: EventView, sort: EventSort, search: string, category: string | undefined, fee: string | undefined, offset: number, limit: number, club?: string): EventListQuery {
   const order = sort === "name" ? "asc" : sort === "date" ? (view === "upcoming" ? "asc" : "desc") : "desc";
   return {
     search: search.trim() || undefined,
     categoryId: category ? Number(category) : undefined,
+    clubId: pickedClub(club)?.id,
     hasFee: fee === "paid" ? true : fee === "free" ? false : undefined,
     isEnded: view === "upcoming" ? false : view === "past" ? true : undefined,
     sort,
@@ -98,7 +101,8 @@ export function Events() {
   const sort = (EVENT_SORTS.some((s) => s.value === params.param("sort")) ? params.param("sort") : "date") as EventSort;
   const category = params.param("type");
   const fee = params.param("fee");
-  const query = eventQuery(view, sort, params.search, category, fee, params.offset, params.pageSize);
+  const club = params.param("club");
+  const query = eventQuery(view, sort, params.search, category, fee, params.offset, params.pageSize, club);
   const page = useEvents(query);
   const categories = useEventCategories();
   const counts: Record<EventView, number | null> = { upcoming: useCount("upcoming"), past: useCount("past"), all: useCount("all") };
@@ -131,6 +135,7 @@ export function Events() {
       filters={
         <>
           <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Event or type…" label="Search events" className="min-w-60 flex-1" />
+          <ClubPicker className="w-[220px]" label="Club" value={pickedClub(club)} onChange={(c) => params.setParam("club", c ? `${c.id}:${c.name}` : undefined)} />
           <DcSelect label="Type" value={category ?? ""} options={typeOptions} onChange={(v) => params.setParam("type", v || undefined)} />
           <DcSelect label="Fee" value={fee ?? ""} options={FEE_OPTIONS} onChange={(v) => params.setParam("fee", v || undefined)} />
           <DcSelect label="Sort" value={sort} options={EVENT_SORTS} onChange={(v) => params.setParam("sort", v === "date" ? undefined : v)} />
@@ -142,7 +147,7 @@ export function Events() {
       head={["Date", "Event", "Type", <span key="s" className="block text-right">Signed up</span>, <span key="f" className="block text-right">Fee</span>, "Status"]}
       query={page}
       what="Events"
-      empty={params.search || category || fee ? "No event matches these filters." : view === "upcoming" ? "Nothing coming up." : "No events here."}
+      empty={params.search || category || fee || club ? "No event matches these filters." : view === "upcoming" ? "Nothing coming up." : "No events here."}
       offset={params.offset}
       page={params.page}
       pageSize={params.pageSize}
