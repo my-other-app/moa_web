@@ -36,3 +36,18 @@ describe("N1 support cases", () => {
     expect(whenLabel("2026-12-06T10:00:00Z", now)).toBe("Yesterday");
   });
 });
+
+describe("N3 mail", () => {
+  it("reads a view chip and sums up the inbox", async () => {
+    const { viewOf, inboxLine } = await import("./mail");
+    const addresses = [
+      { address: "admin@myotherapp.in", mailbox: "admin", unread: 1 },
+      { address: "info@myotherapp.in", mailbox: "info", unread: 2 },
+      { address: "developers@myotherapp.in", mailbox: "developers", unread: 0 },
+    ];
+    expect(viewOf("sent", addresses)).toEqual({ mailbox: null, folder: "sent", id: "sent" });
+    expect(viewOf("info", addresses)).toEqual({ mailbox: "info", folder: "inbox", id: "info" });
+    expect(viewOf("nope", addresses).id).toBe("all");
+    expect(inboxLine(addresses, 3)).toBe("Shared inbox for admin@, info@ and developers@ · 3 unread");
+  });
+});
