@@ -37,6 +37,7 @@ import { connectedByLabel, MCP_URL, useConnectedApps, useDisconnectApp, type Con
 import { HOW_TO, isMcpOff } from "@/features/mcp/schemas";
 import { useMessageUsage, usedLine, type ChannelUsage } from "@/features/message-usage";
 import { gatewayErrorMessage, hasAccount, useDisconnectGateway, useGateway, useSaveGateway, useVerifyGateway, type Gateway } from "@/features/payments";
+import { PAYOUT_STATUS, usePayouts } from "@/features/payouts";
 import { useRevokeSession, useSecurity, useSignOutOthers } from "@/features/security";
 
 import { useDcPage } from "../shell/dc-shell";
@@ -868,10 +869,89 @@ function Payments() {
       ) : (
         <GatewayPanels g={g} />
       )}
+      <Payouts />
       <Notice tone="neutral" title="Payouts and refunds" action={<DcButton size="sm" href="/finance">Open Finance</DcButton>}>
         Finance shows the club’s money; each event’s Closeout › Money shows where its money went.
       </Notice>
     </>
+  );
+}
+
+const inr = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+const dateIn = (iso: string | null | undefined) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00+05:30` : iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—");
+
+/**
+ * Payouts from MyOtherApp (owner, 8 Dec "PAYOUTS REVERSED"; BATCH7 item 5,
+ * waits on deploy). Clubs selling through MyOtherApp's Razorpay are paid per
+ * event, `hold_days` after it ends; a refund after the payout comes off the
+ * next one. Hidden on a server without it, and for clubs on their own keys
+ * (one line says nothing is owed). Money people only.
+ */
+function Payouts() {
+  const { can } = useAccess();
+  const q = usePayouts(Boolean(can.money));
+  if (!can.money || q.isError) return null;
+  const first = q.data?.pages[0];
+  if (first === null) return null;
+  if (!first) return (
+    <DcPanel>
+      <Skeleton rows={2} />
+    </DcPanel>
+  );
+  if (first.payments_to === "club") {
+    return (
+      <Notice tone="neutral" title="Payouts">
+        Ticket money goes straight to the club’s own Razorpay, so MyOtherApp owes nothing; refunds come from that account too.
+      </Notice>
+    );
+  }
+  const b = first.balance;
+  const items = (q.data?.pages ?? []).flatMap((p) => p?.items ?? []);
+  const tiles: { label: string; value: string; note: string }[] = [
+    { label: "Held", value: inr(b.held), note: `until ${first.hold_days} days after each event` },
+    b.available < 0 ? { label: "Carried forward", value: inr(b.available), note: "refunds after a payout; taken from the next one" } : { label: "Available", value: inr(b.available), note: "goes out in the next payout" },
+    { label: "Owed", value: inr(b.owed), note: "payouts on their way" },
+    { label: "Paid out this month", value: inr(b.paid_out_this_month), note: "sent to the club’s bank" },
+  ];
+  return (
+    <DcPanel className="overflow-hidden">
+      <DcPanelHeader eyebrow="Payouts from MyOtherApp" meta={first.next_payout ? `Next ${dateIn(first.next_payout.on)} · ${inr(first.next_payout.amount)}` : "No payout due"} />
+      <div className="grid grid-cols-2 gap-px border-t border-dc-line bg-dc-line lg:grid-cols-4">
+        {tiles.map((t) => (
+          <div key={t.label} className="flex flex-col gap-0.5 bg-dc-bg px-4 py-3">
+            <span className="dc-caption text-dc-text">{t.label}</span>
+            <span className="dc-body-medium text-dc-ink">{t.value}</span>
+            <span className="dc-caption text-dc-muted">{t.note}</span>
+          </div>
+        ))}
+      </div>
+      <p className="dc-caption border-t border-dc-line px-4 py-2.5 text-dc-text">
+        Each event is paid out {first.hold_days} days after it ends. A refund after that is taken from the club’s next payout.
+      </p>
+      {items.length ? (
+        <ul className="divide-y divide-dc-line border-t border-dc-line">
+          {items.map((p) => {
+            const st = PAYOUT_STATUS[p.status] ?? { label: p.status, tone: "neutral" as const };
+            return (
+              <li key={p.id}>
+                <Row title={inr(p.amount)} body={[p.paid_on ? `paid ${dateIn(p.paid_on)}` : p.run_on ? `made ${dateIn(p.run_on)}` : dateIn(p.created_at), p.reference ? `ref ${p.reference}` : null, p.failure_reason].filter(Boolean).join(" · ")}>
+                  <DcTag tone={st.tone}>{st.label}</DcTag>
+                </Row>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="dc-small border-t border-dc-line px-4 py-3 text-dc-text">No payouts yet.</p>
+      )}
+      {q.hasNextPage ? (
+        <div className="border-t border-dc-line p-2 text-center">
+          <DcButton size="sm" tone="ghost" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
+            Show more
+          </DcButton>
+        </div>
+      ) : null}
+    </DcPanel>
   );
 }
 

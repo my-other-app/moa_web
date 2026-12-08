@@ -36,6 +36,8 @@ export const paymentItemSchema = z.object({
   paid_at: z.string().nullable().catch(null),
   gateway: z.enum(["platform", "club"]).catch("platform"),
   refunds: z.array(refundItemSchema).default([]),
+  /** BATCH7 item 3 (waits on deploy): a platform-gateway payment on an event already paid out; its refund comes off the next payout. */
+  from_next_payout: z.boolean().catch(false).default(false),
 });
 export type PaymentItem = z.infer<typeof paymentItemSchema>;
 

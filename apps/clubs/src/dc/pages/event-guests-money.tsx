@@ -374,7 +374,9 @@ export function RefundSheet({
           ) : null}
         </div>
         <SheetFooter className="flex-row items-center gap-3 border-t border-dc-line px-6 py-4">
-          <span className="dc-caption flex-1 text-dc-muted">{first} gets an email right away</span>
+          <span className="dc-caption flex-1 text-dc-muted">
+            {first} gets an email right away{p.gateway === "platform" && p.from_next_payout ? " · this is taken from your next payout" : ""}
+          </span>
           <DcButton tone="ghost" onClick={onClose}>
             Cancel
           </DcButton>
