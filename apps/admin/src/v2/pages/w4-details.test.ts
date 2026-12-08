@@ -5,6 +5,7 @@ import { rangeOf } from "./money";
 import { leftPaise, parseRefund } from "./plan-refund";
 import { daysLeftLabel } from "./plans";
 import { reachLabel, toggleTopic } from "./push";
+import { pctLabel } from "./delivery";
 
 import { canExtendTrial, checkPassed, checksSummary, pausedUntil, pushReady, validPushLink, validTrialDays, waitLabel } from "../data/console";
 import { askOwnerMailto, ownerContacts, ownerContactsFromOps } from "../ui/role-limit";
@@ -196,5 +197,13 @@ describe("O1 push", () => {
     expect(reachLabel({ devices: 1200, people: null })).toBe("1,200 phones");
     expect(reachLabel({ devices: null, people: 1 })).toBe("1 person");
     expect(reachLabel(undefined)).toBeNull();
+  });
+});
+
+describe("O2 delivery", () => {
+  it("writes a percent", () => {
+    expect(pctLabel(98.234)).toBe("98.2%");
+    expect(pctLabel(100)).toBe("100%");
+    expect(pctLabel(null)).toBe("—");
   });
 });
