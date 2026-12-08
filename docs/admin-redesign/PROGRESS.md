@@ -101,3 +101,13 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - Lists: every list pages and searches on the server except GM1 + MS1 (server sends the range whole / capped) and the bounded BL1, WT1, S1, SP1 (PARITY §11.1, Q-paging).
 - Owner questions raised: Q-tiles, Q-ask-elsewhere, Q-paging, Q-badge-why (PARITY §7.7).
 - Next: the pixel pass (needs the visual lane: `npm run e2e -w @moa/admin`, frames in `apps/admin/e2e/frames.ts`), then deploy batch 3–5 and walk each "waits on deploy" on a real server.
+
+## 8 Dec, pixel lane 2 (admin)
+- Shared: the extra 24px page padding is gone from every v2 page, ListScreen and DetailGate (the shell's content card already pads). Lists: gap 24, 50px table header, no pager when everything fits on one page. Record pages: tabs are Figma's chips, Facts rows are label-left value-right at 41px, PanelHead is 50px.
+- CL1 passes (L 1.14 / D 1.02). C1 passes (L 2.0 / D 1.8). H1 is unchanged (owner-accepted tag flag).
+- Fix: `similar_name` was read inverted (the server sends true when no similar club exists).
+- PAYOUTS REVERSED: the M1/M4/MS1 payout tiles and M2's next-payout refund line are back, wired optional to batch 7 (BATCH7.md wasn't written yet; field names `held`, `next_run {on, clubs, amount}` and statement `next_run_on` are my guesses, so check them against batch 7).
+- Batch 6 wired (optional), except D15 (event charts, event.tsx) and D12 beyond C1's checks.
+- Harness: frame `check`, decoded-query fixture match, `PX_PROBE=<css>` prints element boxes. The compare script needs a python with PIL (pyenv 3.11 here; `python3 -I` loses it).
+- Next: P1 (needs a rework like C1's: header actions More actions / Suspend, tabs above KPIs, Events / Support cases rows, Details / Admin access / Owner actions rows), then E1/E2, N1, N5, M1, M2, B1, S1.
+
