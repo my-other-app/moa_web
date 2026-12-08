@@ -5,3 +5,5 @@ F1.2-overview-published both 660,376,820,396 1230,734,1390,758
 F1.6-overview-test both 660,460,820,480 1230,818,1390,842
 # O4 (owner, 8 Dec): sources "All time", not "30 days".
 F1.6-overview-test both 1255,534,1325,559
+# O28 (owner, 8 Dec): F1.1's preview-card date is a Figma slip (SUN 21 DEC under a header on Sun 20 Dec); the card shows the event's date.
+F1.1-overview-draft both 1100,510,1240,524

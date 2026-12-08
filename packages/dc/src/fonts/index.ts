@@ -13,7 +13,8 @@ import localFont from "next/font/local";
  *     --layout-features='*' --flavor=woff2
  *
  * DM Sans is the variable font with both axes (wght 100–1000, opsz 9–40):
- * dc.css turns optical sizing on, as Figma renders it.
+ * dc.css leaves optical sizing on "auto" (opsz = font size in px), as
+ * Figma renders it (QUALITY_BAR_PIXEL §6).
  *
  * Put `dcFonts` on <html>: it defines --font-dm-sans and --font-plex-mono,
  * which dc.css reads. Both are preloaded.

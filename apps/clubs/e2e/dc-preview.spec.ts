@@ -26,7 +26,7 @@ test.describe("dc pilot screens", () => {
   }
 });
 
-test("the design faces load (DM Sans pinned at opsz 14, Plex Mono)", async ({ page }) => {
+test("the design faces load (DM Sans at automatic optical size, Plex Mono)", async ({ page }) => {
   await open(page, PILOT[0]!, "light");
   const probe = await page.evaluate(() => {
     const dc = document.querySelector(".dc") as HTMLElement;
@@ -35,12 +35,15 @@ test("the design faces load (DM Sans pinned at opsz 14, Plex Mono)", async ({ pa
     return {
       sans: cs.fontFamily,
       variation: cs.fontVariationSettings,
+      optical: cs.fontOpticalSizing,
       mono: eyebrow ? getComputedStyle(eyebrow).fontFamily : "",
       loaded: [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family),
     };
   });
   expect(probe.sans).toMatch(/dmSans|DM Sans/i);
-  expect(probe.variation).toContain('"opsz" 14');
+  // Figma sets DM Sans's opsz to the font size (QUALITY_BAR_PIXEL §6): nothing pinned.
+  expect(probe.variation).toBe("normal");
+  expect(probe.optical).toBe("auto");
   expect(probe.mono).toMatch(/plexMono|Plex Mono/i);
   expect(probe.loaded.join(" ")).toMatch(/dmSans|DM Sans/i);
 });

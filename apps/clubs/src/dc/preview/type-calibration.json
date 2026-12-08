@@ -1,0 +1,355 @@
+{
+ "$comment": "Text-width calibration (QUALITY_BAR_PIXEL §6). Sample strings from club frames in Figma HWxdE3fIrxxKkVdZvjIqLF page 165:11891, with each node's ink width (px) from Figma's outlined-text SVG export (max x − min x over the glyph outlines, 9 Dec). /dc-preview/type-calibration renders them; e2e/tools/type_calibrate.mjs measures the browser's ink widths.",
+ "styles": {
+  "body": {
+   "figma": "DM Sans Regular 14 / 0%",
+   "samples": [
+    [
+     "4 upcoming · 612 registered · ₹2,34,000 collected · 9 past",
+     369.86
+    ],
+    [
+     "Events  /  Build with AI: Gemini Hackathon",
+     266.732
+    ],
+    [
+     "Events  /  Flutter Forward Kochi",
+     199.725
+    ],
+    [
+     "Events",
+     41.686
+    ]
+   ]
+  },
+  "body-medium": {
+   "figma": "DM Sans Medium 14 / 0%",
+   "samples": [
+    [
+     "2 of 4 door volunteers confirmed",
+     214.624
+    ],
+    [
+     "Build with AI: Gemini Hackathon",
+     207.086
+    ],
+    [
+     "Reminder email scheduled",
+     172.646
+    ],
+    [
+     "41 registrations to review",
+     162.918
+    ],
+    [
+     "Download statement",
+     135.843
+    ],
+    [
+     "Preview as a guest",
+     119.778
+    ]
+   ]
+  },
+  "small": {
+   "figma": "DM Sans Regular 13 / 0%",
+   "samples": [
+    [
+     "9 sent · 1,120 sends to 333 guests · 98% delivered · 4 coming up",
+     378.286
+    ],
+    [
+     "General ticket · registered 2 days ago · came from Instagram",
+     360.086
+    ],
+    [
+     "Open since 08:30 · updates every 15 s · shuts itself at 18:30",
+     353.716
+    ],
+    [
+     "3 ticket types · 214 of 250 places sold · ₹98,986 so far",
+     323.897
+    ],
+    [
+     "12 of 41 · J / K to move · C confirm · D decline · S skip",
+     309.259
+    ],
+    [
+     "182 registered · 141 confirmed · 41 waiting for review",
+     304.93
+    ]
+   ]
+  },
+  "small-medium": {
+   "figma": "DM Sans Medium 13 / 0%",
+   "samples": [
+    [
+     "Women Techmakers Kochi invited you to co-host IWD Kochi 2027",
+     399.577
+    ],
+    [
+     "Flutter Forward Kochi is Sat 10 Jan and still a draft",
+     303.075
+    ],
+    [
+     "Sign-up for Gemini Hackathon closes Fri",
+     245.686
+    ],
+    [
+     "Doors are open at DevJam Kochi",
+     197.105
+    ],
+    [
+     "Offer a seat when one frees up",
+     187.153
+    ],
+    [
+     "Payout to club account ••4521",
+     181.13
+    ]
+   ]
+  },
+  "caption": {
+   "figma": "DM Sans Regular 12 / 0%",
+   "samples": [
+    [
+     "Build with AI: Gemini Hackathon · approval needed",
+     276.802
+    ],
+    [
+     "Have you used Gemini or another LLM API?",
+     236.975
+    ],
+    [
+     "College ID at the door · on sale until 4 Jan",
+     228.353
+    ],
+    [
+     "Nobody is told until you send outcomes",
+     220.52
+    ],
+    [
+     "Kiran V. 156 · Neha S. 41 · Rahul P. 7",
+     185.919
+    ],
+    [
+     "2 Professional tickets given back",
+     180.354
+    ]
+   ]
+  },
+  "title-m": {
+   "figma": "DM Sans SemiBold 16 / 0%",
+   "samples": [
+    [
+     "Build with AI: Gemini Hackathon",
+     242.381
+    ],
+    [
+     "Flutter Forward Kochi",
+     162.442
+    ],
+    [
+     "Cloud Next Extended",
+     161.184
+    ],
+    [
+     "DevJam Kochi",
+     106.177
+    ],
+    [
+     "Abdul R.",
+     62.047
+    ]
+   ]
+  },
+  "title-l": {
+   "figma": "DM Sans SemiBold 22 / -0.5%",
+   "samples": [
+    [
+     "Review one by one",
+     190.601
+    ],
+    [
+     "Tickets & pricing",
+     174.291
+    ],
+    [
+     "₹2,34,000",
+     106.771
+    ],
+    [
+     "Messages",
+     101.339
+    ],
+    [
+     "Guest list",
+     97.362
+    ],
+    [
+     "₹98,986",
+     84.497
+    ]
+   ]
+  },
+  "title-xl": {
+   "figma": "DM Sans SemiBold 30 / -1%",
+   "samples": [
+    [
+     "Good evening, GDG Cloud Trivandrum",
+     515.56
+    ],
+    [
+     "Motion that explains, never decorates",
+     510.197
+    ],
+    [
+     "Events",
+     89.301
+    ]
+   ]
+  },
+  "eyebrow": {
+   "figma": "IBM Plex Mono Medium 11 / 8% / upper",
+   "samples": [
+    [
+     "NEEDS YOUR OK · DRAFTED BY AN AI ASSISTANT",
+     312.037
+    ],
+    [
+     "Arrivals per 15 minutes · 08:00–12:00",
+     275.021
+    ],
+    [
+     "THANKS FOR REGISTERING · EVENT’S OWN",
+     267.182
+    ],
+    [
+     "CLUB DASHBOARD · CLICKABLE PROTOTYPE",
+     266.765
+    ],
+    [
+     "0 · CLUB LEVEL — OUTSIDE AN EVENT",
+     245.063
+    ],
+    [
+     "BUILD WITH AI · GEMINI HACKATHON",
+     236.642
+    ]
+   ]
+  },
+  "mono": {
+   "figma": "IBM Plex Mono Regular 12 / 0%",
+   "samples": [
+    [
+     "182 of 182 · 98% delivered",
+     185.307
+    ],
+    [
+     "12 of 12 · 100% delivered",
+     178.112
+    ],
+    [
+     "fathima.r@example.com",
+     149.582
+    ]
+   ]
+  },
+  "mono-medium": {
+   "figma": "IBM Plex Mono Medium 13 / 0%",
+   "samples": [
+    [
+     "CLUBMEMBER",
+     76.68
+    ],
+    [
+     "204 · 96%",
+     69.314
+    ],
+    [
+     "8 · 4%",
+     46.021
+    ],
+    [
+     "1,120",
+     37.823
+    ],
+    [
+     "98%",
+     22.597
+    ]
+   ]
+  },
+  "metric-m": {
+   "figma": "IBM Plex Mono Medium 18 / 0%",
+   "samples": [
+    [
+     "41 · 43%",
+     85.613
+    ],
+    [
+     "₹80,132",
+     73.632
+    ],
+    [
+     "1,104",
+     52.568
+    ],
+    [
+     "4,212",
+     52.442
+    ],
+    [
+     "268",
+     30.568
+    ]
+   ]
+  },
+  "metric-l": {
+   "figma": "IBM Plex Mono Regular 28 / -1%",
+   "samples": [
+    [
+     "6 days",
+     95.425
+    ],
+    [
+     "3,787",
+     79.56
+    ],
+    [
+     "4821",
+     64.059
+    ],
+    [
+     "139",
+     46.542
+    ],
+    [
+     "Mon",
+     45.338
+    ]
+   ]
+  },
+  "metric-xl": {
+   "figma": "IBM Plex Mono Regular 40 / -2%",
+   "samples": [
+    [
+     "1,204",
+     113.097
+    ],
+    [
+     "182",
+     65.729
+    ],
+    [
+     "141",
+     66.369
+    ],
+    [
+     "212",
+     65.249
+    ]
+   ]
+  }
+ }
+}

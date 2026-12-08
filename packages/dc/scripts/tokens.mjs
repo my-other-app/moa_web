@@ -62,7 +62,7 @@ ${decls(t.size)}
 
   --dc-font-sans: ${t.font.sans};
   --dc-font-mono: ${t.font.mono};
-  /* Figma pins DM Sans to optical size 14 on every style. */
+  /* DM Sans optical size follows the font size (opsz = px), as Figma renders it: no axis pinned. */
   --dc-font-sans-variation: ${t.font["sans-variation"]};
 ${typeDecls()}
 
