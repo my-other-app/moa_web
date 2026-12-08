@@ -28,19 +28,42 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Tags({ c, editable }: { c: CaseDetail; editable: boolean }) {
   const update = useUpdateCase(c.id);
   const [text, setText] = React.useState("");
+  // Audit: two quick changes each started from the same server copy, so the
+  // second put back what the first removed. Each change now starts from the
+  // last one asked for (a ref, so two clicks in one frame see each other),
+  // and the list shows it until the server's answer is back.
+  const latest = React.useRef<string[] | null>(null);
+  const [asked, setAsked] = React.useState<string[] | null>(null);
+  const tags = asked ?? c.tags;
+  const send = (change: (from: string[]) => string[], onDone?: () => void) => {
+    const next = change(latest.current ?? c.tags);
+    latest.current = next;
+    setAsked(next);
+    update.mutate(
+      { tags: next },
+      {
+        onSuccess: onDone,
+        onSettled: () => {
+          if (latest.current !== next) return;
+          latest.current = null;
+          setAsked(null);
+        },
+      }
+    );
+  };
   const add = () => {
     const tag = text.trim().toLowerCase();
-    if (!tag || c.tags.includes(tag)) return setText("");
-    update.mutate({ tags: [...c.tags, tag] }, { onSuccess: () => setText("") });
+    if (!tag || tags.includes(tag)) return setText("");
+    send((from) => (from.includes(tag) ? from : [...from, tag]), () => setText(""));
   };
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {c.tags.length === 0 && !editable ? <span className="text-ink-3 text-[12.5px]">None</span> : null}
-      {c.tags.map((t) => (
+      {tags.length === 0 && !editable ? <span className="text-ink-3 text-[12.5px]">None</span> : null}
+      {tags.map((t) => (
         <span key={t} className="border-line bg-sunken inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[12px]">
           {t}
           {editable ? (
-            <button type="button" aria-label={`Remove tag ${t}`} className="text-ink-3 hover:text-ink" onClick={() => update.mutate({ tags: c.tags.filter((x) => x !== t) })}>
+            <button type="button" aria-label={`Remove tag ${t}`} className="text-ink-3 hover:text-ink" onClick={() => send((from) => from.filter((x) => x !== t))}>
               <XIcon className="size-3" />
             </button>
           ) : null}

@@ -204,6 +204,21 @@ describe("a case", () => {
     fireEvent.change(await screen.findByLabelText("Assignee"), { target: { value: "" } });
     await waitFor(() => expect(callsOf(state, "PATCH", "/api/v1/admin/support/cases/8")[0]?.body).toEqual({ assignee_id: null }));
   });
+
+  it("removes two tags pressed one after the other: the second change starts from the first (audit race)", async () => {
+    let tags = ["refund", "vip", "urgent"];
+    state.handlers["GET /api/v1/admin/support/cases/8"] = () => detail({ tags });
+    state.handlers["PATCH /api/v1/admin/support/cases/8"] = ({ body }) => {
+      tags = (body as { tags: string[] }).tags;
+      return detail({ tags });
+    };
+    render(<CasePage caseId={8} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove tag refund" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove tag vip" }));
+    await waitFor(() => expect(callsOf(state, "PATCH", "/api/v1/admin/support/cases/8").map((c) => c.body)).toEqual([{ tags: ["vip", "urgent"] }, { tags: ["urgent"] }]));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Remove tag vip" })).toBeNull());
+    expect(screen.queryByRole("button", { name: "Remove tag refund" })).toBeNull();
+  });
 });
 
 describe("files with a reply", () => {
