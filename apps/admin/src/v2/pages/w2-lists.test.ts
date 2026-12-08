@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { countEyebrow, localPage, matchesSearch, rupees } from "../ui/list-screen";
 import { confirmReady } from "../ui/confirm";
 import { avatarNameProblem } from "./avatars";
+import { actionLabel } from "./activity";
 import { inBadgeView } from "./badges";
 import { topicProblem } from "./topics";
 import { paymentQuery, paymentViewOf } from "./payments";
@@ -76,5 +77,9 @@ describe("W2 lists", () => {
   it("checks a topic before saving", () => {
     expect(topicProblem({ name: "T", slug: "t", icon: "", color: "", description: "" })).toMatch(/2 characters/);
     expect(topicProblem({ name: "Tech", slug: "tech", icon: "💻", color: "", description: "" })).toBeNull();
+  });
+  it("words an audit action", () => {
+    expect(actionLabel("club.approve")).toBe("Club approve");
+    expect(actionLabel("platform_setting.update")).toBe("Platform setting update");
   });
 });
