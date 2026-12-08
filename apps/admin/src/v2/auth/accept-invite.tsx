@@ -3,9 +3,10 @@
 /**
  * A0.4 "Accept invite" (713:12153). GET /admin/invites/check names the email
  * and role; POST /admin/invites/accept {token, password} sets the password;
- * then a sign-in with both and on to A0.3. Waits on backend: the inviter's
- * name (not in the check) and a name field (not in the accept body), so
- * neither is drawn. The rule is 12 characters (owner decision, 8 Dec).
+ * then a sign-in with both and on to A0.3. Backend batch 2 (waits on
+ * deploy): the check names the inviter (`invited_by_name`) and the accept
+ * takes the person's name (`full_name`); both are drawn only when the
+ * server sends/accepts them. The rule is 12 characters (owner decision).
  */
 
 import * as React from "react";
@@ -46,8 +47,10 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
   const router = useRouter();
   const check = useQuery({ queryKey: ["v2", "invite", token], queryFn: () => checkInvite(token!), enabled: Boolean(token), retry: false });
   const login = useLogin();
-  const accept = useMutation({ mutationFn: (password: string) => acceptInvite(token!, password) });
+  const accept = useMutation({ mutationFn: (password: string) => acceptInvite(token!, password, name) });
   const [password, setPassword] = React.useState("");
+  const [name, setName] = React.useState<string>("");
+  const [named, setNamed] = React.useState(false);
   const [problem, setProblem] = React.useState<string | null>(null);
   const busy = accept.isPending || login.isPending;
 
@@ -62,6 +65,10 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
   }
 
   const invite = check.data;
+  if (!named && invite.full_name) {
+    setNamed(true);
+    setName(invite.full_name);
+  }
   const role = roleFrom(invite.role);
   const expires = inviteExpiry(invite.expires_at);
   const short = password.length > 0 && password.length < MIN_ADMIN_PASSWORD;
@@ -87,8 +94,9 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
   }
 
   return (
-    <AuthCard title="Accept invite" body={`You’ve been added as ${ROLE_NAME[role]}. ${ROLE_REACH[role]}`}>
+    <AuthCard title="Accept invite" body={`${invite.invited_by_name ? `${invite.invited_by_name} added you` : "You’ve been added"} as ${ROLE_NAME[role]}. ${ROLE_REACH[role]}`}>
       <form noValidate onSubmit={submit} className="flex w-full flex-col gap-4">
+        <AdminTextField label="Your name" value={name} onChange={setName} autoComplete="name" disabled={busy} hint="How other admins see you" />
         <AdminTextField label="Email" value={invite.email} onChange={() => undefined} disabled hint="From the invite · can’t be changed" />
         <AdminTextField
           label="Choose a password"

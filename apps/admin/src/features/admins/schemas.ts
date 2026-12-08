@@ -61,10 +61,13 @@ export const inviteCheckSchema = z.object({
   role: z.string().nullish(),
   expires_at: z.string().nullish(),
   has_password: z.boolean().catch(false),
+  /** Who sent it (backend batch 2); absent on an older server. */
+  invited_by_name: z.string().nullish(),
 });
 export type InviteCheck = z.infer<typeof inviteCheckSchema>;
 
-export const MIN_ADMIN_PASSWORD = 10;
+// Owner decision (8 Dec), enforced by the server since backend batch 2 (WEAK_PASSWORD).
+export const MIN_ADMIN_PASSWORD = 12;
 
 export const acceptInputSchema = z
   .object({

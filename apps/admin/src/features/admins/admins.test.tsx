@@ -135,13 +135,13 @@ describe("an invited admin's set-password page", () => {
     expect(callsOf(state, "POST", "/api/v1/admin/invites/accept")[0]!.body).toEqual({ token: "tok_123", password: "a-long-password" });
   });
 
-  it("asks for ten characters and the same password twice", async () => {
+  it("asks for twelve characters and the same password twice", async () => {
     render(<AcceptInvite token="tok_123" />);
     await screen.findByText("new@x.in");
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "short" } });
     fireEvent.change(screen.getByLabelText("Type it again"), { target: { value: "short" } });
     fireEvent.click(screen.getByRole("button", { name: /Set password/ }));
-    expect(await screen.findByText("Use at least 10 characters")).toBeInTheDocument();
+    expect(await screen.findByText("Use at least 12 characters")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "a-long-password" } });
     fireEvent.click(screen.getByRole("button", { name: /Set password/ }));
     expect(await screen.findByText("The two passwords differ")).toBeInTheDocument();

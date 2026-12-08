@@ -33,6 +33,7 @@ export async function checkInvite(token: string): Promise<InviteCheck> {
 }
 
 /** Public: the invited admin's password. */
-export async function acceptInvite(token: string, password: string): Promise<void> {
-  await api.post<unknown>("/api/v1/admin/invites/accept", { token, password });
+export async function acceptInvite(token: string, password: string, fullName?: string): Promise<void> {
+  // full_name: optional since backend batch 2; an older server ignores it.
+  await api.post<unknown>("/api/v1/admin/invites/accept", { token, password, ...(fullName?.trim() ? { full_name: fullName.trim() } : {}) });
 }
