@@ -57,7 +57,7 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 | CA1 Club announcements | 715:18094 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | BA1 Blocked addresses | 726:21906 | yes (`/v2/delivery`) | yes | not checked yet | not checked yet | code | — | no |
 | WT1 WhatsApp templates | 726:22302 | yes (`/v2/delivery?view=templates`) | yes (Check with Meta now) | not checked yet | not checked yet | code | per-template resubmit (G18) | no |
-| L1 Leads — board | 707:10541 | no | — | not checked yet | not checked yet | — | see PARITY | no |
+| L1 Leads — board | 707:10541 | yes (`/v2/leads`) | yes (board + table + Mine + Follow-up due, stage moves via today's mover, Import, New lead; lead contact remove now confirms) | not checked yet | not checked yet | code + unit tests | ₹ per stage column and pipeline total (by_stage is counts only); board shows the first 100 by stage, rest in Table | no |
 | TR1 Team reports | 715:18518 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | LD1 Lead page | 726:22702 | no | — | not checked yet | not checked yet | — | see PARITY | no |
 | TS1 Team settings | 726:23296 | no | — | not checked yet | not checked yet | — | see PARITY | no |

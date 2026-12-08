@@ -10,6 +10,7 @@ import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogH
 import { FollowUpDialog, LEAD_TYPES, LEAD_TYPE_LABEL, NextFollowUpDialog, followUpLabel, leadTypeLabel, localToIso, memberLabel, membersOf, useCompleteFollowUp, useLostReasons, useTeamRights, useTeams, words } from "@/features/teamwork";
 
 import type { ContactInput } from "../api";
+import { ConfirmAction } from "@/features/ops";
 import { useDeleteContact, useLead, useLeads, useLogActivity, useMergeLead, useSaveContact, useUpdateLead, useUploadLeadFile } from "../queries";
 import { ACTIVITY_KINDS, ACTIVITY_LABEL, STAGES, STAGE_LABEL, activityLabel, fileHref, sourceLabel, stageLabel, type Contact, type LeadDetail } from "../schemas";
 import { useStageMover } from "./stage-mover";
@@ -209,6 +210,7 @@ function ContactDialog({ leadId, contact, open, onOpenChange }: { leadId: number
 function Contacts({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
   const remove = useDeleteContact(lead.id);
   const [editing, setEditing] = React.useState<Contact | "new" | null>(null);
+  const [removing, setRemoving] = React.useState<Contact | null>(null);
   return (
     <Panel title="Contacts" action={editable ? <Button size="sm" variant="outline" onClick={() => setEditing("new")}><PlusIcon /> Add</Button> : null}>
       {lead.contacts.length === 0 ? <p className="text-ink-3 m-0 text-sm">No contacts yet.</p> : null}
@@ -227,7 +229,7 @@ function Contacts({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
                 <Button size="icon-sm" variant="ghost" aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
                   <PencilIcon />
                 </Button>
-                <Button size="icon-sm" variant="ghost" className="text-refuse" aria-label={`Remove ${c.name}`} disabled={remove.isPending} onClick={() => remove.mutate(c.id)}>
+                <Button size="icon-sm" variant="ghost" className="text-refuse" aria-label={`Remove ${c.name}`} disabled={remove.isPending} onClick={() => setRemoving(c)}>
                   <Trash2Icon />
                 </Button>
               </div>
@@ -235,6 +237,16 @@ function Contacts({ lead, editable }: { lead: LeadDetail; editable: boolean }) {
           </li>
         ))}
       </ul>
+      <ConfirmAction
+        open={removing !== null}
+        onOpenChange={(o) => (o ? null : setRemoving(null))}
+        title={`Remove ${removing?.name ?? "this contact"}?`}
+        description="Their details go from this lead. Past calls and emails logged with them stay."
+        confirmLabel="Remove"
+        destructive
+        pending={remove.isPending}
+        onConfirm={() => removing && remove.mutate(removing.id, { onSuccess: () => setRemoving(null) })}
+      />
       {editable && editing !== null ? <ContactDialog key={editing === "new" ? "new" : editing.id} leadId={lead.id} contact={editing === "new" ? null : editing} open onOpenChange={(o) => (o ? null : setEditing(null))} /> : null}
     </Panel>
   );
