@@ -16,6 +16,7 @@
  */
 
 import * as React from "react";
+import Link from "next/link";
 import { useWatch } from "react-hook-form";
 import { CopyIcon, EyeIcon, EyeOffIcon, ArrowDownIcon, ArrowUpIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon, LockIcon } from "lucide-react";
 import {
@@ -32,10 +33,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
   cn,
   toast,
 } from "@moa/ui";
@@ -49,7 +46,6 @@ import {
   CODE_STATUS_LABEL,
   DEFAULT_TYPE_NAME,
   DiscountCodeDialog,
-  WaitlistPanel,
   blankType,
   codeValueText,
   hiddenTypeLink,
@@ -186,6 +182,9 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
   const capSum = rows.every((r) => r.capacity !== null) ? rows.reduce((a, r) => a + (r.capacity ?? 0), 0) : null;
   const total = several ? (asNum(values.max_participants) ?? capSum) : rows[0]?.capacity ?? null;
   const revenue = rows.reduce((a, r) => a + r.revenue, 0);
+  // The waitlist panel names the type when only one has people waiting.
+  const waitingTypes = rows.filter((r) => r.waiting > 0);
+  const waitType = waitingTypes.length === 1 ? waitingTypes[0]!.name : null;
   const sub = [
     rows.length === 1 ? "One kind of ticket" : `${rows.length} ticket types`,
     total !== null ? `${n(taken)} of ${n(total)} places ${paid ? "sold" : "taken"}` : `${n(taken)} ${paid ? "sold" : "taken"}`,
@@ -211,17 +210,17 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <CodesPanel />
           <div className="flex flex-col gap-4">
-            <WaitlistCard />
+            <WaitlistCard paid={paid} typeName={waitType} />
             <SalesCard revenue={revenue} sold={taken} />
           </div>
         </div>
       ) : (
         <>
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            {several ? <TotalPlaces rows={rows} /> : <WaitlistCard />}
+            {several ? <TotalPlaces rows={rows} /> : <WaitlistCard paid={paid} typeName={waitType} />}
             <WhoGets />
           </div>
-          {several ? <WaitlistCard /> : null}
+          {several ? <WaitlistCard paid={paid} typeName={waitType} /> : null}
           <div className="flex flex-col gap-0.5 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5">
             <p className="dc-small-medium text-dc-ink">Discount codes and payouts aren&apos;t shown</p>
             <p className="dc-caption text-dc-text">They appear as soon as a ticket has a price. Free events don&apos;t need them.</p>
@@ -293,6 +292,8 @@ function AddType({ onAdded, accent }: { onAdded: (index: number) => void; accent
 /* ── The table ────────────────────────────────────────────────────────── */
 
 const TH = "dc-caption px-3 py-2 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
+/** The ticket-types table: cells 12 apart (right padding only), 20 at the sides. */
+const TT = "dc-caption py-2 pr-3 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
 
 function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several: boolean; paid: boolean; now: number; onEdit: (i: number) => void }) {
   return (
@@ -301,11 +302,12 @@ function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several
       <table className="w-full border-collapse max-md:block">
         <thead className="border-b border-dc-line bg-dc-subtle max-md:hidden">
           <tr>
-            <th className={TH}>Ticket</th>
-            <th className={cn(TH, "w-20 text-right")}>Price</th>
-            <th className={cn(TH, "w-[140px]")}>Places</th>
-            <th className={cn(TH, "w-[190px]")}>Status</th>
-            <th className={cn(TH, "w-14")}>
+            {/* Figma F8.2 columns: name 518 · price 80 · places 120 · status 150 · menu 40, 12 apart, 20 at the sides. */}
+            <th className={TT}>Ticket</th>
+            <th className={cn(TT, "w-[92px] text-right")}>Price</th>
+            <th className={cn(TT, "w-[132px]")}>Places</th>
+            <th className={cn(TT, "w-[162px]")}>Status</th>
+            <th className={cn(TT, "w-[60px]")}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -316,22 +318,27 @@ function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several
             const share = r.capacity ? r.sold / r.capacity : 0;
             return (
               <tr key={r.index} className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3.5">
-                <td className="px-3 py-3 pl-5 max-md:p-0">
+                <td className="py-3 pr-3 pl-5 max-md:p-0">
                   <button type="button" onClick={() => onEdit(r.index)} className="flex flex-col gap-0.5 text-left">
                     <span className="dc-small-medium text-dc-ink hover:underline">{r.name}</span>
                     {subOf(r, now) ? <span className="dc-caption text-dc-text">{subOf(r, now)}</span> : null}
                   </button>
                 </td>
-                <td className="dc-small px-3 py-3 text-right text-dc-ink max-md:row-start-1 max-md:col-start-2 max-md:p-0">{priceText(r.price)}</td>
-                <td className="px-3 py-3 max-md:col-span-2 max-md:p-0">
+                <td className="dc-small-medium py-3 pr-3 text-right text-dc-ink max-md:row-start-1 max-md:col-start-2 max-md:p-0">{priceText(r.price)}</td>
+                <td className="py-3 pr-3 max-md:col-span-2 max-md:p-0">
+                  {/* Figma Labeled Bar: 200 wide, running on under the status tag. */}
                   <span className="dc-small text-dc-ink tabular-nums">
                     {n(r.sold)}
                     {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
                   </span>
-                  {r.capacity !== null ? <DcDataBar share={st.word === "Ended" ? 1 : share} tone={st.word === "Ended" ? "muted" : share >= 1 ? "warn" : "data"} className="mt-1" /> : null}
+                  {r.capacity !== null ? (
+                    <span className="mt-1.5 block md:w-[120px]">
+                      <DcDataBar share={st.word === "Ended" ? 1 : share} tone={st.word === "Ended" ? "muted" : share >= 1 ? "warn" : "data"} thin className="md:w-[200px]" />
+                    </span>
+                  ) : null}
                 </td>
-                <td className="px-3 py-3 max-md:p-0">
-                  <span className="flex flex-wrap items-center gap-1.5">
+                <td className="relative py-3 pr-3 max-md:p-0">
+                  <span className="relative z-10 flex flex-wrap items-center gap-1.5">
                     <DcTag tone={st.tone} dot={st.dot} size="sm">
                       {st.word}
                     </DcTag>
@@ -347,7 +354,7 @@ function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several
                     ) : null}
                   </span>
                 </td>
-                <td className="px-3 py-3 pr-5 text-right max-md:row-start-3 max-md:col-start-2 max-md:p-0">
+                <td className="py-3 pr-5 text-right max-md:row-start-3 max-md:col-start-2 max-md:p-0">
                   <TypeMenu row={r} count={rows.length} several={several} onEdit={() => onEdit(r.index)} />
                 </td>
               </tr>
@@ -713,7 +720,7 @@ function CodeRow({ c, onEdit }: { c: DiscountCode; onEdit: () => void }) {
   const [confirm, setConfirm] = React.useState(false);
   return (
     <tr className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-1 max-sm:px-4 max-sm:py-3">
-      <td className="px-3 py-3.5 pl-5 max-sm:p-0">
+      <td className="px-3 py-3 pl-5 max-sm:p-0">
         <span className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={onEdit} className="dc-mono-medium text-dc-ink hover:underline">
             {c.code}
@@ -725,12 +732,12 @@ function CodeRow({ c, onEdit }: { c: DiscountCode; onEdit: () => void }) {
           ) : null}
         </span>
       </td>
-      <td className="dc-small px-3 py-3.5 text-dc-ink max-sm:p-0 max-sm:text-dc-text">{codeValueText(c).replace(" off", "")}</td>
-      <td className="dc-mono px-3 py-3.5 text-right text-dc-text max-sm:p-0 max-sm:text-left">
+      <td className="dc-small px-3 py-3 text-dc-ink max-sm:p-0 max-sm:text-dc-text">{codeValueText(c).replace(" off", "")}</td>
+      <td className="dc-small px-3 py-3 text-right text-dc-text max-sm:p-0 max-sm:text-left">
         {n(c.uses)}
         {c.max_uses ? ` / ${n(c.max_uses)}` : ""}
       </td>
-      <td className="px-3 py-3.5 pr-5 max-sm:row-start-1 max-sm:col-start-2 max-sm:p-0">
+      <td className="px-3 py-3 pr-5 max-sm:row-start-1 max-sm:col-start-2 max-sm:p-0">
         <span className="flex items-center justify-end gap-1">
           <DcTag tone={CODE_TONE[c.status]} dot={c.status === "active"} size="sm">
             {CODE_STATUS_LABEL[c.status]}
@@ -774,51 +781,57 @@ function CodeRow({ c, onEdit }: { c: DiscountCode; onEdit: () => void }) {
   );
 }
 
-function WaitlistCard() {
+function WaitlistCard({ paid, typeName }: { paid: boolean; typeName?: string | null }) {
   const { eventId } = useDcEventForm();
   const { can } = useAccess();
   const list = useWaitlist(eventId);
   const settings = useWaitlistSettings(eventId);
   const gate = useFeatureGate("waitlist", { eventId });
-  const [open, setOpen] = React.useState(false);
   if (list.data === null || list.isError) return null;
   const s = list.data?.settings;
   const counts = list.data?.counts ?? {};
   const waiting = counts.waiting ?? 0;
+  const offered = counts.offered ?? 0;
+  const claimed = counts.claimed ?? 0;
   const allowed = s?.allowed !== false && !gate.locked;
-  const line = [counts.offered ? `${n(counts.offered)} offered now` : null, counts.claimed ? `${n(counts.claimed)} took their place` : null, waiting ? `${n(waiting)} waiting` : null].filter(Boolean).join(" · ");
+  // F8.2: "2 seats offered · 1 paid · 1 waiting to pay".
+  const line = [
+    offered + claimed ? `${n(offered + claimed)} ${offered + claimed === 1 ? "seat" : "seats"} offered` : null,
+    claimed ? `${n(claimed)} ${paid ? "paid" : "took their place"}` : null,
+    offered ? `${n(offered)} ${paid ? "waiting to pay" : "deciding"}` : null,
+    !offered && !claimed && waiting ? `${n(waiting)} on the list` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const hasList = s?.enabled || (list.data?.total ?? 0) > 0;
   return (
     <DcPanel>
-      <DcPanelHeader eyebrow="Waiting list" meta={waiting ? `${n(waiting)} waiting` : undefined} />
-      <div className="flex flex-col gap-3 px-5 py-4">
-        <div className="flex items-start gap-3">
+      {/* The list itself is the guest list's Waitlist chip. */}
+      {/* F8.2: "Waitlist · Professional" and "14 waiting", which opens the list (the guest list's Waitlist chip). */}
+      <DcPanelHeader
+        eyebrow={typeName ? `Waitlist · ${typeName}` : "Waitlist"}
+        meta={
+          hasList ? (
+            <Link href={`${V2}/events/${eventId}/guests?f=waitlist`} className="hover:text-dc-ink hover:underline">
+              {waiting ? `${n(waiting)} waiting` : "The list"}
+            </Link>
+          ) : undefined
+        }
+      />
+      <div className="flex flex-col gap-3.5 p-5">
+        <div className="flex items-center gap-2.5">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <p className="dc-small-medium text-dc-ink">Offer a seat when one frees up</p>
             <p className="dc-caption text-dc-text">
-              {allowed ? `When a type is full people can join the list. The next person gets ${s?.offer_hours ?? 24} hours to take the place before it moves on.` : "Your plan doesn't have the waiting list."}
+              {allowed ? `The next person gets ${s?.offer_hours ?? 24} hours to ${paid ? "pay" : "take the place"} before it moves on.` : "Your plan doesn't have the waitlist."}
             </p>
           </div>
           {can.edit_events ? (
-            <DcSwitch on={Boolean(s?.enabled)} label="Waiting list" disabled={!s || settings.isPending} onChange={(v) => (allowed ? settings.mutate({ enabled: v }) : gate.prompt())} />
+            <DcSwitch on={Boolean(s?.enabled)} label="Waitlist" disabled={!s || settings.isPending} onChange={(v) => (allowed ? settings.mutate({ enabled: v }) : gate.prompt())} />
           ) : null}
         </div>
         {line ? <p className="dc-caption text-dc-muted">{line}</p> : null}
-        {s?.enabled || (list.data?.total ?? 0) > 0 ? (
-          <DcButton size="sm" className="self-start" onClick={() => setOpen(true)}>
-            Manage the list
-          </DcButton>
-        ) : null}
       </div>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-[720px]">
-          <SheetHeader>
-            <SheetTitle>Waiting list</SheetTitle>
-          </SheetHeader>
-          <div className="px-4 pb-6">
-            <WaitlistPanel eventId={eventId} />
-          </div>
-        </SheetContent>
-      </Sheet>
     </DcPanel>
   );
 }
@@ -827,9 +840,9 @@ function SalesCard({ revenue, sold }: { revenue: number; sold: number }) {
   const { eventId } = useDcEventForm();
   return (
     <DcPanel>
-      <DcPanelHeader eyebrow="Sales so far" action="Money →" href={`${V2}/events/${eventId}/closeout`} />
-      <div className="flex flex-col gap-2 px-5 py-4">
-        <p className="dc-metric-l text-dc-ink">{rupees(revenue)}</p>
+      <DcPanelHeader eyebrow="Sales so far" action="Money →" href={`${V2}/events/${eventId}/closeout/money`} />
+      <div className="flex flex-col gap-3.5 p-5">
+        <p className="dc-title-l text-dc-ink">{rupees(revenue)}</p>
         <p className="dc-caption text-dc-text">
           {n(sold)} {sold === 1 ? "ticket" : "tickets"} · before discounts and fees. The full ledger lives in Closeout › Money.
         </p>
@@ -844,14 +857,14 @@ function GatewayNotice() {
   const g = gw.data;
   if (!g || !g.available || g.connected) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-[13px] sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="dc-small-medium text-dc-ink">Payments go through MyOtherApp</p>
         <p className="dc-caption text-dc-text">
           The club hasn&apos;t connected its own Razorpay, so MyOtherApp collects ticket money and pays the club after the event, minus fees.{g.can_manage ? "" : " Only the owner can connect one."}
         </p>
       </div>
-      <DcButton size="sm" href="/payments">
+      <DcButton size="sm" href={`${V2}/settings/payments`}>
         {g.can_manage ? "Connect Razorpay" : "How payouts work"}
       </DcButton>
     </div>
@@ -883,12 +896,18 @@ function OnTheDay({ rows, summary, detail, total, taken, onEdit, editing }: { ro
     <div className="flex flex-col gap-5">
       <TitleRow title="Tickets & pricing" sub={closed ? `Online sign-up closed${regEnd ? ` at ${clock(new Date(regEnd).toISOString())}` : ""}` : "Online sign-up still open"} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <DcKpiCard label="Taken" value={total !== null ? `${n(taken)} / ${n(total)}` : n(taken)} caption={walkIns ? `Includes ${n(walkIns)} walk-ins` : "Across every ticket type"} />
-        <DcKpiCard label="Left" value={left !== null ? n(left) : "No cap"} caption={left !== null ? "Places nobody holds yet" : "No total set"} />
-        <DcKpiCard label="Came so far" value={n(summary?.checked_in ?? 0)} caption="Checked in at the door" />
+        {/* F8.4: the smaller stat cards (mono caps label, 24px figure). */}
+        <DcKpiCard compact label="Taken" value={total !== null ? `${n(taken)} / ${n(total)}` : n(taken)} caption={walkIns ? `Includes ${n(walkIns)} walk-ins` : "Across every ticket type"} />
+        <DcKpiCard compact label="Left at the door" value={left !== null ? n(left) : "No cap"} caption={left !== null ? "Places nobody holds yet" : "No total set"} />
+        <DcKpiCard compact label="Came so far" value={n(summary?.checked_in ?? 0)} caption="Checked in at the door" />
       </div>
       <DcPanel>
-        <DcPanelHeader eyebrow="Ticket types today" />
+        <DcPanelHeader eyebrow="At the door" meta="Walk-ins get a ticket with places left" />
+        <div className="dc-caption hidden border-b border-dc-line bg-dc-subtle px-5 py-2 tracking-[0.02em] text-dc-text uppercase md:flex md:gap-x-4">
+          <span className="flex-1">Ticket</span>
+          <span className="w-[140px]">Places</span>
+          <span className="w-[110px]">Status</span>
+        </div>
         <ul className="flex flex-col divide-y divide-dc-line">
           {rows.map((r) => {
             const free = r.capacity !== null ? Math.max(0, r.capacity - r.sold) : null;
@@ -899,7 +918,7 @@ function OnTheDay({ rows, summary, detail, total, taken, onEdit, editing }: { ro
                   {r.description ? <span className="dc-caption text-dc-text">{r.description}</span> : null}
                 </button>
                 <span className="w-[140px]">
-                  <span className="dc-mono text-dc-ink">
+                  <span className="dc-small text-dc-ink tabular-nums">
                     {n(r.sold)}
                     {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
                   </span>

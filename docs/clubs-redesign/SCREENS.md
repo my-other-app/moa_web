@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 
 ## Progress
 
-**Done 0 / 252.** Built yes: 136 · Working yes: 10 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 13 · rows waiting on backend: 9.
+**Done 0 / 252.** Built yes: 137 · Working yes: 14 · Pixel light yes: 0 · Pixel dark yes: 0 · Scale (FE) yes: 19 · rows waiting on backend: 10.
 
 ## Screens
 
@@ -58,12 +58,12 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Previe
 | F7.4 | Links — New link | 232:20207 / 232:22533 | 1440x963 | `/v2/events/[id]/promotion/links` | links-new | yes | — | no | no | — | — | no |
 | F7.5 | Links — On the day | 232:20879 / 232:22635 | 1440x1025 | `—` | — | no | — | no | no | — | — | no |
 | F7.6 | Links — Who each link brought | 232:21519 / 232:22739 | 1440x963 | `—` | — | no | — | no | no | — | — | no |
-| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | — | no | no | — | — | no |
-| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | — | no | no | — | — | no |
-| F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | — | no | no | — | — | no |
-| F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | — | no | no | — | — | no |
-| F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | — | no | no | — | — | no |
-| F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | — | no | — | no | no | — | — | no |
+| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | partial | partial | yes | — | no |
+| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | partial | partial | yes | — | no |
+| F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | yes | partial | partial | yes | — | no |
+| F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | partial | partial | yes | yes (door sales per type) | no |
+| F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | partial | partial | yes | — | no |
+| F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | partial | partial | yes | — | no |
 | F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | — | no | no | — | — | no |
 | F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | — | no | no | — | — | no |
 | F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | — | no | no | — | — | no |
@@ -283,6 +283,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O7 | F1.5 | "Who was told" rows in the frame squeeze the text to ~40px ("120 of 120 sent · 2 boun ced", rows 143/89 tall): an auto-layout slip? | Rows laid out like every other task row (text full width, tag + action after it); rows 111/71 |
 | O9 | F2.x | The top bar adds a chevron after the event name (switch to another event); Figma has none. Keep the switcher? | Kept |
 | O10 | F2.1 | Figma has a "Confirmed 141" chip next to "Everyone 182". The guest list only holds confirmed guests (people under review are in the review queue), so "Confirmed" would equal "Everyone". Drop it, or make Everyone include people under review? | Not drawn; "Waiting for review" links to the queue |
+| O11 | F8.x | Paid frames (F8.2, F8.6) have no "Total places" / "Who gets a ticket" panels and F8.1 has no waitlist; the product sets those there. Drop them from these states (where else?) or keep? | Kept below the frame's panels |
+| O12 | F8.2/F8.6 | The CLUBMEMBER discount row is 125 tall (a 100px spacer): auto-layout slip? | Rows 53 like the others |
 | O8 | V1 vs F1.4 | V1 (3678 tall, the older closed overview with Networking etc.) and F1.4 draw the same route and state differently. Is V1 superseded by F1.4? | F1.4 is built; V1's extra panels (networking, arrivals) live on Closeout › Report |
 
 ## Log
@@ -328,6 +330,14 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - Shared (packages/dc): `DcChip` label–count gap 8 (Figma chip widths 111/123/97 now exact); `DcAvatar` 40.
 - Pixel (light): means 3.2 / 3.2 / 3.4 / 2.6 / 3.9 / 5.7; left column boxes within 1px everywhere; dark tokens only. Baselines `F2-{1..6}-guests-*`, spec `e2e/guests.spec.ts`.
 - **Waits on backend:** a walk-up filter on registrations (F2.3/F2.4 "Walk-ups 4" chip); "door mode on N phones" on the live strip; delivered vs bounced split for the tickets strip after the day (F2.5 "388 delivered · 1 bounced").
+
+### F8.x Setup › Tickets & pricing (8 Dec)
+
+- Preview `tickets-paid` is a club with its own Razorpay (F8.2 has no banner); new `tickets-money` is the same event without one (F8.6). Payouts banner → /v2/settings/payments (was old `/payments`); Sales "Money →" → /v2 closeout/money.
+- Ticket types table on Figma's columns (518 · 80 · 120 · 150 · 40, 12 apart): every header exact; price medium; the 200-wide labeled bar runs on under the status tag. Codes rows 53, "Used" in sans. Waitlist: "Waitlist · {type}" when one type has people waiting, "14 waiting" opens the guest list's Waitlist chip (the old sheet is gone), "2 seats offered · 1 paid · 1 waiting to pay", "12 hours to pay". Sales figure 22/600.
+- F8.4: compact stat cards, "At the door" panel with a header row.
+- Pixel (light): means 4.7 / 3.3 / 3.5 / 3.9 / 4.3 / 5.5. Baselines `F8-{1..6}-tickets-*`, spec `e2e/tickets.spec.ts`.
+- **Waits on backend:** per-type "Sell at the door" switch (F8.4). **To build:** F8.6's second banner "The club moves to the Free plan on {date}" (data exists: billing `current_period_end` + `cancel_at_period_end`; needs the Free plan's limits).
 
 ### Next (handover, 8 Dec)
 

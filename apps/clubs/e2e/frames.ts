@@ -51,6 +51,16 @@ export const GUESTS: DcFrame[] = [
   { name: "F2.6-guests-panel", preview: "guests-panel", width: 1440, height: 1086, light: "216:4488", dark: "221:10885" },
 ];
 
+/** Setup › Tickets & pricing (F8.1–F8.6); e2e/tickets.spec.ts. */
+export const TICKETS: DcFrame[] = [
+  { name: "F8.1-tickets-free", preview: "tickets-free", width: 1440, height: 963, light: "234:22445", dark: "253:41079" },
+  { name: "F8.2-tickets-paid", preview: "tickets-paid", width: 1440, height: 969, light: "234:23139", dark: "253:41181" },
+  { name: "F8.3-tickets-edit", preview: "tickets-edit", width: 1440, height: 1029, light: "236:23004", dark: "253:41306" },
+  { name: "F8.4-tickets-day", preview: "tickets-live", width: 1440, height: 963, light: "236:23679", dark: "253:41543" },
+  { name: "F8.5-tickets-final", preview: "tickets-closed", width: 1440, height: 963, light: "236:24348", dark: "253:41647" },
+  { name: "F8.6-tickets-money", preview: "tickets-money", width: 1440, height: 1153, light: "253:39270", dark: "253:41405" },
+];
+
 /**
  * The instant every preview is drawn at: the fixtures' "now"-relative dates
  * (2 days ago, today 09:12) come out the same on every run. A Saturday

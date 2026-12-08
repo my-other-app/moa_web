@@ -143,6 +143,7 @@ const PATHS: Record<string, string> = {
   "tickets-free": "/v2/events/202/setup/tickets",
   "tickets-edit": "/v2/events/202/setup/tickets",
   "tickets-paid": "/v2/events/205/setup/tickets",
+  "tickets-money": "/v2/events/205/setup/tickets",
   "tickets-live": "/v2/events/203/setup/tickets",
   "tickets-closed": "/v2/events/101/setup/tickets",
   "agenda-empty": "/v2/events/201/setup/agenda",
@@ -279,6 +280,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "tickets-free": () => <DcEventSetupTickets eventId={202} />,
   "tickets-edit": () => <DcEventSetupTickets eventId={202} edit={1} />,
   "tickets-paid": () => <DcEventSetupTickets eventId={205} />,
+  "tickets-money": () => <DcEventSetupTickets eventId={205} />,
   "tickets-live": () => <DcEventSetupTickets eventId={203} />,
   "tickets-closed": () => <DcEventSetupTickets eventId={101} />,
   "agenda-empty": () => <DcEventSetupAgenda eventId={201} />,
@@ -417,7 +419,8 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
     qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
-    qc.setQueryData(GATEWAY_KEY, gatewayNotConnected, forever);
+    // F8.2 draws a club with its own Razorpay; F8.6 (tickets-money) and every other frame, one without.
+    qc.setQueryData(GATEWAY_KEY, screen === "tickets-paid" ? { ...gatewayNotConnected, connected: true, status: "active", mode: "live", key_id: "rzp_live_preview" } : gatewayNotConnected, forever);
     // Every Figma frame draws the bell with its unread dot, so every preview has unread alerts.
     {
       const at = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
