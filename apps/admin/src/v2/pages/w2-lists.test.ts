@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { countEyebrow, localPage, matchesSearch, rupees } from "../ui/list-screen";
 import { inBadgeView } from "./badges";
+import { paymentQuery, paymentViewOf } from "./payments";
 import { clubQuery, clubSortOf, clubViewOf } from "./clubs";
 import { eventDay, eventQuery, eventStage } from "./events";
 import { orgQuery, orgViewOf } from "./orgs-data";
@@ -54,5 +55,11 @@ describe("W2 lists", () => {
     expect(inBadgeView("auto", auto)).toBe(true);
     expect(inBadgeView("hand", auto)).toBe(false);
     expect(inBadgeView("hand", hand)).toBe(true);
+  });
+  it("maps payment views to statuses and sorts", () => {
+    expect(paymentQuery("failed", undefined, " pay_1 ", "club", 0, 25)).toMatchObject({ status: "failed", search: "pay_1", gateway: "club", sort: "date", order: "desc" });
+    expect(paymentQuery("gateways", "amount", "", undefined, 0, 25)).toMatchObject({ status: undefined, sort: "amount", order: "desc" });
+    expect(paymentQuery("all", "oldest", "", undefined, 0, 25)).toMatchObject({ sort: "date", order: "asc" });
+    expect(paymentViewOf("tickets")).toBe("all");
   });
 });
