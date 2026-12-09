@@ -114,7 +114,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <DcKpiCard label="Net ticket money" value={rupees(s?.net ?? null)} caption="after fees and refunds" />
-        <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}` : undefined} />
+        <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}${s.commission ? ` · commission ${rupees(s.commission)}` : ""}` : undefined} />
         <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${dayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
         <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={nextOn ? `due ${dayLabel(nextOn)}` : balance.data === null && data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
       </div>

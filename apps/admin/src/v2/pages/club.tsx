@@ -130,7 +130,7 @@ function ApplicationChecks({ clubId, club }: { clubId: number; club: AdminClubDe
             <div key={s.id} className="flex h-[61px] items-center gap-3 border-t border-dc-line px-5">
               <Link href={`/v2/clubs/${s.id}`} className="min-w-0 flex-1 hover:underline">
                 <p className="dc-small-medium truncate text-dc-ink">{s.name}</p>
-                <p className="dc-caption truncate text-dc-muted">{[s.org_name, s.followers_count != null ? `${num(s.followers_count)} followers` : null].filter(Boolean).join(" · ") || s.slug}</p>
+                <p className="dc-caption truncate text-dc-muted">{[s.organisation?.name ?? s.org_name, s.followers_count != null ? `${num(s.followers_count)} followers` : null].filter(Boolean).join(" · ") || s.slug}</p>
               </Link>
               {s.is_verified ? <DcTag tone="good">Verified</DcTag> : <DcTag tone="warn">Waiting</DcTag>}
             </div>
@@ -142,10 +142,10 @@ function ApplicationChecks({ clubId, club }: { clubId: number; club: AdminClubDe
 }
 
 /** C1's "After you approve" lines (exported for tests). */
-export function afterApprove(club: Pick<AdminClubDetail, "owner" | "requested_plan" | "requested_cycle" | "requested_trial_days" | "created_at">): [string, string][] {
+export function afterApprove(club: Pick<AdminClubDetail, "owner" | "requested_plan" | "requested_cycle" | "requested_plan_trial_days" | "created_at">): [string, string][] {
   const first = (club.owner?.full_name ?? "").trim().split(/\s+/)[0] || "The owner";
   const plan = club.requested_plan ? (requestedPlanText(club.requested_plan, null) ?? club.requested_plan) : null;
-  const days = club.requested_trial_days ?? 0;
+  const days = club.requested_plan_trial_days ?? 0;
   const ends = days > 0 && club.created_at ? new Date(new Date(club.created_at).getTime() + days * 86_400_000).toISOString() : null;
   return [
     [`${first} gets an email`, "“You’re approved — publish your first event”"],
@@ -158,7 +158,7 @@ function ApplicationOverview({ club }: { club: AdminClubDetail }) {
   const checks = useClubChecks(club.id);
   const app = checks.data?.application;
   const plan = requestedPlanText(club.requested_plan, null);
-  const days = club.requested_trial_days;
+  const days = club.requested_plan_trial_days;
   return (
     <TwoColumns
       main={

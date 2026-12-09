@@ -157,7 +157,7 @@ function Reader({ r, now, canModerate, onAuthor }: { r: Report; now: Date; canMo
                   <>
                     {" · "}
                     <Link href={`/v2/people/${r.club_action_by}`} className="underline-offset-4 hover:underline">
-                      person #{r.club_action_by}
+                      {r.club_action_by_user?.name || `person #${r.club_action_by}`}
                     </Link>
                   </>
                 ) : null}

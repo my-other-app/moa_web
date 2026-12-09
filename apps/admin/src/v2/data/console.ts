@@ -152,15 +152,16 @@ export const checksSchema = z.object({
         slug: z.string().nullish(),
         is_verified: z.boolean().nullish(),
         similarity: nn,
-        /* C1 "Rajagiri SoE · 412 followers": asked of the backend (not in batch 6); the line drops what's missing. */
+        /* C1 "Rajagiri SoE · 412 followers": batch 8 item 9 (waits on deploy) sends `organisation {id, name}`; the line drops what's missing. */
+        organisation: z.object({ id: z.number().nullish(), name: z.string().nullish() }).nullish().catch(null),
         org_name: z.string().nullish(),
         followers_count: z.number().nullish(),
       }),
     )
     .catch([]),
-  /* C1 "Matches TKM College, Kollam": the club's organisation (batch 3); short_name + city asked of the backend. */
-  organisation: z.object({ id: n, name: z.string().nullish(), short_name: z.string().nullish(), city: z.string().nullish() }).nullish().catch(null),
-  /* C1 "Confirmed 4 Dec": when the owner confirmed their email (asked of the backend). */
+  /* C1 "Matches TKM College, Kollam": the club's organisation (batch 3); short_name (the org's own, else initials; `short_name_set` says which) + city: batch 8 item 9, waits on deploy. */
+  organisation: z.object({ id: n, name: z.string().nullish(), short_name: z.string().nullish(), short_name_set: z.boolean().nullish(), city: z.string().nullish() }).nullish().catch(null),
+  /* C1 "Confirmed 4 Dec": when the owner confirmed their email (batch 8 item 9, waits on deploy). */
   email_confirmed_at: z.string().nullish(),
   /* Batch 6 D12 (waits on deploy): the application's own words; null for clubs that applied before. */
   application: z.object({ why: z.string().nullish(), team: z.array(z.string()).catch([]) }).nullish().catch(null),

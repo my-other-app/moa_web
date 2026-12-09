@@ -128,6 +128,8 @@ export const reportSchema = z.object({
   club_action: z.string().nullish().catch(null),
   club_action_at: z.string().nullish().catch(null),
   club_action_by: z.coerce.number().nullish().catch(null),
+  /* Batch 8 item 8a (waits on deploy): who at the club acted, by name. */
+  club_action_by_user: z.object({ id: z.coerce.number().nullish(), name: z.string().nullish() }).nullish().catch(null),
 });
 export type Report = z.infer<typeof reportSchema>;
 

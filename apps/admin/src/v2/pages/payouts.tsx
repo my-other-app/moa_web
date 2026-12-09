@@ -83,6 +83,12 @@ export function Payouts() {
             fetchPage={(offset, limit) => fetchPayoutOverview({ ...query, offset, limit })}
             disabled={page.data?.total === 0}
           />
+          {summary.data && !summary.data.runs_on ? (
+            /* Batch 8 item 1 (waits on deploy): runs deploy off; the owner reviews the first run before turning them on. Not drawn: only while runs are off. */
+            <LimitedButton cap="view" tone="secondary" onClick={() => router.push("/v2/payouts/first-run")}>
+              First run review
+            </LimitedButton>
+          ) : null}
           <LimitedButton cap="manage_money" tone="secondary" disabled={fees.isPending} onClick={() => fees.mutate()}>
             {fees.isPending ? "Asking Razorpay…" : "Fetch fees from Razorpay"}
           </LimitedButton>

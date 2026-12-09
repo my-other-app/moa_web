@@ -10,6 +10,9 @@ export const orgSchema = z.object({
   phone: z.string().nullish(),
   email: z.string().nullish(),
   website: z.string().nullish(),
+  /* Batch 8 item 9 (waits on deploy): "CET", "Kollam"; null on an older server. */
+  short_name: z.string().nullish(),
+  city: z.string().nullish(),
   logo: imageFieldSchema,
   is_blocked: z.boolean().default(false),
 });
@@ -65,6 +68,8 @@ export const orgFormSchema = z.object({
   phone: z.string().trim().max(20).optional(),
   email: z.string().trim().email("Enter a valid email").or(z.literal("")).optional(),
   website: z.string().trim().max(100).optional(),
+  short_name: z.string().trim().max(30, "At most 30 characters").optional(),
+  city: z.string().trim().max(80, "At most 80 characters").optional(),
 });
 
 export type OrgFormInput = z.infer<typeof orgFormSchema>;

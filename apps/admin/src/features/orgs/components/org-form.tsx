@@ -92,6 +92,8 @@ export function OrgFormDialog({
       phone: org?.phone ?? "",
       email: org?.email ?? "",
       website: org?.website ?? "",
+      short_name: org?.short_name ?? "",
+      city: org?.city ?? "",
     },
   });
 
@@ -212,6 +214,16 @@ export function OrgFormDialog({
           <Field id="org-website" label="Website" error={errors.website?.message}>
             <Input id="org-website" disabled={isSaving} {...form.register("website")} />
           </Field>
+
+          {/* Batch 8 item 9 (waits on deploy): an older server ignores these two fields. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="org-short-name" label="Short name" error={errors.short_name?.message}>
+              <Input id="org-short-name" placeholder="CET" disabled={isSaving} {...form.register("short_name")} />
+            </Field>
+            <Field id="org-city" label="City" error={errors.city?.message}>
+              <Input id="org-city" placeholder="Thiruvananthapuram" disabled={isSaving} {...form.register("city")} />
+            </Field>
+          </div>
 
           <Field id="org-logo" label="Logo" error={logoError ?? undefined}>
             <Input

@@ -60,16 +60,21 @@ import { BadgeFormDialog } from "./badge-form";
  */
 function AwardForm({ badgeId, isClub }: { badgeId: number; isClub: boolean }) {
   const [entityId, setEntityId] = React.useState("");
+  // Backend batch 8 item 8d: a badge given by hand needs a reason (422
+  // REASON_REQUIRED after that deploy; an older server ignores it).
+  const [reason, setReason] = React.useState("");
   const award = useAwardBadge(badgeId);
 
   const parsed = Number(entityId);
-  const canAward = entityId.trim() !== "" && Number.isInteger(parsed) && parsed > 0;
+  const why = reason.trim();
+  const canAward = entityId.trim() !== "" && Number.isInteger(parsed) && parsed > 0 && why.length >= 3;
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!canAward) return;
-    await award.mutateAsync(parsed);
+    await award.mutateAsync({ entityId: parsed, reason: why });
     setEntityId("");
+    setReason("");
   }
 
   return (
@@ -84,6 +89,17 @@ function AwardForm({ badgeId, isClub }: { badgeId: number; isClub: boolean }) {
           value={entityId}
           onChange={(e) => setEntityId(e.target.value)}
           placeholder={isClub ? "e.g. 5" : "e.g. 412"}
+          disabled={award.isPending}
+        />
+      </div>
+      <div className="flex flex-[2] flex-col gap-1.5">
+        <Label htmlFor="award-reason">Why (shown with the award)</Label>
+        <Input
+          id="award-reason"
+          value={reason}
+          maxLength={300}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="e.g. Ran the Kochi meetup"
           disabled={award.isPending}
         />
       </div>

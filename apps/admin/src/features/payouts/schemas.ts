@@ -9,6 +9,8 @@ export const figuresSchema = z.object({
   fees_estimated: z.number().catch(0),
   refunds: money,
   chargebacks: money,
+  /* Batch 8 item 2 (waits on deploy): the platform's commission, already taken out of net / outstanding; null on an older server. */
+  commission: z.coerce.number().nullish().catch(null),
   net: money,
   paid_out: money,
   outstanding: money,

@@ -91,10 +91,12 @@ export const QUEUE_TARGET: Record<string, { href: string; action: string }> = {
   whatsapp_unanswered: { href: "/v2/whatsapp", action: "Open inbox" },
   jobs_stuck: { href: "/v2/jobs", action: "View job" },
   duplicate_speakers: { href: "/v2/speakers/duplicates", action: "Compare" },
+  /* Batch 8 item 3 (waits on deploy): clubs below zero for 30+ days. */
+  negative_balances: { href: "/v2/payouts/negative", action: "Review" },
 };
 
 /** H1's order, most urgent first: money deadlines, people waiting on a reply, then housekeeping. */
-export const QUEUE_ORDER = ["disputes", "refunds_failed", "support", "club_applications", "flagged_content", "mail_unanswered", "whatsapp_unanswered", "jobs_stuck", "duplicate_speakers"];
+export const QUEUE_ORDER = ["disputes", "refunds_failed", "support", "club_applications", "flagged_content", "mail_unanswered", "whatsapp_unanswered", "jobs_stuck", "duplicate_speakers", "negative_balances"];
 
 type Tone = "good" | "warn" | "bad" | "info" | "neutral";
 export interface QueueLine {
@@ -165,6 +167,10 @@ export function queueLines(queues: readonly NeedsQueue[], now = new Date()): Que
       const name = extra(q, "job_name");
       const old = minsFrom(q.oldest_at, now);
       out.push({ ...base, title: "Background jobs", detail: typeof name === "string" && old != null ? `“${name}” stuck for ${span(-old)}` : `${n(q.count)} stuck`, tag: { tone: "warn", text: `${n(q.count)} stuck` } });
+    } else if (key === "negative_balances") {
+      const amt = Number(extra(q, "amount") ?? 0);
+      const old = minsFrom(q.oldest_at, now);
+      out.push({ ...base, title: "Clubs negative 30+ days", detail: `${n(q.count)} club${q.count === 1 ? "" : "s"} owe${q.count === 1 ? "s" : ""} us${amt ? ` ₹${n(Math.abs(amt))}` : ""}${old != null ? ` · the longest since ${shortDay(new Date(q.oldest_at!))}` : ""}`, tag: { tone: "warn", text: `${n(q.count)} club${q.count === 1 ? "" : "s"}` } });
     } else if (key === "duplicate_speakers") {
       out.push({ ...base, title: "Duplicate speakers", detail: `${n(q.count)} possible duplicate${q.count === 1 ? "" : "s"} to merge`, tag: { tone: "neutral", text: `${n(q.count)} pair${q.count === 1 ? "" : "s"}` } });
     }

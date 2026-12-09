@@ -234,7 +234,7 @@ describe("C1 application", () => {
     );
     expect(rows.map((r) => r.line)).toEqual(["Confirmed 4 Dec", "Matches TKM College, Kollam", "campuscoders.myotherapp.in", "“Campus Coders Kochi” already exists"]);
     expect(rows.map((r) => r.done)).toEqual([true, true, true, false]);
-    const lines = afterApprove({ owner: { id: 1, full_name: "Devika Suresh" }, requested_plan: "growth", requested_cycle: "monthly", requested_trial_days: 14, created_at: "2026-12-04T09:00:00+05:30" });
+    const lines = afterApprove({ owner: { id: 1, full_name: "Devika Suresh" }, requested_plan: "growth", requested_cycle: "monthly", requested_plan_trial_days: 14, created_at: "2026-12-04T09:00:00+05:30" });
     expect(lines[0]![0]).toBe("Devika gets an email");
     expect(lines[1]![1]).toBe("Trial of Growth runs to 18 Dec 2026");
   });

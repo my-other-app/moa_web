@@ -38,7 +38,7 @@ function toFormData(input: OrgFormInput, logo?: File | null): FormData {
   const form = new FormData();
   form.append("name", input.name);
   form.append("type", input.type);
-  for (const key of ["address", "phone", "email", "website"] as const) {
+  for (const key of ["address", "phone", "email", "website", "short_name", "city"] as const) {
     const value = input[key];
     // Omitted rather than sent empty: update applies only what it receives,
     // so an empty string would overwrite a real value with a blank one.

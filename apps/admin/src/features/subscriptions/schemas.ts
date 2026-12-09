@@ -145,6 +145,8 @@ export const planSchema = z.object({
      rather than letting someone publish it and find out at checkout. */
   billable: z.boolean().default(false),
   subscriber_count: z.number().default(0),
+  /* Batch 8 item 2 (waits on deploy): commission on platform-gateway ticket sales, basis points 0..5000; null on an older server. Set with PUT /admin/plans/{id}/commission, never with the plan form. */
+  commission_bps: z.number().nullish().catch(null),
   /* null means unlimited, 0 means none allowed -- the two are different and
      the editor has to keep them apart. */
   limits: z.record(z.string(), z.number().nullable()).default({}),

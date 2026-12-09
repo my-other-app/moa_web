@@ -108,8 +108,8 @@ export const adminClubDetailSchema = z.object({
     .nullish(),
   requested_plan: z.string().nullish(),
   requested_cycle: z.string().nullish(),
-  /* C1 "Growth · 14-day trial" / "Trial of Growth runs to 18 Dec 2026": the trial the picked plan comes with (asked of the backend). */
-  requested_trial_days: z.number().nullish(),
+  /* C1 "Growth · 14-day trial" / "Trial of Growth runs to 18 Dec 2026": the trial the picked plan comes with (batch 8 item 9, waits on deploy). */
+  requested_plan_trial_days: z.number().nullish(),
   admin_stats: z
     .object({
       total_registrations: z.number().default(0),

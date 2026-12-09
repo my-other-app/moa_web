@@ -81,6 +81,8 @@ const VISIBILITY_LABEL: Record<string, string> = {
   legacy: "Legacy",
 };
 
+import { PlanCommission } from "./plan-commission";
+
 export function PlansTab() {
   const canEdit = useCan("manage_money");
   const plans = usePlans();
@@ -277,6 +279,7 @@ export function PlansTab() {
                 {dirty ? "Unsaved changes" : "Saved"}
               </span>
             </div>
+            {selected ? <PlanCommission planId={selected.id} bps={selected.commission_bps ?? null} canEdit={canEdit} /> : null}
 
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="field sm:col-span-2">

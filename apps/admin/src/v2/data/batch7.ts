@@ -32,8 +32,8 @@ export const payoutSummarySchema = z.object({
   next_payout_run_at: z.string().nullish().catch(null),
   runs_on: z.boolean().catch(false),
   hold_days: z.number().catch(7),
-  /* Batch 8 adds a commission % per plan; null until then. */
-  commission: z.unknown().nullish().catch(null),
+  /* Batch 8 item 2: {plans:[{id,key,name,commission_bps}]}, null when no plan has one (or an older server). */
+  commission: z.object({ plans: z.array(z.object({ id: z.number(), key: z.string().nullish(), name: z.string().nullish(), commission_bps: z.number().catch(0) })).catch([]) }).nullish().catch(null),
 });
 export type PayoutSummary = z.infer<typeof payoutSummarySchema>;
 
@@ -98,6 +98,8 @@ const eventLine = z.object({
   fees_amount: money,
   refunds_amount: money,
   chargebacks_amount: money,
+  /* Batch 8 item 2 (waits on deploy). */
+  commission_amount: z.coerce.number().nullish().catch(null),
   net_amount: money,
 });
 
