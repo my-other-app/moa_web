@@ -1,0 +1,25 @@
+{
+ "_doc": "N1 (694:2669): Figma's sample cases; case #1042 open in the reader at /v2/support/1. Reply due in 40 min = first_reply_due 10:10 IST at the frame's 09:30.",
+ "GET /api/v1/admin/support/cases": {
+  "items": [
+   {"id": 1, "number": 1042, "subject": "Refund not received for Flutter Forward Kochi", "status": "open", "priority": "high", "topic": "payments", "channel": "email", "requester": {"kind": "user", "id": 48213, "name": "Arjun Nair", "email": "arjun.n@example.com"}, "assignee": {"id": 1, "name": "Nikhil Varma"}, "tags": [], "created_at": "2026-12-07T09:42:00+05:30", "updated_at": "2026-12-07T09:58:00+05:30", "first_reply_due": "2026-12-07T10:10:00+05:30", "overdue": false, "flags": []},
+   {"id": 2, "number": 1041, "subject": "Ticket QR not opening on my phone", "status": "open", "priority": "normal", "topic": "tickets", "channel": "whatsapp", "requester": {"kind": "user", "id": 2, "name": "Fathima N.", "email": null}, "assignee": {"id": 1, "name": "Nikhil Varma"}, "tags": [], "created_at": "2026-12-07T09:15:00+05:30", "first_reply_due": "2026-12-07T08:30:00+05:30", "overdue": true, "flags": []},
+   {"id": 3, "number": 1038, "subject": "Need to change our club’s web address", "status": "open", "priority": "normal", "topic": "clubs", "channel": "dashboard", "requester": {"kind": "club", "id": 3, "name": "Byteforge Club", "email": null}, "assignee": {"id": 1, "name": "Nikhil Varma"}, "tags": [], "created_at": "2026-12-06T16:00:00+05:30", "first_reply_due": "2026-12-07T18:00:00+05:30", "overdue": false, "flags": []},
+   {"id": 4, "number": 1036, "subject": "Certificate shows the wrong name", "status": "open", "priority": "normal", "topic": "certificates", "channel": "app", "requester": {"kind": "user", "id": 4, "name": "Rohan K.", "email": null}, "assignee": {"id": 1, "name": "Nikhil Varma"}, "tags": [], "created_at": "2026-12-06T12:00:00+05:30", "first_reply_due": "2026-12-08T12:00:00+05:30", "overdue": false, "flags": []}
+  ],
+  "total": 4,
+  "counts": {"mine": 4, "unassigned": 3, "open": 12, "waiting": 5, "resolved": 40}
+ },
+ "GET /api/v1/admin/support/cases/1": {
+  "id": 1, "number": 1042, "subject": "Refund not received for Flutter Forward Kochi", "status": "open", "priority": "high", "topic": "payments", "channel": "email",
+  "requester": {"kind": "user", "id": 48213, "name": "Arjun Nair", "email": "arjun.n@example.com"}, "assignee": {"id": 1, "name": "Nikhil Varma"}, "tags": [],
+  "created_at": "2026-12-07T09:42:00+05:30", "first_reply_due": "2026-12-07T10:10:00+05:30", "overdue": false, "flags": [],
+  "messages": [
+   {"id": 1, "kind": "reply_in", "body_text": "Hi, I cancelled my Flutter Forward Kochi ticket on 1 December and the club said it would be refunded. I still haven’t got the ₹799 back. Can you check?", "author_name": "Arjun Nair", "created_at": "2026-12-07T09:42:00+05:30", "attachments": []},
+   {"id": 2, "kind": "note", "body_text": "Payment shows “Refunded in full” on 3 Dec. Banks take 5–7 working days, so it should land by 10 Dec.", "author_name": "Neha S.", "created_at": "2026-12-07T09:58:00+05:30", "attachments": []}
+  ],
+  "links": {"user_id": 48213, "payment_id": "pay_FF2041"},
+  "panel": {"payments": [{"id": "pay_FF2041", "title": "Payment for Flutter Forward Kochi", "amount": 799, "status": "refunded", "subtitle": "Refunded in full on 3 Dec · reference pay_FF2041", "admin_path": "/v2/payments?q=pay_FF2041"}]},
+  "reads_bodies": true, "can_work": true, "can_take": false
+ }
+}
