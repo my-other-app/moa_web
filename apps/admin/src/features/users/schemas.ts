@@ -46,12 +46,14 @@ export const adminUserStatsSchema = z.object({
   events_won: z.number().default(0),
   badges_earned: z.number().default(0),
   total_paid: z.number().default(0),
-  /* P1 data asked of the backend (PARITY §4 "P1 data"); optional, null on today's server. */
+  /* P1 data, backend batch 9 item 6 (PARITY §4.1); optional, null until deployed. */
   events_upcoming: z.number().nullish().catch(null),
   events_past: z.number().nullish().catch(null),
+  /** Came to, of the events that have ended ("73% of past events" = this / events_past). */
+  events_past_attended: z.number().nullish().catch(null),
   payments_count: z.number().nullish().catch(null),
   payments_refunded: z.number().nullish().catch(null),
-  latest_follow: z.object({ name: z.string().nullish(), at: z.string().nullish() }).nullish().catch(null),
+  latest_follow: z.object({ club_id: z.number().nullish(), name: z.string().nullish(), at: z.string().nullish() }).nullish().catch(null),
 });
 
 export const adminUserDetailSchema = adminUserSchema.extend({
@@ -108,7 +110,7 @@ export const userEventSchema = z.object({
   is_paid: z.boolean().default(false),
   actual_amount: z.number().nullish(),
   paid_amount: z.number().nullish(),
-  /* P1 data asked of the backend: checked in, refunded (optional). */
+  /* P1 data, backend batch 9 item 6: checked in, refunded in full (optional, waits on deploy). */
   is_attended: z.boolean().nullish().catch(null),
   is_refunded: z.boolean().nullish().catch(null),
   event: z.object({
@@ -118,6 +120,8 @@ export const userEventSchema = z.object({
     poster: imageFieldSchema,
     event_datetime: z.string().nullish(),
     location_name: z.string().nullish(),
+    /** Batch 9 item 6 (waits on deploy). */
+    status: z.string().nullish().catch(null),
     is_online: z.boolean().default(false),
     has_prize: z.boolean().default(false),
     club: z.object({ id: z.coerce.number(), name: z.string() }).passthrough().nullish(),

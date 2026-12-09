@@ -1,5 +1,5 @@
 {
- "_doc": "P1 (695:2902): Figma's Arjun Nair. stats.events_upcoming / events_past / payments_count / payments_refunded / latest_follow and registration is_attended / is_refunded / event.status are the P1 data asked of the backend (optional). Figma's 73% is 8 of 11, so events_past is 11 here (the sample's own arithmetic).",
+ "_doc": "P1 (695:2902): Figma's Arjun Nair. stats.events_upcoming / events_past / events_past_attended / payments_count / payments_refunded / latest_follow and registration is_attended / is_refunded / event.status are batch 9 item 6 (optional, waits on deploy). Figma's 73% is 8 of 11, so events_past is 11 here (the sample's own arithmetic).",
  "GET /api/v1/user/admin/48213": {
   "id": 48213,
   "full_name": "Arjun Nair",
@@ -29,6 +29,7 @@
    "total_paid": 2396,
    "events_upcoming": 2,
    "events_past": 11,
+   "events_past_attended": 8,
    "payments_count": 3,
    "payments_refunded": 1,
    "latest_follow": {

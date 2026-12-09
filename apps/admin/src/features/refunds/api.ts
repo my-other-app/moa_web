@@ -10,6 +10,7 @@ export async function refundPaymentPart(paymentId: string, input: PaymentRefundI
   const body: Record<string, unknown> = { kind: input.kind, reason: input.reason };
   if (input.kind === "ticket") body.amount = input.amount;
   if (input.kind === "store_order") body.store_order_id = input.store_order_id;
+  if (input.client_ref) body.client_ref = input.client_ref;
   return refundDetailSchema.parse(await api.post<unknown>(`/api/v1/admin/refunds/payments/${encodeURIComponent(paymentId)}`, body));
 }
 

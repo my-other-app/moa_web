@@ -97,7 +97,7 @@ describe("refunding part of a payment", () => {
     fireEvent.change(within(dialog).getByLabelText("Why"), { target: { value: "Early bird price agreed" } });
     fireEvent.click(within(dialog).getByRole("button", { name: /^Refund$/ }));
     await waitFor(() => expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")).toHaveLength(1));
-    expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")[0]!.body).toEqual({ kind: "ticket", amount: 150, reason: "Early bird price agreed" });
+    expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")[0]!.body).toEqual({ kind: "ticket", amount: 150, reason: "Early bird price agreed", client_ref: expect.any(String) });
   });
 
   it("refuses the whole ticket as 'part', pointing to the rest", async () => {
@@ -117,7 +117,35 @@ describe("refunding part of a payment", () => {
     fireEvent.click(within(dialog).getByRole("radio", { name: /T-shirt/ }));
     fireEvent.change(within(dialog).getByLabelText("Why"), { target: { value: "Size out of stock" } });
     fireEvent.click(within(dialog).getByRole("button", { name: /^Refund$/ }));
-    await waitFor(() => expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")[0]!.body).toEqual({ kind: "store_order", store_order_id: "o-1", reason: "Size out of stock" }));
+    await waitFor(() => expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")[0]!.body).toEqual({ kind: "store_order", store_order_id: "o-1", reason: "Size out of stock", client_ref: expect.any(String) }));
+  });
+
+  it("batch 9: says where the money comes from and sends one client_ref per dialog", async () => {
+    state.handlers["GET /api/v1/admin/refunds/payments/p1"] = () => ({
+      ...DETAIL,
+      admin_refund: { allowed: true, refused: null, own_keys: false, gateway: "platform", reason_required: true, payout: { text: "Taken from the club's next payout", line: null, event_released: true, next_payout_on: "2026-12-14", club_id: 5 } },
+    });
+    const dialog = await openPartRefund();
+    expect(await within(dialog).findByText("Taken from the club's next payout")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("radio", { name: /The rest of the payment/ }));
+    fireEvent.change(within(dialog).getByLabelText("Why"), { target: { value: "Event cancelled" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Refund$/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Refund$/ }));
+    await waitFor(() => expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1").length).toBeGreaterThan(0));
+    const refs = callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1").map((c) => (c.body as { client_ref: string }).client_ref);
+    expect(new Set(refs).size).toBe(1);
+    expect(refs[0]!.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("batch 9: a club's own Razorpay is the club's to refund", async () => {
+    state.handlers["GET /api/v1/admin/refunds/payments/p1"] = () => ({
+      ...DETAIL,
+      admin_refund: { allowed: false, refused: "CLUBS_REFUND", own_keys: true, gateway: "club", reason_required: true, payout: null },
+    });
+    const dialog = await openPartRefund();
+    expect(await within(dialog).findByText("Only the club can refund this (their own Razorpay).")).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("Why")).toBeNull();
+    expect(within(dialog).getByRole("button", { name: /^Refund$/ })).toBeDisabled();
   });
 
   it("keeps the dialog open with Razorpay's refusal", async () => {
@@ -129,7 +157,7 @@ describe("refunding part of a payment", () => {
     fireEvent.click(within(dialog).getByRole("radio", { name: /The rest of the payment/ }));
     fireEvent.change(within(dialog).getByLabelText("Why"), { target: { value: "Event cancelled" } });
     fireEvent.click(within(dialog).getByRole("button", { name: /^Refund$/ }));
-    await waitFor(() => expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")[0]!.body).toEqual({ kind: "rest", reason: "Event cancelled" }));
+    await waitFor(() => expect(callsOf(state, "POST", "/api/v1/admin/refunds/payments/p1")[0]!.body).toEqual({ kind: "rest", reason: "Event cancelled", client_ref: expect.any(String) }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

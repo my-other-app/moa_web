@@ -336,18 +336,6 @@ export const guestFixSchema = z.object({
 });
 export type GuestFix = z.infer<typeof guestFixSchema>;
 
-export function useGuestFixes(eventId: number) {
-  return useQuery({
-    queryKey: ["admin-v2", "events", "detail", String(eventId), "guest-fixes"],
-    queryFn: async () => {
-      const raw = await nullIfRouteMissing(() => api.get<unknown>(`/api/v1/events/admin/${eventId}/guest-fixes`));
-      return raw == null ? null : z.object({ items: z.array(guestFixSchema).catch([]), total: z.number().catch(0) }).parse(raw);
-    },
-    staleTime: 60_000,
-    retry: false,
-  });
-}
-
 /** A fix row's words and button (exported for tests). */
 export function guestFixRow(f: GuestFix): { title: string; line: string; button: string } {
   if (f.kind === "unknown_college") return { title: "Unknown college", line: `${f.guests ?? 1} ${(f.guests ?? 1) === 1 ? "guest" : "guests"} typed “${f.college ?? ""}”`, button: "Match college" };

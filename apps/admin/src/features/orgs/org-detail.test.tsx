@@ -33,6 +33,9 @@ vi.mock("@moa/app-kit", async (importOriginal) => {
       post: vi.fn(async (path: string, body: unknown) => {
         calls.push({ method: "POST", path, body });
       }),
+      patch: vi.fn(async (path: string, body: unknown) => {
+        calls.push({ method: "PATCH", path, body });
+      }),
       del: vi.fn(async (path: string) => {
         calls.push({ method: "DELETE", path });
       }),
@@ -167,5 +170,16 @@ describe("org mutations", () => {
     const sent = entries(calls[0]!.body);
     expect(sent.address).toBe("Trivandrum");
     expect(sent.email).toBe("a@example.com");
+  });
+
+  it("batch 9: short name and city go to PATCH /orgs/admin/{id}/details, and an empty one clears", async () => {
+    await updateOrg(1, { name: "Kept", type: "college", short_name: "CET", city: "" });
+    const patch = calls.filter((c) => c.method === "PATCH");
+    expect(patch).toEqual([{ method: "PATCH", path: "/api/v1/orgs/admin/1/details", body: { short_name: "CET", city: "" } }]);
+  });
+
+  it("batch 9: no PATCH when the form has neither field", async () => {
+    await updateOrg(1, { name: "Kept", type: "college" });
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 });

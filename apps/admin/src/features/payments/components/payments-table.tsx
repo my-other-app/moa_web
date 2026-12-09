@@ -22,9 +22,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
+  Label,
   Skeleton,
   StatCard,
   StatusBadge,
+  Textarea,
   buttonVariants,
   cn,
   type DataTableColumn,
@@ -62,6 +64,7 @@ function RefundButton({ payment }: { payment: Payment }) {
   const refund = useRefundPayment();
   const [open, setOpen] = React.useState(false);
   const [partOpen, setPartOpen] = React.useState(false);
+  const [reason, setReason] = React.useState("");
   // Refunds move real money, so they are owner-only. Support sees the payment
   // and its status, just not the button.
   const allowed = useCan("manage_money");
@@ -100,7 +103,13 @@ function RefundButton({ payment }: { payment: Payment }) {
         </>
       ) : null}
 
-      <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setReason("");
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -114,17 +123,27 @@ function RefundButton({ payment }: { payment: Payment }) {
               and it is recorded in the activity log against your name.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`refund-why-${payment.id}`}>Why</Label>
+            <Textarea
+              id={`refund-why-${payment.id}`}
+              rows={2}
+              maxLength={300}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={refund.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className={cn(buttonVariants({ variant: "destructive" }))}
-              disabled={refund.isPending}
+              disabled={refund.isPending || reason.trim().length < 3}
               onClick={(event) => {
                 event.preventDefault();
                 // Closes only on success; the hook toasts a refusal. A
                 // `.then` on mutateAsync left every refusal as an unhandled
                 // promise rejection.
-                refund.mutate(payment.id, { onSuccess: () => setOpen(false) });
+                refund.mutate({ id: payment.id, reason: reason.trim() }, { onSuccess: () => setOpen(false) });
               }}
             >
               Refund in full

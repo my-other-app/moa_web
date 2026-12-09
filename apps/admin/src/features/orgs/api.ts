@@ -1,3 +1,4 @@
+import { nullIfRouteMissing } from "@moa/api";
 import { api } from "@moa/app-kit";
 import { z } from "zod";
 import {
@@ -58,6 +59,21 @@ export async function updateOrg(
   logo?: File | null
 ): Promise<void> {
   await api.put<void>(`/api/v1/orgs/update/${orgId}`, toFormData(input, logo));
+  // Only when the form carries the fields: undefined is "leave it", "" clears.
+  if (input.short_name !== undefined || input.city !== undefined) await saveOrgDetails(orgId, { short_name: input.short_name, city: input.city });
+}
+
+/**
+ * Backend batch 9 item 8 (waits on deploy): PATCH /orgs/admin/{id}/details
+ * {short_name?, city?}, audited as `org.short_city`. A field sent is set, an
+ * empty string clears it (the multipart form can't), the same values again
+ * write nothing. An older server has no route: the form's own fields stand.
+ */
+export async function saveOrgDetails(orgId: number, details: { short_name?: string; city?: string }): Promise<void> {
+  const body: Record<string, string> = {};
+  if (details.short_name !== undefined) body.short_name = details.short_name.trim();
+  if (details.city !== undefined) body.city = details.city.trim();
+  await nullIfRouteMissing(() => api.patch<unknown>(`/api/v1/orgs/admin/${orgId}/details`, body));
 }
 
 export async function deleteOrg(orgId: number): Promise<void> {

@@ -1,5 +1,5 @@
 {
- "_doc": "E2 (704:8436): Figma's Flutter Forward Kochi. confirmed_count / waitlist_count / refunds / payments_to / hosts and /guest-fixes are the E2 data asked of the backend (PARITY 4.2); the bars are Figma's heights.",
+ "_doc": "E2 (704:8436): Figma's Flutter Forward Kochi. confirmed_count / waitlist_count / refunds / payments_to / hosts and /guest-fixes are the E2 data asked of the backend (PARITY 4.2); the bars are Figma's heights. Batch 9 item 7 shapes (hosts plan object, refunds paise/by_club, guest-fixes counts/next).",
  "GET /api/v1/events/info/1": {
   "id": 1,
   "name": "Flutter Forward Kochi",
@@ -30,7 +30,10 @@
   "refunds": {
    "count": 7,
    "amount": 5593,
-   "this_week": 2
+   "this_week": 2,
+   "amount_paise": 559300,
+   "by_club": 7,
+   "by_platform": 0
   },
   "payments_to": "platform",
   "hosts": [
@@ -38,15 +41,25 @@
     "club_id": 11,
     "name": "Kochi Devs Collective",
     "role": "host",
-    "plan": "Pro",
-    "verified": true
+    "plan": {
+     "id": 3,
+     "key": "pro",
+     "name": "Pro"
+    },
+    "verified": true,
+    "can_see_guests": true
    },
    {
     "club_id": 12,
     "name": "GDG Cloud Trivandrum",
     "role": "cohost",
     "verified": true,
-    "can_see_guests": true
+    "can_see_guests": true,
+    "plan": {
+     "id": 2,
+     "key": "growth",
+     "name": "Growth"
+    }
    }
   ]
  },
@@ -122,7 +135,6 @@
   "total": 412
  },
  "GET /api/v1/events/admin/1/guest-fixes": {
-  "total": 3,
   "items": [
    {
     "kind": "bounced_email",
@@ -140,7 +152,14 @@
     "registration_id": "r3",
     "name": "Joel Mathew"
    }
-  ]
+  ],
+  "total": 3,
+  "counts": {
+   "bounced_email": 1,
+   "unknown_college": 1,
+   "duplicate": 1
+  },
+  "next": null
  },
  "GET /api/v1/events/1/cohosts": {
   "event_id": 1,

@@ -35,7 +35,8 @@ import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
 import { DetailBanner, DetailGate, DetailTabs, KpiRow, LegacyTab, PanelHead, RecordRow, TwoColumns, useDetailTab } from "../ui/detail";
 import { AdminPageHeader } from "../ui/page-header";
-import { guestFixRow, useGuestFixes, useSignupsByDay } from "../data/batch6";
+import { guestFixRow, useSignupsByDay } from "../data/batch6";
+import { GUEST_FIX_WORDS, moreByKind, useGuestFixPages, type GuestFixKind } from "../data/batch9";
 import { dayLabel, num, rupees } from "../ui/list-screen";
 import { PagedPanel, RecordHistory } from "../ui/record-lists";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
@@ -188,17 +189,23 @@ function SignupsChart({ eventId }: { eventId: number }) {
 }
 
 function GuestFixes({ eventId, onCorrect }: { eventId: number; onCorrect: () => void }) {
-  const q = useGuestFixes(eventId);
-  if (q.data === null || q.isError) return null; // not on this server yet: the review list on Guests still corrects people
+  // Batch 9 (waits on deploy): every kind's first rows, then one kind paged by keyset.
+  const [kind, setKind] = React.useState<GuestFixKind | null>(null);
+  const q = useGuestFixPages(eventId, kind);
+  const pages = q.data?.pages;
+  if (pages?.[0] === null || q.isError) return null; // not on this server yet: the review list on Guests still corrects people
+  const first = pages?.[0] ?? null;
+  const items = (pages ?? []).flatMap((p) => p?.items ?? []);
+  const more = first && !kind ? moreByKind(first) : [];
   return (
     <DcPanel>
-      <PanelHead eyebrow="Guests who need a fix" meta={q.data ? num(q.data.total) : undefined} />
-      {!q.data ? (
+      <PanelHead eyebrow={kind ? `Guests who need a fix · ${GUEST_FIX_WORDS[kind]}` : "Guests who need a fix"} meta={first ? num(kind ? (first.counts[kind] ?? items.length) : first.total) : undefined} />
+      {!first ? (
         <SectionLoading rows={3} />
-      ) : q.data.items.length === 0 ? (
+      ) : items.length === 0 ? (
         <p className="dc-small border-t border-dc-line px-5 py-4 text-dc-muted">Nothing to fix.</p>
       ) : (
-        q.data.items.map((f, i) => {
+        items.map((f, i) => {
           const r = guestFixRow(f);
           return (
             <RecordRow key={`${f.kind}-${f.registration_id ?? i}`} title={r.title} line={r.line}>
@@ -209,6 +216,21 @@ function GuestFixes({ eventId, onCorrect }: { eventId: number; onCorrect: () => 
           );
         })
       )}
+      {more.length || kind ? (
+        <div className="flex flex-wrap gap-2 border-t border-dc-line px-5 py-3">
+          {more.map((m) => (
+            <DcButton size="sm" key={m.kind} onClick={() => setKind(m.kind)}>
+              {`See all ${num(m.count)}: ${GUEST_FIX_WORDS[m.kind].toLowerCase()}`}
+            </DcButton>
+          ))}
+          {kind && q.hasNextPage ? (
+            <DcButton size="sm" onClick={() => void q.fetchNextPage()} disabled={q.isFetchingNextPage}>
+              Load more
+            </DcButton>
+          ) : null}
+          {kind ? <DcButton size="sm" onClick={() => setKind(null)}>Back to all</DcButton> : null}
+        </div>
+      ) : null}
     </DcPanel>
   );
 }

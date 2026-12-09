@@ -20,7 +20,13 @@ import {
 } from "@moa/ui";
 
 import { useRefundDetail, useRefundPaymentPart } from "../queries";
-import { REFUND_KIND_WORDS, type RefundKind } from "../schemas";
+import { REFUND_KIND_WORDS, adminRefundState, type RefundKind } from "../schemas";
+
+/** One per open dialog (batch 9 `client_ref`, 8–64 chars): a double send gives the first refund back. */
+function newClientRef(): string {
+  const c = globalThis.crypto;
+  return c && "randomUUID" in c ? c.randomUUID() : `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 /**
  * Refund part of a ticket payment: some of the ticket (the ticket stands), one
@@ -44,9 +50,9 @@ export function PaymentRefundDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        {note ? <Notice>{note}</Notice> : null}
         <PaymentRefundForm
           paymentId={paymentId}
+          note={note}
           onDone={() => onOpenChange(false)}
         />
       </DialogContent>
@@ -57,11 +63,14 @@ export function PaymentRefundDialog({
 /** The form, inside the dialog's content: read when opened, and started afresh each time. */
 function PaymentRefundForm({
   paymentId,
+  note,
   onDone,
 }: {
   paymentId: string;
+  note?: React.ReactNode;
   onDone: () => void;
 }) {
+  const [clientRef] = React.useState(newClientRef);
   const detail = useRefundDetail(paymentId);
   const refund = useRefundPaymentPart(paymentId);
   const [kind, setKind] = React.useState<RefundKind>("ticket");
@@ -74,9 +83,15 @@ function PaymentRefundForm({
   const refundable = d?.payment.refundable ?? 0;
   const orders = (d?.store_orders ?? []).filter((o) => o.refundable);
   const ticketPaid = d?.ticket?.paid_amount ?? 0;
+  // Batch 9 (waits on deploy): the server says whether an admin may refund
+  // this and where it comes from; an older server sends no block.
+  const admin = adminRefundState(d?.admin_refund);
+  const blocked = admin.refusedWords != null;
+  const line = admin.payoutText ?? note;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (blocked) return;
     if (reason.trim().length < 3)
       return setError(
         "Write why (at least a few words): it goes in the record",
@@ -91,7 +106,7 @@ function PaymentRefundForm({
         );
       setError(null);
       refund.mutate(
-        { kind, amount: Math.round(value * 100) / 100, reason: reason.trim() },
+        { kind, amount: Math.round(value * 100) / 100, reason: reason.trim(), client_ref: clientRef },
         { onSuccess: onDone },
       );
       return;
@@ -100,14 +115,14 @@ function PaymentRefundForm({
       if (!orderId) return setError("Pick the store order");
       setError(null);
       refund.mutate(
-        { kind, store_order_id: orderId, reason: reason.trim() },
+        { kind, store_order_id: orderId, reason: reason.trim(), client_ref: clientRef },
         { onSuccess: onDone },
       );
       return;
     }
     setError(null);
     refund.mutate(
-      { kind: "rest", reason: reason.trim() },
+      { kind: "rest", reason: reason.trim(), client_ref: clientRef },
       { onSuccess: onDone },
     );
   }
@@ -129,6 +144,7 @@ function PaymentRefundForm({
         </Notice>
       ) : d ? (
         <>
+          {blocked ? <Notice tone="refuse">{admin.refusedWords}</Notice> : line ? <Notice>{line}</Notice> : null}
           <p className="text-ink-2 m-0 text-sm">
             {formatCurrency(d.payment.amount)} paid
             {d.payment.refunded
@@ -136,7 +152,7 @@ function PaymentRefundForm({
               : ""}
             : <strong>{formatCurrency(refundable)}</strong> left to refund.
           </p>
-          {refundable <= 0 ? (
+          {blocked ? null : refundable <= 0 ? (
             <Notice tone="caution">
               Nothing is left to refund on this payment.
             </Notice>
@@ -171,7 +187,7 @@ function PaymentRefundForm({
               />
             </div>
           )}
-          {refundable > 0 && kind === "ticket" ? (
+          {!blocked && refundable > 0 && kind === "ticket" ? (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="refund-amount">Amount to give back (₹)</Label>
               <Input
@@ -182,7 +198,7 @@ function PaymentRefundForm({
               />
             </div>
           ) : null}
-          {refundable > 0 && kind === "store_order" ? (
+          {!blocked && refundable > 0 && kind === "store_order" ? (
             <div
               role="radiogroup"
               aria-label="Store order"
@@ -206,7 +222,7 @@ function PaymentRefundForm({
               ))}
             </div>
           ) : null}
-          {refundable > 0 ? (
+          {!blocked && refundable > 0 ? (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="refund-reason">Why</Label>
               <Textarea
@@ -252,7 +268,7 @@ function PaymentRefundForm({
         <Button
           type="submit"
           variant="destructive"
-          disabled={refund.isPending || !d || refundable <= 0}
+          disabled={refund.isPending || !d || refundable <= 0 || blocked}
         >
           {refund.isPending ? <Loader2Icon className="animate-spin" /> : null}{" "}
           Refund

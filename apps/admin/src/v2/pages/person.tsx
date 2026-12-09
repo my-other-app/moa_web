@@ -215,6 +215,12 @@ function CasesPanel({ email }: { email: string | null | undefined }) {
 }
 
 /* P1 data the server doesn't send yet (PARITY §4 "P1 data", asked of the backend): all optional. */
+/** "73% of past events": batch 9's past-attended over past (both null before deploy, so no caption). */
+export function pastAttendedPct(s: { events_past?: number | null; events_past_attended?: number | null }): number | null {
+  if (!s.events_past || s.events_past_attended == null) return null;
+  return Math.round((s.events_past_attended / s.events_past) * 100);
+}
+
 type P1Registration = { is_attended?: boolean | null; is_refunded?: boolean | null; event: { event_datetime?: string | null; status?: string | null; is_cancelled?: boolean | null } };
 
 const IST = "Asia/Kolkata";
@@ -494,7 +500,7 @@ export function Person({ userId }: { userId: number }) {
     <DetailGate query={user} what="Person" back={{ href: "/v2/people", label: "People" }}>
       {(u) => {
         const s = u.stats;
-        const pct = s.events_past ? Math.round((s.events_attended / s.events_past) * 100) : null;
+        const pct = pastAttendedPct(s);
         return (
           <div className="flex flex-col gap-6">
             <AdminPageHeader

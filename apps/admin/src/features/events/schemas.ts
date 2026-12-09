@@ -114,14 +114,29 @@ export const adminEventDetailSchema = z
     partners: partnerList,
     /** Co-hosted events: the accepted co-hosts. Null from a server before co-hosts. */
     cohosts: cohostsField,
-    /* E2 data asked of the backend (PARITY §4.2), optional: confirmed / waitlist split, refunds on this
-       event, who holds the ticket money, and the hosts with plan and Verified. */
+    /* E2 data, backend batch 9 item 7 (PARITY §4.2), admins only, optional (waits on deploy):
+       confirmed / waitlist split, refunds on this event, who holds the ticket money, and the
+       hosts with plan and Verified. */
     confirmed_count: z.number().nullish().catch(null),
     waitlist_count: z.number().nullish().catch(null),
-    refunds: z.object({ count: z.number().catch(0), amount: z.coerce.number().catch(0), this_week: z.number().catch(0) }).nullish().catch(null),
+    refunds: z
+      .object({
+        count: z.number().catch(0),
+        amount: z.coerce.number().catch(0),
+        amount_paise: z.number().nullish().catch(null),
+        this_week: z.number().catch(0),
+        by_club: z.number().nullish().catch(null),
+        by_platform: z.number().nullish().catch(null),
+      })
+      .nullish()
+      .catch(null),
     payments_to: z.enum(["platform", "club"]).nullish().catch(null),
     hosts: z
-      .array(z.object({ club_id: z.coerce.number(), name: z.string(), role: z.enum(["host", "cohost"]).catch("cohost"), plan: z.string().nullish(), verified: z.boolean().nullish(), can_see_guests: z.boolean().nullish() }))
+      .array(z.object({ club_id: z.coerce.number(), name: z.string(), role: z.enum(["host", "cohost"]).catch("cohost"), plan: z
+            .union([z.string(), z.object({ id: z.number().nullish(), key: z.string().nullish(), name: z.string().nullish() })])
+            .nullish()
+            .catch(null)
+            .transform((p) => (p == null ? null : typeof p === "string" ? p : (p.name ?? p.key ?? null))), verified: z.boolean().nullish(), can_see_guests: z.boolean().nullish() }))
       .nullish()
       .catch(null),
   })

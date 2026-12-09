@@ -39,7 +39,10 @@ export async function fetchPaymentTotals() {
   return paymentTotalsSchema.parse(raw);
 }
 
-/** Full refund only — the service refuses a partial one. */
-export async function refundPayment(paymentId: string): Promise<void> {
-  await api.post<void>(`/api/v1/payments/logs/${encodeURIComponent(paymentId)}/refund`);
+/**
+ * Full refund only — the service refuses a partial one. Backend batch 9 needs
+ * `{reason}` (422 REASON_REQUIRED without it; an older server ignores the body).
+ */
+export async function refundPayment(input: { id: string; reason: string }): Promise<void> {
+  await api.post<void>(`/api/v1/payments/logs/${encodeURIComponent(input.id)}/refund`, { reason: input.reason });
 }

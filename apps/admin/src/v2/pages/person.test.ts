@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caseLine, maskPhone, personSubtitle, registrationTag } from "./person";
+import { caseLine, maskPhone, pastAttendedPct, personSubtitle, registrationTag } from "./person";
 
 const now = new Date("2026-12-07T04:00:00Z"); // 09:30 IST
 
@@ -22,5 +22,14 @@ describe("P1 person page", () => {
   });
   it("words the subtitle", () => {
     expect(personSubtitle({ user_type: "user", created_at: "2025-03-12T04:30:00Z", provider: "google", is_active: true })).toBe("App user · joined 12 Mar 2025 · signs in with Google · active");
+  });
+});
+
+describe("pastAttendedPct (batch 9 item 6)", () => {
+  it("is past-attended over past, and absent before the deploy", () => {
+    expect(pastAttendedPct({ events_past: 11, events_past_attended: 8 })).toBe(73);
+    expect(pastAttendedPct({ events_past: 0, events_past_attended: 0 })).toBeNull();
+    expect(pastAttendedPct({ events_past: null, events_past_attended: null })).toBeNull();
+    expect(pastAttendedPct({ events_past: 4 })).toBeNull();
   });
 });

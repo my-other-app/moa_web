@@ -79,12 +79,13 @@ describe("payments", () => {
     expect(calls[0]!.path).toContain("user_id=42");
   });
 
-  it("refunds by payment id, with no amount", async () => {
+  it("refunds by payment id, with a reason and no amount", async () => {
     // Partial refunds are not supported; sending an amount would imply they are.
-    await refundPayment("pay-1");
+    // Batch 9: the full refund needs {reason} (422 REASON_REQUIRED without it).
+    await refundPayment({ id: "pay-1", reason: "Event cancelled" });
     expect(calls[0]!.method).toBe("POST");
     expect(calls[0]!.path).toContain("/payments/logs/pay-1/refund");
-    expect(calls[0]!.body).toBeUndefined();
+    expect(calls[0]!.body).toEqual({ reason: "Event cancelled" });
   });
 
   it("reports net separately from gross", () => {

@@ -12,7 +12,7 @@ import { toast } from "@moa/ui";
  */
 let role: string | null = "owner";
 let refuse: Error | null = null;
-const calls: Array<{ method: string; path: string; query?: Record<string, unknown> }> = [];
+const calls: Array<{ method: string; path: string; query?: Record<string, unknown>; body?: unknown }> = [];
 
 function payment(over: Record<string, unknown> = {}) {
   return {
@@ -58,8 +58,8 @@ vi.mock("@moa/app-kit", async (importOriginal) => {
         if (path === "/api/v1/payments/admin/totals") return { captured_total: 250, refunded_total: 0, net_total: 250, failed_count: 1 };
         throw new Error(`unstubbed GET ${path}`);
       }),
-      post: vi.fn(async (path: string) => {
-        calls.push({ method: "POST", path });
+      post: vi.fn(async (path: string, body?: unknown) => {
+        calls.push({ method: "POST", path, body });
         if (refuse) throw refuse;
       }),
       put: vi.fn(),
@@ -124,10 +124,11 @@ describe("refund a payment", () => {
   it("refunds by payment id, says so, closes and reloads the list", async () => {
     const confirm = await askToRefund();
     const before = listReads();
+    fireEvent.change(within(confirm).getByLabelText("Why"), { target: { value: "Event cancelled" } });
     fireEvent.click(within(confirm).getByRole("button", { name: "Refund in full" }));
 
     await waitFor(() => expect(success).toHaveBeenCalledWith("Refund issued"));
-    expect(posts()).toEqual([{ method: "POST", path: "/api/v1/payments/logs/p1/refund" }]);
+    expect(posts()).toEqual([{ method: "POST", path: "/api/v1/payments/logs/p1/refund", body: { reason: "Event cancelled" } }]);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     await waitFor(() => expect(listReads()).toBeGreaterThan(before));
   });
@@ -135,6 +136,7 @@ describe("refund a payment", () => {
   it("keeps the dialog open and says why when Razorpay refuses", async () => {
     refuse = new Error("The payment has already been fully refunded");
     const confirm = await askToRefund();
+    fireEvent.change(within(confirm).getByLabelText("Why"), { target: { value: "Event cancelled" } });
     fireEvent.click(within(confirm).getByRole("button", { name: "Refund in full" }));
 
     await waitFor(() => expect(failure).toHaveBeenCalledWith("The payment has already been fully refunded"));
