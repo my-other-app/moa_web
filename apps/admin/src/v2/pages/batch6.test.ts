@@ -30,7 +30,7 @@ describe("S1 admins (D21)", () => {
     expect(lastActiveWord(null, now)).toBe("Not yet");
     expect(lastActiveWord("2026-12-08T09:59:30Z", now)).toBe("Now");
     expect(lastActiveWord("2026-12-08T09:48:00Z", now)).toBe("12 min ago");
-    expect(lastActiveWord("2026-12-08T05:00:00Z", now)).toBe("5 h ago");
+    expect(lastActiveWord("2026-12-08T05:00:00Z", now)).toBe("Today");
     expect(lastActiveWord("2026-12-07T09:00:00Z", now)).toBe("Yesterday");
     expect(lastActiveWord("2026-12-06T09:00:00Z", now)).toBe("2 days ago");
     expect(lastActiveWord("2026-10-01T09:00:00Z", now)).toBe("1 Oct");
@@ -41,7 +41,7 @@ describe("S1 admins (D21)", () => {
     expect(twoFactorDue({ two_factor: true, two_factor_due_by: "2026-12-14T06:00:00Z" })).toBeNull();
     expect(accessWord({ two_factor: false, invite: null, two_factor_due_by: "2026-12-14T06:00:00Z" }).label).toBe("Due by 14 Dec");
     expect(accessWord({ two_factor: false, invite: { state: "pending", promoted: false }, two_factor_due_by: "2026-12-14T06:00:00Z" }).label).toBe("Invite sent");
-    expect(accessWord({ two_factor: true, invite: null }).label).toBe("Two-factor on");
+    expect(accessWord({ two_factor: true, invite: null }).label).toBe("On");
   });
 });
 

@@ -1,0 +1,16 @@
+{
+ "_doc": "S1 (700:4717): Figma's six admins. Figma's sample says 10 admins (Owner 2, Support 4, Finance 1, Content 1, Viewer 2) while drawing 6 rows; the cards here count the 6 rows (owner question Q-S1-counts). Clock: Mon 7 Dec 2026 09:30 IST.",
+ "GET /api/v1/admin/admins": {
+  "owners": 1,
+  "without_two_factor": 0,
+  "can_manage": true,
+  "items": [
+   {"id": 1, "full_name": "Nikhil Varma", "email": "nikhil.v@example.com", "role": "owner", "two_factor": true, "is_active": true, "is_you": true, "created_at": "2025-01-12T10:00:00+05:30", "last_active_at": "2026-12-07T09:29:30+05:30", "invite": null},
+   {"id": 2, "full_name": "Neha S.", "email": "neha.s@example.com", "role": "support", "two_factor": true, "is_active": true, "is_you": false, "created_at": "2025-03-03T10:00:00+05:30", "last_active_at": "2026-12-07T09:18:00+05:30", "invite": null},
+   {"id": 3, "full_name": "Kiran V.", "email": "kiran.v@example.com", "role": "support", "two_factor": true, "is_active": true, "is_you": false, "created_at": "2025-06-20T10:00:00+05:30", "last_active_at": "2026-12-06T17:00:00+05:30", "invite": null},
+   {"id": 4, "full_name": "Rahul P.", "email": "rahul.p@example.com", "role": "finance", "two_factor": false, "two_factor_due_by": "2026-12-14T12:00:00+05:30", "two_factor_blocked": false, "is_active": true, "is_you": false, "created_at": "2026-11-28T10:00:00+05:30", "last_active_at": "2026-12-05T16:00:00+05:30", "invite": null},
+   {"id": 5, "full_name": "Anjali Menon", "email": "anjali.m@example.com", "role": "content", "two_factor": true, "is_active": true, "is_you": false, "created_at": "2025-08-11T10:00:00+05:30", "last_active_at": "2026-12-07T07:45:00+05:30", "invite": null},
+   {"id": 6, "full_name": "Joel Mathew", "email": "joel.m@example.com", "role": "viewer", "two_factor": false, "is_active": true, "is_you": false, "created_at": "2026-12-05T11:00:00+05:30", "last_active_at": null, "invite": {"state": "pending", "created_at": "2026-12-05T11:00:00+05:30", "expires_at": "2026-12-12T11:00:00+05:30", "promoted": false}}
+  ]
+ }
+}

@@ -43,7 +43,8 @@ function useSeed(screen: string) {
     const role = screen === "x1" ? "support" : "owner";
     qc.setQueryData(qk.session, { ...fx.previewUser, admin_role: role });
     qc.setQueryData(OPS_ME_KEY, fx.opsMe(role));
-    qc.setQueryData(["admin", "admins"], fx.admins);
+    // S1 reads its pixel fixture (e2e/fixtures/S1-admins.json) through the gateway.
+    if (screen !== "admins") qc.setQueryData(["admin", "admins"], fx.admins);
     qc.setQueryData(OVERVIEW_KEY, fx.sessions);
     qc.setQueryData(["v2", "invite", "preview"], fx.invite);
     if (screen === "sec1-error") {

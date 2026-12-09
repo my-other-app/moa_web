@@ -48,7 +48,7 @@ export function lastActiveWord(iso: string | null | undefined, now = new Date())
   const mins = Math.max(0, (now.getTime() - d.getTime()) / 60_000);
   if (mins < 2) return "Now";
   if (mins < 60) return `${Math.floor(mins)} min ago`;
-  if (istDay(d) === istDay(now)) return `${Math.floor(mins / 60)} h ago`;
+  if (istDay(d) === istDay(now)) return "Today"; // S1: Figma says "Today" past the first hour
   const days = Math.round((Date.parse(istDay(now)) - Date.parse(istDay(d))) / 86_400_000);
   if (days <= 1) return "Yesterday";
   if (days < 30) return `${days} days ago`;

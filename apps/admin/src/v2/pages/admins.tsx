@@ -21,7 +21,7 @@
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useListParams } from "@moa/app-kit";
-import { DcButton, DcPanel, DcSearchField, DcSelect, DcTag } from "@moa/dc";
+import { DcButton, DcPanel, DcSelect, DcTag } from "@moa/dc";
 import { ApiError } from "@moa/api";
 import { api } from "@moa/app-kit";
 
@@ -32,25 +32,46 @@ import { ResetTwoFactorDialog } from "../security/reset-two-factor";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { ADMIN_ROLES_V2, ROLE_NAME, ROLE_REACH, type AdminRoleV2 } from "../roles";
 import { AdminConfirm } from "../ui/confirm";
+import { DetailBanner } from "../ui/detail";
 import { AdminTextField } from "../ui/field";
 import { ListScreen, dayLabel, localPage, matchesSearch, num } from "../ui/list-screen";
 import { useAdminRole } from "../shell/use-admin-nav";
 import { RoleReason } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 
-const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.8fr)]";
+const GRID = "grid-cols-[minmax(0,256fr)_minmax(0,146fr)_minmax(0,146fr)_minmax(0,136fr)_minmax(0,106fr)_minmax(0,150fr)]";
 const KEY = ["admin", "admins"] as const;
 
+/** Figma's card lines (S1 700:4717); the longer reach lines stay for the invite and role dialogs. */
+export const ROLE_CARD: Record<AdminRoleV2, string> = {
+  owner: "Everything, including refunds, deletes, settings and roles",
+  support: "Answer people, moderate, approve clubs, retry jobs",
+  finance: "Refunds, plans, credits, payouts and exports",
+  content: "Topics, badges, speakers, developer access",
+  viewer: "Sees everything, changes nothing",
+};
+
+/** "Jan 2025" (Since), or "Invited 5 Dec" for an invite still out (exported for tests). */
+export function sinceWord(a: Pick<AdminAccount, "created_at" | "invite">): string {
+  const pending = a.invite && a.invite.state !== "accepted";
+  const iso = pending ? (a.invite?.created_at ?? a.created_at) : a.created_at;
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  if (pending) return `Invited ${d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}`;
+  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", month: "short", year: "numeric" });
+}
+
 /** Two-factor and invite in one word; "Due by 14 Dec" when batch 6 sends the date (exported for tests). */
-export function accessWord(a: Pick<AdminAccount, "two_factor" | "invite"> & Partial<Pick<AdminAccount, "two_factor_due_by" | "two_factor_blocked">>): { label: string; tone: "good" | "warn" | "bad" | "neutral" } {
+export function accessWord(a: Pick<AdminAccount, "two_factor" | "invite"> & Partial<Pick<AdminAccount, "two_factor_due_by" | "two_factor_blocked">>): { label: string; tone: "good" | "warn" | "bad" | "neutral" | "info" } {
   if (a.invite && a.invite.state !== "accepted") {
     if (a.invite.state === "expired") return { label: "Invite ran out", tone: "bad" };
     if (a.invite.state === "revoked") return { label: "Invite taken back", tone: "neutral" };
-    return { label: "Invite sent", tone: "warn" };
+    return { label: "Invite sent", tone: "info" };
   }
   const due = twoFactorDue(a);
   if (due) return due;
-  return a.two_factor ? { label: "Two-factor on", tone: "good" } : { label: "Two-factor off", tone: "bad" };
+  return a.two_factor ? { label: "On", tone: "good" } : { label: "Off", tone: "bad" };
 }
 
 /** Admins per role, the no-role ones counted apart (exported for tests). */
@@ -149,14 +170,15 @@ export function Admins() {
   const name = (a: AdminAccount) => a.full_name || a.email || `#${a.id}`;
   const forbidden = list.error instanceof ApiError && list.error.status === 403;
 
+  const shown = data?.items.length ?? 0;
   return (
     <ListScreen<AdminAccount>
       title="Admins & roles"
-      subtitle={d ? `${num(d.items.length)} admins · ${num(d.without_two_factor)} without two-factor` : "Who can open this portal, and what each role reaches"}
+      subtitle="Who can use this portal and what each person can do · changes are logged"
       actions={
         manage ? (
-          <DcButton size="sm" tone="accent" onClick={() => setInviting(true)}>
-            Invite an admin
+          <DcButton onClick={() => setInviting(true)}>
+            Add an admin
           </DcButton>
         ) : null
       }
@@ -174,23 +196,23 @@ export function Admins() {
                 type="button"
                 aria-pressed={roleFilter === r}
                 onClick={() => params.setParam("role", roleFilter === r ? undefined : r)}
-                className={`flex flex-col gap-1 rounded-dc-xl border p-4 text-left ${roleFilter === r ? "border-dc-accent-line bg-dc-accent-soft" : "border-dc-line bg-dc-bg hover:border-dc-line-hover"}`}
+                className={`flex flex-col gap-1.5 rounded-dc-xl border px-4 py-3.5 text-left ${roleFilter === r ? "border-dc-accent-line bg-dc-accent-soft" : "border-dc-line bg-dc-bg hover:border-dc-line-hover"}`}
               >
-                <span className="flex items-center justify-between">
-                  <span className="dc-small-medium text-dc-ink">{ROLE_NAME[r]}</span>
-                  <span className="dc-mono text-dc-ink">{num(counts[r])}</span>
+                <span className="flex items-center gap-2">
+                  <span className="dc-body-medium text-dc-ink">{ROLE_NAME[r]}</span>
+                  <span className="dc-small inline-flex size-7 items-center justify-center rounded-full bg-dc-sunken text-dc-text">{num(counts[r])}</span>
                 </span>
-                <span className="dc-caption text-dc-muted">{ROLE_REACH[r]}</span>
+                <span className="dc-caption text-dc-text">{ROLE_CARD[r]}</span>
               </button>
             ))}
             {counts.none ? <p className="dc-caption col-span-full text-dc-bad-ink">{counts.none} admin{counts.none === 1 ? " has" : "s have"} no role yet and can’t open anything until an owner gives one.</p> : null}
           </div>
         ) : null
       }
-      filters={<DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Name or email…" label="Search admins" className="min-w-60 flex-1" />}
-      eyebrow={data ? `${num(data.total)} ${data.total === 1 ? "admin" : "admins"}` : ""}
+      eyebrow={data ? `${num(data.total)} ${data.total === 1 ? "admin" : "admins"}${shown < data.total ? ` · showing ${num(shown)}` : ""}` : ""}
+      meta={d ? <span className="dc-small text-dc-text">{d.without_two_factor ? `${num(d.without_two_factor)} without two-factor` : "Two-factor required for everyone"}</span> : undefined}
       grid={GRID}
-      head={["Admin", "Role", "Access", "Last active", "Joined", ""]}
+      head={["Admin", "Role", "Two-factor", "Last active", "Since", ""]}
       query={forbidden ? { ...list, isError: false, data: { items: [], total: 0 } } : { ...list, data }}
       what="Admins"
       empty={forbidden ? "—" : params.search || roleFilter ? "No admin matches." : "No admins yet."}
@@ -201,52 +223,47 @@ export function Admins() {
       renderRow={(a) => {
         const access = accessWord(a);
         const pending = a.invite && a.invite.state !== "accepted";
+        const roleName = ROLE_NAME[(ADMIN_ROLES_V2 as readonly string[]).includes(a.role) ? (a.role as AdminRoleV2) : "none"];
+        const person = <PersonCell avatar={32} name={name(a)} sub={[a.full_name ? a.email : null, a.is_you ? "you" : null].filter(Boolean).join(" · ") || null} />;
         return (
-          <ListRow key={a.id} grid={GRID}>
-            <PersonCell name={`${name(a)}${a.is_you ? " (you)" : ""}`} sub={a.full_name ? a.email : null} />
+          <ListRow key={a.id} grid={GRID} className="min-h-[61px] py-3">
+            {/* Reset two-factor (Lost both, O5) has no place in Figma's row: the name opens it (owner question Q-S1-reset). */}
+            {manage && !a.is_you && a.two_factor ? (
+              <button type="button" className="min-w-0 text-left" aria-label={`Reset two-factor for ${name(a)}…`} onClick={() => setResetting(a)}>
+                {person}
+              </button>
+            ) : (
+              person
+            )}
             <span>
               {manage && !a.is_you ? (
-                <select
-                  aria-label={`Role of ${name(a)}`}
+                <DcSelect
+                  label={`Role of ${name(a)}`}
                   value={(ADMIN_ROLES_V2 as readonly string[]).includes(a.role) ? a.role : ""}
-                  onChange={(e) => setRoleTo({ a, role: e.target.value as AdminRoleV2 })}
-                  className="dc-small h-8 rounded-dc-img border border-dc-field-line bg-dc-bg px-2 text-dc-ink"
-                >
-                  {(ADMIN_ROLES_V2 as readonly string[]).includes(a.role) ? null : <option value="">No role yet</option>}
-                  {ROLE_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  options={[...((ADMIN_ROLES_V2 as readonly string[]).includes(a.role) ? [] : [{ value: "", label: "No role yet" }]), ...ROLE_OPTIONS]}
+                  onChange={(v) => (v ? setRoleTo({ a, role: v as AdminRoleV2 }) : undefined)}
+                  className="w-[150px]"
+                />
               ) : (
-                <DcTag tone={a.role === "owner" ? "brand" : "neutral"} dot={false}>
-                  {ROLE_NAME[(ADMIN_ROLES_V2 as readonly string[]).includes(a.role) ? (a.role as AdminRoleV2) : "none"]}
-                </DcTag>
+                <span className="dc-body text-dc-ink">{roleName}</span>
               )}
             </span>
             <span>
               <DcTag tone={access.tone}>{access.label}</DcTag>
             </span>
             <span>{lastActiveWord(a.last_active_at)}</span>
-            <span>{dayLabel(a.created_at ?? null)}</span>
-            <span className="flex flex-wrap justify-end gap-2">
+            <span>{sinceWord(a)}</span>
+            <span className="flex flex-wrap justify-start gap-2">
               {manage && pending ? (
-                <DcButton size="sm" tone="ghost" disabled={resend.isPending} onClick={() => resend.mutate(a.id)}>
-                  Resend invite
+                <DcButton size="sm" disabled={resend.isPending} onClick={() => resend.mutate(a.id)}>
+                  Resend
                 </DcButton>
-              ) : null}
-              {manage && !a.is_you && a.two_factor ? (
-                <DcButton size="sm" tone="ghost" onClick={() => setResetting(a)}>
-                  Reset two-factor…
-                </DcButton>
-              ) : null}
-              {manage ? (
+              ) : manage ? (
                 a.is_you ? (
-                  <span className="dc-caption self-center text-dc-muted">You can’t remove yourself</span>
+                  <span className="dc-small self-center text-dc-muted">You can’t remove yourself</span>
                 ) : (
                   <DcButton size="sm" tone="ghost" disabled={lastOwner(a, d?.owners ?? 0)} onClick={() => setRemoving(a)}>
-                    Remove…
+                    Remove
                   </DcButton>
                 )
               ) : null}
@@ -279,6 +296,9 @@ export function Admins() {
         }}
         onConfirm={() => remove.mutateAsync(removing!.id)}
       />
+      <DetailBanner tone="link" title="Changing a role takes effect at their next click">
+        Menus a role can’t use disappear; buttons inside pages show as disabled with the reason. Every change is in System › Activity log.
+      </DetailBanner>
       <ResetTwoFactorDialog open={resetting != null} onOpenChange={(v) => (v ? undefined : setResetting(null))} admin={resetting ? { id: resetting.id, name: name(resetting) } : null} />
     </ListScreen>
   );

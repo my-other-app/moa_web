@@ -80,7 +80,7 @@ try {
       await page.screenshot({ path: file, fullPage: true });
       if (process.env.PX_PROBE)
         console.log(
-          (await page.evaluate((sel) => [...document.querySelectorAll(sel)].slice(0, 12).map((el) => { const r = el.getBoundingClientRect(); return `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.split(" ").slice(0, 3).join(".") : ""} ${Math.round(r.x * 10) / 10},${Math.round(r.y * 10) / 10} ${Math.round(r.width * 10) / 10}x${Math.round(r.height * 10) / 10}`; }), process.env.PX_PROBE)).join("\n"),
+          (await page.evaluate(([sel, withFont]) => [...document.querySelectorAll(sel)].slice(0, 12).map((el) => { const r = el.getBoundingClientRect(); return `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.split(" ").slice(0, 3).join(".") : ""} ${Math.round(r.x * 10) / 10},${Math.round(r.y * 10) / 10} ${Math.round(r.width * 10) / 10}x${Math.round(r.height * 10) / 10}${withFont ? ((cs) => ` ${cs.fontSize}/${cs.fontWeight} ls ${cs.letterSpacing} opsz ${cs.fontOpticalSizing} var ${cs.fontVariationSettings} ${cs.fontFamily.slice(0, 30)}`)(getComputedStyle(el)) : ""}`; }), [process.env.PX_PROBE, Boolean(process.env.PX_PROBE_FONT)])).join("\n"),
         );
       console.log(`${f.name}-${theme}${missing.size ? `  unanswered: ${[...missing].join(" , ")}` : ""}`);
       await ctx.close();

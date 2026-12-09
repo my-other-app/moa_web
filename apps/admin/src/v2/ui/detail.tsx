@@ -50,6 +50,8 @@ const BANNER = {
   bad: "border-dc-bad-line bg-dc-bad-bg text-dc-bad-ink",
   info: "border-dc-line bg-dc-sunken text-dc-ink",
   accent: "border-dc-accent-line bg-dc-accent-soft text-dc-ink",
+  /** S1's "Changing a role takes effect…": link-blue fill, no edge, ink title, text-colour caption. */
+  link: "border-transparent bg-dc-link-soft text-dc-ink px-4 py-[13px]",
   /** C1's "Waiting for approval · 3 days": warm fill, no edge, ink title, text-colour caption. */
   pending: "border-transparent bg-dc-warn-bg text-dc-ink px-4 py-[13px]",
 } as const;
@@ -59,7 +61,7 @@ export function DetailBanner({ tone, title, children, actions }: { tone: keyof t
     <div role="status" className={cn("flex flex-col gap-2 rounded-dc-xl border px-5 py-3.5 sm:flex-row sm:items-center", BANNER[tone])}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="dc-small-medium">{title}</p>
-        {children ? <div className={tone === "pending" ? "dc-caption text-dc-text" : "dc-small opacity-90"}>{children}</div> : null}
+        {children ? <div className={tone === "pending" || tone === "link" ? "dc-caption text-dc-text" : "dc-small opacity-90"}>{children}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>

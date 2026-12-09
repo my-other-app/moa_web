@@ -200,8 +200,8 @@ describe("K1 ⌘K", () => {
 describe("S1 Admins & roles", () => {
   it("words access from the invite and two-factor", async () => {
     const { accessWord } = await import("./admins");
-    expect(accessWord({ two_factor: true, invite: null }).label).toBe("Two-factor on");
-    expect(accessWord({ two_factor: false, invite: { state: "accepted", promoted: false } }).label).toBe("Two-factor off");
+    expect(accessWord({ two_factor: true, invite: null }).label).toBe("On");
+    expect(accessWord({ two_factor: false, invite: { state: "accepted", promoted: false } }).label).toBe("Off");
     expect(accessWord({ two_factor: false, invite: { state: "pending", promoted: false } }).label).toBe("Invite sent");
     expect(accessWord({ two_factor: false, invite: { state: "expired", promoted: false } }).label).toBe("Invite ran out");
   });
