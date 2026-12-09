@@ -14,7 +14,9 @@
   background-color: var(--dc-subtle);
   color: var(--dc-ink);
   font-family: var(--dc-font-sans);
-  /* Figma renders DM Sans at optical size 14 everywhere: pin it, not "auto". */
+  /* Figma renders DM Sans at an optical size equal to the font size (opsz =
+     px; measured 9 Dec, QUALITY_BAR_PIXEL §6): "auto", nothing pinned. */
+  font-optical-sizing: auto;
   font-variation-settings: var(--dc-font-sans-variation);
 }
 
