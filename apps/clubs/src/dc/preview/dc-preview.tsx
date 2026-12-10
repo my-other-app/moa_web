@@ -31,7 +31,7 @@ import { DcAuthFrame, DcAuthHeading } from "../auth/dc-auth-frame";
 import { LoginForm } from "@moa/app-kit";
 import { ForgotPassword } from "@/features/password-reset";
 import { SignupFlow } from "@/features/signup";
-import { settingsSeeds } from "./settings-fixtures";
+import { planEndsSeeds, settingsSeeds } from "./settings-fixtures";
 import { CATALOGUE_KEY } from "@/features/catalogue";
 import { accountSchema, conversationListSchema } from "@/features/whatsapp";
 import { mailboxSchema } from "@/features/mailbox";
@@ -435,7 +435,10 @@ export function DcPreview({ screen }: { screen: string }) {
     qc.setQueryData(["club-access", "teams"], { pages: [null], pageParams: [null] }, forever);
     qc.setQueryData(["club-payouts"], { pages: [null], pageParams: [null] }, forever);
     // O26 (BATCH6 E6): the club's own login on a server with teams: "Owner · Core team" under the name.
-    qc.setQueryData(["club-access", "me"], { role: "owner", role_label: "Owner", role_description: "", can: OWNER_CAN, club_id: 1, club_name: myClub.name, member: null, team_name: "Core team", role_line: "Owner · Core team" }, forever);
+    // F8.6 is drawn for a committee admin ("Ask the owner"); every other frame for the club's own login.
+    qc.setQueryData(["club-access", "me"], screen === "tickets-money" ? { role: "admin", role_label: "Admin", role_description: "", can: OWNER_CAN, club_id: 1, club_name: myClub.name, member: null, team_name: "Core team", role_line: "Admin · Core team" } : { role: "owner", role_label: "Owner", role_description: "", can: OWNER_CAN, club_id: 1, club_name: myClub.name, member: null, team_name: "Core team", role_line: "Owner · Core team" }, forever);
+    // F8.6: the club's Pro trial runs out on 30 Dec with no plan picked, before the event on 9 Jan.
+    if (screen === "tickets-money") for (const [key, data] of planEndsSeeds()) qc.setQueryData(key, data, forever);
     // F8.2 draws a club with its own Razorpay; F8.6 (tickets-money) and every other frame, one without.
     qc.setQueryData(GATEWAY_KEY, screen === "tickets-paid" ? { ...gatewayNotConnected, connected: true, status: "active", mode: "live", key_id: "rzp_live_preview" } : gatewayNotConnected, forever);
     // Every Figma frame draws the bell with its unread dot, so every preview has unread alerts.

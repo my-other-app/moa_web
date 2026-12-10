@@ -33,3 +33,5 @@ F8.4-tickets-day both 416,345,600,365 1092,311,1150,343 754,311,800,343 416,576,
 F8.4-tickets-day both 0,776,1440,963
 # Standing rule (owner, 11 Dec), Figma slip: F8.5's show-up bars are 200 wide in a 150 column, so the panel cuts off their 77% / 84% / 50% / 74%, and their fills don't match the values (84% and 77% both drawn 140 of 200). We draw each bar to its value inside the column, with the % beside it.
 F8.5-tickets-final both 864,444,1038,682
+# Same slips as F8.2 (owner, 11 Dec): F8.6 says "40 days to go" for Sat 9 Jan, and its CLUBMEMBER row is 125 tall from the empty spacer; masked as on F8.2 (the codes sit 184 lower under the plan notice).
+F8.6-tickets-money both 690,132,790,154 398,884,1000,1068

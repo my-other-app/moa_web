@@ -41,6 +41,8 @@ import { useAccess } from "@/features/access";
 import type { EventSummary } from "@/features/console";
 import type { EventDetail } from "@/features/events";
 import { useGateway } from "@/features/payments";
+import { FREE_PLAN, useEntitlements, usePlans, type Entitlements } from "@/features/billing";
+import { useMyClub } from "@/features/club/queries";
 import { useEventPlan, useFeatureGate, useLimitGate } from "@/features/plan";
 import {
   CODE_STATUS_LABEL,
@@ -209,6 +211,7 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
     <div className="flex flex-col gap-5">
       <TitleRow title="Tickets & pricing" sub={sub} action={<AddType onAdded={setEditing} accent={editing === null} />} />
       {paid ? <GatewayNotice /> : null}
+      <PlanEndsNotice eventStart={summary?.starts_at ?? detail.event_datetime ?? null} />
       {editing !== null && rows[editing] ? (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_460px]">
           <CompactTypes rows={rows} active={editing} onPick={setEditing} />
@@ -855,6 +858,52 @@ function GatewayNotice() {
       <DcButton size="sm" href={`${V2}/settings/payments`}>
         {g.can_manage ? "Connect Razorpay" : "How payouts work"}
       </DcButton>
+    </div>
+  );
+}
+
+/** When the club falls back to Free: a free trial with no plan picked, a gift plan's end, or a cancelled plan's last day. Null: it doesn't. */
+export function freeFrom(ent: Pick<Entitlements, "plan_key" | "trial" | "chosen_plan" | "complimentary" | "comp_ends_at" | "status" | "current_period_end"> | null | undefined): string | null {
+  if (!ent || !ent.plan_key || ent.plan_key === FREE_PLAN) return null;
+  if (ent.trial && !ent.chosen_plan) return ent.trial.ends_at;
+  if (ent.complimentary) return ent.comp_ends_at ?? null;
+  if (ent.status === "cancelled" && ent.current_period_end) return ent.current_period_end;
+  return null;
+}
+
+const dayMonthOf = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
+/** Figma F8.6: "The club moves to the Free plan on 30 Dec" when that comes before this event. */
+function PlanEndsNotice({ eventStart }: { eventStart: string | null }) {
+  const { role } = useAccess();
+  const ent = useEntitlements();
+  const plans = usePlans();
+  const club = useMyClub();
+  const from = freeFrom(ent.data);
+  if (!from || !eventStart || new Date(from).getTime() >= new Date(eventStart).getTime()) return null;
+  const free = plans.data?.plans.find((p) => p.key === FREE_PLAN)?.limits ?? {};
+  const events = free.events_per_month;
+  const regs = free.registrations_per_event ?? free.registrations_per_month;
+  const allows = [typeof events === "number" ? `${n(events)} event${events === 1 ? "" : "s"}` : null, typeof regs === "number" ? `${n(regs)} registrations` : null].filter(Boolean).join(" and ");
+  const owner = role === "owner";
+  const email = (club.data as { email?: string | null } | undefined)?.email ?? null;
+  return (
+    <div className="flex flex-col gap-3 rounded-dc-lg bg-dc-warn-bg px-4 py-3.5 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="dc-small-medium text-dc-ink">The club moves to the Free plan on {dayMonthOf(from)}</p>
+        <p className="dc-caption text-dc-text">
+          This event is on {dayMonthOf(eventStart)}. Free allows {allows || "less"}, with fewer message credits. {owner ? "Renew before then to keep the plan." : "Ask the owner to renew before then."}
+        </p>
+      </div>
+      {owner ? (
+        <DcButton size="sm" href={`${V2}/settings/plan`}>
+          Renew the plan
+        </DcButton>
+      ) : (
+        <DcButton size="sm" href={email ? `mailto:${email}?subject=${encodeURIComponent("Renew our plan before the event")}` : `${V2}/settings/plan`}>
+          Ask the owner
+        </DcButton>
+      )}
     </div>
   );
 }

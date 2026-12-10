@@ -24,6 +24,32 @@ const ahead = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString()
 const channel = (used: number, limit: number | null) => ({ used, limit, extra: 0, blocked: 0, rate_paise: 0, extra_paise: 0, percent: limit ? (used / limit) * 100 : null, state: limit && used / limit >= 0.8 ? "near" : "ok", kinds: {}, warned: [], plan_used: used, plan_remaining: limit ? limit - used : null, credits_used: 0, credits_remaining: 0 });
 const limits = (o: Record<string, number | null>) => o;
 
+/** F8.6: a Pro trial ending 30 Dec with no plan picked, and the Free plan's limits. */
+export function planEndsSeeds(): [readonly unknown[], unknown][] {
+  return [
+    [
+      ENTITLEMENTS_KEY,
+      entitlementsSchema.parse({
+        plan_key: "pro",
+        plan_name: "Pro",
+        status: "trial",
+        limits: limits({ events_per_month: null, registrations_per_month: null, registrations_per_event: null, committee_seats: null, emails_per_month: 2000, whatsapp_per_month: 6000 }),
+        features: {},
+        usage: {},
+        enforced: true,
+        trial: { kind: "free_trial", plan_key: "pro", plan_name: "Pro", ends_at: "2026-12-30T23:59:00+05:30", days_left: 16 },
+      }),
+    ],
+    [
+      ["billing", "plans"],
+      catalogSchema.parse({
+        currency: "INR",
+        plans: [{ id: 1, key: "free", name: "Free", limits: limits({ events_per_month: 2, registrations_per_month: 300, registrations_per_event: 300, committee_seats: 2, emails_per_month: 500, whatsapp_per_month: 0 }), features: [] }],
+      }),
+    ],
+  ];
+}
+
 export function settingsSeeds(): [readonly unknown[], unknown][] {
   return [
     [
