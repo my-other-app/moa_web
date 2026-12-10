@@ -145,6 +145,20 @@ describe("S4 settings", () => {
     expect(parseLimit("2.5", 0, 20)).toBeNull();
     expect(parseLimit("", 0, 20)).toBeNull();
   });
+
+  it("puts keys where Figma draws them and words them as Figma does", async () => {
+    const { sectionOf, limitValue, changeTitle } = await import("./settings");
+    expect(sectionOf({ key: "push_per_day", group: "Delivery" })).toBe("platform");
+    expect(sectionOf({ key: "payout_runs", group: "Platform" })).toBe("money");
+    expect(sectionOf({ key: "AI_ENABLED", group: "Features" })).toBe("coming");
+    expect(limitValue({ key: "free_event_size", value: 300 })).toBe("300 guests");
+    expect(limitValue({ key: "free_event_size", value: 0 })).toBe("No limit");
+    expect(limitValue({ key: "refund_window_days", value: 1 })).toBe("Up to 1 day after the event");
+    expect(limitValue({ key: "push_per_day", value: 2 })).toBe("2");
+    const byKey = new Map();
+    expect(changeTitle({ key: "paid_events", action: "", from: false, to: true }, byKey)).toBe("“Allow paid events” turned on");
+    expect(changeTitle({ key: "free_event_size", action: "", from: 200, to: 300 }, byKey)).toBe("Free event size 200 → 300");
+  });
 });
 
 describe("S6 and N5 helpers", () => {

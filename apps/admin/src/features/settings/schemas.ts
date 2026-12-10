@@ -39,6 +39,8 @@ export const historySchema = z.object({
   key: z.string().nullish(),
   action: z.string().catch(""),
   actor: z.string().nullish(),
+  /** Proposed (batch 20, optional): the owner's reason, Figma's “Starter now supports tickets”. */
+  note: z.string().nullish(),
   from: settingValue,
   to: settingValue,
 });

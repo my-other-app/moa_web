@@ -132,12 +132,14 @@ export function DcSwitch({ on, onChange, label, disabled, className }: { on: boo
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={cn(
-        "dc-switch relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-info disabled:opacity-50",
-        on ? "border-dc-accent-line bg-dc-accent" : "border-dc-line-hover bg-dc-line",
+        "dc-switch relative inline-flex h-[26px] w-11 shrink-0 items-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-info disabled:opacity-50",
+        // Figma Switch: 44×26; off is the field-line grey (#878e99 / #565d65) with a white knob.
+        on ? "border-dc-accent-line bg-dc-accent" : "border-dc-field-line bg-dc-field-line",
         className
       )}
     >
-      <span aria-hidden="true" className={cn("dc-switch-knob absolute size-[18px] rounded-full", on ? "left-[22px] bg-dc-on-accent" : "left-[2px] bg-dc-bg shadow-[0_1px_2px_rgba(17,24,39,0.2)]")} />
+      {/* Figma knob: 20 across, 4 in from the edge (the 1px line counts), so 3 / 18 inside the border. */}
+      <span aria-hidden="true" className={cn("dc-switch-knob absolute size-5 rounded-full", on ? "left-[18px] bg-dc-on-accent" : "left-[3px] bg-dc-bg shadow-[0_1px_2px_rgba(17,24,39,0.2)]")} />
     </button>
   );
 }
