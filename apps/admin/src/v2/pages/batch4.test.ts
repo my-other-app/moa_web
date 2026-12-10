@@ -124,7 +124,7 @@ describe("H1 Home", () => {
     const all = [q("support", 2, 1), q("flagged_content", 9), q("disputes", 0), q("jobs_stuck", 4), q("unknown", 5)];
     expect(shownQueues(all, () => true).map((x) => x.key)).toEqual(["support", "flagged_content", "jobs_stuck"]);
     expect(shownQueues(all, (h) => h !== "/v2/jobs").map((x) => x.key)).toEqual(["support", "flagged_content"]);
-    expect(fallbackQueues({ "my-day": 1, support: 3, mail: 0, whatsapp: 2, flagged: 0 }).filter((x) => x.count).map((x) => x.key)).toEqual(["support", "whatsapp_unanswered"]);
+    expect(fallbackQueues({ "my-day": 1, support: 3, mail: 0, whatsapp: 2, flagged: 0, clubs: 0, disputes: 0 }).filter((x) => x.count).map((x) => x.key)).toEqual(["support", "whatsapp_unanswered"]);
   });
   it("words H1's rows as drawn, most urgent first, mail and WhatsApp as one row", async () => {
     const { queueLines } = await import("../data/home");

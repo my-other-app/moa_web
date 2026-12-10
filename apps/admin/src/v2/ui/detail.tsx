@@ -148,11 +148,11 @@ function RecordRow({ title, line, href, children }: { title: React.ReactNode; li
 }
 
 /** A "Details" panel (P1, C1): label left, value right, 41px rows ruled above; `after` closes the panel (C1's "Why they want a club"). */
-export function Facts({ eyebrow = "Details", rows, action, onAction, after }: { eyebrow?: string; rows: [React.ReactNode, React.ReactNode][]; action?: string; onAction?: () => void; after?: React.ReactNode }) {
+export function Facts({ eyebrow = "Details", meta, rows, action, onAction, after }: { eyebrow?: string; meta?: React.ReactNode; rows: [React.ReactNode, React.ReactNode][]; action?: string; onAction?: () => void; after?: React.ReactNode }) {
   const shown = rows.filter(([, v]) => v !== null && v !== undefined && v !== "");
   return (
     <DcPanel>
-      <PanelHead eyebrow={eyebrow} action={action} onAction={onAction} />
+      <PanelHead eyebrow={eyebrow} meta={meta} action={action} onAction={onAction} />
       <dl className="flex flex-col">
         {shown.map(([k, v], i) => (
           <div key={i} className="flex min-h-[41px] items-center gap-3 border-t border-dc-line px-5 py-2.5">

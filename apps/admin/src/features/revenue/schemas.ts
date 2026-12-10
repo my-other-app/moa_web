@@ -18,6 +18,8 @@ const countsSchema = z.object({
   past_due: count,
   /* Also counted in past_due: never add the two. */
   in_grace: count,
+  /* Proposed (batch 19), M1 "Grace ends 12 Dec": the soonest grace end among them. */
+  in_grace_first_ends_at: z.string().nullish().catch(null),
   paused: count,
   pending: count,
   /* Clubs on Free: no subscription, or one that has ended. */
@@ -33,6 +35,9 @@ const planRowSchema = z.object({
   trialing: count,
   complimentary: count,
   mrr_paise: paise,
+  /* Proposed (batch 19), M1 "52 clubs · ₹1,499 a month" / "13 clubs · yearly contracts". */
+  price_paise: z.number().nullish().catch(null),
+  cycle: z.string().nullish().catch(null),
 });
 
 const cycleRowSchema = z.object({ paying: count, mrr_paise: paise });
@@ -47,11 +52,15 @@ export const monthPointSchema = z.object({
   new_trials: count,
   cancelled: count,
   new_complimentary: count,
+  /* Proposed (batch 19): credit packs bought that month, M1's "credits ₹74,500" over a range. */
+  credits_paise: z.number().nullish().catch(null),
 });
 export type MonthPoint = z.infer<typeof monthPointSchema>;
 
 export const revenueSchema = z.object({
   mrr_paise: paise,
+  /* Proposed (batch 19): MRR at the end of last month, M1's "+4.2% on November". */
+  mrr_last_month_paise: z.number().nullish().catch(null),
   arr_paise: paise,
   counts: countsSchema.default({}),
   by_plan: z.array(planRowSchema).default([]),

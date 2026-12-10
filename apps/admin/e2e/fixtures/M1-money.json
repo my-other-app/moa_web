@@ -1,0 +1,255 @@
+{
+ "_doc": "M1 Money overview (697:3414): Figma's December 2026 figures (proposed fields filled).",
+ "GET /api/v1/admin/revenue?months=12": {
+  "mrr_paise": 24130000,
+  "arr_paise": 289560000,
+  "mrr_last_month_paise": 23157400,
+  "counts": {
+   "paying": 214,
+   "trialing": 12,
+   "complimentary": 0,
+   "past_due": 3,
+   "in_grace": 2,
+   "in_grace_first_ends_at": "2026-12-12T10:00:00+05:30",
+   "paused": 0,
+   "pending": 0,
+   "free_clubs": 800,
+   "total_clubs": 1046
+  },
+  "by_plan": [
+   {
+    "plan_id": 1,
+    "plan_key": "pro",
+    "plan_name": "Pro",
+    "paying": 52,
+    "trialing": 0,
+    "complimentary": 0,
+    "mrr_paise": 7794800,
+    "price_paise": 149900,
+    "cycle": "monthly"
+   },
+   {
+    "plan_id": 2,
+    "plan_key": "growth",
+    "plan_name": "Growth",
+    "paying": 118,
+    "trialing": 0,
+    "complimentary": 0,
+    "mrr_paise": 8248200,
+    "price_paise": 69900,
+    "cycle": "monthly"
+   },
+   {
+    "plan_id": 3,
+    "plan_key": "starter",
+    "plan_name": "Starter",
+    "paying": 31,
+    "trialing": 0,
+    "complimentary": 0,
+    "mrr_paise": 926900,
+    "price_paise": 29900,
+    "cycle": "monthly"
+   },
+   {
+    "plan_id": 4,
+    "plan_key": "custom",
+    "plan_name": "Custom",
+    "paying": 13,
+    "trialing": 0,
+    "complimentary": 0,
+    "mrr_paise": 7160100,
+    "price_paise": null,
+    "cycle": "yearly"
+   }
+  ],
+  "collected": {
+   "this_month_paise": 11240000,
+   "last_month_paise": 17215000,
+   "year_to_date_paise": 160400000,
+   "all_time_paise": 200000000,
+   "refunded_paise": 0
+  },
+  "series": [
+   {
+    "month": "2026-01",
+    "collected_paise": 9215100,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-02",
+    "collected_paise": 9822700,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-03",
+    "collected_paise": 10531500,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-04",
+    "collected_paise": 10126500,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-05",
+    "collected_paise": 11848000,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-06",
+    "collected_paise": 12455600,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-07",
+    "collected_paise": 13164400,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-08",
+    "collected_paise": 14075800,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-09",
+    "collected_paise": 15291000,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-10",
+    "collected_paise": 16101100,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-11",
+    "collected_paise": 17215000,
+    "refunded_paise": 0,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   },
+   {
+    "month": "2026-12",
+    "collected_paise": 11240000,
+    "refunded_paise": 645000,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   }
+  ],
+  "credit_packs": {
+   "this_month_paise": 7450000,
+   "last_month_paise": 0,
+   "year_to_date_paise": 0,
+   "all_time_paise": 0,
+   "refunded_paise": 0,
+   "packs_this_month": 0
+  }
+ },
+ "GET /api/v1/admin/payouts?offset=0&limit=1": {
+  "items": [],
+  "total": 18,
+  "totals": {
+   "outstanding": 312400,
+   "paid_out": 408000,
+   "fees": 18240,
+   "refunds": 0,
+   "chargebacks": 0
+  },
+  "owing_clubs": 18,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/admin/payouts/summary": {
+  "held": 312400,
+  "available": 312400,
+  "owed": 312400,
+  "paid_out_this_month": 408000,
+  "owed_payouts": 4,
+  "owed_clubs": 18,
+  "clubs_carrying_negative": 0,
+  "next_payout_run_at": "2026-12-11T10:00:00+05:30",
+  "runs_on": true,
+  "hold_days": 7,
+  "commission": null,
+  "payouts_this_month": 11,
+  "fees_this_month": 18240,
+  "run_cadence": "weekly",
+  "record_over": 10000
+ },
+ "GET /api/v1/admin/disputes?status=open&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 1,
+    "razorpay_dispute_id": "disp_1",
+    "kind": "ticket",
+    "amount": 1499,
+    "amount_deducted": 1499,
+    "status": "open",
+    "is_open": true,
+    "respond_by": "2026-12-09T18:00:00+05:30"
+   },
+   {
+    "id": 2,
+    "razorpay_dispute_id": "disp_2",
+    "kind": "ticket",
+    "amount": 799,
+    "amount_deducted": 799,
+    "status": "open",
+    "is_open": true,
+    "respond_by": "2026-12-12T18:00:00+05:30"
+   }
+  ],
+  "total": 2,
+  "open": 2,
+  "offset": 0,
+  "limit": 25
+ },
+ "GET /api/v1/admin/subscriptions/trials-ending?days=7&limit=1": {
+  "items": [],
+  "count": 0,
+  "next": null
+ }
+}

@@ -173,7 +173,7 @@ export function AdminSidebar({
                     <DcSubNavLink
                       item={{ href: target(i), label: i.label, icon: g.icon }}
                       pathname={here.item === i.id ? target(i) : pathname}
-                      count={g.id === "needs" ? counts[i.id as keyof NeedsCounts] || undefined : undefined}
+                      count={counts[i.id as keyof NeedsCounts] || undefined}
                     />
                   </span>
                 ))}

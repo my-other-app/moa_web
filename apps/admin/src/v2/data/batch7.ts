@@ -36,6 +36,8 @@ export const payoutSummarySchema = z.object({
   payouts_this_month: z.number().nullish().catch(null),
   fees_this_month: z.coerce.number().nullish().catch(null),
   run_cadence: z.string().nullish().catch(null),
+  /* Proposed (batch 19), M1 "Clubs owed over ₹10,000": the floor a payout is recorded at (rupees). */
+  record_over: z.coerce.number().nullish().catch(null),
   /* Batch 8 item 2: {plans:[{id,key,name,commission_bps}]}, null when no plan has one (or an older server). */
   commission: z.object({ plans: z.array(z.object({ id: z.number(), key: z.string().nullish(), name: z.string().nullish(), commission_bps: z.number().catch(0) })).catch([]) }).nullish().catch(null),
 });
