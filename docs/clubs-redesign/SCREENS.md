@@ -31,7 +31,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (2.96, 41 edges) | no (2.72, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
 | F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | yes (0.96) | yes (0.92) | yes | waits on deploy (Walk-ups count/filter, BATCH6 E4) | yes | no |
 | F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.58, 25 edges) | no (2.81, 35 edges) | yes | yes (delivered/bounced split) | no | no |
-| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (4.13, 24 edges) | no (4.03, 24 edges) | yes | — | no | no |
+| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (3.4, 23 edges; panel fixed: stamps, ⋯, masked phone, collapse glyph. Left: the table behind the panel (Figma row 1 differs from rows 2–7) and fixture copy “389 of 389 sent · 388 delivered · 1 bounced”, “33 gave their ticket back”) | no (3.38, 23 edges; same) | yes | — | no | no |
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
 | F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | yes | yes (1.01; O27/O29 built: preview menu 182/41 and “12 of 41” carried apart from the data) | yes (1.42; same) | yes | waits on deploy (G71 note + source, BATCH6 E2/E3; O22, BATCH4) | yes | no |
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | yes (1.41; O27 built) | yes (1.24; same) | yes | waits on deploy (`decided`, `unsent_by_outcome`, BATCH6 E1; O22, BATCH4) | yes | no |
@@ -44,10 +44,10 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.2, 46 edges) | no (6.36, 52 edges) | yes | waits on backend deploy | no | no |
 | F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no | no |
 | F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no | no |
-| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | no (3.68, 55 edges) | no (3.47, 55 edges) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at) | no | no |
-| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (2.29, 17 edges) | no (2.32, 15 edges) | yes | waits on backend deploy | no | no |
+| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | no (2.74, 38 edges; O13 built behind “Change times”, 56px cards, header button 36px centred. Left: invited_at “Invited 2 days ago” (deploy), Figma’s “SS” initials for Kiran V. (slip), off-switch fill) | no (2.52, 38 edges; same) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at; BATCH14 test_scans) | no | no |
+| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (2.24, 15 edges) | no (2.27, 13 edges) | yes | waits on backend deploy | no | no |
 | F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no | no |
-| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (4.42, 54 edges) | no (4.53, 54 edges) | yes | waits on backend deploy | no | no |
+| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (4.4, 50 edges) | no (4.51, 50 edges) | yes | waits on backend deploy | no | no |
 | F6.1 | Live room — Prepare | 229:17201 / 230:19355 | 1440x963 | `/v2/events/[id]/day/live` | live-prepare | yes | — | no | no | — | — | no | no |
 | F6.2 | Live room — Run | 229:17913 / 230:19466 | 1440x1086 | `/v2/events/[id]/day/live` | live-run | yes | — | no | no | — | — | no | no |
 | F6.3 | Live room — Nothing on air yet | 230:17784 / 230:19571 | 1440x1036 | `/v2/events/[id]/day/live` | live-empty | yes | — | no | no | — | — | no | no |
@@ -477,3 +477,11 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - **O18 (F9.5):** built as above. The preview carries Figma’s “46%” (beside “121 of 288”) and “survey closed 23 Dec” (3 days after the event, while the real window is 7) as O24-style figures. Left: “good for a free event” (owner question: what benchmark?).
 - **Not reached:** F2.6 (4.13), O13 (F5.1), messages/door/tickets frames.
 - **Refs needed from Figma** (no MCP this session): none for the frames above. For the rows with no ref: D1, D2, E1, E2, V1, F4.6, F4.7, F5.3, F6.1–F6.4, F7.1–F7.6, F10.1–F10.6, F11.x and later.
+
+### 10 Dec (session 6): F2.6, O13, BATCH14
+
+- **Shared visual lock** with the website lane (`scratchpad/visual.lock`); one server + one browser only while held.
+- **F2.6** 4.13 → 3.4: panel matches Figma (stamps “20 Dec · 18:00” in IST, collapse glyph, ⋯ menu, “+91 ••••• ••151 · Show”, 14px section tops, preview on Figma's clock). Left: the list behind the panel and fixture copy.
+- **F5.1 / O13** 3.68 → 2.74: one “Opens __ before · shuts __ after” setting behind a header “Change times” link (Figma has no control; O13 placement is mine), 56px choice cards, 36px “Test the scanner” centred on the title (fixes the 213px edge on F5.1).
+- **BATCH14 (waits on deploy):** gate test mode (`test_mode: true` stamped on each scan when made and on hand check-ins, not the session header, so queued real scans stay real; banner; “Test · Would be let in / Would not be let in: the door is shut” cards); “Test the scanner” opens `/gate/{id}?test=1`. Summary `test_scans` on the door set-up line. Features › Sign-up: ticket transfer switch + cutoff + latest moves (off in previews; no Figma frame).
+- **Next:** F5.2/F5.4 header buttons, messages F4.x, tickets F8.x, then ref exports (Figma MCP now listed as available).

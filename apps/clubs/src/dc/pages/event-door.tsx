@@ -123,7 +123,8 @@ function Body({ detail: d, summary: s, stage, now }: { detail: EventDetail; summ
 
 function Title({ title, subtitle, action }: { title: string; subtitle: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    // Figma F5.x: the action sits centred on the title block.
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="dc-title-l text-dc-ink">{title}</h2>
         <p className="dc-small text-dc-text">{subtitle}</p>
@@ -151,7 +152,7 @@ function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; tea
       <Title
         title="Door"
         subtitle={`${state} · ${n(entrances)} ${entrances === 1 ? "door" : "doors"} · ${n(approved)} of ${n(team.volunteers.length)} volunteers confirmed${s.test_scans?.count ? ` · ${n(s.test_scans.count)} test ${s.test_scans.count === 1 ? "scan" : "scans"}, nobody let in` : ""}`}
-        action={<DcButton href={`/gate/${eventId}?test=1`} icon={ScanLineIcon}>Test the scanner</DcButton>}
+        action={<DcButton href={`/gate/${eventId}?test=1`} size="sm" className="h-9" icon={ScanLineIcon}>Test the scanner</DcButton>}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <DoorsPanel eventId={eventId} team={team} edit={edit} />
