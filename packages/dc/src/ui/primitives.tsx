@@ -215,9 +215,9 @@ export function DcPanel({ className, children, ...rest }: React.HTMLAttributes<H
   );
 }
 
-export function DcPanelHeader({ eyebrow, meta, action, href, onAction }: { eyebrow: string; meta?: React.ReactNode; action?: string; href?: string; onAction?: () => void }) {
+export function DcPanelHeader({ eyebrow, meta, action, href, onAction, className }: { eyebrow: string; meta?: React.ReactNode; action?: string; href?: string; onAction?: () => void; className?: string }) {
   return (
-    <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4">
+    <header className={cn("flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4", className)}>
       <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">{eyebrow}</h2>
       {meta ? <span className="dc-small hidden whitespace-nowrap text-dc-muted sm:inline">{meta}</span> : null}
       {action && href ? (

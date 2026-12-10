@@ -100,11 +100,11 @@ export function AdminConfirm({
 
   return (
     <Dialog open={open} onOpenChange={(v) => (pending ? undefined : onOpenChange(v))}>
-      <DialogContent className="dc gap-0 overflow-hidden rounded-dc-xl border-dc-line bg-dc-bg p-0 text-dc-ink sm:max-w-[440px]">
+      <DialogContent className="dc gap-0 overflow-hidden rounded-dc-xl border-dc-line !bg-dc-bg p-0 text-dc-ink sm:max-w-[440px]">
         <form onSubmit={confirm} className="flex flex-col gap-4 p-6">
           <DialogHeader className="gap-1.5 text-left">
-            <DialogTitle className="dc-title-m text-dc-ink">{spec.title}</DialogTitle>
-            {spec.body ? <DialogDescription className="dc-small text-dc-text">{spec.body}</DialogDescription> : <DialogDescription className="sr-only">{spec.title}</DialogDescription>}
+            <DialogTitle className="dc-title-m text-[16px] leading-[22px] font-semibold text-dc-ink">{spec.title}</DialogTitle>
+            {spec.body ? <DialogDescription className="dc-small text-[13px] leading-[18px] text-dc-text">{spec.body}</DialogDescription> : <DialogDescription className="sr-only">{spec.title}</DialogDescription>}
           </DialogHeader>
           {spec.content}
           {spec.field ? (

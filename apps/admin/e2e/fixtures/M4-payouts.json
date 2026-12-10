@@ -19,7 +19,8 @@
     "outstanding": 117884,
     "payments": 0,
     "payouts": 3,
-    "last_payout_on": "2026-11-27"
+    "last_payout_on": "2026-11-27",
+    "notify": "email"
    },
    {
     "club": {
@@ -38,7 +39,8 @@
     "outstanding": 42300,
     "payments": 0,
     "payouts": 3,
-    "last_payout_on": "2026-11-20"
+    "last_payout_on": "2026-11-20",
+    "notify": "email"
    },
    {
     "club": {
@@ -57,7 +59,8 @@
     "outstanding": 37885,
     "payments": 0,
     "payouts": 3,
-    "last_payout_on": "2026-12-04"
+    "last_payout_on": "2026-12-04",
+    "notify": "email"
    },
    {
     "club": {
@@ -76,7 +79,8 @@
     "outstanding": 23572,
     "payments": 0,
     "payouts": 0,
-    "last_payout_on": null
+    "last_payout_on": null,
+    "notify": "email"
    }
   ],
   "total": 18,
@@ -105,7 +109,8 @@
     "outstanding": 117884,
     "payments": 0,
     "payouts": 3,
-    "last_payout_on": "2026-11-27"
+    "last_payout_on": "2026-11-27",
+    "notify": "email"
    },
    {
     "club": {
@@ -124,7 +129,8 @@
     "outstanding": 42300,
     "payments": 0,
     "payouts": 3,
-    "last_payout_on": "2026-11-20"
+    "last_payout_on": "2026-11-20",
+    "notify": "email"
    },
    {
     "club": {
@@ -143,7 +149,8 @@
     "outstanding": 37885,
     "payments": 0,
     "payouts": 3,
-    "last_payout_on": "2026-12-04"
+    "last_payout_on": "2026-12-04",
+    "notify": "email"
    },
    {
     "club": {
@@ -162,7 +169,8 @@
     "outstanding": 23572,
     "payments": 0,
     "payouts": 0,
-    "last_payout_on": null
+    "last_payout_on": null,
+    "notify": "email"
    }
   ],
   "total": 18,

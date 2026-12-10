@@ -30,7 +30,7 @@ import { useGateways } from "@/features/payment-gateways";
 import { fetchPayoutOverview, useFetchFees, usePayoutOverview, type OverviewRow } from "@/features/payouts";
 import type { OverviewQuery } from "@/features/payouts/api";
 import { ListExport } from "../ui/export";
-import { ListScreen, ViewChips, countEyebrow, dayLabel, num, rupees } from "../ui/list-screen";
+import { ListScreen, ViewChips, countEyebrow, num, rupees, shortDayLabel } from "../ui/list-screen";
 import { LimitedButton } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { RecordPayoutDialog } from "./record-payout";
@@ -107,13 +107,13 @@ export function Payouts() {
               First run review
             </LimitedButton>
           ) : null}
-          <LimitedButton cap="manage_money" tone="secondary" disabled={fees.isPending} onClick={() => fees.mutate()}>
+          <LimitedButton cap="manage_money" size="md" tone="secondary" disabled={fees.isPending} onClick={() => fees.mutate()}>
             {fees.isPending ? "Asking Razorpay…" : "Fetch fees from Razorpay"}
           </LimitedButton>
         </>
       }
       views={
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <ViewChips
             views={[
               { id: "owed", label: "Owed money", count: owedCount ?? null },
@@ -123,7 +123,7 @@ export function Payouts() {
             value={view}
             onPick={(v) => (v === "accounts" ? router.push("/v2/payments?view=gateways") : params.setParam("view", v === "owed" ? undefined : v))}
           />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <DcKpiCard label="Owed to clubs" value={rupees(summary.data ? summary.data.owed : (totals?.outstanding ?? null))} caption={summary.data ? `${num(summary.data.owed_clubs)} clubs` : page.data ? `${num(page.data.owing_clubs)} clubs` : undefined} />
             {month ? (
               <DcKpiCard label="Paid out this month" value={rupees(month.paid_out_this_month)} caption={`${num(month.payouts_this_month ?? 0)} ${month.payouts_this_month === 1 ? "payout" : "payouts"}`} />
@@ -154,7 +154,7 @@ export function Payouts() {
       onPage={params.setPage}
       renderRow={(r) => (
         <ListRow key={r.club.id} grid={GRID} onOpen={() => router.push(`/v2/payouts/${r.club.id}`)} label={`Open ${r.club.name}’s statement`} className={cn("py-3", recording?.club.id === r.club.id && "bg-dc-accent-soft")}>
-          <PersonCell avatar="none" name={r.club.is_deleted ? `${r.club.name} (deleted)` : r.club.name} sub={r.last_payout_on ? `Last paid ${dayLabel(r.last_payout_on)}` : "Never paid out"} />
+          <PersonCell avatar="none" name={r.club.is_deleted ? `${r.club.name} (deleted)` : r.club.name} sub={r.last_payout_on ? `Last paid ${shortDayLabel(r.last_payout_on)}` : "Never paid out"} />
           <span className="dc-small text-right text-dc-ink">{rupees(r.gross)}</span>
           <span className="dc-small text-right text-dc-ink">{rupees(r.fees)}</span>
           <span className="dc-small text-right text-dc-ink">{r.refunds > 0 ? rupees(r.refunds) : "₹0"}</span>

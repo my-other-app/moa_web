@@ -11,7 +11,7 @@ import * as React from "react";
 import { cn } from "@moa/ui";
 
 export const adminInput =
-  "dc-body w-full rounded-dc-img border border-dc-field-line bg-dc-bg px-3.5 py-3 text-dc-ink outline-none transition-[border-color,box-shadow] placeholder:text-dc-muted focus:border-dc-ink focus:shadow-[0_0_0_3px_var(--dc-focus-halo)] aria-[invalid=true]:border-dc-bad-ink disabled:bg-dc-sunken disabled:text-dc-muted";
+  "dc-body w-full rounded-dc-img border border-dc-field-line bg-dc-bg px-3.5 py-3 text-dc-ink outline-none transition-[border-color,box-shadow] placeholder:text-dc-muted focus:border-2 focus:border-dc-link-blue aria-[invalid=true]:border-dc-bad-ink disabled:bg-dc-sunken disabled:text-dc-muted";
 
 export function AdminTextField({
   label,

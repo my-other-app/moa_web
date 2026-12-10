@@ -197,6 +197,7 @@ function GiveByHand({ badgeId, isClub }: { badgeId: number; isClub: boolean }) {
   const [picked, setPicked] = React.useState<Picked | null>(null);
   const [why, setWhy] = React.useState("");
   const [round, setRound] = React.useState(0);
+  const [tried, setTried] = React.useState(false);
   const ready = picked != null && why.trim().length >= 3;
   return (
     <DcPanel>
@@ -205,6 +206,7 @@ function GiveByHand({ badgeId, isClub }: { badgeId: number; isClub: boolean }) {
         className="flex flex-col gap-2 px-5 py-4"
         onSubmit={(e) => {
           e.preventDefault();
+          setTried(true);
           if (!ready || award.isPending) return;
           award.mutate(
             { entityId: picked.id, reason: why.trim() },
@@ -213,6 +215,7 @@ function GiveByHand({ badgeId, isClub }: { badgeId: number; isClub: boolean }) {
                 setPicked(null);
                 setWhy("");
                 setRound((n) => n + 1);
+                setTried(false);
               },
             }
           );
@@ -223,9 +226,10 @@ function GiveByHand({ badgeId, isClub }: { badgeId: number; isClub: boolean }) {
         ) : (
           <PersonField key={round} badgeId={badgeId} picked={picked} onPick={setPicked} />
         )}
-        <AdminTextField label="Why" value={why} onChange={setWhy} maxLength={300} placeholder="Ran the DevFest door all day" hint={isClub ? "Shown with the badge on the club’s page" : "They see this in the app with the badge"} />
+        {tried && !picked ? <p className="dc-caption text-dc-bad-ink">Pick {isClub ? "a club" : "a person"} from the list first.</p> : null}
+        <AdminTextField label="Why" value={why} onChange={setWhy} maxLength={300} placeholder="Ran the DevFest door all day" error={tried && why.trim().length < 3 ? "Say why in a few words" : null} hint={isClub ? "Shown with the badge on the club’s page" : "They see this in the app with the badge"} />
         <div className="flex justify-end">
-          <LimitedButton cap="manage_content" tone="accent" type="submit" disabled={!ready || award.isPending}>
+          <LimitedButton cap="manage_content" tone="accent" type="submit" disabled={award.isPending}>
             {award.isPending ? "Giving…" : "Give badge"}
           </LimitedButton>
         </div>
@@ -247,7 +251,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
   const [trashing, setTrashing] = React.useState(false);
   const [all, setAll] = React.useState(false);
   const everyone = useBadgeRecipients(badgeId, all);
-  useAdminCrumbs([{ label: "Catalogue" }, { label: "Badges", href: "/v2/badges" }, { label: stats.data?.badge.name ?? "Badge" }]);
+  useAdminCrumbs([{ label: "Badges", href: "/v2/badges" }, { label: stats.data?.badge.name ?? "Badge" }]);
 
   return (
     <DetailGate query={stats} what="Badge" back={{ href: "/v2/badges", label: "Badges" }}>
@@ -257,7 +261,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
         // See all: every holder from the recipients list (no how/why there, so only the day shows).
         const shown: GivenRow[] = all && everyone.data ? everyone.data.recipients : s.recent_awards;
         return (
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             <AdminPageHeader
               title={b.name}
               subtitle={b.description || undefined}
@@ -277,7 +281,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
                     </DropdownMenuContent>
                   </DropdownMenu>
                   {canEdit ? (
-                    <DcButton size="sm" onClick={() => setEditing(true)}>
+                    <DcButton size="md" tone="secondary" onClick={() => setEditing(true)}>
                       Edit
                     </DcButton>
                   ) : null}
@@ -305,7 +309,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
                     {shown.map((r) => (
                       <li key={r.id} className="flex items-center gap-3 border-t border-dc-line px-5 py-3 first:border-t-0">
                         <Link href={isClub ? `/v2/clubs/${r.entity_id}` : `/v2/people/${r.entity_id}`} className="min-w-0 flex-1 hover:underline">
-                          <PersonCell avatar={32} name={r.entity_name || `#${r.entity_id}`} sub={r.event_name || r.entity_email || r.reason} />
+                          <PersonCell avatar={32} spaced name={r.entity_name || `#${r.entity_id}`} sub={r.event_name || r.entity_email || r.reason} />
                         </Link>
                         <span className="dc-caption shrink-0 text-dc-muted">{givenLine(r)}</span>
                         <LimitedButton cap="manage_content" tone="ghost" onClick={() => setTaking({ id: r.entity_id, name: r.entity_name || `#${r.entity_id}` })}>

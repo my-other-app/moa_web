@@ -78,6 +78,8 @@ try {
       for (const l of f.check ?? []) await page.getByRole("checkbox", { name: l }).check({ timeout: 5000 }).catch(() => console.log(`  no checkbox "${l}"`));
       if (f.click) await page.getByRole("button", { name: f.click, exact: true }).nth(f.clickIndex ?? 0).click();
       for (const x of f.fill ?? []) await page.getByLabel(x.label, { exact: true }).first().fill(x.text, { timeout: 5000 }).catch(() => console.log(`  no field "${x.label}"`));
+      // Typing leaves the field focused; Figma draws it at rest unless the frame names a "focus".
+      if (f.fill && !f.focus) await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
       if (f.focus) await page.focus(f.focus);
       // "wait": ms after the steps (B1's person search waits out its 300 ms debounce, then its fetch).
       await page.waitForTimeout(f.wait ?? 250);

@@ -151,6 +151,15 @@ export function dayLabel(iso: string | null | undefined): string {
   return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
 }
 
+/** "20 Nov" this year, else "20 Nov 2025" (Figma's "last 20 Nov", "Last paid 27 Nov"). */
+export function shortDayLabel(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const year = (x: Date) => x.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", ...(year(d) === year(now) ? {} : { year: "numeric" }) });
+}
+
 /** "Jan 2025" (Figma's "since Jan 2025"). */
 export function monthLabel(iso: string | null | undefined): string {
   if (!iso) return "";

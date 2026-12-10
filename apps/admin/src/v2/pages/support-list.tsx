@@ -84,7 +84,7 @@ export function CaseList({
   return (
     <DcPanel className="w-full overflow-hidden lg:w-[380px] lg:shrink-0">
       <div className="flex flex-col gap-2 border-b border-dc-line p-3">
-        <DcSearchField value={search} onChange={onSearch} placeholder="Case number, name or words" label="Search cases" />
+        <DcSearchField value={search} onChange={onSearch} placeholder="Case number, name or words" label="Search cases" className="w-full" />
         <div className="grid grid-cols-2 gap-2">
           <DcSelect label="Channel" value={channel ?? ""} options={[{ value: "", label: "Any channel" }, ...Object.entries(CHANNEL_LABEL).map(([value, label]) => ({ value, label }))]} onChange={(v) => onChannel(v || undefined)} />
           <DcSelect label="Topic" value={topic ?? ""} options={[{ value: "", label: "Any topic" }, ...(topics.data ?? []).map((t) => ({ value: t.key, label: t.label }))]} onChange={(v) => onTopic(v || undefined)} />
@@ -112,7 +112,7 @@ export function CaseList({
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    <span className="dc-body-medium min-w-0 flex-1 truncate text-dc-ink">{requesterLabel(c.requester)}</span>
+                    <span className="dc-body-medium min-w-0 flex-1 truncate text-dc-ink">{c.requester.name || requesterLabel(c.requester)}</span>
                     <span className="dc-caption shrink-0 text-dc-muted">{whenLabel(c.created_at)}</span>
                   </span>
                   <span className="dc-small truncate text-dc-text">{c.subject || "(no subject)"}</span>

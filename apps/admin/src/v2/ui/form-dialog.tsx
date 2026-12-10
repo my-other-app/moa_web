@@ -5,7 +5,7 @@
  * 560 wide, 20 radius, title + line, the fields under a rule, and a footer
  * under a rule with "Logged as {me}", Cancel and the one primary button.
  * Centred over the content area at desktop sizes, as Figma draws it (the
- * sidebar is 264 + 16 gap: +140px), on a scrim of ink at 25%. One press
+ * sidebar is 264 + 16 gap: +140px), on a scrim of ink at 50%. One press
  * only; the dialog stays open with the server's words if the save fails.
  */
 
@@ -66,13 +66,13 @@ export function AdminFormDialog({
     <Dialog open={open} onOpenChange={(v) => (pending ? undefined : onOpenChange(v))}>
       <DialogContent
         showCloseButton={false}
-        overlayClassName="bg-[rgb(17_24_39/0.25)]"
-        className="dc gap-0 overflow-hidden rounded-dc-3xl border-dc-line bg-dc-bg p-0 text-dc-ink shadow-[0_12px_32px_rgb(17_24_39/0.14)] sm:max-w-[560px] lg:top-[calc(50%-8px)] lg:left-[calc(50%+140px)]"
+        overlayClassName="bg-[rgb(17_24_39/0.5)]"
+        className="dc gap-0 overflow-hidden rounded-dc-3xl border-dc-line !bg-dc-bg p-0 text-dc-ink shadow-[0_12px_32px_rgb(17_24_39/0.14)] sm:max-w-[560px] lg:top-[calc(50%-8px)] lg:left-[calc(50%+140px)]"
       >
         <form onSubmit={confirm} className="flex flex-col">
           <DialogHeader className="gap-1 px-6 pt-6 pb-3 text-left">
-            <DialogTitle className="dc-title-m text-dc-ink">{title}</DialogTitle>
-            {body ? <DialogDescription className="dc-small text-dc-text">{body}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}
+            <DialogTitle className="dc-title-m text-[16px] leading-[22px] font-semibold text-dc-ink">{title}</DialogTitle>
+            {body ? <DialogDescription className="dc-small text-[13px] leading-[18px] text-dc-text">{body}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}
           </DialogHeader>
           <div className="flex flex-col gap-3 border-t border-dc-line px-6 py-4">
             {children}

@@ -43,13 +43,13 @@ export function SupportCases({ caseId }: { caseId?: number }) {
   const picked = caseId ?? (Number(params.param("c")) || list.data?.items[0]?.id) ?? null;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <AdminPageHeader
         title="Support cases"
         subtitle={counts ? [`${counts.open.toLocaleString("en-IN")} open`, counts.overdue ? `${counts.overdue.toLocaleString("en-IN")} past their reply time` : null, "first reply goal: 4 working hours"].filter(Boolean).join(" · ") : undefined}
-        actions={rights.logCases ? <DcButton size="sm" onClick={() => setLogging(true)}>Log a case</DcButton> : null}
+        actions={rights.logCases ? <DcButton onClick={() => setLogging(true)}>Log a case</DcButton> : null}
       />
-      <ViewChips views={VIEWS.map((id) => ({ id, label: TAB_LABEL[id], count: counts ? (counts as Record<string, number>)[id] ?? null : null }))} value={tab} onPick={(x) => (caseId ? router.push(`/v2/support?view=${x}`) : params.setParam("view", x === "mine" ? undefined : x))} />
+      <ViewChips views={VIEWS.map((id) => ({ id, label: TAB_LABEL[id], count: counts && id !== "resolved" ? (counts as Record<string, number>)[id] ?? null : null }))} value={tab} onPick={(x) => (caseId ? router.push(`/v2/support?view=${x}`) : params.setParam("view", x === "mine" ? undefined : x))} />
       <div className="flex flex-col items-start gap-4 lg:flex-row">
         <CaseList
           query={list}

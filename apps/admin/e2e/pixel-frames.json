@@ -211,7 +211,8 @@
      "label": "Bank reference (UTR)",
      "text": "KKBK2612070042"
     }
-   ]
+   ],
+   "wait": 800
   },
   {
    "name": "M5-disputes",

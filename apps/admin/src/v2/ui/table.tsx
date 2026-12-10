@@ -63,7 +63,7 @@ export function ListRow({ grid, onOpen, label, children, className }: { grid: st
   );
 }
 
-export function PersonCell({ name, sub, initials, avatar = 24 }: { name: string; sub?: string | null; initials?: string; /** S1 draws the 32px App Avatar (28 inside its ring). */ avatar?: 24 | 32 | "none" }) {
+export function PersonCell({ name, sub, initials, avatar = 24, spaced = false }: { name: string; sub?: string | null; initials?: string; /** S1 draws the 32px App Avatar (28 inside its ring). */ avatar?: 24 | 32 | "none"; /** Figma's 36-tall Person Cell (name, 2px, meta): B1, M4. */ spaced?: boolean }) {
   // Figma's Name Cell without a picture (M4, MS1, N1): name over meta, 2px apart, 36 tall.
   if (avatar === "none")
     return (
@@ -75,7 +75,7 @@ export function PersonCell({ name, sub, initials, avatar = 24 }: { name: string;
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <DcAvatar text={initials ?? initialsOf(name)} size={avatar} />
-      <div className="min-w-0">
+      <div className={cn("min-w-0", spaced && "flex flex-col gap-0.5")}>
         <p className="dc-small-medium truncate text-dc-ink">{name}</p>
         {sub ? <p className="dc-caption truncate text-dc-muted">{sub}</p> : null}
       </div>

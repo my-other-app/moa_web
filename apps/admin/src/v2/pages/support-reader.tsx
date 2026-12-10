@@ -214,7 +214,7 @@ function CaseComposer({ caseId, canReply, notDelivered }: { caseId: number; canR
   const saved = replies.data ?? [];
 
   return (
-    <section className="flex flex-col gap-3 border-t border-dc-line px-6 pt-4 pb-5" aria-label="Reply">
+    <section className="flex flex-col gap-3 border-t border-dc-line px-6 pt-4 pb-5" aria-label="Reply box">
       <div className="flex">
         {canReply ? (
           <DcSegmented
@@ -251,7 +251,7 @@ function CaseComposer({ caseId, canReply, notDelivered }: { caseId: number; canR
         }}
         placeholder={mode === "note" ? "Only the team sees this." : "Write to them. **bold**, *italic*, links and lists work."}
         className={cn(
-          "dc-body block min-h-[86px] w-full resize-none rounded-dc border border-dc-field-line px-3.5 py-3 text-dc-ink outline-none [field-sizing:content] placeholder:text-dc-muted focus:border-dc-ink focus:shadow-[0_0_0_3px_var(--dc-focus-halo)]",
+          "dc-body block min-h-[86px] w-full resize-none rounded-dc border border-dc-field-line py-3 pr-px pl-3.5 text-dc-ink outline-none [field-sizing:content] placeholder:text-dc-muted focus:border-dc-ink focus:shadow-[0_0_0_3px_var(--dc-focus-halo)]",
           mode === "note" ? "bg-dc-warn-bg" : "bg-dc-bg"
         )}
       />
@@ -378,7 +378,7 @@ export function Reader({ id }: { id: number }) {
           ) : null}
         </div>
         <p className="dc-small text-dc-text">
-          {[requesterLabel(c.requester), c.requester.email].filter(Boolean).join(" · ")} · came in by {channelLabel(c.channel).toLowerCase()} at {whenLabel(c.created_at)}
+          {[c.requester.name || requesterLabel(c.requester), c.requester.email].filter(Boolean).join(" · ")} · came in by {channelLabel(c.channel).toLowerCase()} at {whenLabel(c.created_at)}
         </p>
         <button
           type="button"

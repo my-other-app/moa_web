@@ -27,7 +27,7 @@ import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
 import { DayPill } from "../ui/day-pill";
 import { AdminPageHeader } from "../ui/page-header";
-import { dayLabel, localPage, num, rupees } from "../ui/list-screen";
+import { dayLabel, localPage, num, rupees, shortDayLabel } from "../ui/list-screen";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty, ListHead, ListPager, ListRow } from "../ui/table";
@@ -83,7 +83,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
   const data = statement.data;
   const s = data?.summary;
   const name = data?.club.name ?? "Club";
-  useAdminCrumbs([{ label: "Money" }, { label: "Payouts", href: "/v2/payouts" }, { label: name }]);
+  useAdminCrumbs([{ label: "Payouts", href: "/v2/payouts" }, { label: name }]);
 
   if (data != null && (data.payments_next_cursor !== undefined) !== paged) setPaged(data.payments_next_cursor !== undefined);
   const { remember } = cursor;
@@ -106,7 +106,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
             {canExport ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <DcButton size="sm" tone="ghost">
+                  <DcButton tone="ghost">
                     Export CSV
                   </DcButton>
                 </DropdownMenuTrigger>
@@ -120,7 +120,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}
-            <LimitedButton cap="manage_money" tone="secondary" disabled={!s} onClick={() => setRecording(true)}>
+            <LimitedButton cap="manage_money" size="md" tone="secondary" disabled={!s} onClick={() => setRecording(true)}>
               Record payout
             </LimitedButton>
           </>
@@ -133,10 +133,10 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
         </DcPanel>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <DcKpiCard label="Net ticket money" value={rupees(s?.net ?? null)} caption="after fees and refunds" />
         <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}${s.commission ? ` · commission ${rupees(s.commission)}` : ""}` : undefined} />
-        <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${dayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
+        <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${shortDayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
         <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={nextOn ? `due ${runDay(nextOn)}` : balance.data === null && data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
       </div>
 
@@ -151,7 +151,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
       </div>
 
       <DcPanel>
-        <DcPanelHeader eyebrow="Payments on our Razorpay" meta={tooShort ? "Type 3 letters or more to find" : data ? (paged ? `${num(data.payments_total)} in range${find ? " matching" : ""}` : `${num(data.payments_total)} in range${data.payments_total > data.payments.length ? ` · newest ${num(data.payments.length)} shown` : ""}`) : undefined} />
+        <DcPanelHeader className="py-3.5" eyebrow="Payments on our Razorpay" meta={tooShort ? "Type 3 letters or more to find" : data ? (paged ? `${num(data.payments_total)} in range${find ? " matching" : ""}` : `${num(data.payments_total)} in range${data.payments_total > data.payments.length ? ` · newest ${num(data.payments.length)} shown` : ""}`) : undefined} />
         <ListHead grid={PAY_GRID} className="gap-3">
           <span>Payment</span>
           <span>Event</span>
@@ -184,7 +184,7 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
       </DcPanel>
 
       <DcPanel>
-        <DcPanelHeader eyebrow="Payouts" meta={data ? `${num(data.payouts.length)} in range` : undefined} />
+        <DcPanelHeader className="py-3.5" eyebrow="Payouts" meta={data ? `${num(data.payouts.length)} in range` : undefined} />
         <ListHead grid={OUT_GRID} className="gap-3">
           <span>Paid on</span>
           <span className="text-right">Amount</span>
