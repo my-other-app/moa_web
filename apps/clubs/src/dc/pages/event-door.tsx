@@ -382,7 +382,8 @@ function DoorLive({ eventId, s, team, now }: { eventId: number; s: EventSummary;
   const walkups = a.via.filter((v) => v.via === "walkup").reduce((t, v) => t + v.admits, 0);
   const reminder = templates.data?.journey.find((j) => j.stage === "REMINDER" && j.template.enabled && j.dueAt && new Date(j.dueAt).getTime() > now);
   const shuts = new Date(s.ends_at).getTime() + st.close_after_minutes * 60_000;
-  const since = a.timing.first_admit_at;
+  // The door's own opening time when the server sends it (Figma "Open since 08:30"); else the first admission.
+  const since = a.timing.door_opened_at ?? a.timing.first_admit_at;
   const peak = buckets.reduce((hi, b, i) => (b.admits > (buckets[hi]?.admits ?? -1) ? i : hi), 0);
   const subtitle = s.door_open
     ? [since ? `Open since ${time(since)}` : "Open", "updates every 15 s", st.door_mode === "auto" ? `shuts itself at ${time(shuts)}` : null].filter(Boolean).join(" · ")
@@ -435,7 +436,7 @@ function ByDoor({ s, team, walkups }: { s: EventSummary; team: Team; walkups: nu
         {rows.length ? (
           rows.map((r) => {
             const vols = team.volunteers.filter((v) => r.door_id && v.door_id === r.door_id && v.check_ins > 0);
-            const caption = vols.length ? vols.map((v) => `${short(v.name)} ${n(v.check_ins)}`).join(" · ") : r.kind === "desk" && walkups ? `${n(walkups)} walk-ups` : undefined;
+            const caption = vols.length ? vols.map((v) => `${short(v.name)} ${n(v.check_ins)}`).join(" · ") : r.kind === "desk" && walkups ? `${n(walkups)} walk-ups${r.lost_tickets ? ` · ${n(r.lost_tickets)} lost tickets` : ""}` : undefined;
             return <DcBarRow key={r.door_id ?? r.name} label={r.name} value={`${n(r.admits)} · ${Math.round(r.share_pct)}%`} share={r.share_pct / 100} tone="data" muted={r.admits !== top} caption={caption} />;
           })
         ) : (
@@ -489,13 +490,14 @@ function Admissions({ eventId, tz, canUndo }: { eventId: number; tz: string; can
         onAction={() => void exportAll(eventId)}
       />
       {rows.length ? (
-        <ul className="divide-y divide-dc-line">
+        // Figma F5.2: rows 52 + the line, the list's own top line under the header's (2px there); a guest let in again sits on the warn tint.
+        <ul className="divide-y divide-dc-line border-t border-dc-line">
           {rows.map((r) => (
-            <li key={r.id} className="grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-2.5 md:grid-cols-[60px_minmax(0,200px)_minmax(0,150px)_minmax(0,1fr)_minmax(0,140px)_32px] md:gap-x-3.5">
+            <li key={r.id} className={cn("grid grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-0.5 px-5 py-3", r.again && "bg-dc-warn-bg", "md:grid-cols-[60px_minmax(0,200px)_minmax(0,150px)_minmax(0,1fr)_minmax(0,140px)_32px] md:gap-x-3.5")}>
               <span className="dc-small-medium text-dc-ink tabular-nums">{time(r.checked_in_at)}</span>
-              <span className="dc-small min-w-0 truncate text-dc-ink">{r.name}</span>
+              <span className="dc-small min-w-0 truncate text-dc-text">{r.name}</span>
               <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{r.door.name}</span>
-              <span className="dc-small text-dc-text max-md:hidden">{methodLabel(r.via)}</span>
+              <span className="dc-small text-dc-text max-md:hidden">{r.again ? "Already in — let in again" : methodLabel(r.via)}</span>
               <span className="dc-small text-dc-text max-md:hidden">{r.by.name ? short(r.by.name) : r.by.kind === "KIOSK" ? "Kiosk" : "—"}</span>
               {canUndo ? <RowMenu label={r.name} items={[{ label: "Undo check-in…", onSelect: () => setUndoing(r), danger: true }]} /> : <span />}
             </li>
@@ -571,9 +573,10 @@ function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; te
           </DcButton>
         }
       />
+      {s.test_scans?.count ? <TestScans count={s.test_scans.count} first={s.test_scans.first_at ?? null} last={s.test_scans.at ?? null} tz={s.timezone} /> : null}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <DcKpiCard label="Came" value={n(s.checked_in)} caption={`${s.registered ? Math.round((s.checked_in / s.registered) * 100) : 0}% of ${n(s.registered)} registered`} />
-        <DcKpiCard label="First in" value={t.first_admit_at ? time(t.first_admit_at) : "—"} caption={t.last_admit_at ? `last in ${time(t.last_admit_at)}` : "nobody came in"} />
+        <DcKpiCard label="Came" value={n(s.checked_in)} caption={`${s.registered ? Math.round((s.checked_in / s.registered) * 100) : 0}% of ${n(s.registered)} confirmed`} />
+        <DcKpiCard label="First in" value={t.first_admit_at ? time(t.first_admit_at) : "—"} caption={t.door_opened_at ? `doors opened ${time(t.door_opened_at)}` : t.last_admit_at ? `last in ${time(t.last_admit_at)}` : "nobody came in"} />
         <DcKpiCard label="Busiest 15 minutes" value={n(t.peak_admits)} caption={t.peak_starts_at ? `${time(t.peak_starts_at)} – ${time(new Date(t.peak_starts_at).getTime() + QUARTER)}` : "—"} />
         <DcKpiCard label="No-shows" value={n(noShows)} caption={<Link href={`${V2}/events/${eventId}/messages`} className="hover:text-dc-ink">message them →</Link>} />
       </div>
@@ -605,12 +608,13 @@ function WhoRan({ facets, team }: { facets: { total: number; staff: { id: number
   return (
     <DcPanel className="overflow-hidden">
       <div className="flex flex-col gap-3 p-5">
-        <h2 className="dc-eyebrow pb-0.5 text-dc-muted">Who ran the door</h2>
-        {staff.map((p) => (
+        <h2 className="dc-eyebrow text-dc-muted">Who ran the door</h2>
+        {staff.map((p, i) => (
           <div key={p.id} className="flex items-center justify-between gap-3">
             <span className="dc-small-medium text-dc-ink">{short(p.name)}</span>
+            {/* O15 (owner, 8 Dec): "scans" on the first row only, as Figma. */}
             <span className="dc-mono text-dc-text">
-              {n(p.count)} scans · {Math.round((p.count / total) * 100)}%
+              {n(p.count)}{i === 0 ? " scans" : ""} · {Math.round((p.count / total) * 100)}%
             </span>
           </div>
         ))}
@@ -628,12 +632,32 @@ function WhoRan({ facets, team }: { facets: { total: number; staff: { id: number
         ) : null}
         {!staff.length && !byHand && !kiosk ? <p className="dc-small text-dc-muted">Nobody scanned at the door.</p> : null}
         {top && staff.length >= 1 && topShare >= 0.75 && facets.total >= 50 ? (
-          <p className="dc-small text-dc-warn-ink">
+          // Figma F5.4: the advice is caption type.
+          <p className="dc-caption mt-px text-dc-warn-ink">
             One volunteer did {Math.round(topShare * 100)}% of the scanning — add a second scanner{door ? ` at ${door}` : ""} next time.
           </p>
         ) : null}
       </div>
     </DcPanel>
+  );
+}
+
+/** F5.4 (BATCH14): scans made in test mode are left out of every figure; "Show them" says when they were made. */
+function TestScans({ count, first, last, tz }: { count: number; first: string | null; last: string | null; tz: string }) {
+  const [open, setOpen] = React.useState(false);
+  const day = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: tz }).format(new Date(iso));
+  const { time } = clocks(tz);
+  const when = last ? ` on ${day(last)} at ${time(last)}` : "";
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-10 rounded-dc-img border border-dc-link-blue bg-dc-link-soft px-[15px] py-[10px]">
+      <p className="dc-small min-w-0 flex-1 text-dc-ink">
+        {n(count)} test {count === 1 ? "scan" : "scans"}{when} {count === 1 ? "was" : "were"} left out of the numbers and charts.
+        {open && first && last && first !== last ? <span className="text-dc-text"> The first was on {day(first)} at {time(first)}. Nobody was let in by them.</span> : open ? <span className="text-dc-text"> Nobody was let in by {count === 1 ? "it" : "them"}.</span> : null}
+      </p>
+      <button type="button" className="dc-small-medium text-dc-link hover:underline" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {open ? "Hide" : "Show them"}
+      </button>
+    </div>
   );
 }
 

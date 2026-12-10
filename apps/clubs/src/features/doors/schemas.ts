@@ -104,6 +104,8 @@ export const checkInRowSchema = z.object({
   checked_in_at: z.string(),
   recorded_at: z.string(),
   by: z.object({ kind: z.string(), id: z.number().nullable(), name: z.string().nullable() }),
+  /** Asked of the backend (F5.2, PARITY G92): the guest was already in and was let in again; absent from a server without it. */
+  again: z.boolean().nullish(),
 });
 export type CheckInRow = z.infer<typeof checkInRowSchema>;
 

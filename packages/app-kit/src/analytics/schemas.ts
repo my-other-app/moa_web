@@ -22,6 +22,8 @@ export const doorFiguresSchema = z.object({
   share_pct: z.number(),
   last_admit_at: z.string().nullable(),
   peak_admits: z.number(),
+  /** Asked of the backend (F5.2 "4 walk-ups · 4 lost tickets"): tickets reissued at this desk; absent from a server without it. */
+  lost_tickets: z.number().nullish(),
 });
 
 export const typeFiguresSchema = z.object({
@@ -61,6 +63,8 @@ export const eventFiguresSchema = z.object({
     peak_admits: z.number(),
     half_house_at: z.string().nullable(),
     half_house_minutes: z.number().nullable(),
+    /** Asked of the backend (F5.4 "doors opened 08:30"): when the door actually opened; absent from a server without it. */
+    door_opened_at: z.string().nullish(),
   }),
   contacts: z.object({ phone: z.number(), email: z.number(), bounced: z.number() }),
 });

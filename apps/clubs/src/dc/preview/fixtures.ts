@@ -304,9 +304,9 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
         arrivals,
         by_door: [
           { door_id: "d1", name: "Registration", kind: "entry", admits: 204, share_pct: 96, last_admit_at: at(-60_000), peak_admits: 58 },
-          { door_id: "d2", name: "Help desk", kind: "desk", admits: 8, share_pct: 4, last_admit_at: at(-9 * 60_000), peak_admits: 3 },
+          { door_id: "d2", name: "Help desk", kind: "desk", admits: 8, share_pct: 4, last_admit_at: at(-9 * 60_000), peak_admits: 3, lost_tickets: 4 },
         ],
-        timing: { first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
+        timing: { door_opened_at: at(-150 * 60_000), first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
         via: [{ via: "gate", label: "Scanned at a door", admits: 186 }, { via: "kiosk", label: "Self check-in kiosk", admits: 18 }, { via: "walkup", label: "Walk-up at the door", admits: 4 }, { via: "desk", label: "By hand at the desk", admits: 4 }],
         cards: { printed: 164, failed: 2, holders: 166 },
       }),
@@ -320,10 +320,13 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
       ends_at: at(-16 * 24 * H + 9 * H),
       registered: 389,
       checked_in: 288,
+      // F5.4 (BATCH14): two scans in test mode the night before, left out of the figures.
+      test_scans: { count: 2, first_at: new Date(dayStart - 11 * H - 30 * 60_000).toISOString(), at: new Date(dayStart - 11 * H - 28 * 60_000).toISOString() },
       analytics: figures({
         total_admitted: 288,
         arrivals: dayArrivals,
-        timing: { first_admit_at: dayArrivals[0]!.starts_at, last_admit_at: new Date(new Date(dayArrivals.at(-1)!.starts_at).getTime() + 9 * 60_000).toISOString(), peak_starts_at: dayArrivals[3]!.starts_at, peak_admits: 99, half_house_at: null, half_house_minutes: null },
+        // F5.4: the door opened 08:30 and the first guest came in a minute later.
+        timing: { door_opened_at: dayArrivals[0]!.starts_at, first_admit_at: new Date(dayStart + 60_000).toISOString(), last_admit_at: new Date(new Date(dayArrivals.at(-1)!.starts_at).getTime() + 9 * 60_000).toISOString(), peak_starts_at: dayArrivals[3]!.starts_at, peak_admits: 99, half_house_at: null, half_house_minutes: null },
         via: [{ via: "gate", label: "Scanned at a door", admits: 280 }, { via: "desk", label: "By hand at the desk", admits: 8 }],
         cards: { printed: 288, failed: 0, holders: 288 },
       }),
@@ -925,13 +928,15 @@ export const checkInLog = (closed: boolean) => ({
   items: closed
     ? []
     : [
-        admit(1, "Anjali Menon", "Registration", "gate", "Kiran Varma", 1),
-        admit(2, "Arun Nair", "Registration", "gate", "Neha Sharma", 1),
-        admit(3, "Joel Mathew", "Help desk", "walkup", "Rahul Pillai", 2),
-        admit(4, "Arjun Pillai", "Registration", "gate", "Kiran Varma", 2),
-        admit(5, "Sneha Thomas", "Registration", "gate", "Kiran Varma", 3),
+        // F5.2: Figma's 10:15 … 10:13 on the 11:00 frame clock; Sneha was let in again.
+        admit(1, "Anjali Menon", "Registration", "gate", "Kiran Varma", 45),
+        admit(2, "Arun Nair", "Registration", "gate", "Neha Sharma", 45),
+        admit(3, "Joel Mathew", "Help desk", "walkup", "Rahul Pillai", 46),
+        admit(4, "Arjun Pillai", "Registration", "gate", "Kiran Varma", 46),
+        { ...admit(5, "Sneha Thomas", "Registration", "gate", "Kiran Varma", 47), again: true },
       ],
-  total: closed ? 288 : 212,
+  // The frame draws the whole log (5 rows, no "latest N of M" line).
+  total: closed ? 288 : 5,
   page: 1,
   page_size: closed ? 1 : 20,
   facets: {
