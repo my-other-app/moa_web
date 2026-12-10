@@ -1,6 +1,46 @@
 # Club dashboard /v2 — progress
 
-## Resume here (end of session 7, 10 Dec ~23:45)
+## Resume here (end of session 8, 11 Dec)
+
+**Counts (measured, 11 Dec full run of 95 frames × 2 themes):** done in code 11 / 252 · built 138 · working 34 · pixel light 16 · pixel dark 15.
+
+**Full run, means light/dark (fails only, edges in brackets):** D1 2.93/2.85 · E1 5.4/7.26 · F1.4 2.47/2.4 · F1.5 1.34/1.24 (8) · F2.1 1.63/1.49 (8) · F2.3 1.54/1.42 (40) · F2.5 2.15/1.55 (24) · F3.5 6.61/8.41 · F4.2 4.35 · F4.3 5.06 · F4.5 5.58 · F4.7 14.26 · F6.1 6.1 · F6.4 4.36 (real refs now) · F7.3 3.7 · F7.4 4.2 · F8.1 4.49 · F8.2 3.19 · F8.3 3.48 · F8.4 3.16 (10) · F8.5 3.15 · F8.6 5.4 · F9.1 4.25 · F9.2 2.4 (15) · F9.3 2.48 (13) · F9.4 4.16 · F9.7 3.9 · F21–F39 3–7 mostly. The ones that are far off are F26.2 49, F29.2 49, F30.1 26.6, F32.3 52, F33.3 45, F35.2 45 and F36.5 19 (light). Those are overlays and photo slots: the refs are now cropped to the frame, so the preview's sheet/overlay or photo is what differs. F1.6 dark keeps its known 47-vs-48 Check-button line.
+
+**Done this session**
+- **Figma refs: all exported.** The 234 left went through the REST API with the token (`scratchpad/club-lane/bin/figexport.py`, batches of 50, 20 s apart, no 429). Wide renders cropped to the frame from the top-left (their overflow is a side sheet on the right): F11.3, F13.2, F13.5, F17.2/3/6, F26.2/4, F29.2, F30.1/4, F32.3/4, F43.2/3, F44.3, F45.2, F46.4, F47.2/3. MEASURE sizes set to 1440 × frame. **F6.4:** the old light ref held the dark frame and the dark ref held F7.1 (MCP mix-up); both re-exported. F18.3/F48.x/F49.x "light" refs are dark by design (kiosk and big screen). 493 refs in `e2e/figma-refs`.
+- **Pass:** F2.6 (1.72/1.55), F4.1 (1.27/1.2), F4.4 light (1.44). Numbers pass but copy is left: F5.2 (0.84/0.78) and F5.4 (1.05/1.0). See the owner questions below.
+- **Shared fixes:**
+  - The table head has a bottom line on guests and messages.
+  - DcCheckbox draws its line as an inset 1.5px shadow, because Chrome floors a 1.5px border to 1px.
+  - The breadcrumb's event switcher has no chevron (Figma F30.2 draws none).
+  - Messages takes the quiet header (Share event link outlined) when New message is the page's accent.
+- **F4.4 rebuilt** as the spec (now on BATCH17 `GET /messages/after`):
+  - rows: thank-you sent, drafts with Review, "Your certificate" waiting with Issue first, and "Sorry we missed you" suggested with Write it (opens compose to no-shows);
+  - four KPI cards.
+- **BATCH17 wired:**
+  - `thisMonth` drives "This month".
+  - `duration` is read as hours in `eventStatus` and the social `after_end` timer, with tests.
+- **BATCH15 "Decide by":** under the review switch in the event form. Figma has no spot for it (assumption). It sends `decide_by`; an edit that empties it sends `clear_fields=decide_by`. The client refuses a time after the start, and 422 `DECIDE_BY_AFTER_START` shows the same words. Tests are in event-form.test.ts.
+- **Door, asked of the backend (null-safe):**
+  - the check-in row's `again` ("Already in — let in again", warn row);
+  - `by_door[].lost_tickets`;
+  - `timing.door_opened_at` ("Open since 08:30" and "doors opened 08:30").
+- **BATCH14 test scans:** a strip on the report ("2 test scans on 19 Dec at 21:02 were left out…", Show them).
+
+**Next (in order)**
+1. F4.4 dark: 2 edges at y 389/423, x 132–345. Figma highlights **Automatic emails** in the sidebar on F4.4, in both themes; ours highlights Compose & sent. The light theme passes only because its tint is faint. This is an owner question (below).
+2. Owner answers for F5.2/F5.4 copy (below), then mask or build.
+3. F4.2 compose (4.5), F4.3/F4.5/F4.7, then tickets F8.x.
+4. Every MEASURE frame from the full run (numbers in `scratchpad/club-lane/run_all.txt`, summarised below), then the frames with new refs that have no preview yet (build the 114 unbuilt screens).
+
+**Owner questions (with recommendation)**
+- F4.4 sidebar: Figma marks "Automatic emails" active on the After-the-event page; ours marks "Compose & sent", because the page is /messages. *Recommend:* follow Figma. After the event, the journey is the subject, so mark Automatic emails while a closed event's Messages page is open.
+- F5.4 "The door shut itself at 17:30" and the chart's "08:30 → 17:30": the event runs 09:00–18:00 with a 30-minute close, so the door shuts at 18:30. *Recommend:* keep 18:30 and mask both as a Figma slip.
+- F5.4 "Busiest 15 minutes 09:30 – 09:45": Figma's dark bar is the 4th, which is 09:15 from 08:30. *Recommend:* keep 09:15 – 09:30 and mask it as a slip.
+- F5.2 "Last 15 minutes 61 · about 4 a minute": Figma's current quarter (the pale bar) has 11. *Recommend:* show the last complete quarter (61) while the current one is still filling, so it matches Figma and stays true.
+- F5.2 "reminder at 11:00" and "Rahul P. 7" (the owner, who isn't a volunteer, listed under Registration). *Recommend:* set the frame clock to 10:16, which is Figma's latest admission, and count the owner's scans in the door caption.
+
+## Earlier: Resume here (end of session 7, 10 Dec ~23:45)
 
 **Counts (measured):** done in code 10 / 252 · built 138 · working 34 · pixel light 13 · pixel dark 13.
 
