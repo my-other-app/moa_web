@@ -2,7 +2,7 @@
 
 ## Resume here (session 9, 11–12 Dec)
 
-**Counts (measured):** done in code 14 / 252 · built 138 · working 34 · pixel light 18 · pixel dark 18.
+**Counts (measured):** done in code 14 / 252 · built 138 · working 33 · pixel light 19 · pixel dark 19.
 
 **Done this session (owner answers of 11 Dec applied)**
 - **F4.4 passes both themes** (1.22 / 1.14, 0 edges). `useDcPage({ menuAs })` lets a page mark another menu entry while it is open; a closed event's Messages page marks Automatic emails (Figma F4.4).
@@ -14,10 +14,14 @@
   - Fixtures: event 203 pinned to 09:00–18:00 on 20 Dec, door opened 08:30, admissions 10:15…10:13, live-phase reminder at start + 2 h (11:00). Same values as before on the 11:00 frames: every FIGMA_DAY frame re-measured, no number moved.
 - **F5.4 passes** (0.85 / 0.81). Masks (owner, 11 Dec, Figma slips): "shut itself at 17:30" and the chart's "→ 17:30" (we show 18:30; the chart now runs to the door's shut time when it shut itself), "Busiest 09:30 – 09:45" (we show 09:15 – 09:30). The volunteer advice line lost its 1px top margin.
 
-**Backend asks (batch, optional in code):** check-in row `again`; `by_door[].lost_tickets`; `by_door[].scanners [{id, name, admits}]`; `timing.door_opened_at`.
+- **F4.2 passes** (1.58 / 1.49, 0 edges). Composer rebuilt to the Figma tree: one column with 16 between every part, 36px bar with the panel-left-close icon, audience cards 10/14 inside a 1px line (2px accent line when picked; 58/60 tall), 13/12 type, Email · App · WhatsApp switches, eyebrows as siblings of the fields, 40/140 fields, 24px sunken token chips, DcCheckbox, footer "Reaches N guests · email + app" with **Save draft** (a switched-off CUSTOM email sent by hand, the same thing F4.4 lists as a draft) and Review. Confirmed now pushes to "all" registrations (requests aren't registrations). While composing, the header's New message is outlined and the Reached text runs under the panel edge as Figma. The preview opens with Figma's half-written message (`compose={draft}`).
+  - **DcSwitch knob** is Figma's 20px at 4px from the edge (was 18 at 3); F5.1 moved 1.05 → 1.01.
+  - WhatsApp on a message: the switch is drawn off and says "coming" when pressed (G79, backend). So F4.2 "working" is partial; working count 34 → 33.
+
+**Backend asks (batch, optional in code):** WhatsApp as a message channel (G79); check-in row `again`; `by_door[].lost_tickets`; `by_door[].scanners [{id, name, admits}]`; `timing.door_opened_at`.
 
 **Next (in order)**
-1. F4.2 compose (4.35), F4.3 (5.06), F4.5 (5.58), F4.7 (14.26), then tickets F8.1–F8.6.
+1. F4.3 (5.06), F4.5 (5.58), F4.7 (14.26), then tickets F8.1–F8.6.
 2. Near-passes: F2.1, F2.3 (40 edges), F2.5, F1.4, F1.5, F9.2, F9.3, D1.
 3. Frames at 3–7, then F26.2, F29.2, F32.3, F33.3, F35.2, F30.1, F36.5.
 4. Build the 114 unbuilt screens; F2.6 missing-answers state + ask button.

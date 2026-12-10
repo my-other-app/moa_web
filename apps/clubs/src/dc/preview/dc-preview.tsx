@@ -329,7 +329,13 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   refund: () => <DcEventGuests eventId={205} refund="g1" />,
   refunded: () => <DcEventGuests eventId={205} />,
   messages: () => <DcEventMessages eventId={202} />,
-  "messages-compose": () => <DcEventMessages eventId={202} compose />,
+  "messages-compose": () => (
+    <DcEventMessages
+      eventId={202}
+      // Figma F4.2's message, half written: to Confirmed, by email and app.
+      compose={{ who: "CONFIRMED", push: true, subject: "Workshop tracks: pick yours by Friday", body: "Hi {{first_name}},\n\nSeats in the two workshop tracks are filling up. Choose yours from your ticket page by Friday 6 pm — after that we assign the rest.\n\nSee you on Sunday!" }}
+    />
+  ),
   "messages-live": () => <DcEventMessages eventId={203} />,
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,

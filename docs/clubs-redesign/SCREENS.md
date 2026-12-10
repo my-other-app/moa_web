@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 14 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 34 · Pixel light yes: 18 · Pixel dark yes: 18 · Scale (FE) yes: 38 · rows waiting on backend/deploy: see column. (Counted from the table, 11 Dec.)
+**Done in code 14 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 33 · Pixel light yes: 19 · Pixel dark yes: 19 · Scale (FE) yes: 38 · rows waiting on backend/deploy: see column. (Counted from the table, 11 Dec.)
 
 ## Screens
 
@@ -38,7 +38,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | yes (the F3.1 page with registration closed: no actions) | yes (1.42, 0 edges; O27 built; DcChip gap 7px puts each chip within 1px) | yes (1.36, 0 edges; same) | yes | — | yes | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.65, 25 edges) | no (8.46, 26 edges) | — | — | no | no |
 | F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | yes (1.27, 0 edges; This month from BATCH17 `thisMonth`, rows in small-medium, header line, quiet header) | yes (1.2, 0 edges; same) | yes | waits on deploy (BATCH17 summary/thisMonth/stage) | yes | no |
-| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (5.82, 29 edges; shares F4.1 data) | no (6.14, 30 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
+| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | partial (Save draft = a switched-off custom email, G81; the WhatsApp switch shows the channel but a message can't go by WhatsApp yet, G79 backend) | yes (1.58, 0 edges; Figma's half-written message in the preview) | yes (1.49, 0 edges) | yes | waits on backend (G79 WhatsApp on a message); deploy (O19 audiences, batch 3) | no | no |
 | F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | no (4.99, 57 edges) | no (5.52, 57 edges) | yes | waits on backend deploy | no | no |
 | F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes (rebuilt as Figma, 11 Dec) | yes | yes (1.22, 0 edges) | yes (1.14, 0 edges; the menu marks Automatic emails on a closed event's Messages page, owner 11 Dec) | yes | waits on deploy (BATCH17 /messages/after) | yes | no |
 | F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.2, 46 edges) | no (6.36, 52 edges) | yes | waits on backend deploy | no | no |

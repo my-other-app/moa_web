@@ -138,7 +138,8 @@ export function DcSwitch({ on, onChange, label, disabled, className }: { on: boo
         className
       )}
     >
-      <span aria-hidden="true" className={cn("dc-switch-knob absolute size-[18px] rounded-full", on ? "left-[22px] bg-dc-on-accent" : "left-[2px] bg-dc-bg shadow-[0_1px_2px_rgba(17,24,39,0.2)]")} />
+      {/* Figma knob: 20 across, 4 in from the edge (the 1px line counts), so 3 / 18 inside the border. */}
+      <span aria-hidden="true" className={cn("dc-switch-knob absolute size-5 rounded-full", on ? "left-[18px] bg-dc-on-accent" : "left-[3px] bg-dc-bg shadow-[0_1px_2px_rgba(17,24,39,0.2)]")} />
     </button>
   );
 }

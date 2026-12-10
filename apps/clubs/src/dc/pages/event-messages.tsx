@@ -22,12 +22,12 @@
  */
 
 import * as React from "react";
-import { PanelRightCloseIcon, SendIcon } from "lucide-react";
+import { PanelLeftCloseIcon, SendIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Sheet, SheetContent, SheetTitle, cn, toast } from "@moa/ui";
 
 import { useAccess } from "@/features/access";
 import { useSendAnnouncement, usePushAudience } from "@/features/announcements";
-import { newClientRef, emailTemplateFieldsSchema, useAfterEvent, useAudienceCount, useEmailContext, useMessages, useSaveTemplate, useSendMessage, useTemplates, type JourneyStage, type Message } from "@/features/emails";
+import { newClientRef, emailTemplateFieldsSchema, useCreateTemplate, useAfterEvent, useAudienceCount, useEmailContext, useMessages, useSaveTemplate, useSendMessage, useTemplates, type JourneyStage, type Message } from "@/features/emails";
 import { useCertificateSummary } from "@/features/certificates";
 import type { EventDetail } from "@/features/events";
 import { UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate } from "@/features/live";
@@ -35,7 +35,7 @@ import { UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate } from "@
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { dcInput, DcSwitch, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient, useMedia, type TagTone } from "@moa/dc";
+import { dcInput, DcCheckbox, DcSwitch, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient, useMedia, type TagTone } from "@moa/dc";
 import Link from "next/link";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -47,14 +47,15 @@ const at = (iso: string) => `${whenFmt.format(new Date(iso))} · ${hm.format(new
 
 type Who = "ALL" | "CHECKED_IN" | "NOT_CHECKED_IN" | "CONFIRMED" | "WAITING_FOR_REVIEW";
 /** The app push has no confirmed / waiting audience: those go by email only. */
-const PUSH_AUDIENCE: Partial<Record<Who, "all" | "attendees" | "non_attendees">> = { ALL: "all", CHECKED_IN: "attendees", NOT_CHECKED_IN: "non_attendees" };
+// A push goes to registrations, and every registration holds a ticket (requests waiting for review are not registrations), so Confirmed is "all" (F4.2: Confirmed by email + app).
+const PUSH_AUDIENCE: Partial<Record<Who, "all" | "attendees" | "non_attendees">> = { ALL: "all", CONFIRMED: "all", CHECKED_IN: "attendees", NOT_CHECKED_IN: "non_attendees" };
 const WHO_LABEL: Record<string, string> = { ALL: "Everyone registered", CHECKED_IN: "Checked in", NOT_CHECKED_IN: "Not checked in", CONFIRMED: "Confirmed", WAITING_FOR_REVIEW: "Waiting for review" };
 const JOURNEY_TO: Record<string, string> = { ALL: "everyone registered", CHECKED_IN: "everyone who came", NOT_CHECKED_IN: "confirmed, not checked in", CONFIRMED: "confirmed", WAITING_FOR_REVIEW: "people waiting for review" };
 const JOURNEY_WHEN: Record<string, string> = { INVITE: "with the ticket", REQUEST_RECEIVED: "on registering", PRE_EVENT: "the day before", REMINDER: "as doors open", POST_EVENT: "after the close" };
 /** Journey emails that go one by one as people arrive at a step: the When column says so (Figma F4.1). */
 const RUNNING_WHEN: Record<string, string> = { INVITE: "as confirmed", REQUEST_RECEIVED: "as they register" };
 
-export function DcEventMessages({ eventId, compose }: { eventId: number; compose?: boolean }) {
+export function DcEventMessages({ eventId, compose }: { eventId: number; compose?: boolean | ComposeDraft }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
   const { can } = useAccess();
@@ -71,19 +72,20 @@ export function DcEventMessages({ eventId, compose }: { eventId: number; compose
   if (!d || !client) return <DcSkeletonPage />;
   const stage = stageOf(d, summary.data);
   return (
-    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={Boolean(can.edit_events) && stage !== "live" && stage !== "closed"} />} detail={d} stage={stage} now={now} initialCompose={Boolean(compose)} />
+    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={Boolean(can.edit_events) && stage !== "live" && stage !== "closed"} />} detail={d} stage={stage} now={now} initialCompose={compose} />
   );
 }
 
-function Body({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose: boolean }) {
+function Body({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft }) {
   if (stage === "closed") return <AfterEvent head={head} detail={d} />;
   return <Sent head={head} detail={d} stage={stage} now={now} initialCompose={initialCompose} />;
 }
 
-function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose: boolean }) {
+function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft }) {
   const eventId = d.id;
   const { can } = useAccess();
-  const [composing, setComposing] = React.useState(initialCompose);
+  const [composing, setComposing] = React.useState(Boolean(initialCompose));
+  const draft = typeof initialCompose === "object" ? initialCompose : undefined;
   const messages = useMessages(eventId, 1, 20);
   const templates = useTemplates(eventId);
   const live = stage === "live";
@@ -134,7 +136,7 @@ function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
           <p className="dc-small text-dc-text">{after ? `What guests hear from you once it’s over · ${subtitle}` : live ? `On the day, short updates go to phones first · ${subtitle}` : subtitle}</p>
         </div>
         {canSend ? (
-          <DcButton tone={live ? "secondary" : "accent"} size="sm" className="h-9" icon={SendIcon} onClick={() => setComposing(true)}>
+          <DcButton tone={live || composing ? "secondary" : "accent"} size="sm" className="h-9" icon={SendIcon} onClick={() => setComposing(true)}>
             New message
           </DcButton>
         ) : null}
@@ -205,14 +207,14 @@ function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
         {composing ? (
           <>
             {wide ? (
-              <aside className="border-l border-dc-line px-[25px] pt-5 pb-8">
-                <Compose eventId={eventId} live={live} onClose={() => setComposing(false)} />
+              <aside className="border-l border-dc-line px-6 pt-5 pb-8">
+                <Compose eventId={eventId} live={live} draft={draft} onClose={() => setComposing(false)} />
               </aside>
             ) : (
               <Sheet open onOpenChange={(o) => !o && setComposing(false)}>
                 <SheetContent side="right" className="dc w-full overflow-y-auto border-dc-line bg-dc-bg p-0 text-dc-ink sm:max-w-[440px]">
                   <SheetTitle className="sr-only">New message</SheetTitle>
-                  <Compose eventId={eventId} live={live} onClose={() => setComposing(false)} />
+                  <Compose eventId={eventId} live={live} draft={draft} onClose={() => setComposing(false)} />
                 </SheetContent>
               </Sheet>
             )}
@@ -289,10 +291,11 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
       </td>
       <td className={cn("dc-small py-3 pr-3 text-dc-text", composing ? "hidden" : "max-xl:hidden")}>{WHO_LABEL[m.audience] ?? "Picked guests"}</td>
       <td className="pt-4 pr-3 align-top max-sm:hidden">
-        <p className="dc-mono truncate text-[12px] text-dc-text">
+        {/* F4.2: beside the composer the column is narrow; Figma lets the line run on under the panel's edge rather than cut it. */}
+        <p className={cn("dc-mono text-[12px] text-dc-text", composing ? "whitespace-nowrap" : "truncate")}>
           {m.status === "SENDING" ? `sending · ${n(m.sentCount)} of ${n(m.recipients)}` : `${n(m.sentCount)} of ${n(m.recipients)} · ${p}% delivered${bounced ? ` · ${n(bounced)} bounced` : ""}`}
         </p>
-        <div className="mt-[3px] h-1 rounded-full bg-dc-sunken">
+        <div className={cn("mt-[3px] h-1 rounded-full bg-dc-sunken", composing && "w-[150px]")}>
           {/* Figma F4.1: the bar is how many it went to (182 of 182 fills it); the text carries the delivered %. */}
           <div className="h-1 rounded-full bg-dc-chart" style={{ width: `${pct(m.sentCount, m.recipients)}%` }} />
         </div>
@@ -410,7 +413,7 @@ function AfterEvent({ head, detail: d }: { head: React.ReactNode; detail: EventD
       </div>
       {composeTo ? (
         wide ? (
-          <aside className="border-l border-dc-line px-[25px] pt-5 pb-8">{compose}</aside>
+          <aside className="border-l border-dc-line px-6 pt-5 pb-8">{compose}</aside>
         ) : (
           <Sheet open onOpenChange={(o) => !o && setComposeTo(null)}>
             <SheetContent side="right" className="dc w-full overflow-y-auto border-dc-line bg-dc-bg p-0 text-dc-ink sm:max-w-[440px]">
@@ -426,12 +429,16 @@ function AfterEvent({ head, detail: d }: { head: React.ReactNode; detail: EventD
 
 // ─── New message (F4.2) ─────────────────────────────────────────────────
 
-function Compose({ eventId, live, after, initialWho = "ALL", onClose }: { eventId: number; live: boolean; after?: boolean; initialWho?: Who; onClose: () => void }) {
-  const [who, setWho] = React.useState<Who>(initialWho);
+/** A message half written: what New message opens with (the dev preview draws Figma F4.2's). */
+export type ComposeDraft = { who?: Who; push?: boolean; subject?: string; body?: string };
+
+function Compose({ eventId, live, after, initialWho, draft, onClose }: { eventId: number; live: boolean; after?: boolean; initialWho?: Who; draft?: ComposeDraft; onClose: () => void }) {
+  const [who, setWho] = React.useState<Who>(initialWho ?? draft?.who ?? "ALL");
   const [email, setEmail] = React.useState(true);
-  const [push, setPush] = React.useState(false);
-  const [subject, setSubject] = React.useState("");
-  const [body, setBody] = React.useState("");
+  const [push, setPush] = React.useState(Boolean(draft?.push));
+  const [subject, setSubject] = React.useState(draft?.subject ?? "");
+  const [body, setBody] = React.useState(draft?.body ?? "");
+  const saveDraft = useCreateTemplate({ kind: "event", eventId });
   const [ticket, setTicket] = React.useState(false);
   const [review, setReview] = React.useState(false);
   const [ref, setRef] = React.useState(newClientRef);
@@ -485,59 +492,79 @@ function Compose({ eventId, live, after, initialWho = "ALL", onClose }: { eventI
     }
   };
 
+  // G81: a draft is a custom email of the event's, sent by hand and switched off, as the after-event drafts are (F4.4).
+  const keep = () =>
+    saveDraft.mutate(
+      {
+        fields: emailTemplateFieldsSchema.parse({
+          name: subject.trim().slice(0, 80) || "Draft message",
+          subject: subject.trim() || "A note about {{event_name}}",
+          design: { blocks: body.split(/\n{2,}/).filter((t) => t.trim()).map((text, i) => ({ kind: "paragraph", id: `pa-d${i}`, text })) },
+          attachments: { ticketPdf: ticket && !waitingOnly, certificatePdf: false },
+          audience: { who, roles: [] },
+          trigger: { mode: "MANUAL" },
+          enabled: false,
+        }),
+        stage: "CUSTOM",
+      },
+      { onSuccess: () => (toast.success("Saved as a draft under Automatic emails"), onClose()) }
+    );
+
+  // Figma F4.2 "composer": one column, 16 between every part (bar 36, eyebrows, cards, fields).
   return (
     <div className="flex flex-col gap-4 p-5 xl:p-0">
-      <header className="flex items-center gap-3">
+      <header className="flex h-9 items-center gap-2">
         <h3 className="dc-title-m flex-1 text-dc-ink">New message</h3>
-        <button type="button" onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
-          <PanelRightCloseIcon className="size-4" />
+        <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-dc-img text-dc-muted hover:bg-dc-sunken hover:text-dc-ink">
+          <PanelLeftCloseIcon className="size-[18px]" strokeWidth={1.5} />
         </button>
       </header>
       <p className="dc-eyebrow text-dc-muted">Who gets it</p>
-      <div className="flex flex-col gap-2">
-        {/* F4.2 (O19): Everyone · Confirmed · Waiting for review · Not in yet; "Inside" joins them on the day. */}
-        <AudienceCard who={who} setWho={setWho} value="ALL" title="Everyone registered" note="confirmed and waiting" count={all.data?.recipients ?? null} />
-        <AudienceCard who={who} setWho={setWho} value="CONFIRMED" title="Confirmed" note="have a ticket" count={confirmed.data?.recipients ?? null} />
-        <AudienceCard who={who} setWho={setWho} value="WAITING_FOR_REVIEW" title="Waiting for review" note="not decided yet" count={waiting.data?.recipients ?? null} />
-        {live ? <AudienceCard who={who} setWho={setWho} value="CHECKED_IN" title="Inside" note="checked in at the door" count={inside.data?.recipients ?? null} /> : null}
-        <AudienceCard who={who} setWho={setWho} value="NOT_CHECKED_IN" title={after ? "Did not come" : "Not in yet"} note={live ? "have a ticket, not checked in" : after ? "had a ticket, never checked in" : "available on the event day"} count={outside.data?.recipients ?? null} disabled={!live && !after} />
-      </div>
-      <p className="dc-eyebrow pt-1 text-dc-muted">Channels</p>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <label className="dc-body flex items-center gap-2 text-dc-ink">
+      {/* F4.2 (O19): Everyone · Confirmed · Waiting for review · Not in yet; "Inside" joins them on the day. */}
+      <AudienceCard who={who} setWho={setWho} value="ALL" title="Everyone registered" note="confirmed and waiting" count={all.data?.recipients ?? null} />
+      <AudienceCard who={who} setWho={setWho} value="CONFIRMED" title="Confirmed" note="have a ticket" count={confirmed.data?.recipients ?? null} />
+      <AudienceCard who={who} setWho={setWho} value="WAITING_FOR_REVIEW" title="Waiting for review" note="not decided yet" count={waiting.data?.recipients ?? null} />
+      {live ? <AudienceCard who={who} setWho={setWho} value="CHECKED_IN" title="Inside" note="checked in at the door" count={inside.data?.recipients ?? null} /> : null}
+      <AudienceCard who={who} setWho={setWho} value="NOT_CHECKED_IN" title={after ? "Did not come" : "Not in yet"} note={live ? "have a ticket, not checked in" : after ? "had a ticket, never checked in" : "available on the event day"} count={outside.data?.recipients ?? null} disabled={!live && !after} />
+      <p className="dc-eyebrow text-dc-muted">Channels</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <label className="dc-small flex items-center gap-2 text-dc-ink">
           <DcSwitch on={email} onChange={setEmail} label="Email" /> Email
         </label>
-        <label className="dc-body flex items-center gap-2 text-dc-ink">
-          <DcSwitch on={push && Boolean(pushTo)} onChange={setPush} label="App push" disabled={!pushTo} /> App {pushReach != null ? <span className="dc-mono text-[11px] text-dc-muted">{n(pushReach)}</span> : null}
+        <label className="dc-small flex items-center gap-2 text-dc-ink" title={pushReach != null ? `${n(pushReach)} of them have the app` : undefined}>
+          <DcSwitch on={push && Boolean(pushTo)} onChange={setPush} label="App push" disabled={!pushTo} /> App
+        </label>
+        {/* G79: a message can't go by WhatsApp yet (asked of the backend); the switch shows the channel, off. */}
+        <label className="dc-small flex items-center gap-2 text-dc-ink" title="WhatsApp on a message is coming">
+          <DcSwitch on={false} onChange={() => toast("WhatsApp on a message is coming. Email and app push send now.")} label="WhatsApp" /> WhatsApp
         </label>
       </div>
-      <label className="flex flex-col gap-1.5">
-        <span className="dc-eyebrow text-dc-muted">Subject</span>
-        <input value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} className={cn(dcInput, "h-10 rounded-dc px-3")} placeholder="e.g. Workshop tracks: pick yours by Friday" />
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="dc-eyebrow text-dc-muted">Message</span>
-        <textarea ref={area} value={body} onChange={(e) => setBody(e.target.value)} rows={7} className={cn(dcInput, "rounded-dc px-3 py-2.5")} placeholder={"Hi {{first_name}},\n\n…"} />
-      </label>
+      <p className="dc-eyebrow text-dc-muted" id="compose-subject">Subject</p>
+      <input aria-labelledby="compose-subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} className={cn(dcInput, "h-10 py-0")} placeholder="e.g. Workshop tracks: pick yours by Friday" />
+      <p className="dc-eyebrow text-dc-muted" id="compose-message">Message</p>
+      <textarea aria-labelledby="compose-message" ref={area} value={body} onChange={(e) => setBody(e.target.value)} className={cn(dcInput, "h-[140px] resize-none [scrollbar-width:none]")} placeholder={"Hi {{first_name}},\n\n…"} />
       {tokens.length ? (
         <div className="flex flex-wrap gap-1.5">
           {tokens.map((t) => (
-            <button key={t.key} type="button" onClick={() => insert(t.key)} title={t.label} className="dc-mono rounded-dc-img border border-dc-line bg-dc-sunken px-2 py-1 text-[12px] text-dc-text hover:text-dc-ink">
+            <button key={t.key} type="button" onClick={() => insert(t.key)} title={t.label} className="dc-mono h-6 rounded-dc-xs bg-dc-sunken px-2 text-dc-text hover:text-dc-ink">
               {`{{${t.key}}}`}
             </button>
           ))}
         </div>
       ) : null}
       {email && !waitingOnly ? (
-        <label className="dc-body flex items-center gap-2 text-dc-ink">
-          <input type="checkbox" checked={ticket} onChange={(e) => setTicket(e.target.checked)} className="size-4 accent-[var(--dc-ink)]" /> Attach each guest’s ticket PDF
+        <label className="dc-small flex items-center gap-2 text-dc-ink">
+          <DcCheckbox checked={ticket} onChange={(e) => setTicket(e.target.checked)} /> Attach each guest’s ticket PDF
         </label>
       ) : null}
-      <footer className="flex flex-wrap items-center gap-3 border-t border-dc-line pt-4">
-        <span className="dc-small flex-1 text-dc-ink">
-          {count != null ? `Reaches ${n(count)} guests` : "Counting…"} · {[email && "email", push && "app"].filter(Boolean).join(" + ") || "pick a channel"}
+      <footer className="flex flex-wrap items-center gap-2 border-t border-dc-line pt-3.5">
+        <span className="dc-small-medium flex-1 text-dc-ink">
+          {count != null ? `Reaches ${n(count)} guests` : "Counting…"} · {[email && "email", push && pushTo && "app"].filter(Boolean).join(" + ") || "pick a channel"}
         </span>
-        <DcButton tone="accent" disabled={!ok || busy} onClick={() => setReview(true)}>
+        <DcButton tone="ghost" size="sm" disabled={!subject.trim() || !body.trim() || saveDraft.isPending} onClick={keep}>
+          {saveDraft.isPending ? "Saving…" : "Save draft"}
+        </DcButton>
+        <DcButton tone="accent" size="sm" disabled={!ok || busy} onClick={() => setReview(true)}>
           Review
         </DcButton>
       </footer>
@@ -571,15 +598,16 @@ function AudienceCard({ who, setWho, value, title, note, count, disabled }: { wh
       disabled={disabled}
       onClick={() => setWho(value)}
       className={cn(
-        "flex w-full items-center gap-3 rounded-dc-lg border px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        who === value && !disabled ? "border-dc-accent-line bg-dc-accent-soft ring-1 ring-dc-accent-line" : "border-dc-line hover:border-dc-line-hover",
+        // Figma F4.2: 10/14 inside the line, a 2px accent line when picked (58 tall, 60 picked).
+        "flex w-full items-center gap-2.5 rounded-dc-lg px-3.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        who === value && !disabled ? "border-2 border-dc-accent-line bg-dc-accent-soft" : "border border-dc-line bg-dc-bg hover:border-dc-line-hover",
       )}
     >
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="dc-body-medium text-dc-ink">{title}</span>
-        <span className="dc-small text-dc-text">{note}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="dc-small-medium text-dc-ink">{title}</span>
+        <span className="dc-caption text-dc-muted">{note}</span>
       </span>
-      <span className="dc-mono text-[12px] text-dc-text">{disabled ? "—" : count == null ? "…" : `${n(count)} guests`}</span>
+      <span className="dc-mono text-dc-text">{disabled ? "—" : count == null ? "…" : `${n(count)} guests`}</span>
     </button>
   );
 }
