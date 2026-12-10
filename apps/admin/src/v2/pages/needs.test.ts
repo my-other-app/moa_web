@@ -96,3 +96,29 @@ describe("N5 reasonDcTone", () => {
     expect(reasonDcTone("something-new")).toBe("neutral");
   });
 });
+
+describe("N5 reader lines", () => {
+  it("titles, places and words a report as Figma does", async () => {
+    const { reportTitle, reportLine, postedLine, authorLine, moderatorsLine } = await import("./flagged");
+    const now = new Date("2026-12-07T10:00:00+05:30");
+    const c = {
+      target_type: "comment",
+      target_author: { id: 77, name: "Vivek T.", avatar: null },
+      club: { id: 21, name: "Kochi Devs Collective" },
+      profile: null,
+      target_preview: "Nobody asked",
+      thread_title: "Best laptop for ML?",
+      note: null,
+      target_created_at: "2026-12-07T09:05:00+05:30",
+      created_at: "2026-12-07T09:12:00+05:30",
+    } as never;
+    expect(reportTitle(c)).toBe("Comment by Vivek T.");
+    expect(reportLine(c)).toBe("In Kochi Devs Collective › Threads › “Best laptop for ML?”");
+    expect(postedLine(c, now)).toBe("Posted 9:05 today in Kochi Devs Collective › Threads › “Best laptop for ML?”");
+    expect(reportTitle({ target_type: "profile", target_author: null, club: null, profile: { handle: "cheap-tickets-kochi" }, target_preview: "" } as never)).toBe("Profile: “cheap-tickets-kochi”");
+    expect(reportLine({ target_type: "thread", club: null, thread_title: null, target_preview: "Free iPhone", note: null } as never)).toBe("“Free iPhone”");
+    expect(authorLine({ target_author: { id: 1, name: "Vivek T." }, author_joined_at: "2025-03-02T10:00:00+05:30", author_earlier: { reports: 0, upheld: 0 } } as never)).toBe("Vivek T. · joined 2025 · 0 earlier reports");
+    expect(authorLine({ target_author: { id: 1, name: "Vivek T." }, author_joined_at: null, author_earlier: null } as never)).toBe("Vivek T.");
+    expect(moderatorsLine({ club_told_at: "2026-12-07T09:20:00+05:30", club_action: null, club_action_at: null }, now)).toBe("Not acted yet · told 9:20");
+  });
+});

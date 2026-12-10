@@ -1,0 +1,151 @@
+{
+ "GET /api/v1/admin/reports": {
+  "items": [
+   {
+    "status": "open",
+    "reporter": {
+     "id": 301,
+     "name": "Reporter",
+     "avatar": null
+    },
+    "target_removed": false,
+    "profile": null,
+    "resolved_at": null,
+    "resolution": null,
+    "resolution_note": null,
+    "held": false,
+    "note": null,
+    "id": 51,
+    "target_type": "comment",
+    "target_id": "c-1",
+    "reason": "harassment",
+    "target_preview": "Nobody asked for your useless opinion. People like you should leave this group.",
+    "target_author": {
+     "id": 77,
+     "name": "Vivek T.",
+     "avatar": null
+    },
+    "club": {
+     "id": 21,
+     "name": "Kochi Devs Collective"
+    },
+    "report_count": 2,
+    "created_at": "2026-12-07T09:12:00+05:30",
+    "author_earlier": {
+     "reports": 0,
+     "upheld": 0
+    },
+    "club_told_at": "2026-12-07T09:20:00+05:30",
+    "target_created_at": "2026-12-07T09:05:00+05:30",
+    "thread_title": "Best laptop for ML?",
+    "reply_to": {
+     "name": "Diya Menon",
+     "preview": "I’d go for 16 GB RAM at least, the 8 GB ones struggle with notebooks."
+    },
+    "reasons": [
+     "harassment",
+     "harassment"
+    ],
+    "author_joined_at": "2025-03-02T10:00:00+05:30"
+   },
+   {
+    "status": "open",
+    "reporter": {
+     "id": 301,
+     "name": "Reporter",
+     "avatar": null
+    },
+    "target_removed": false,
+    "profile": {
+     "user_id": 88,
+     "handle": "cheap-tickets-kochi",
+     "suspended": false,
+     "links": [],
+     "projects": []
+    },
+    "resolved_at": null,
+    "resolution": null,
+    "resolution_note": null,
+    "held": false,
+    "note": "Profile links to an outside ticket reseller",
+    "id": 50,
+    "target_type": "profile",
+    "target_id": "88",
+    "reason": "spam",
+    "target_preview": "cheap tickets (@cheap-tickets-kochi)",
+    "target_author": {
+     "id": 88,
+     "name": "Cheap Tickets",
+     "avatar": null
+    },
+    "club": null,
+    "report_count": 1,
+    "created_at": "2026-12-07T08:40:00+05:30"
+   },
+   {
+    "status": "open",
+    "reporter": {
+     "id": 301,
+     "name": "Reporter",
+     "avatar": null
+    },
+    "target_removed": false,
+    "profile": null,
+    "resolved_at": null,
+    "resolution": null,
+    "resolution_note": null,
+    "held": false,
+    "note": null,
+    "id": 49,
+    "target_type": "thread",
+    "target_id": "t-9",
+    "reason": "spam",
+    "target_preview": "Free iPhone giveaway — click the link",
+    "target_author": {
+     "id": 90,
+     "name": "Sneha L.",
+     "avatar": null
+    },
+    "club": {
+     "id": 22,
+     "name": "Quizzards"
+    },
+    "report_count": 1,
+    "created_at": "2026-12-07T08:10:00+05:30"
+   },
+   {
+    "status": "open",
+    "reporter": {
+     "id": 301,
+     "name": "Reporter",
+     "avatar": null
+    },
+    "target_removed": false,
+    "profile": null,
+    "resolved_at": null,
+    "resolution": null,
+    "resolution_note": null,
+    "held": false,
+    "note": null,
+    "id": 48,
+    "target_type": "comment",
+    "target_id": "c-2",
+    "reason": "other",
+    "target_preview": "This venue is terrible, avoid.",
+    "target_author": {
+     "id": 91,
+     "name": "Ajay M.",
+     "avatar": null
+    },
+    "club": {
+     "id": 23,
+     "name": "GDG Cloud Trivandrum"
+    },
+    "thread_title": "Venue for Build with AI",
+    "report_count": 1,
+    "created_at": "2026-12-06T19:10:00+05:30"
+   }
+  ],
+  "total": 5
+ }
+}

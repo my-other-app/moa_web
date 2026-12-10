@@ -108,7 +108,9 @@
    "width": 1440,
    "height": 1024,
    "light": "703:7518",
-   "dark": "713:12418"
+   "dark": "713:12418",
+   "now": "2026-12-07T10:00:00+05:30",
+   "wait": 600
   },
   {
    "name": "CL1-clubs-applications",

@@ -130,6 +130,13 @@ export const reportSchema = z.object({
   club_action_by: z.coerce.number().nullish().catch(null),
   /* Batch 8 item 8a (waits on deploy): who at the club acted, by name. */
   club_action_by_user: z.object({ id: z.coerce.number().nullish(), name: z.string().nullish() }).nullish().catch(null),
+  /* Proposed (admin N5, read as optional): when the thing was posted, the thread a comment sits in, what a
+     comment answered, every reporter's reason, and when the author joined. */
+  target_created_at: z.string().nullish().catch(null),
+  thread_title: z.string().nullish().catch(null),
+  reply_to: z.object({ name: z.string().nullish(), preview: z.string().nullish() }).nullish().catch(null),
+  reasons: z.array(z.string()).nullish().catch(null),
+  author_joined_at: z.string().nullish().catch(null),
 });
 export type Report = z.infer<typeof reportSchema>;
 
