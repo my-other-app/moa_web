@@ -12,6 +12,8 @@ export interface PaymentQuery {
   source?: "ticket" | "store" | undefined;
   /** date (newest first), amount or status; unset: date. */
   sort?: string | undefined;
+  /** Proposed for M2's period (waits on backend): ISO day, payments on or after it. */
+  since?: string | undefined;
   order?: "asc" | "desc" | undefined;
   offset: number;
   limit: number;
@@ -26,6 +28,7 @@ export async function fetchPayments(query: PaymentQuery) {
       gateway: query.gateway,
       source: query.source,
       sort: query.sort,
+      since: query.since,
       order: query.order,
       offset: query.offset,
       limit: query.limit,

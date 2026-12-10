@@ -187,7 +187,23 @@
    "width": 1440,
    "height": 1024,
    "light": "698:3655",
-   "dark": "701:5447"
+   "dark": "701:5447",
+   "click": [
+    {
+     "name": "More for Arjun Nair"
+    },
+    {
+     "role": "menuitem",
+     "name": "Refund…"
+    }
+   ],
+   "fill": [
+    {
+     "label": "Why",
+     "text": "Club cancelled the event"
+    }
+   ],
+   "wait": 800
   },
   {
    "name": "M3-plans",

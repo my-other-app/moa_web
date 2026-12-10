@@ -40,8 +40,11 @@ function SheetContent({
   children,
   side = "right",
   showClose = true,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
+  /** Classes for the scrim behind the sheet. */
+  overlayClassName?: string;
   side?: "top" | "right" | "bottom" | "left";
   /**
    * Render the corner close button.
@@ -54,7 +57,7 @@ function SheetContent({
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetOverlay />
+      <SheetOverlay className={overlayClassName} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(

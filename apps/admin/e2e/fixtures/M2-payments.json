@@ -1,0 +1,289 @@
+{
+ "_doc": "M2 (698:3655 / 701:5447): All payments, last 30 days, with the refund drawer open on Arjun Nair's ticket (frame: row ⋯, Refund…, Why typed). Figma's 1,284 payments / ₹9,42,610 come from total + sums; Failed 7, Refunded 14, Club gateways 14. Rows use the proposed for_label / club / kind (plan charges in the same list) and refund_to (D19). O13 as reversed 8 Dec: the drawer shows 'Taken from {club}’s next payout'.",
+ "GET /api/v1/payments/admin/list?sort=date&since=2026-11-07&order=desc&offset=0&limit=25": {
+  "items": [
+   {
+    "id": "pay_1",
+    "razorpay_payment_id": "pay_FF2041",
+    "status": "captured",
+    "amount": 799,
+    "payment_method": "upi",
+    "created_at": "2026-12-01T03:42:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 101,
+     "full_name": "Arjun Nair",
+     "email": "arjun.n@example.com"
+    },
+    "is_refundable": true,
+    "gateway": "platform",
+    "ticket_amount": 799,
+    "merch_amount": 0,
+    "refund_method": null,
+    "for_label": "Flutter Forward Kochi · ticket",
+    "club": {
+     "id": 1,
+     "name": "Kochi Devs Collective"
+    },
+    "kind": "ticket",
+    "refund_to": "UPI · ••21"
+   },
+   {
+    "id": "pay_2",
+    "razorpay_payment_id": "pay_FF2042",
+    "status": "captured",
+    "amount": 499,
+    "payment_method": "upi",
+    "created_at": "2026-12-06T13:10:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 102,
+     "full_name": "Diya Menon",
+     "email": "diya.m@example.com"
+    },
+    "is_refundable": true,
+    "gateway": "platform",
+    "ticket_amount": 499,
+    "merch_amount": 0,
+    "refund_method": null,
+    "for_label": "Build with AI Day · ticket",
+    "club": {
+     "id": 2,
+     "name": "GDG Cloud Trivandrum"
+    },
+    "kind": "ticket",
+    "refund_to": null
+   },
+   {
+    "id": "pay_3",
+    "razorpay_payment_id": "pay_FF2043",
+    "status": "captured",
+    "amount": 1499,
+    "payment_method": "upi",
+    "created_at": "2026-12-05T00:30:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": null,
+    "is_refundable": true,
+    "gateway": "platform",
+    "ticket_amount": null,
+    "merch_amount": null,
+    "refund_method": null,
+    "for_label": "Pro plan · December",
+    "club": {
+     "id": 3,
+     "name": "Kayal Labs"
+    },
+    "kind": "plan",
+    "refund_to": null
+   },
+   {
+    "id": "pay_4",
+    "razorpay_payment_id": "pay_FF2044",
+    "status": "failed",
+    "amount": 350,
+    "payment_method": "upi",
+    "created_at": "2026-12-05T15:33:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 104,
+     "full_name": "Rohan K.",
+     "email": "rohan.k@example.com"
+    },
+    "is_refundable": false,
+    "gateway": "platform",
+    "ticket_amount": 0,
+    "merch_amount": 350,
+    "refund_method": null,
+    "for_label": "Pitch Night #5 · T-shirt",
+    "club": {
+     "id": 4,
+     "name": "Byteforge Club"
+    },
+    "kind": "store",
+    "refund_to": null
+   },
+   {
+    "id": "pay_5",
+    "razorpay_payment_id": "pay_FF2045",
+    "status": "refunded",
+    "amount": 799,
+    "payment_method": "upi",
+    "created_at": "2026-11-30T05:56:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 105,
+     "full_name": "Sana Joseph",
+     "email": "sana.j@example.com"
+    },
+    "is_refundable": false,
+    "gateway": "platform",
+    "ticket_amount": 799,
+    "merch_amount": 0,
+    "refund_method": "club",
+    "for_label": "Flutter Forward Kochi · ticket",
+    "club": {
+     "id": 1,
+     "name": "Kochi Devs Collective"
+    },
+    "kind": "ticket",
+    "refund_to": null
+   },
+   {
+    "id": "pay_6",
+    "razorpay_payment_id": "pay_FF2046",
+    "status": "captured",
+    "amount": 499,
+    "payment_method": "upi",
+    "created_at": "2026-11-29T10:21:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": null,
+    "is_refundable": true,
+    "gateway": "platform",
+    "ticket_amount": null,
+    "merch_amount": null,
+    "refund_method": null,
+    "for_label": "Message credits · 1,000",
+    "club": {
+     "id": 6,
+     "name": "Nila Design Circle"
+    },
+    "kind": "credits",
+    "refund_to": null
+   }
+  ],
+  "total": 1284,
+  "sums": {
+   "amount": 942610,
+   "ticket": 0,
+   "store": 0
+  },
+  "limit": 25,
+  "offset": 0
+ },
+ "GET /api/v1/payments/admin/list?status=failed&sort=date&since=2026-11-07&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": "pay_4",
+    "razorpay_payment_id": "pay_FF2044",
+    "status": "failed",
+    "amount": 350,
+    "payment_method": "upi",
+    "created_at": "2026-12-05T15:33:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 104,
+     "full_name": "Rohan K.",
+     "email": "rohan.k@example.com"
+    },
+    "is_refundable": false,
+    "gateway": "platform",
+    "ticket_amount": 0,
+    "merch_amount": 350,
+    "refund_method": null,
+    "for_label": "Pitch Night #5 · T-shirt",
+    "club": {
+     "id": 4,
+     "name": "Byteforge Club"
+    },
+    "kind": "store",
+    "refund_to": null
+   }
+  ],
+  "total": 7,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/payments/admin/list?status=refunded&sort=date&since=2026-11-07&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": "pay_5",
+    "razorpay_payment_id": "pay_FF2045",
+    "status": "refunded",
+    "amount": 799,
+    "payment_method": "upi",
+    "created_at": "2026-11-30T05:56:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 105,
+     "full_name": "Sana Joseph",
+     "email": "sana.j@example.com"
+    },
+    "is_refundable": false,
+    "gateway": "platform",
+    "ticket_amount": 799,
+    "merch_amount": 0,
+    "refund_method": "club",
+    "for_label": "Flutter Forward Kochi · ticket",
+    "club": {
+     "id": 1,
+     "name": "Kochi Devs Collective"
+    },
+    "kind": "ticket",
+    "refund_to": null
+   }
+  ],
+  "total": 14,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/admin/payment-gateways?offset=0&limit=1": {
+  "items": [],
+  "total": 14
+ },
+ "GET /api/v1/admin/refunds/payments/pay_1": {
+  "payment": {
+   "id": "pay_1",
+   "razorpay_payment_id": "pay_FF2041",
+   "status": "captured",
+   "amount": 799,
+   "refunded": 0,
+   "refundable": 799,
+   "gateway": "platform"
+  },
+  "ticket": {
+   "registration_id": "reg_1",
+   "name": "Arjun Nair",
+   "paid_amount": 799,
+   "price": 799,
+   "is_paid": true
+  },
+  "store_orders": [],
+  "admin_refund": {
+   "allowed": true,
+   "refused": null,
+   "own_keys": false,
+   "gateway": "platform",
+   "reason_required": true,
+   "payout": {
+    "text": "Taken from the club's next payout",
+    "line": null,
+    "club_id": 1
+   }
+  },
+  "refunds": []
+ }
+}

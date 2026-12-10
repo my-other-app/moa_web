@@ -14,7 +14,9 @@
  * A frame's "check" ticks checkboxes by label first (CL1's two ticked rows);
  * "fill" types into fields by label ([{label, text}], N1's reply box);
  * "click" presses a button by name, the "clickIndex"-th match (0 = first;
- * M4's Record payout on the second row opens the dialog); "wait" ms after.
+ * M4's Record payout on the second row opens the dialog), or a list of
+ * steps [{role?, name, index?}] (M2: the row's ⋯, then the menu's Refund…);
+ * "wait" ms after.
  * Saves to $PX_OUT (default /tmp/admin-px)/<name>-<theme>.png, padded to the
  * frame's height with the page background.
  *
@@ -76,7 +78,8 @@ try {
         document.querySelectorAll("nextjs-portal,.tsqd-parent-container").forEach((el) => el.style.setProperty("display", "none", "important")),
       );
       for (const l of f.check ?? []) await page.getByRole("checkbox", { name: l }).check({ timeout: 5000 }).catch(() => console.log(`  no checkbox "${l}"`));
-      if (f.click) await page.getByRole("button", { name: f.click, exact: true }).nth(f.clickIndex ?? 0).click();
+      if (typeof f.click === "string") await page.getByRole("button", { name: f.click, exact: true }).nth(f.clickIndex ?? 0).click();
+      for (const c of Array.isArray(f.click) ? f.click : []) await page.getByRole(c.role ?? "button", { name: c.name, exact: true }).nth(c.index ?? 0).click({ timeout: 8000 }).catch(() => console.log(`  no ${c.role ?? "button"} "${c.name}"`));
       for (const x of f.fill ?? []) await page.getByLabel(x.label, { exact: true }).first().fill(x.text, { timeout: 5000 }).catch(() => console.log(`  no field "${x.label}"`));
       // Typing leaves the field focused; Figma draws it at rest unless the frame names a "focus".
       if (f.fill && !f.focus) await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());

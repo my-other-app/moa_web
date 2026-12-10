@@ -33,6 +33,14 @@ export const paymentSchema = z.object({
   merch_amount: z.number().nullish().catch(null),
   /* auto / admin / club / razorpay / self_cancel; null when not refunded. */
   refund_method: z.string().nullish().catch(null),
+  /* Proposed for M2 (waits on backend): what it bought ("Flutter Forward
+     Kochi · ticket"), the club the money is for, and what kind of payment
+     it is (a plan charge in the same list names the club as its payer). */
+  for_label: z.string().nullish().catch(null),
+  club: z.object({ id: z.coerce.number().nullish(), name: z.string() }).nullish().catch(null),
+  kind: z.string().nullish().catch(null),
+  /* D19 (waits on backend): "UPI · ••21". */
+  refund_to: z.string().nullish().catch(null),
 });
 
 export const paymentPageSchema = paginatedSchema(paymentSchema).extend({
