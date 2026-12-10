@@ -16,3 +16,7 @@ S6-developers-light 296,644,1424,1024 Sample size: Figma draws the first 3 of it
 S6-developers-dark 296,644,1424,1024 Sample size: Figma draws the first 3 of its 23 clubs with access (no pager); the fixture keeps 23 so the counts match, and the rows below the third are masked
 X2-home-error-light 1160,850,1236,868 the error reference is per failure (Figma R-7F3K2)
 X2-home-error-dark 1160,850,1236,868 the error reference is per failure (Figma R-7F3K2)
+BL1-badges-light 330,391,1390,513 Figma's sample order (Early Bird above First Timer) contradicts its own 'Most given first'; the list sorts by given (assumed)
+BL1-badges-light 296,636,1424,1024 Sample size: Figma draws 4 of its 18 badges; the rows below the fourth are masked
+BL1-badges-dark 330,391,1390,513 Figma's sample order (Early Bird above First Timer) contradicts its own 'Most given first'; the list sorts by given (assumed)
+BL1-badges-dark 296,636,1424,1024 Sample size: Figma draws 4 of its 18 badges; the rows below the fourth are masked

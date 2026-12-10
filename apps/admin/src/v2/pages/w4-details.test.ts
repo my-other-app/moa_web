@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { usageTotals } from "./developers";
 import { expiresLabel, nightlyBanner, sizeLabel, takenLine } from "./backups";
+import { givenWhen, sinceLabel } from "./badges";
 import { reportClub } from "./flagged";
 import { rangeOf } from "./money";
 import { leftPaise, parseRefund } from "./plan-refund";
@@ -280,5 +281,16 @@ describe("S7 backups", () => {
     expect(ok?.line).toBe("Last one finished 02:14 today (4.2 GB). Snapshots here are extra copies for audits or before big changes.");
     expect(nightlyBanner({ state: "failed", last_run_at: null, last_ok_at: null, size_bytes: null, last_ok_size_bytes: null, error: "pg_dump exited 1" }, now)?.tone).toBe("bad");
     expect(nightlyBanner(null, now)).toBeNull();
+  });
+});
+
+describe("BL1 badges", () => {
+  it("says when a badge is given and since when", () => {
+    expect(givenWhen({ description: "First 50 to sign up for any event", trigger_metric: "events_registered", threshold: 1 })).toBe("First 50 to sign up for any event");
+    expect(givenWhen({ description: null, trigger_metric: "events_attended", threshold: 5 })).toBe("events attended ≥ 5");
+    expect(givenWhen({ description: " ", trigger_metric: null, threshold: null })).toBe("Given by hand");
+    expect(sinceLabel("2025-01-10T10:00:00+05:30")).toBe("Since Jan 2025");
+    expect(sinceLabel("2025-09-10T10:00:00+05:30")).toBe("Since Sep 2025");
+    expect(sinceLabel(null)).toBeNull();
   });
 });
