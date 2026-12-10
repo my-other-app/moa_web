@@ -40,12 +40,18 @@ export const conversationSchema = z.object({
   opted_out_at: z.string().nullish().catch(null),
   window_expires_at: z.string().nullish().catch(null),
   can_send: canSendSchema.catch({ text: false, template: false, window_expires_at: null, reason: "" }),
+  /* Proposed (admin N4): the app user behind the number ("Open their page"), and the case this chat became. */
+  user_id: z.coerce.number().nullish().catch(null),
+  support_case_id: z.coerce.number().nullish().catch(null),
+  support_case_number: z.coerce.number().nullish().catch(null),
 });
 export type Conversation = z.infer<typeof conversationSchema>;
 
 export const unreadSchema = z.object({
   unread_conversations: z.coerce.number().catch(0),
   unread_messages: z.coerce.number().catch(0),
+  /* Proposed (N4 "Wrote STOP 4"): chats that wrote STOP. */
+  opted_out_conversations: z.coerce.number().nullish().catch(null),
 });
 export type Unread = z.infer<typeof unreadSchema>;
 

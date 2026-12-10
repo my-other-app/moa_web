@@ -71,6 +71,20 @@ describe("N4 maskPhone", () => {
     expect(maskPhone(null)).toBe("");
     expect(maskPhone("12")).toBe("12");
   });
+
+  it("words the window and a bubble's line as Figma does", async () => {
+    const { windowEnds, clockWords, bubbleMeta } = await import("./whatsapp-reader");
+    const now = new Date("2026-12-07T10:00:00+05:30");
+    const open = { text: true, template: true, window_expires_at: "2026-12-08T09:15:00+05:30", reason: "" };
+    expect(windowEnds({ can_send: open, window_expires_at: null }, now)).toBe("Window ends 9:15 tomorrow");
+    expect(windowEnds({ can_send: { ...open, text: false }, window_expires_at: null }, now)).toBeNull();
+    expect(clockWords("2026-12-07T18:30:00+05:30", now)).toBe("18:30 today");
+    const base = { id: "m", type: "text", body: "x", status: "", error: null, media: null, sent_by: null, label: null, probably_about: null };
+    expect(bubbleMeta({ ...base, direction: "in", at: "2026-12-07T09:15:00+05:30", automatic: false, template_name: null }, now)).toBe("9:15");
+    expect(
+      bubbleMeta({ ...base, direction: "out", at: "2026-12-06T12:04:00+05:30", automatic: true, template_name: "ticket_confirmed", label: { event_id: null, event_name: null, club_id: null, club_name: null, kind: "ticket", kind_label: "Ticket confirmed" } }, now),
+    ).toBe("Sent automatically · template “Ticket confirmed” · 6 Dec");
+  });
 });
 
 describe("N5 reasonDcTone", () => {

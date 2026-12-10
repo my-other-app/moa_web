@@ -92,7 +92,15 @@
    "width": 1440,
    "height": 1024,
    "light": "704:7565",
-   "dark": "713:12348"
+   "dark": "713:12348",
+   "now": "2026-12-07T10:00:00+05:30",
+   "wait": 800,
+   "fill": [
+    {
+     "label": "Reply",
+     "text": "Hi Fathima, sorry about that! Please update the app to version 1.4.1 and open My tickets again — the QR will load. If it doesn’t, the door team can find you by name."
+    }
+   ]
   },
   {
    "name": "N5-flagged",
