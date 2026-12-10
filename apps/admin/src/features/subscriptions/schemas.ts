@@ -190,7 +190,8 @@ export function statusLabel(status: string): string {
 
 export const subscriptionSchema = z.object({
   id: z.coerce.number(),
-  club: z.object({ id: z.coerce.number(), name: z.string() }).nullish(),
+  /* city: proposed (batch 19), M3's "Kochi" under the club. */
+  club: z.object({ id: z.coerce.number(), name: z.string(), city: z.string().nullish().catch(null) }).nullish(),
   plan: planSchema.nullish(),
   cycle: z.enum(["monthly", "yearly"]).catch("monthly"),
   /* Kept as the server says it. Falling back to "active" made a pending
@@ -227,6 +228,9 @@ export const subscriptionSchema = z.object({
   trial_plan: z.object({ key: z.string(), name: z.string() }).nullish().catch(null),
   /* A paid plan picked during the free trial (`plan`), billed from this date. */
   billing_starts_at: z.string().nullish().catch(null),
+  /* Proposed (batch 19), M3: the failed tries ("Card declined twice · last try 6 Dec"). */
+  failed_attempts: z.number().nullish().catch(null),
+  last_attempt_at: z.string().nullish().catch(null),
   /* Whether the club has ever had its free trial. */
   trial_used: z.boolean().catch(false).default(false),
   trial_started_at: z.string().nullish().catch(null),
@@ -391,6 +395,10 @@ export const totalsSchema = z.object({
   /* Free Pro trials (no card) and the team's Enterprise trials, running. */
   free_trials: z.number().catch(0).default(0),
   enterprise_trials: z.number().catch(0).default(0),
+  /* Proposed (batch 19), M3: "+9 this month", "₹3,497 not collected", and the Needs attention count. */
+  new_this_month: z.number().nullish().catch(null),
+  past_due_paise: z.number().nullish().catch(null),
+  needs_attention: z.number().nullish().catch(null),
 });
 
 export type SubscriptionTotals = z.infer<typeof totalsSchema>;

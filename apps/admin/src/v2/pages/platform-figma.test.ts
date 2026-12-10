@@ -51,3 +51,12 @@ describe("GM1 + dates", () => {
     expect(monthLabel("2026-09-10T10:00:00+05:30")).toBe("Sep 2026");
   });
 });
+
+describe("M3 needs-attention lines", () => {
+  it("counts the declined tries and the last one", async () => {
+    const { pastDueLine, timesWord } = await import("./plans");
+    expect(timesWord(2)).toBe("twice");
+    expect(pastDueLine({ in_grace: false, grace_ends_at: null, failed_attempts: 2, last_attempt_at: "2026-12-06T10:00:00+05:30", last_failure_reason: null })).toBe("Card declined twice · last try 6 Dec");
+    expect(pastDueLine({ in_grace: true, grace_ends_at: "2026-12-12T10:00:00+05:30", failed_attempts: null, last_attempt_at: null, last_failure_reason: null })).toBe("In grace until 12 Dec");
+  });
+});

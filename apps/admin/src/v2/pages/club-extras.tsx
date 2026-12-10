@@ -56,7 +56,7 @@ export function VerifiedTagPanel({ clubId, clubName }: { clubId: number; clubNam
 }
 
 /** "Email owner…" with a subject and a message; exported for M3. */
-export function EmailOwnerButton({ clubId, clubName, ownerEmail, size = "sm" }: { clubId: number; clubName: string; ownerEmail?: string | null; size?: "sm" | "md" }) {
+export function EmailOwnerButton({ clubId, clubName, ownerEmail, size = "sm", tone = "ghost", label = "Email owner…" }: { clubId: number; clubName: string; ownerEmail?: string | null; size?: "sm" | "md"; /** M3 draws it as the secondary App Button "Email owner". */ tone?: "ghost" | "secondary"; label?: string }) {
   const send = useEmailClubOwner();
   // The server allows Moderate or Manage money (Support, Content, Finance, Owner).
   const money = useCanV2("manage_money");
@@ -67,8 +67,8 @@ export function EmailOwnerButton({ clubId, clubName, ownerEmail, size = "sm" }: 
   const mailto = ownerEmail ? `mailto:${ownerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}` : null;
   return (
     <>
-      <LimitedButton cap={money ? "manage_money" : "moderate"} tone="ghost" size={size} onClick={() => setOpen(true)}>
-        {sent ? "Emailed ✓" : "Email owner…"}
+      <LimitedButton cap={money ? "manage_money" : "moderate"} tone={tone} size={size} onClick={() => setOpen(true)}>
+        {sent ? "Emailed ✓" : label}
       </LimitedButton>
       <AdminConfirm
         open={open}

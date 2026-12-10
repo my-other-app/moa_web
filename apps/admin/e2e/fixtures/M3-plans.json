@@ -1,0 +1,317 @@
+{
+ "_doc": "M3 (705:8196 / 713:12643): Plans & subscribers, Subscribers view. Needs attention = 2 past-due (one in grace) + the week's one trial with no card (assumed filter); meta 5 = proposed totals.needs_attention. Proposed fields: totals new_this_month / past_due_paise / needs_attention, subscription club.city / failed_attempts / last_attempt_at, trials has_card, list sort renews.",
+ "GET /api/v1/admin/subscriptions/totals": {
+  "mrr_paise": 24130000,
+  "arr_paise": 289560000,
+  "active_subscriptions": 214,
+  "trialing": 12,
+  "past_due": 3,
+  "in_grace": 1,
+  "new_this_month": 9,
+  "past_due_paise": 349700,
+  "needs_attention": 5
+ },
+ "GET /api/v1/admin/subscriptions?status=past_due&offset=0&limit=5": {
+  "items": [
+   {
+    "id": 4,
+    "club": {
+     "id": 104,
+     "name": "Byteforge Club",
+     "city": "Kakkanad"
+    },
+    "plan": {
+     "id": 4,
+     "key": "growth",
+     "name": "Growth"
+    },
+    "cycle": "monthly",
+    "status": "past_due",
+    "current_period_end": "2026-12-06T10:00:00+05:30",
+    "mrr_paise": 69900,
+    "failed_attempts": 2,
+    "last_attempt_at": "2026-12-06T10:00:00+05:30",
+    "in_grace": false
+   },
+   {
+    "id": 6,
+    "club": {
+     "id": 106,
+     "name": "Pixel Collective",
+     "city": "Kochi"
+    },
+    "plan": {
+     "id": 6,
+     "key": "growth",
+     "name": "Growth"
+    },
+    "cycle": "monthly",
+    "status": "past_due",
+    "current_period_end": "2026-12-05T10:00:00+05:30",
+    "mrr_paise": 69900,
+    "in_grace": true,
+    "grace_ends_at": "2026-12-12T10:00:00+05:30"
+   }
+  ],
+  "total": 2,
+  "limit": 5,
+  "offset": 0,
+  "next": null
+ },
+ "GET /api/v1/admin/subscriptions/trials-ending?days=7&limit=5": {
+  "days": 7,
+  "count": 4,
+  "items": [
+   {
+    "subscription_id": "51",
+    "club": {
+     "id": 201,
+     "name": "Tide Robotics"
+    },
+    "kind": "free",
+    "plan": {
+     "key": "pro",
+     "name": "Pro"
+    },
+    "ends_at": "2026-12-10T23:59:00+05:30",
+    "days_left": 3,
+    "has_card": false
+   },
+   {
+    "subscription_id": "52",
+    "club": {
+     "id": 202,
+     "name": "Malabar Makers"
+    },
+    "kind": "free",
+    "plan": {
+     "key": "pro",
+     "name": "Pro"
+    },
+    "ends_at": "2026-12-11T23:59:00+05:30",
+    "days_left": 4,
+    "has_card": true
+   },
+   {
+    "subscription_id": "53",
+    "club": {
+     "id": 203,
+     "name": "Calicut Coders"
+    },
+    "kind": "free",
+    "plan": {
+     "key": "pro",
+     "name": "Pro"
+    },
+    "ends_at": "2026-12-12T23:59:00+05:30",
+    "days_left": 5,
+    "has_card": true
+   },
+   {
+    "subscription_id": "54",
+    "club": {
+     "id": 204,
+     "name": "Spice Route Writers"
+    },
+    "kind": "free",
+    "plan": {
+     "key": "pro",
+     "name": "Pro"
+    },
+    "ends_at": "2026-12-13T23:59:00+05:30",
+    "days_left": 6,
+    "has_card": true
+   }
+  ]
+ },
+ "GET /api/v1/admin/subscriptions/trials-ending?days=7&limit=1": {
+  "days": 7,
+  "count": 4,
+  "items": [
+   {
+    "subscription_id": "51",
+    "club": {
+     "id": 201,
+     "name": "Tide Robotics"
+    },
+    "kind": "free",
+    "plan": {
+     "key": "pro",
+     "name": "Pro"
+    },
+    "ends_at": "2026-12-10T23:59:00+05:30",
+    "days_left": 3,
+    "has_card": false
+   }
+  ]
+ },
+ "GET /api/v1/admin/subscriptions?status=active%2Cpast_due%2Ctrialing&sort=renews&order=asc&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 1,
+    "club": {
+     "id": 101,
+     "name": "Kayal Labs",
+     "city": "Kochi"
+    },
+    "plan": {
+     "id": 1,
+     "key": "pro",
+     "name": "Pro"
+    },
+    "cycle": "monthly",
+    "status": "active",
+    "current_period_end": "2027-01-05T10:00:00+05:30",
+    "mrr_paise": 149900
+   },
+   {
+    "id": 2,
+    "club": {
+     "id": 102,
+     "name": "GDG Cloud Trivandrum",
+     "city": "Thiruvananthapuram"
+    },
+    "plan": {
+     "id": 2,
+     "key": "custom",
+     "name": "Custom"
+    },
+    "cycle": "yearly",
+    "status": "active",
+    "current_period_end": "2027-04-01T10:00:00+05:30",
+    "mrr_paise": 550000
+   },
+   {
+    "id": 3,
+    "club": {
+     "id": 103,
+     "name": "Kochi Devs Collective",
+     "city": "Kochi"
+    },
+    "plan": {
+     "id": 3,
+     "key": "pro",
+     "name": "Pro"
+    },
+    "cycle": "monthly",
+    "status": "active",
+    "current_period_end": "2026-12-11T10:00:00+05:30",
+    "mrr_paise": 149900
+   },
+   {
+    "id": 4,
+    "club": {
+     "id": 104,
+     "name": "Byteforge Club",
+     "city": "Kakkanad"
+    },
+    "plan": {
+     "id": 4,
+     "key": "growth",
+     "name": "Growth"
+    },
+    "cycle": "monthly",
+    "status": "past_due",
+    "current_period_end": "2026-12-06T10:00:00+05:30",
+    "mrr_paise": 69900,
+    "failed_attempts": 2,
+    "last_attempt_at": "2026-12-06T10:00:00+05:30",
+    "in_grace": false
+   },
+   {
+    "id": 5,
+    "club": {
+     "id": 105,
+     "name": "Nila Design Circle",
+     "city": "Thrissur"
+    },
+    "plan": {
+     "id": 5,
+     "key": "starter",
+     "name": "Starter"
+    },
+    "cycle": "yearly",
+    "status": "active",
+    "current_period_end": "2027-03-03T10:00:00+05:30",
+    "mrr_paise": 24900
+   }
+  ],
+  "total": 214,
+  "limit": 25,
+  "offset": 0,
+  "next": null
+ },
+ "GET /api/v1/admin/messages/packs": {
+  "prices_include_gst": true,
+  "validity_months": 12,
+  "packs": [
+   {
+    "id": 1,
+    "channel": "email",
+    "quantity": 1000,
+    "price_paise": 20000,
+    "active": true,
+    "sort_order": 1,
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "sold": 0
+   },
+   {
+    "id": 2,
+    "channel": "email",
+    "quantity": 5000,
+    "price_paise": 100000,
+    "active": true,
+    "sort_order": 2,
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "sold": 0
+   },
+   {
+    "id": 3,
+    "channel": "email",
+    "quantity": 20000,
+    "price_paise": 400000,
+    "active": true,
+    "sort_order": 3,
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "sold": 0
+   }
+  ]
+ },
+ "GET /api/v1/admin/plans?include_hidden=true": [
+  {
+   "id": 1,
+   "key": "free",
+   "name": "Free",
+   "price_monthly_paise": 0,
+   "subscriber_count": 0
+  },
+  {
+   "id": 2,
+   "key": "starter",
+   "name": "Starter",
+   "price_monthly_paise": 24900,
+   "subscriber_count": 40
+  },
+  {
+   "id": 3,
+   "key": "growth",
+   "name": "Growth",
+   "price_monthly_paise": 69900,
+   "subscriber_count": 96
+  },
+  {
+   "id": 4,
+   "key": "pro",
+   "name": "Pro",
+   "price_monthly_paise": 149900,
+   "subscriber_count": 72
+  },
+  {
+   "id": 5,
+   "key": "custom",
+   "name": "Custom",
+   "price_monthly_paise": 0,
+   "subscriber_count": 6
+  }
+ ]
+}

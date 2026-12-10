@@ -235,6 +235,8 @@ export const trialRowSchema = z.object({
   ends_at: z.string(),
   days_left: nn,
   status: z.string().nullish(),
+  /* Proposed (batch 19), M3 "no card yet": whether a card is on file for after the trial. */
+  has_card: z.boolean().nullish().catch(null),
 });
 export type TrialRow = z.infer<typeof trialRowSchema>;
 export const trialsPageSchema = z.object({ days: n.catch(7), count: nn, items: z.array(trialRowSchema), next_before: z.string().nullish() });
