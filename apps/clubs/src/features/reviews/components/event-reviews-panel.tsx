@@ -1,11 +1,11 @@
 "use client";
 
 import { Loader2Icon, MessageSquareQuoteIcon, StarIcon } from "lucide-react";
-import { PersonAvatar, formatDate, formatNumber } from "@moa/app-kit";
+import { formatDate, formatNumber } from "@moa/app-kit";
 import { Button, CardLabel, EmptyState, FigurePanel, ProgressBar, Skeleton, cn } from "@moa/ui";
 
 import { REVIEW_PAGE_SIZE, useEventReviews } from "../queries";
-import { ratingDistribution, type Review } from "../schemas";
+import { ratingDistribution, reviewerName, type Review } from "../schemas";
 
 /**
  * What attendees said: the average and how the stars fall, then every
@@ -35,32 +35,22 @@ function Stars({ value, size = "sm" }: { value: number; size?: "sm" | "md" }) {
 }
 
 function ReviewRow({ review }: { review: Review }) {
-  const name = review.user?.profile?.full_name || review.user?.full_name || review.user?.username || "Someone";
+  // Anonymous to the club (BATCH8 item 5): a name only when the guest shared it, and never a face.
+  const name = reviewerName(review);
 
   return (
-    <li className="border-line-soft flex gap-3 border-t px-4 py-3 first:border-t-0">
-      {/* Their photo first: a reviewer with one used to show as initials,
-          since only the avatar they picked was read. */}
-      <PersonAvatar
-        name={name}
-        photo={review.user?.profile?.profile_pic}
-        avatar={review.user?.profile?.avatar}
-        className="size-8"
-        fallbackClassName="bg-muted text-muted-foreground font-mono text-[12px] font-semibold"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="text-ink truncate text-[13px] font-medium">{name}</span>
-          <Stars value={review.rating} />
-          {review.created_at ? <span className="text-ink-3 font-mono text-[11px]">{formatDate(review.created_at)}</span> : null}
-        </div>
-        {review.review?.trim() ? (
-          <p className="text-ink-2 mt-1 text-[12.5px] leading-[1.55] text-pretty">{review.review}</p>
-        ) : (
-          // A rating with no words is still signal; saying so beats a blank row.
-          <p className="text-ink-3 mt-1 text-[12px]">Rated without a comment.</p>
-        )}
+    <li className="border-line-soft border-t px-4 py-3 first:border-t-0">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span className="text-ink truncate text-[13px] font-medium">{name}</span>
+        <Stars value={review.rating} />
+        {review.created_at ? <span className="text-ink-3 font-mono text-[11px]">{formatDate(review.created_at)}</span> : null}
       </div>
+      {review.review?.trim() ? (
+        <p className="text-ink-2 mt-1 text-[12.5px] leading-[1.55] text-pretty">{review.review}</p>
+      ) : (
+        // A rating with no words is still signal; saying so beats a blank row.
+        <p className="text-ink-3 mt-1 text-[12px]">Rated without a comment.</p>
+      )}
     </li>
   );
 }

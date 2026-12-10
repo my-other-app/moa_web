@@ -32,10 +32,10 @@ describe("review parsing", () => {
     expect(page.items[0]!.review).toBeNull();
   });
 
-  it("tolerates a missing user, which the serialiser can emit", () => {
-    // Its serialiser catches per-row errors and can leave user null.
+  it("reads a row with no name as anonymous (BATCH8 item 5)", () => {
     const page = reviewPageSchema.parse({ items: [{ id: "3", rating: 3 }] });
-    expect(page.items[0]!.user).toBeUndefined();
+    expect(page.items[0]!.name ?? null).toBeNull();
+    expect(page.items[0]!.name_shown).toBe(false);
   });
 });
 

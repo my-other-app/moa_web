@@ -30,7 +30,7 @@ import { statementUrl, useFinance } from "@/features/finance";
 import { openPdf } from "@/features/idcards";
 import { useFeedback, usePolls } from "@/features/live";
 import { useResults } from "@/features/results";
-import { useEventReviews } from "@/features/reviews";
+import { reviewerName, useEventReviews } from "@/features/reviews";
 
 import { DcEventHeader, clock, dayLabel, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
@@ -447,7 +447,7 @@ function Report({ detail: d, s, onBack }: { detail: EventDetail; s: EventSummary
               <li key={r.id} className="flex flex-col px-5 py-3.5">
                 <span className="dc-body text-dc-ink">“{r.review!.trim()}”</span>
                 <span className="dc-caption text-dc-muted">
-                  {r.user?.full_name ?? "A guest"} · {r.rating} {plural(r.rating, "star")}
+                  {reviewerName(r)} · {r.rating} {plural(r.rating, "star")}
                 </span>
               </li>
             ))}

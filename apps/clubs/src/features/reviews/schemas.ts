@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { pictureSchema } from "@moa/app-kit";
 
 /**
  * Attendee reviews for one event.
@@ -13,23 +12,20 @@ export const reviewSchema = z.object({
   rating: z.number(),
   review: z.string().nullish(),
   created_at: z.string().nullish(),
-  user: z
-    .object({
-      id: z.coerce.number().nullish(),
-      username: z.string().nullish(),
-      full_name: z.string().nullish(),
-      profile: z
-        .object({
-          full_name: z.string().nullish(),
-          /* The avatar they picked: here the image itself, not `{id, name, image}`. */
-          avatar: pictureSchema,
-          /* The photo they uploaded, which wins over the avatar. */
-          profile_pic: pictureSchema,
-        })
-        .nullish(),
-    })
-    .nullish(),
+  /**
+   * Ratings are anonymous to clubs (BATCH8 item 5, waits on deploy): the
+   * server sends `user: null` and a "Meera N." `name` only when the guest
+   * ticked show-my-name (`name_shown`). Who rated is never read here, even
+   * from an older server that still sends `user`.
+   */
+  name: z.string().nullish().catch(null),
+  name_shown: z.boolean().catch(false),
 });
+
+/** The rater's shared name, else "A guest". */
+export function reviewerName(r: Pick<Review, "name" | "name_shown">): string {
+  return r.name_shown && r.name?.trim() ? r.name.trim() : "A guest";
+}
 
 export const reviewPageSchema = z.object({
   items: z.array(reviewSchema).default([]),

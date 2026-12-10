@@ -18,7 +18,7 @@ import { cn } from "@moa/ui";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@moa/ui";
 
 import { SURVEY_DELAYS, SURVEY_KIND_LABEL, useFeedback, useFeedbackMutations } from "@/features/live";
-import { useEventReviews } from "@/features/reviews";
+import { reviewerName, useEventReviews } from "@/features/reviews";
 
 import { dayLabel } from "../event/event-frame";
 import { DcBarRow, DcSwitch, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSelect, DcTag } from "@moa/dc";
@@ -38,7 +38,7 @@ function Body({ eventId, came }: { eventId: number; came: number }) {
   const editor = `/events/${eventId}/live?view=feedback`;
   if (!f) return <p className="dc-small text-dc-muted">{fb.isError ? "Couldn’t read the survey." : "Loading…"}</p>;
   const r = f.results;
-  const written = [...r.texts.map((t, i) => ({ id: `t${i}`, text: t, by: "Survey" })), ...(reviews.data?.pages.flatMap((p) => p.items) ?? []).filter((x) => x.review?.trim()).map((x) => ({ id: x.id, text: x.review!.trim(), by: `${x.user?.full_name ?? "A guest"} · ${x.rating} ${plural(x.rating, "star")}` }))];
+  const written = [...r.texts.map((t, i) => ({ id: `t${i}`, text: t, by: "Survey" })), ...(reviews.data?.pages.flatMap((p) => p.items) ?? []).filter((x) => x.review?.trim()).map((x) => ({ id: x.id, text: x.review!.trim(), by: `${reviewerName(x)} · ${x.rating} ${plural(x.rating, "star")}` }))];
   const overall = r.averages.find((a) => a.average != null);
   const answered = f.sent_count ? Math.round((r.responses / f.sent_count) * 100) : 0;
   const sent = Boolean(f.sent_at);
