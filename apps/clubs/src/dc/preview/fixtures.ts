@@ -362,7 +362,7 @@ const sale = (t: ReturnType<typeof tt>) => ({ id: t.id, name: t.name, price: t.p
 
 const freeTypes = [
   tt(11, "General", "Talks, lunch and the hackathon floor", 0, 300, 221),
-  tt(12, "App Track", "Gemma on Android workshop · Room A", 0, 80, 52, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k12" }),
+  tt(12, "App Track", "Gemma on Android workshop · Room A", 0, 80, 52, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k12", short_link: "https://myo.app/e/gemini-hack/t/app-track" }),
   tt(13, "Business Track", "AI agents for teams · Room B", 0, 60, 60, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k13" }),
 ];
 const paidTypes = [

@@ -95,6 +95,56 @@ export function DcField({
   );
 }
 
+/** "YYYY-MM-DDTHH:mm" (a datetime-local value, local time) as Figma writes it: "Sat 19 Dec, 18:00". */
+export function dcDateTimeText(v: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v ?? "");
+  if (!m) return "";
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  return `${day}, ${m[4]}:${m[5]}`;
+}
+
+/**
+ * A date and time field drawn as Figma's text box: the value reads "Sat 19 Dec, 18:00", an empty one shows
+ * its placeholder ("Now") in muted. The native picker sits on top, invisible: a click, Enter or Space opens it.
+ */
+export function DcDateTimeInput({ id, value, onChange, placeholder, min, max, invalid, className }: { id?: string; value: string | null | undefined; onChange: (v: string) => void; placeholder?: string; min?: string; max?: string; invalid?: boolean; className?: string }) {
+  const ref = React.useRef<HTMLInputElement>(null);
+  const text = dcDateTimeText(value);
+  const open = () => {
+    try {
+      ref.current?.showPicker?.();
+    } catch {
+      /* Not allowed outside a user gesture: the native field still takes typing. */
+    }
+  };
+  return (
+    <span aria-invalid={invalid || undefined} className={cn(dcInput, "relative flex items-center focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", className)}>
+      <span aria-hidden="true" className={cn("min-w-0 flex-1 truncate", text ? "text-dc-ink" : "text-dc-muted")}>
+        {text || placeholder}
+      </span>
+      <input
+        ref={ref}
+        id={id}
+        type="datetime-local"
+        value={value ?? ""}
+        min={min}
+        max={max}
+        aria-invalid={invalid || undefined}
+        onChange={(e) => onChange(e.target.value)}
+        onClick={open}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        }}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+    </span>
+  );
+}
+
 /** A light label tail: "About · the first two lines show on the card". */
 export function DcLabelNote({ children }: { children: React.ReactNode }) {
   return <span className="dc-small font-normal text-dc-muted"> · {children}</span>;

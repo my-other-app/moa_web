@@ -66,7 +66,7 @@ import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, DcNoticeBand, stageOf, useDcEvent, clock, dayLabel, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { DcField, DcLabelNote, DcSwitch, dcInput, DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { DcField, DcDateTimeInput, DcSwitch, dcInput, DcButton, DcDataBar, DcKpiCard, DcPanel, DcPanelHeader, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const asNum = (v: unknown): number | null => (v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
@@ -209,7 +209,7 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
       ) : (
         <TypesTable rows={rows} several={several} paid={paid} now={now} onEdit={setEditing} />
       )}
-      {paid ? (
+      {editing !== null && rows[editing] ? null : paid ? (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <CodesPanel />
           <div className="flex flex-col gap-4">
@@ -461,17 +461,18 @@ function TypeMenu({ row, count, several, onEdit }: { row: Row; count: number; se
 /** The list beside the edit panel: names and places, the one being edited marked. */
 function CompactTypes({ rows, active, onPick }: { rows: Row[]; active: number; onPick: (i: number) => void }) {
   return (
-    <DcPanel>
+    // Figma F8.3: while one type is being edited the whole list sits back at 55% (a hover or focus brings it forward).
+    <DcPanel className="opacity-55 transition-opacity hover:opacity-100 focus-within:opacity-100">
       <DcPanelHeader eyebrow="Ticket types" />
       <ul className="flex flex-col divide-y divide-dc-line">
         {rows.map((r) => (
           <li key={r.index}>
             <button type="button" onClick={() => onPick(r.index)} aria-current={r.index === active ? "true" : undefined} className={cn("flex w-full items-center gap-3 px-5 py-3 text-left transition-colors", r.index === active ? "bg-dc-accent-soft" : "hover:bg-dc-subtle")}>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className={cn("dc-small", r.index === active ? "text-dc-ink" : "text-dc-text")}>{r.name}</span>
+                <span className="dc-small-medium text-dc-ink">{r.name}</span>
                 {r.description ? <span className="dc-caption truncate text-dc-muted">{r.description}</span> : null}
               </span>
-              <span className="dc-small shrink-0 text-dc-muted tabular-nums">
+              <span className="dc-small shrink-0 text-dc-text tabular-nums">
                 {n(r.sold)}
                 {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
               </span>
@@ -484,6 +485,9 @@ function CompactTypes({ rows, active, onPick }: { rows: Row[]; active: number; o
 }
 
 /* ── Edit ticket type (F8.3) ──────────────────────────────────────────── */
+
+/** Figma F8.3 draws the editor's boxes with the light line (--dc-line), not the field line. */
+const EDIT_LINE = "border-dc-line";
 
 function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onClose: () => void }) {
   const { form, eventId, save, saving, savedAt } = useDcEventForm();
@@ -506,6 +510,8 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
   const draft = useWatch({ control: form.control, name: `ticket_types.${i}` }) as TicketTypeDraft | undefined;
   const hidden = Boolean(draft?.is_hidden);
   const link = hiddenTypeLink({ is_hidden: hidden, link: draft?.link });
+  // Figma's short link ("myo.app/e/gemini-hack/t/app-track"): a backend ask, read when it comes (the full link otherwise).
+  const shortLink = link ? (draft?.short_link ?? null) : null;
   const errs = (form.formState.errors.ticket_types as unknown as Record<string, Record<string, { message?: string }>> | undefined)?.[i] ?? {};
 
   const priceValue = several ? (draft?.price ?? "") : row.price || 0;
@@ -524,49 +530,36 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
       <DcPanelHeader eyebrow="Edit ticket type" meta={row.name} />
       <div className="flex flex-col gap-4 px-5 py-5">
         <DcField label="Name" htmlFor="tt-name" error={errs.name?.message}>
-          <input id="tt-name" className={dcInput} maxLength={80} {...form.register(`ticket_types.${i}.name`)} placeholder={i === 0 ? DEFAULT_TYPE_NAME : "Student, VIP, Early bird…"} />
+          <input id="tt-name" className={cn(dcInput, EDIT_LINE)} maxLength={80} {...form.register(`ticket_types.${i}.name`)} placeholder={i === 0 ? DEFAULT_TYPE_NAME : "Student, VIP, Early bird…"} />
         </DcField>
-        <div className="grid gap-3 sm:grid-cols-2">
+        {/* Figma F8.3 "price + places" is 88 tall (its focused Places box is 42): the row keeps that height so the fields below sit where Figma has them. */}
+        <div className="grid gap-3 sm:min-h-[88px] sm:grid-cols-2">
           <DcField label="Price" htmlFor="tt-price" error={errs.price?.message} hint={priceDisabled ? "Paid tickets need a plan with tickets." : "0 = free"}>
             <span className="relative flex items-center">
               <span aria-hidden="true" className="dc-small pointer-events-none absolute left-3 text-dc-muted">
                 ₹
               </span>
-              <input id="tt-price" type="number" min="0" step="any" inputMode="decimal" className={cn(dcInput, "pl-7")} value={String(priceValue)} disabled={priceDisabled} onChange={(e) => setPrice(e.target.value)} />
+              <input id="tt-price" type="number" min="0" step="any" inputMode="decimal" className={cn(dcInput, EDIT_LINE, "pl-7")} value={String(priceValue)} disabled={priceDisabled} onChange={(e) => setPrice(e.target.value)} />
             </span>
           </DcField>
           <DcField label="Places" htmlFor="tt-places" error={errs.capacity?.message} hint={row.sold > 0 ? `Can go up, not below ${n(row.sold)}` : "Blank: no cap"}>
-            <input id="tt-places" type="number" min={row.sold || 0} step="1" inputMode="numeric" className={dcInput} value={String(placesValue ?? "")} onChange={(e) => setPlaces(e.target.value)} placeholder="No cap" />
+            <input id="tt-places" type="number" min={row.sold || 0} step="1" inputMode="numeric" className={cn(dcInput, EDIT_LINE)} value={String(placesValue ?? "")} onChange={(e) => setPlaces(e.target.value)} placeholder="No cap" />
           </DcField>
         </div>
-        <DcField label={<>Description<DcLabelNote>optional</DcLabelNote></>} htmlFor="tt-desc" error={errs.description?.message}>
-          <input id="tt-desc" className={dcInput} maxLength={500} {...form.register(`ticket_types.${i}.description`)} placeholder="Who it is for, what it includes" />
+        <DcField label="Description · optional" htmlFor="tt-desc" error={errs.description?.message}>
+          <input id="tt-desc" className={cn(dcInput, EDIT_LINE)} maxLength={500} {...form.register(`ticket_types.${i}.description`)} placeholder="Who it is for, what it includes" />
         </DcField>
+        {/* Figma F8.3: written dates ("Now", "Sat 19 Dec, 18:00"), no captions; the per-person limit isn't on this form (a value set earlier is kept). */}
         <div className="grid gap-3 sm:grid-cols-2">
-          <DcField label="On sale from" htmlFor="tt-start" error={errs.sales_start?.message} hint="Blank: now">
-            <input id="tt-start" type="datetime-local" className={dcInput} {...form.register(`ticket_types.${i}.sales_start`)} />
+          <DcField label="On sale from" htmlFor="tt-start" error={errs.sales_start?.message}>
+            <DcDateTimeInput id="tt-start" className={EDIT_LINE} value={draft?.sales_start as string | undefined} placeholder="Now" invalid={Boolean(errs.sales_start)} onChange={(v) => form.setValue(`ticket_types.${i}.sales_start`, v as never, dirty)} />
           </DcField>
-          <DcField label="Until" htmlFor="tt-end" error={errs.sales_end?.message} hint="Blank: until sign-up closes">
-            <input id="tt-end" type="datetime-local" className={dcInput} {...form.register(`ticket_types.${i}.sales_end`)} />
+          <DcField label="Until" htmlFor="tt-end" error={errs.sales_end?.message}>
+            <DcDateTimeInput id="tt-end" className={EDIT_LINE} value={draft?.sales_end as string | undefined} placeholder="When sign-up closes" invalid={Boolean(errs.sales_end)} onChange={(v) => form.setValue(`ticket_types.${i}.sales_end`, v as never, dirty)} />
           </DcField>
         </div>
-        <DcField label={<>Per person<DcLabelNote>optional</DcLabelNote></>} htmlFor="tt-pp" error={errs.per_person_limit?.message} hint="Blank: no limit" className="sm:max-w-[50%] sm:pr-1.5">
-          <input
-            id="tt-pp"
-            type="number"
-            min="1"
-            max="100"
-            step="1"
-            inputMode="numeric"
-            className={dcInput}
-            // Controlled, not registered: a registered empty box would turn "not set" into "" and read as a change.
-            value={draft?.per_person_limit === undefined || draft?.per_person_limit === null ? "" : String(draft.per_person_limit)}
-            onChange={(e) => form.setValue(`ticket_types.${i}.per_person_limit`, (e.target.value === "" ? undefined : e.target.value) as never, dirty)}
-            placeholder="No limit"
-          />
-        </DcField>
-        <div className="flex flex-col gap-3 rounded-dc-lg border border-dc-line px-4 py-3.5">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-col gap-2.5 rounded-dc-lg border border-dc-line px-3.5 py-3">
+          <div className="flex items-center gap-2.5">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="dc-small-medium text-dc-ink">Hidden — sold only through its own link</span>
               <span className="dc-caption text-dc-text">It won&apos;t show on the event page.</span>
@@ -575,14 +568,14 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
           </div>
           {hidden ? (
             link ? (
-              <div className="flex items-center gap-3 rounded-dc-img bg-dc-sunken py-1.5 pr-1.5 pl-3">
-                <span className="dc-mono min-w-0 flex-1 truncate text-dc-ink">{link.replace(/^https?:\/\//, "")}</span>
+              <div className="flex items-center gap-2 rounded-dc-img bg-dc-sunken py-2 pr-2 pl-3">
+                <span className="dc-mono min-w-0 flex-1 truncate text-dc-ink">{(shortLink ?? link).replace(/^https?:\/\//, "")}</span>
                 <DcButton
                   size="sm"
                   onClick={() =>
-                    void navigator.clipboard.writeText(link).then(
+                    void navigator.clipboard.writeText(shortLink ?? link).then(
                       () => toast.success("Link copied"),
-                      () => window.prompt("Copy this link", link)
+                      () => window.prompt("Copy this link", shortLink ?? link)
                     )
                   }
                 >
@@ -595,7 +588,7 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
           ) : null}
         </div>
         {row.held ? (
-          <div className="flex flex-col gap-0.5 rounded-dc-lg bg-dc-warn-bg px-4 py-3">
+          <div className="flex flex-col gap-0.5 rounded-dc-lg bg-dc-warn-bg px-4 py-3.5">
             <p className="dc-small-medium text-dc-ink">
               {n(row.sold)} {row.sold === 1 ? "person already holds" : "people already hold"} this ticket
             </p>

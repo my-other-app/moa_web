@@ -47,6 +47,8 @@ export const ticketTypeSchema = z.object({
    * door staff, an event with no page yet, or a server without links.
    */
   link: optionalText.catch(null),
+  /** A short form of `link` to read out or print (Figma F8.3 "myo.app/e/gemini-hack/t/app-track"). Backend ask; optional. */
+  short_link: optionalText.catch(null),
 });
 export type TicketType = z.infer<typeof ticketTypeSchema>;
 
@@ -262,6 +264,7 @@ export const ticketTypeDraftSchema = z
     sold: z.number().optional(),
     has_registrations: z.boolean().optional(),
     link: z.string().nullish(),
+    short_link: z.string().nullish(),
   })
   .superRefine((v, ctx) => {
     if (v.sales_start && v.sales_end && v.sales_end <= v.sales_start) {
@@ -293,6 +296,7 @@ export function draftOf(t: TicketType): TicketTypeDraft {
     sold: t.sold,
     has_registrations: t.has_registrations,
     link: t.link,
+    short_link: t.short_link,
   };
 }
 

@@ -23,3 +23,7 @@ F2.1-guests-coming-in both 512,336,1040,376 1136,676,1250,714
 F8.1-tickets-free both 0,828,1440,963
 # Owner, 11 Dec (decision 1), Figma slip: F8.2's CLUBMEMBER row is 125 tall because of an empty 87x100 spacer inside it; every other row is 53, so we keep 53 and mask that row and the EARLY10 row it pushes down.
 F8.2-tickets-paid both 398,700,1000,884
+# Owner, 11 Dec (decision 5), Figma data slip: F8.3 edits App Track with 60 places and 37 holders, while the list beside it (and F8.1) reads 52 / 80; we show the list's numbers. Masked: the Places field (Figma also draws it focused at 42px, which pushes its hint 2px below Price's) and the banner's count.
+F8.3-tickets-edit both 1168,448,1378,518 970,839,1185,861
+# Standing rule (owner, 11 Dec), Figma data slip: F8.3's App Track sells "Until Sat 19 Dec, 18:00", but F8.1 and F8.3's own list show it with no end ("on sale until" would follow its description); we keep it open to the close of sign-up.
+F8.3-tickets-edit both 1180,640,1366,670
