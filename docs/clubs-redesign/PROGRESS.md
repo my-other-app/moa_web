@@ -43,7 +43,8 @@
 **Backend asks (batch, optional in code):** WhatsApp as a message channel (G79); check-in row `again`; `by_door[].lost_tickets`; `by_door[].scanners [{id, name, admits}]`; `timing.door_opened_at`.
 
 **Next (in order)**
-1. Tickets F8.3 (3.4), F8.4 (3.16), F8.5 (3.03), F8.6 (5.37); then F4.5 (5.58). F4.3/F4.7 need product calls first (see below).
+1. Tickets: F8.3 (3.4): dim the unpicked rows in the compact list (46px rows), field lines in the editor (Figma uses the light line), formatted date fields ("Now", "Sat 19 Dec, 18:00") instead of native datetime inputs, no "Per person" or "Blank:" captions, Save changes / Cancel under the form; Figma's 60 places / 37 holders against the list's 52/80 is a slip (mask). F8.4 (3.16). F8.5 (3.03) needs per-ticket-type "came" from the backend (ask: `by_type[].checked_in` by ticket type), plus "ended 18:20 · 288 came", Download CSV and walk-ins. F8.6 (5.37). Then F4.5 (5.58).
+   - F4.3/F4.7 (Send an update) need product calls first: the Food & breaks kind (G83), WhatsApp/Email on an update (G79), a "Not in yet" audience, read % (G82) and the daily push quota line ("7 of 10 pushes left today").
 2. Near-passes: F2.1, F2.3 (40 edges), F2.5, F1.4, F1.5, F9.2, F9.3, D1.
 3. Frames at 3–7, then F26.2, F29.2, F32.3, F33.3, F35.2, F30.1, F36.5.
 4. Build the 114 unbuilt screens; F2.6 missing-answers state + ask button.
