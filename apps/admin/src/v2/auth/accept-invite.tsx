@@ -52,6 +52,7 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
   const [name, setName] = React.useState<string>("");
   const [named, setNamed] = React.useState(false);
   const [problem, setProblem] = React.useState<string | null>(null);
+  const [tried, setTried] = React.useState(false);
   const busy = accept.isPending || login.isPending;
 
   if (!token) return <Dead text={DEAD.INVITE_INVALID!} />;
@@ -71,12 +72,14 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
   }
   const role = roleFrom(invite.role);
   const expires = inviteExpiry(invite.expires_at);
-  const short = password.length > 0 && password.length < MIN_ADMIN_PASSWORD;
+  // Figma draws Accept lit before anything is typed; a short password says so once tried.
+  const short = (tried || password.length > 0) && password.length < MIN_ADMIN_PASSWORD;
   const ready = password.length >= MIN_ADMIN_PASSWORD;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!ready || busy) return;
+    if (busy) return;
+    if (!ready) return setTried(true);
     setProblem(null);
     try {
       await accept.mutateAsync(password);
@@ -94,10 +97,13 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
   }
 
   return (
-    <AuthCard title="Accept invite" body={`${invite.invited_by_name ? `${invite.invited_by_name} added you` : "You’ve been added"} as ${ROLE_NAME[role]}. ${ROLE_REACH[role]}`}>
+    <AuthCard
+      title="You’re invited to MyOtherApp Admin"
+      body={`${invite.invited_by_name ? `${invite.invited_by_name} added you` : "You’ve been added"} as ${ROLE_NAME[role]}. ${ROLE_REACH[role]}`}
+    >
       <form noValidate onSubmit={submit} className="flex w-full flex-col gap-4">
-        <AdminTextField label="Your name" value={name} onChange={setName} autoComplete="name" disabled={busy} hint="How other admins see you" />
         <AdminTextField label="Email" value={invite.email} onChange={() => undefined} disabled hint="From the invite · can’t be changed" />
+        <AdminTextField label="Your name" value={name} onChange={setName} autoComplete="name" disabled={busy} />
         <AdminTextField
           label="Choose a password"
           type="password"
@@ -105,16 +111,15 @@ export function AcceptInviteV2({ token }: { token: string | null }) {
           onChange={setPassword}
           autoComplete="new-password"
           disabled={busy}
-          autoFocus
           error={short ? `At least ${MIN_ADMIN_PASSWORD} characters` : null}
           hint={`At least ${MIN_ADMIN_PASSWORD} characters`}
         />
         {problem ? <AuthNotice>{problem}</AuthNotice> : null}
-        <DcButton type="submit" tone="accent" className="w-full" disabled={!ready || busy}>
+        <DcButton type="submit" tone="accent" className="w-full" disabled={busy}>
           {busy ? "Setting up…" : "Accept and continue"}
         </DcButton>
       </form>
-      <p className="dc-caption w-full text-center text-dc-muted">
+      <p className="dc-caption w-full text-dc-muted">
         Next you’ll turn on two-factor.{expires ? ` This invite expires ${expires}.` : ""}
       </p>
     </AuthCard>

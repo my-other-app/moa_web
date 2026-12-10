@@ -45,14 +45,15 @@ export const sessions = [
 ];
 
 export const invite = {
-  email: "meera@myotherapp.in",
-  full_name: "Meera N.",
+  email: "neha.s@example.com",
+  full_name: "Neha S.",
+  invited_by_name: "Nikhil Varma",
   role: "support",
   expires_at: new Date(now + 3 * 24 * 3_600_000).toISOString(),
   has_password: false,
 };
 
 export const setup = {
-  provisioning_uri: "otpauth://totp/Myotherapp%20Admin:aisha%40myotherapp.in?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Myotherapp%20Admin",
-  secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+  provisioning_uri: "otpauth://totp/Myotherapp%20Admin:aisha%40myotherapp.in?secret=JBSWY3DPEHPK3PXP&issuer=Myotherapp%20Admin",
+  secret: "JBSWY3DPEHPK3PXP",
 };

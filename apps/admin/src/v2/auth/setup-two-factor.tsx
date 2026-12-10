@@ -27,6 +27,17 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
   );
 }
 
+/** Figma's QR placeholder (160, sunken, line border, "QR code"): the preview's stand-in for the real code. */
+function QrStandIn() {
+  return (
+    <div className="flex w-full justify-center">
+      <div aria-hidden="true" className="dc-caption grid size-40 place-items-center rounded-xl border border-dc-line bg-dc-sunken text-dc-muted">
+        QR code
+      </div>
+    </div>
+  );
+}
+
 function Qr({ uri }: { uri: string }) {
   const qr = React.useMemo(() => drawQr(uri), [uri]);
   return (
@@ -44,12 +55,16 @@ function Qr({ uri }: { uri: string }) {
   );
 }
 
-/** `preview` (the /dc-preview route only) draws a fixed key without calling the API. */
+/**
+ * `preview` (the /dc-preview route only) draws a fixed key without calling the API,
+ * and Figma's QR placeholder in place of the drawn code.
+ */
 export function SetupTwoFactor({ preview }: { preview?: { provisioning_uri: string; secret: string } } = {}) {
   const router = useRouter();
   const start = useStartSetup();
   const enable = useEnableTotp();
   const [code, setCode] = React.useState("");
+  const [short, setShort] = React.useState(false);
   const [codes, setCodes] = React.useState<string[] | null>(null);
   const started = React.useRef(false);
 
@@ -98,9 +113,9 @@ export function SetupTwoFactor({ preview }: { preview?: { provisioning_uri: stri
         </AuthNotice>
       ) : setup ? (
         <>
-          <Qr uri={setup.provisioning_uri} />
+          {preview ? <QrStandIn /> : <Qr uri={setup.provisioning_uri} />}
           <p className="dc-caption w-full text-dc-text">
-            Can’t scan? Enter this key: <span className="dc-mono select-all">{groupKey(setup.secret)}</span>
+            Can’t scan? Enter this key: <span className="select-all">{groupKey(setup.secret)}</span>
           </p>
         </>
       ) : (
@@ -111,7 +126,9 @@ export function SetupTwoFactor({ preview }: { preview?: { provisioning_uri: stri
         className="flex w-full flex-col gap-4"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!ready || enable.isPending || !setup) return;
+          if (enable.isPending || !setup) return;
+          // Figma draws Turn on lit before a code is typed; a short code says so (as A0.2's Verify).
+          if (!ready) return setShort(true);
           try {
             setCodes(await enable.mutateAsync(code.replace(/\s/g, "")));
           } catch {
@@ -119,9 +136,19 @@ export function SetupTwoFactor({ preview }: { preview?: { provisioning_uri: stri
           }
         }}
       >
-        <AdminTextField label="Code from the app" value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" disabled={!setup || enable.isPending} />
-        {enable.isError ? <AuthNotice>{enable.error instanceof Error ? enable.error.message : "That code didn’t work."}</AuthNotice> : null}
-        <DcButton type="submit" tone="accent" className="w-full" disabled={!setup || !ready || enable.isPending}>
+        <AdminTextField
+          label="Code from the app"
+          value={code}
+          onChange={(v) => {
+            setCode(v);
+            setShort(false);
+          }} inputMode="numeric" autoComplete="one-time-code" disabled={!setup || enable.isPending} />
+        {enable.isError ? (
+          <AuthNotice>{enable.error instanceof Error ? enable.error.message : "That code didn’t work."}</AuthNotice>
+        ) : short ? (
+          <AuthNotice>Type all 6 digits.</AuthNotice>
+        ) : null}
+        <DcButton type="submit" tone="accent" className="w-full" disabled={!setup || enable.isPending}>
           {enable.isPending ? "Turning on…" : "Turn on"}
         </DcButton>
       </form>
