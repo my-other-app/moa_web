@@ -7,7 +7,7 @@ import { CameraIcon, CameraOffIcon, DoorClosedIcon, HandIcon, PrinterIcon, ScanL
 import { PrintFrame, cardPdfUrl } from "@/features/idcards";
 import { PrintChoice } from "@/features/printing";
 
-import { gateHeaders, sendCardToPrinter } from "../api";
+import { gateHeaders, isGateTestMode, sendCardToPrinter } from "../api";
 import { afterHandover, OFFLINE_ADMISSION_NUMBER_CARD, OFFLINE_DESK_CARD, OFFLINE_NOT_A_TICKET_CARD, STATION_SAVED_CARD, UNVERIFIED_CARD, needsHandCheckIn, offlineRepeatCard, outcomeCard, stationOfflineRepeatCard, type OutcomeCardModel } from "../lib/outcome-copy";
 import { cameraProblem, startScanner, type Scanner } from "../lib/scanner";
 import { useCheckInByHand, useScanMutation, type Enqueue } from "../queries";
@@ -96,7 +96,7 @@ export function ScanStage({ gateKey, ctx, door, online, enqueue, purpose = null 
     async (raw: string) => {
       const value = raw.trim();
       if (!value || scan.isPending) return;
-      const body: ScanBody = { code: value, door, scanned_at: new Date().toISOString(), client_ref: newRef() };
+      const body: ScanBody = { code: value, door, scanned_at: new Date().toISOString(), client_ref: newRef(), ...(isGateTestMode() ? { test_mode: true } : {}) };
       try {
         const res = await scan.mutateAsync(body);
         clearTimeout(dismissTimer.current);

@@ -33,6 +33,19 @@ const GATE_RENEWAL = { ...SESSION_RENEWAL, onEnded: () => window.location.assign
  * phone opened on a gate link needs no account; without one, the session
  * cookie identifies the volunteer or the club as everywhere else.
  */
+/**
+ * Door test mode (BATCH14 item 2, waits on deploy): while on, each scan and
+ * hand check-in carries `test_mode: true` in its body (stamped when made, so a
+ * queued scan keeps its kind; the session-wide `X-Gate-Test-Mode` header would
+ * turn real scans queued earlier into tests). The server reads it as a real
+ * scan, admits nobody, and answers `test {would_admit, door_open}`.
+ */
+let testMode = false;
+export const setGateTestMode = (on: boolean) => {
+  testMode = on;
+};
+export const isGateTestMode = () => testMode;
+
 export const gateClient = (key: string | null) => {
   const k = key ?? "";
   let c = clients.get(k);
@@ -81,7 +94,7 @@ export async function searchGuests(key: string | null, eventId: number, q: strin
 }
 
 export async function checkInByHand(key: string | null, eventId: number, registrationId: string, door: string | null) {
-  return scanResultSchema.parse(await gateClient(key).post<unknown>(`${base(eventId)}/check-in/${encodeURIComponent(registrationId)}`, { door }));
+  return scanResultSchema.parse(await gateClient(key).post<unknown>(`${base(eventId)}/check-in/${encodeURIComponent(registrationId)}`, { door, ...(testMode ? { test_mode: true } : {}) }));
 }
 
 export async function undoCheckIn(key: string | null, eventId: number, registrationId: string) {

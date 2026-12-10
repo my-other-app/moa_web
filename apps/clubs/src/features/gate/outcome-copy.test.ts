@@ -96,3 +96,14 @@ describe("what the door reads from the server", () => {
     expect(r.attendee?.admission_no).toBe("MOA-0042-E123");
   });
 });
+
+describe("door test mode (BATCH14 item 2)", () => {
+  it("marks a test scan and says whether the guest would be let in", async () => {
+    const { outcomeCard } = await import("./lib/outcome-copy");
+    const base = { outcome: "CHECKED_IN" as const, attendee: null, checked_in_at: null, checked_in_by: null, other_event: null, revoked_at: null, capture: { ask: false, required: false, reason: "" }, replayed: false, badge: { auto: false, may_print: false, printed_at: null, policy: "anyone" } };
+    expect(outcomeCard({ ...base, test_mode: true, test: { would_admit: true, door_open: true } }, "Door").tag).toBe("Test · Would be let in");
+    const shut = outcomeCard({ ...base, test_mode: true, test: { would_admit: false, door_open: false } }, "Door");
+    expect(shut.tag).toBe("Test · Would not be let in: the door is shut");
+    expect(shut.tone).toBe("caution");
+  });
+});

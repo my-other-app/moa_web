@@ -171,7 +171,18 @@ export const OFFLINE_DESK_CARD: OutcomeCardModel = {
 };
 
 /** Every outcome card in one place: plain, direct, and it says what to do next. */
+/**
+ * BATCH14 door test mode: the same card a real scan gives, marked as a test,
+ * saying whether the guest would have been let in. Nobody was admitted.
+ */
 export const outcomeCard = (res: ScanResult, door: string): OutcomeCardModel => {
+  const card = realOutcomeCard(res, door);
+  if (!res.test_mode) return card;
+  const would = res.test ? (res.test.would_admit ? "Would be let in" : res.test.door_open ? "Would not be let in" : "Would not be let in: the door is shut") : "Test scan";
+  return { ...card, tone: res.test?.would_admit ? "admit" : card.tone === "admit" ? "caution" : card.tone, tag: `Test · ${would}`, note: [card.note, "Test mode: nobody was checked in."].filter(Boolean).join(" ") };
+};
+
+const realOutcomeCard = (res: ScanResult, door: string): OutcomeCardModel => {
   const a = res.attendee;
   const who = a ? a.name : "This guest";
   const sub = a ? [a.ticket_id, (ROLE_LABEL[a.role] ?? a.role).toUpperCase(), door.toUpperCase()].filter(Boolean).join(" · ") : undefined;

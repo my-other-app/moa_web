@@ -181,6 +181,9 @@ export const scanResultSchema = z.object({
   revoked_at: z.string().nullable(),
   capture: z.object({ ask: z.boolean(), required: z.boolean(), reason: z.string() }),
   replayed: z.boolean().default(false),
+  /** BATCH14 door test mode (waits on deploy): what a real scan would have done; nothing was admitted. */
+  test_mode: z.boolean().optional(),
+  test: z.object({ would_admit: z.boolean(), door_open: z.boolean() }).nullish().catch(null),
   /** What the console should do about the ID card. */
   badge: z.object({ auto: z.boolean(), may_print: z.boolean(), printed_at: z.string().nullish(), policy: z.string() }).default({ auto: false, may_print: false, printed_at: null, policy: "anyone" }),
   /** Why a refusal is what it is, when the server says: ADMISSION_NUMBER_HINT. */
@@ -319,6 +322,8 @@ export function purposeOf(ctx: Pick<GateContext, "doors" | "me" | "quests">, doo
 export const captureResultSchema = z.object({ phone: z.string(), shared_with: z.array(z.string()).default([]) });
 
 export interface ScanBody {
+  /** BATCH14 door test mode: stamped when the scan is made, so a queued test scan never admits anyone later. */
+  test_mode?: boolean;
   code: string;
   door?: string | null;
   scanned_at: string;

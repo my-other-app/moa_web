@@ -7,7 +7,7 @@ import { ApiError } from "@moa/api";
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, EmptyState, FigurePanel, InitialsAvatar, Skeleton, cn } from "@moa/ui";
 import { ChevronDownIcon, DoorOpenIcon, GiftIcon, LockIcon, MapPinIcon, PackageIcon, RefreshCwIcon, ScanLineIcon, SearchIcon, ServerCrashIcon, Link2OffIcon, UserPlusIcon, UserXIcon, WifiOffIcon } from "lucide-react";
 
-import { DOOR_STORAGE, KEY_STORAGE } from "../api";
+import { DOOR_STORAGE, KEY_STORAGE, setGateTestMode } from "../api";
 import { HAPTIC } from "../lib/outcome-copy";
 import { replayProblem, withReplayed, type ReplayReport as ReplayReportModel, type ReplayedScan } from "../lib/replay";
 import { useGateContext, useOfflineQueue } from "../queries";
@@ -202,6 +202,13 @@ function Console({ gateKey, ctx }: { gateKey: string | null; ctx: GateContext })
     }
   }, []);
   const { online, queued, retrying, enqueue } = useOfflineQueue(gateKey, eventId, onDrained);
+  // BATCH14 door test mode (waits on deploy): opened from the dashboard's "Test the scanner" (?test=1).
+  const search = useSearchParams();
+  const [testOn, setTestOn] = React.useState(() => search.get("test") === "1");
+  React.useEffect(() => {
+    setGateTestMode(testOn);
+    return () => setGateTestMode(false);
+  }, [testOn]);
   const p = ctx.permissions;
   // What the door is for: an entrance (null) behaves exactly as it always has.
   const purpose = door ? purposeOf(ctx, door) : null;
@@ -219,6 +226,14 @@ function Console({ gateKey, ctx }: { gateKey: string | null; ctx: GateContext })
     <div className="bg-canvas min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-[512px] flex-col lg:max-w-[1080px]">
         <header className="bg-surface border-line-soft sticky top-0 z-20 border-b">
+          {testOn ? (
+            <div role="status" className="bg-caution-soft text-ink flex items-center gap-3 px-4 py-2 text-[13px]">
+              <span className="min-w-0 flex-1">Test mode: scans are read as real ones, but nobody is checked in.</span>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setTestOn(false)}>
+                Leave test mode
+              </Button>
+            </div>
+          ) : null}
           <div className="flex items-start gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
             <div className="min-w-0 flex-1">
               <p className="eyebrow truncate">{ctx.event.org_name || "Gate"}</p>
