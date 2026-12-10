@@ -38,7 +38,7 @@ import { connectedByLabel, MCP_URL, useConnectedApps, useDisconnectApp, type Con
 import { HOW_TO, isMcpOff } from "@/features/mcp/schemas";
 import { useMessageUsage, usedLine, type ChannelUsage } from "@/features/message-usage";
 import { gatewayErrorMessage, hasAccount, useDisconnectGateway, useGateway, useSaveGateway, useVerifyGateway, type Gateway } from "@/features/payments";
-import { PAYOUT_STATUS, usePayouts } from "@/features/payouts";
+import { PAYOUT_STATUS, usePayoutDetail, usePayouts } from "@/features/payouts";
 import { useRevokeSession, useSecurity, useSignOutOthers } from "@/features/security";
 
 import { useDcPage } from "../shell/dc-shell";
@@ -980,6 +980,7 @@ const dateIn = (iso: string | null | undefined) => (iso ? new Date(iso.length ==
 function Payouts() {
   const { can } = useAccess();
   const q = usePayouts(Boolean(can.money));
+  const [open, setOpen] = React.useState<number | null>(null);
   if (!can.money || q.isError) return null;
   const first = q.data?.pages[0];
   if (first === null) return null;
@@ -1022,11 +1023,16 @@ function Payouts() {
         <ul className="divide-y divide-dc-line border-t border-dc-line">
           {items.map((p) => {
             const st = PAYOUT_STATUS[p.status] ?? { label: p.status, tone: "neutral" as const };
+            const shown = open === p.id;
             return (
               <li key={p.id}>
                 <Row title={inr(p.amount)} body={[p.paid_on ? `paid ${dateIn(p.paid_on)}` : p.run_on ? `made ${dateIn(p.run_on)}` : dateIn(p.created_at), p.reference ? `ref ${p.reference}` : null, p.failure_reason].filter(Boolean).join(" · ")}>
                   <DcTag tone={st.tone}>{st.label}</DcTag>
+                  <DcButton size="sm" tone="ghost" aria-expanded={shown} onClick={() => setOpen(shown ? null : p.id)}>
+                    {shown ? "Hide lines" : "Lines"}
+                  </DcButton>
                 </Row>
+                {shown ? <PayoutLines id={p.id} /> : null}
               </li>
             );
           })}
@@ -1042,6 +1048,42 @@ function Payouts() {
         </div>
       ) : null}
     </DcPanel>
+  );
+}
+
+/**
+ * One payout's lines per event: sales, Razorpay's fee, MyOtherApp's
+ * commission (BATCH8 item 2, waits on deploy; the line only shows when
+ * there is one), refunds and what reached the club.
+ */
+function PayoutLines({ id }: { id: number }) {
+  const q = usePayoutDetail(id);
+  if (q.isError) return <p className="dc-caption border-t border-dc-line px-4 py-2.5 text-dc-text">The lines could not be loaded.</p>;
+  if (!q.data) return <div className="border-t border-dc-line px-4 py-2.5"><Skeleton rows={1} /></div>;
+  const d = q.data;
+  return (
+    <div className="border-t border-dc-line bg-dc-subtle px-4 py-2.5">
+      {d.events.length ? (
+        <ul className="flex flex-col gap-2">
+          {d.events.map((e, i) => (
+            <li key={e.event.id ?? `x${i}`} className="dc-caption text-dc-text">
+              <span className="dc-small-medium block text-dc-ink">{e.event.name ?? "Event"}{e.paid_before ? " · paid before" : ""}</span>
+              {[
+                `${e.sales} sale${e.sales === 1 ? "" : "s"} ${inr(e.sales_amount)}`,
+                e.fees_amount ? `Razorpay fee ${inr(e.fees_amount)}` : null,
+                e.commission_amount ? `MyOtherApp commission ${inr(e.commission_amount)}` : null,
+                e.refunds_amount ? `refunds ${inr(e.refunds_amount)}` : null,
+                e.chargebacks_amount ? `chargebacks ${inr(e.chargebacks_amount)}` : null,
+                `net ${inr(e.net_amount)}`,
+              ].filter(Boolean).join(" · ")}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="dc-caption text-dc-text">No event lines in this payout.</p>
+      )}
+      {d.carried_forward.total ? <p className="dc-caption mt-2 text-dc-text">Carried forward {inr(d.carried_forward.total)}</p> : null}
+    </div>
   );
 }
 

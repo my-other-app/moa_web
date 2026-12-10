@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@moa/app-kit";
 import { nullIfRouteMissing } from "@moa/api";
@@ -62,3 +62,38 @@ export const PAYOUT_STATUS: Record<string, { label: string; tone: "good" | "warn
   returned: { label: "Returned — paid again next run", tone: "bad" },
   void: { label: "Cancelled", tone: "neutral" },
 };
+
+/**
+ * One payout, per event (BATCH7 item 5; commission lines BATCH8 item 2, waits
+ * on deploy). `commission` is MyOtherApp's cut, taken at sale time on what is
+ * left after Razorpay's fee; 0 (or missing, before batch 8) means none.
+ * Amounts are signed rupees: fees, commission and refunds come in negative.
+ */
+const lineSchema = z.object({
+  event: z.object({ id: z.coerce.number().nullish(), name: z.string().nullish() }).catch({ id: null, name: null }),
+  paid_before: z.boolean().catch(false),
+  sales: z.coerce.number().catch(0),
+  sales_amount: rupees,
+  fees_amount: rupees,
+  commission_amount: rupees,
+  refunds_amount: rupees,
+  chargebacks_amount: rupees,
+  net_amount: rupees,
+});
+export type PayoutLine = z.infer<typeof lineSchema>;
+
+export const payoutDetailSchema = z.object({
+  events: z.array(lineSchema).catch([]),
+  carried_forward: z.object({ total: rupees }).catch({ total: 0 }),
+});
+export type PayoutDetail = z.infer<typeof payoutDetailSchema>;
+
+export function usePayoutDetail(id: number | null) {
+  return useQuery({
+    queryKey: [...PAYOUTS_KEY, "detail", id],
+    queryFn: async () => payoutDetailSchema.parse(await api.get<unknown>(`/api/v1/clubs/finance/payouts/${id}`)),
+    enabled: id !== null,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
