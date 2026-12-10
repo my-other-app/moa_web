@@ -50,6 +50,9 @@ export const jobSchema = z.object({
   locked_by: z.string().nullish(),
   locked_until: z.string().nullish(),
   priority: z.number().nullish(),
+  /* Proposed (batch 19), S3: the job in words ("Send certificate emails") and what it was for ("DevFest Kochi · 288 guests"). */
+  title: z.string().nullish().catch(null),
+  context: z.string().nullish().catch(null),
 });
 export type Job = z.infer<typeof jobSchema>;
 

@@ -36,6 +36,7 @@ export const PAGE_SCREENS = {
   revenue: "/v2/revenue",
   admins: "/v2/admins",
   activity: "/v2/activity",
+  jobs: "/v2/jobs",
   settings: "/v2/settings",
   trash: "/v2/trash",
   developers: "/v2/developers",

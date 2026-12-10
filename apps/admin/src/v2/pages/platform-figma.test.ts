@@ -88,3 +88,17 @@ describe("S2 activity cells", () => {
     expect(recordLabel({ entity_label: null, entity_type: "club", entity_id: "12" })).toBe("Club #12");
   });
 });
+
+describe("S3 queues", () => {
+  it("names queues from job names and adds same-named ones up", async () => {
+    const { queueLabel, queueRows } = await import("./jobs");
+    expect(queueLabel({ name: "email.send" })).toBe("Emails");
+    expect(queueLabel({ name: "payouts.sync" })).toBe("Money sync");
+    expect(queueLabel({ name: "odd_job" })).toBe("Odd job");
+    const rows = queueRows([
+      { name: "email.send", due: 90, scheduled: 0, running: 3, abandoned: 0, oldest_due_seconds: 60, dead: 1 },
+      { name: "email.digest", due: 6, scheduled: 0, running: 1, abandoned: 0, oldest_due_seconds: 30, dead: 0 },
+    ] as never);
+    expect(rows).toEqual([{ label: "Emails", waiting: 96, running: 4, failed: 1, oldest: 60 }]);
+  });
+});

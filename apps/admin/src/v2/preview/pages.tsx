@@ -5,6 +5,7 @@
 import * as React from "react";
 
 import { Activity } from "../pages/activity";
+import { Jobs } from "../pages/jobs";
 import { Admins } from "../pages/admins";
 import { Announcements } from "../pages/announcements";
 import { Avatars } from "../pages/avatars";
@@ -76,6 +77,7 @@ export const PAGE_ELEMENTS: Record<PageScreen, () => React.ReactNode> = {
   revenue: () => <Revenue />,
   admins: () => <Admins />,
   activity: () => <Activity />,
+  jobs: () => <Jobs />,
   settings: () => <Settings />,
   trash: () => <Trash />,
   developers: () => <Developers />,

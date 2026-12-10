@@ -278,10 +278,14 @@ export const jobsSummarySchema = z.object({
   oldest_waiting_seconds: nn,
   queues: z
     // core/jobs.stats: per job name; `abandoned` = lock ran out (stuck), `dead` = gave up.
-    .array(z.object({ name: z.string(), due: nn, scheduled: nn, running: nn, abandoned: nn, oldest_due_seconds: nn, dead: nn }).passthrough())
+    // label: proposed (batch 19), S3's "Emails" / "Money sync"; without it the page names the queue from the job's name.
+    .array(z.object({ name: z.string(), label: z.string().nullish().catch(null), due: nn, scheduled: nn, running: nn, abandoned: nn, oldest_due_seconds: nn, dead: nn }).passthrough())
     .catch([]),
   runners: nn,
   mode: z.string().nullish(),
+  /* Proposed (batch 19), S3: how long the oldest stuck job has been stuck ("For 40 min"), and the jobs that failed today then went through on a retry ("2 more retried fine"). */
+  stuck_for_seconds: nn,
+  retried_ok_today: nn,
 });
 export type JobsSummary = z.infer<typeof jobsSummarySchema>;
 

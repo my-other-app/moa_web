@@ -1,0 +1,141 @@
+{
+ "_doc": "S3 (709:10566 / 713:12907). Proposed (batch 19): job title/context, summary stuck_for_seconds + retried_ok_today, queue label.",
+ "GET /api/v1/admin/jobs-summary": {
+  "waiting": 128,
+  "running": 6,
+  "stuck": 1,
+  "failed_today": 3,
+  "oldest_waiting_seconds": 120,
+  "runners": 2,
+  "mode": "worker",
+  "stuck_for_seconds": 2400,
+  "retried_ok_today": 2,
+  "queues": [
+   {
+    "name": "email.send",
+    "label": "Emails",
+    "due": 96,
+    "scheduled": 0,
+    "running": 4,
+    "abandoned": 0,
+    "oldest_due_seconds": 60,
+    "dead": 1
+   },
+   {
+    "name": "whatsapp.send",
+    "label": "WhatsApp",
+    "due": 22,
+    "scheduled": 0,
+    "running": 1,
+    "abandoned": 0,
+    "oldest_due_seconds": 30,
+    "dead": 1
+   },
+   {
+    "name": "certificates.render",
+    "label": "Certificates",
+    "due": 10,
+    "scheduled": 0,
+    "running": 1,
+    "abandoned": 1,
+    "oldest_due_seconds": 120,
+    "dead": 1
+   },
+   {
+    "name": "payouts.sync",
+    "label": "Money sync",
+    "due": 0,
+    "scheduled": 0,
+    "running": 0,
+    "abandoned": 0,
+    "oldest_due_seconds": null,
+    "dead": 1
+   }
+  ]
+ },
+ "GET /api/v1/admin/jobs/items?state=stuck&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 11,
+    "name": "certificates.email",
+    "title": "Send certificate emails",
+    "context": "DevFest Kochi · 288 guests · started 10:01",
+    "state": "stuck",
+    "attempts": 1,
+    "max_attempts": 5,
+    "error": "No answer from the mail service",
+    "created_at": "2026-12-07T10:01:00+05:30"
+   }
+  ],
+  "total": 1,
+  "counts": {
+   "dead": 3,
+   "failing": 0,
+   "stuck": 1
+  },
+  "state": "stuck",
+  "stuck_after_minutes": 10,
+  "offset": 0,
+  "limit": 25
+ },
+ "GET /api/v1/admin/jobs/items?state=dead&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 12,
+    "name": "payouts.sync",
+    "title": "Sync Razorpay settlements",
+    "context": "For 5 Dec",
+    "state": "dead",
+    "attempts": 5,
+    "max_attempts": 5,
+    "error": "Razorpay said: too many requests",
+    "created_at": "2026-12-07T10:01:00+05:30"
+   },
+   {
+    "id": 13,
+    "name": "reminders.send",
+    "title": "Send event reminders",
+    "context": "Build with AI Day · 244 guests",
+    "state": "dead",
+    "attempts": 3,
+    "max_attempts": 5,
+    "error": "Template paused by Meta",
+    "created_at": "2026-12-07T10:01:00+05:30"
+   },
+   {
+    "id": 14,
+    "name": "search.reindex",
+    "title": "Rebuild search index",
+    "context": "People",
+    "state": "dead",
+    "attempts": 2,
+    "max_attempts": 5,
+    "error": "Ran out of time",
+    "created_at": "2026-12-07T10:01:00+05:30"
+   }
+  ],
+  "total": 3,
+  "counts": {
+   "dead": 3,
+   "failing": 0,
+   "stuck": 1
+  },
+  "state": "dead",
+  "stuck_after_minutes": 10,
+  "offset": 0,
+  "limit": 25
+ },
+ "GET /api/v1/admin/jobs/items?state=failing&offset=0&limit=25": {
+  "items": [],
+  "total": 0,
+  "counts": {
+   "dead": 3,
+   "failing": 0,
+   "stuck": 1
+  },
+  "state": "failing",
+  "stuck_after_minutes": 10,
+  "offset": 0,
+  "limit": 25
+ }
+}
