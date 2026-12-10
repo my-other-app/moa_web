@@ -13,6 +13,62 @@ import Link from "next/link";
 import { ArrowUpRightIcon, CheckCircle2Icon, ChevronDownIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@moa/ui";
 
+/* ── Text fit ─────────────────────────────────────────────────────────── */
+
+/*
+ * Figma sizes a hugging text box to its text width rounded UP to a whole px
+ * (measured 11 Dec over 80 chip / tag / button labels across the admin
+ * frames: Figma − Chrome is always 0..1px). Chrome hugs the exact fraction,
+ * so a chip came out up to 1px narrower per text run, and a row of chips
+ * drifted 3–5px by its fourth chip. DcFit gives a text run Figma's width:
+ * min-width = ceil(used width). Every fit in one commit is batched into one
+ * read pass (one layout) before paint; fonts arriving later re-fit once.
+ */
+const fitQueue = new Set<HTMLElement>();
+let fitFontsHooked = false;
+function flushFits() {
+  const els = [...fitQueue].filter((el) => el.isConnected);
+  fitQueue.clear();
+  for (const el of els) el.style.minWidth = "";
+  // getComputedStyle's width is the used width, untouched by transforms (dialogs scale in).
+  const widths = els.map((el) => parseFloat(getComputedStyle(el).width));
+  els.forEach((el, i) => {
+    const w = widths[i] ?? 0;
+    if (w > 0 && Math.ceil(w) > w) el.style.minWidth = `${Math.ceil(w)}px`;
+  });
+}
+function queueFit(el: HTMLElement) {
+  if (!fitQueue.size) queueMicrotask(flushFits);
+  fitQueue.add(el);
+  if (!fitFontsHooked && document.fonts && document.fonts.status !== "loaded") {
+    fitFontsHooked = true;
+    void document.fonts.ready.then(() => {
+      document.querySelectorAll<HTMLElement>("[data-dc-fit]").forEach((e) => fitQueue.add(e));
+      flushFits();
+    });
+  }
+}
+
+/** A text run at Figma's hug width (its width rounded up to a whole px). */
+export function DcFit({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  // Plain text re-fits when it changes; anything else re-fits on every render.
+  const key = typeof children === "string" || typeof children === "number" ? String(children) : {};
+  React.useLayoutEffect(() => {
+    if (ref.current) queueFit(ref.current);
+  }, [key]);
+  return (
+    <span ref={ref} data-dc-fit="" className={cn("shrink-0", className)}>
+      {children}
+    </span>
+  );
+}
+
+/** Wraps plain text children in DcFit; anything else is left as given. */
+function fit(children: React.ReactNode) {
+  return typeof children === "string" || typeof children === "number" ? <DcFit>{children}</DcFit> : children;
+}
+
 /* ── App Button ───────────────────────────────────────────────────────── */
 
 /*
@@ -54,7 +110,7 @@ export function DcButton({
   const inner = (
     <>
       {Icon ? <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> : null}
-      {children}
+      {fit(children)}
     </>
   );
   if (href) {
@@ -200,7 +256,7 @@ export function DcTag({ tone, children, dot = true, className }: { tone: TagTone
   return (
     <span className={cn("dc-small-medium inline-flex h-7 shrink-0 items-center gap-1.5 rounded-dc-full border py-1 pr-2.5 pl-2 whitespace-nowrap", TAG[tone].box, className)}>
       {dot ? <span aria-hidden="true" className={cn("size-1.5 rounded-full", TAG[tone].dot)} /> : null}
-      {children}
+      {fit(children)}
     </span>
   );
 }

@@ -1,6 +1,6 @@
 """Compare a built capture with its Figma reference (QUALITY_BAR_PIXEL).
 
-Usage: python3 -I pixel_compare.py REF.png CAP.png [--mask x0,y0,x1,y1 ...] [--json]
+Usage: python3 -I pixel_compare.py REF.png CAP.png [--mask x0,y0,x1,y1 ...] [--crop x0,y0,x1,y1] [--run N] [--pills] [--json]
 
 Both images are taken at 1x and the same size (the capture is cropped to the reference, or
 padded with its own bottom-row page colour when it is shorter). Reports:
@@ -64,6 +64,51 @@ def unmatched_edges(ref, cap):
         if not ok: miss.append({"axis": ax, "at": pos, "from": a, "to": b})
     return miss
 
+def edge_steps(g, axis, at, along):
+    """Rows (h) or columns (v) within 3px of `at` where the colour steps, at one point along the edge."""
+    if axis == "h": vals = [int(g[along, y]) - int(g[along, y - 1]) for y in range(at - 3, at + 4)]
+    else: vals = [int(g[x, along]) - int(g[x - 1, along]) for x in range(at - 3, at + 4)]
+    return [at - 3 + i for i, d in enumerate(vals) if abs(d) > 6]  # lower than STEP: faint borders (dark disabled buttons)
+
+def pill_check(ref, cap, miss):
+    """Owner, 11 Dec: a pill, tag or small button (edge run <= 120px) has little
+    straight run once its corners are antialiased, so its edges can miss the 48px
+    minimum on identical boxes. Each such flagged edge is re-checked at three
+    points along it (25/50/75%): the capture must step within 1px of every step
+    the reference makes there. Returns None when a flagged edge is longer
+    (a real box edge: no second chance)."""
+    gr, gc = ref.convert("L").load(), cap.convert("L").load()
+    out = []
+    for m in miss:
+        if m["to"] - m["from"] > 120: return None
+        ok = True
+        for f in (0.25, 0.5, 0.75):
+            along = int(m["from"] + f * (m["to"] - m["from"]))
+            rs, cs = edge_steps(gr, m["axis"], m["at"], along), edge_steps(gc, m["axis"], m["at"], along)
+            if not rs or any(min((abs(r - c) for c in cs), default=9) > 1 for r in rs): ok = False
+        # ...and a pill's two sides (too short for any run): on the pill's middle row
+        # (between this top/bottom edge and its partner), scan out from each end of the
+        # straight run to the last pixel off the page colour; ref and capture within 1px.
+        if m["axis"] == "h":
+            mate = [n for n in miss if n["axis"] == "h" and abs(n["from"] - m["from"]) <= 3 and abs(n["to"] - m["to"]) <= 3 and 10 <= abs(n["at"] - m["at"]) <= 60]
+            if mate:
+                mid = (m["at"] + mate[0]["at"]) // 2
+                top = min(m["at"], mate[0]["at"]) - 3
+                for end, step in ((m["from"] - 1, -1), (m["to"], 1)):
+                    sides = []
+                    for im in (ref, cap):
+                        px = im.load(); bg = px[end, top]
+                        off = lambda x: sum(abs(u - v) for u, v in zip(px[x, mid], bg)) > 8
+                        x, last, gap = end, None, 0
+                        while 0 < x < im.size[0] - 1 and abs(x - end) <= 24 and gap < 3:
+                            if off(x): last, gap = x, 0
+                            elif last is not None: gap += 1
+                            x += step
+                        sides.append(last)
+                    if None in sides or abs(sides[0] - sides[1]) > 1: ok = False
+        out.append({**m, "ok": ok})
+    return out
+
 def main(argv):
     global RUN
     ref_p, cap_p = argv[0], argv[1]
@@ -75,6 +120,10 @@ def main(argv):
     for im in (ref, cap):
         d = ImageDraw.Draw(im)
         for m in masks: d.rectangle(m, fill=(128, 128, 128))
+    # --crop x0,y0,x1,y1: compare one region only (a pill under ~75px wide, with --run 16)
+    if "--crop" in argv:
+        c = tuple(int(v) for v in argv[argv.index("--crop") + 1].split(","))
+        ref, cap = ref.crop(c), cap.crop(c)
     W, H = ref.size
     m = mean(ref, cap)
     worst = (0.0, 0, 0)
@@ -96,8 +145,16 @@ def main(argv):
         miss = unmatched_edges(ref, cap)
         ok = m <= THRESH and not miss
         out = {"mean": round(m, 2), "edges_unmatched": len(miss), "edges": miss[:6], "offsets": offsets[:6], "pass": ok}
+        # --pills: flagged pairs on small pills re-checked by their outer box (pass "pill edges checked")
+        if "--pills" in argv and miss and m <= THRESH:
+            pills = pill_check(ref, cap, miss)
+            if pills is not None:
+                out["pills"] = pills
+                if all(p["ok"] for p in pills): out["pass"] = ok = True; out["pill_checked"] = len(pills)
+                else: out["pills"] = [p for p in pills if not p["ok"]][:4]
         if "--json" in argv: print(json.dumps(out))
-        else: print(f"{'PASS' if ok else 'FAIL'} mean {out['mean']} edges-off {len(miss)} {miss[:4]}")
+        elif out.get("pill_checked"): print(f"PASS mean {out['mean']} (pill edges checked: {out['pill_checked']} short edges, each within 1px at 3 points, pill sides too)")
+        else: print(f"{'PASS' if ok else 'FAIL'} mean {out['mean']} edges-off {len(miss)} {miss[:4]}" + (f" pills {out['pills']}" if out.get("pills") else ""))
         return 0 if ok else 1
     ok = m <= THRESH and not offsets
     out = {"mean": round(m, 2), "worst_tile": {"mean": round(worst[0], 1), "x": worst[1], "y": worst[2]}, "offsets": offsets[:12], "pass": ok}

@@ -37,7 +37,7 @@ export function ViewChips<V extends string>({ views, value, onPick }: { views: r
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label="Views">
       {views.map((v) => (
-        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.count == null ? undefined : <span className="dc-mono ml-px">{v.count.toLocaleString("en-IN")}</span>} onClick={() => onPick(v.id)} />
+        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.count == null ? undefined : v.count.toLocaleString("en-IN")} onClick={() => onPick(v.id)} />
       ))}
     </div>
   );

@@ -86,7 +86,7 @@ export function DetailTabs<T extends string>({ items, value, onChange, label }: 
     <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
       {items.map((t) => (
         // 12.5px sides: Figma's chips come out ~1px wider than the browser's text in half of them (C1 tabs).
-        <DcChip key={t.value} className="px-[12.5px]" on={t.value === value} label={t.label} count={t.count == null ? undefined : <span className="dc-mono ml-px">{t.count.toLocaleString("en-IN")}</span>} onClick={() => onChange(t.value)} />
+        <DcChip key={t.value} on={t.value === value} label={t.label} count={t.count == null ? undefined : t.count.toLocaleString("en-IN")} onClick={() => onChange(t.value)} />
       ))}
     </div>
   );

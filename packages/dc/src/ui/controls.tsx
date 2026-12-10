@@ -11,6 +11,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@moa/ui";
+import { DcFit } from "./primitives";
 
 /* ── App Tab ──────────────────────────────────────────────────────────── */
 
@@ -74,8 +75,8 @@ export function DcChip({ on, label, count, href, onClick, className }: { on: boo
   );
   const inner = (
     <>
-      {label}
-      {count != null ? <span className={cn("dc-mono", on ? "text-dc-on-accent" : "text-dc-muted")}>{count}</span> : null}
+      <DcFit>{label}</DcFit>
+      {count != null ? <DcFit className={cn("dc-mono", on ? "text-dc-on-accent" : "text-dc-muted")}>{count}</DcFit> : null}
     </>
   );
   return href ? (
