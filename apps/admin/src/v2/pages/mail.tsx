@@ -20,16 +20,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LockIcon, ServerOffIcon } from "lucide-react";
 import { ApiError } from "@moa/api";
-import { Composer, MailProvider, ThreadRow, ThreadView, threadsOf, useDebounced, useThreads, type ComposeMode, type ComposeTarget, type Folder, type MailMessage, type MailThread } from "@moa/mail-ui";
-import { DcButton, DcEmptyState, DcPanel, DcSearchField, DcSelect, DcTag } from "@moa/dc";
+import { Composer, MailProvider, threadsOf, useDebounced, useThreads, type ComposeMode, type ComposeTarget, type Folder, type MailMessage, type MailThread } from "@moa/mail-ui";
+import { DcButton, DcChip, DcEmptyState, DcPanel, DcSearchField, DcSelect } from "@moa/dc";
 
 import { PLATFORM_MAIL, addressOf, defaultFrom, useMailOverview, useMayReadMail, type MailAddress } from "@/features/platform-mail";
 import { DuplicateLeadError, type DuplicateMatch } from "@/features/leads/schemas";
 import { LEAD_TYPES, LEAD_TYPE_LABEL } from "@/features/teamwork/schemas";
-import { LEAD_VIA_WORD, useThreadLeadMatch, useThreadToLead } from "../data/batch6";
+import { useThreadToLead } from "../data/batch6";
 import { AdminConfirm } from "../ui/confirm";
 import { useCanV2 } from "../ui/role-limit";
-import { ViewChips } from "../ui/list-screen";
+import { MailReader, MailRow } from "./mail-reader";
 import { AdminPageHeader } from "../ui/page-header";
 import { SectionError, SectionLoading } from "../ui/section";
 
@@ -53,37 +53,14 @@ export function inboxLine(addresses: MailAddress[], unread: number): string {
 
 const LEAD_TYPE_OPTIONS = LEAD_TYPES.map((t) => ({ value: t, label: LEAD_TYPE_LABEL[t] }));
 
-/** N3 / D9: "Already a lead" and "Make a lead" over the open thread (batch 6; nothing on an older server). */
-function LeadBar({ threadId }: { threadId: number }) {
+/** N3 / D9: Turn into a lead (POST …/to-lead: the thread's case, then the lead; a likely repeat lists the leads with "Create anyway"). */
+function MakeLead({ threadId, making, setMaking }: { threadId: number; making: boolean; setMaking: (v: boolean) => void }) {
   const router = useRouter();
-  const match = useThreadLeadMatch(threadId);
   const toLead = useThreadToLead(threadId);
-  const [making, setMaking] = React.useState(false);
   const [type, setType] = React.useState<string>("sponsor");
   const [repeats, setRepeats] = React.useState<DuplicateMatch[] | null>(null);
-  const m = match.data;
-  if (!m) return null;
-  const first = m.leads[0];
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-dc-line px-5 py-2.5">
-      {first ? (
-        <>
-          <DcTag tone="info">Already a lead</DcTag>
-          <span className="dc-small min-w-0 flex-1 truncate text-dc-text">
-            {first.name}
-            {first.via ? ` · ${LEAD_VIA_WORD[first.via] ?? first.via}` : ""}
-            {m.leads.length > 1 ? ` · and ${m.leads.length - 1} more` : ""}
-          </span>
-          <DcButton size="sm" tone="ghost" href={`/v2/leads/${first.id}`}>
-            Open
-          </DcButton>
-        </>
-      ) : (
-        <span className="dc-small min-w-0 flex-1 text-dc-muted">{m.email ? `${m.email} isn’t a lead yet.` : "The sender isn’t a lead yet."}</span>
-      )}
-      <DcButton size="sm" tone="secondary" onClick={() => setMaking(true)}>
-        Make a lead
-      </DcButton>
+    <>
       <AdminConfirm
         open={making}
         onOpenChange={(v) => {
@@ -127,7 +104,7 @@ function LeadBar({ threadId }: { threadId: number }) {
           }
         }}
       />
-    </div>
+    </>
   );
 }
 
@@ -138,40 +115,68 @@ function Inbox({ addresses, total, canDelete }: { addresses: MailAddress[]; tota
   const [search, setSearch] = React.useState("");
   const q = useDebounced(search);
   const [openId, setOpenId] = React.useState<number | null>(Number(params?.get("t") ?? "") || null);
+  const [making, setMaking] = React.useState(false);
+  const [gone, setGone] = React.useState<Set<number>>(new Set());
   const [compose, setCompose] = React.useState<{ key: number; target: ComposeTarget; from: string | null } | null>(null);
   const list = useThreads({ folder: view.folder, q, mailbox: view.mailbox }, LIST_POLL_MS, true, PAGE);
-  const items = React.useMemo(() => threadsOf(list.data), [list.data]);
+  const items = React.useMemo(() => threadsOf(list.data).filter((t) => !gone.has(t.id)), [list.data, gone]);
   const [now] = React.useState(() => new Date());
+  // Figma draws the newest conversation open; with none picked the reader shows the first.
+  const shownId = openId ?? items[0]?.id ?? null;
   const answer = (mode: ComposeMode, original: MailMessage | null, own: string[], thread?: MailThread) =>
     setCompose({ key: Date.now(), target: { mode, original, ownAddresses: own }, from: defaultFrom(addresses, original?.mailbox, thread?.mailbox, view.mailbox) });
 
   return (
-    <div className="flex flex-col gap-5">
-      <AdminPageHeader title="Mail" subtitle={inboxLine(addresses, total)} actions={<DcButton size="sm" tone="dark" disabled={!addresses.length} onClick={() => answer("new", null, [])}>New email</DcButton>} />
-      <ViewChips
-        views={[{ id: "all", label: "All", count: total || null }, ...addresses.map((a) => ({ id: a.mailbox, label: `${a.mailbox}@`, count: a.unread || null })), { id: "sent", label: "Sent" }]}
-        value={view.id}
-        onPick={(v) => {
-          setViewId(v);
-          setOpenId(null);
-        }}
+    <div className="flex flex-col gap-6">
+      <AdminPageHeader title="Mail" subtitle={inboxLine(addresses, total)} actions={
+          <DcButton disabled={!addresses.length} onClick={() => answer("new", null, [])}>
+            New email
+          </DcButton>
+        }
       />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Mailboxes">
+        {[{ id: "all", label: "All", count: total }, ...addresses.map((a) => ({ id: a.mailbox, label: `${a.mailbox}@`, count: a.unread })), { id: "sent", label: "Sent", count: null }].map((c) => (
+          <DcChip
+            key={c.id}
+            on={view.id === c.id}
+            label={c.label}
+            count={c.count != null ? c.count.toLocaleString("en-IN") : undefined}
+            onClick={() => {
+              setViewId(c.id);
+              setOpenId(null);
+            }}
+          />
+        ))}
+      </div>
       <div className="flex flex-col items-start gap-4 lg:flex-row">
-        <DcPanel className="w-full lg:w-[380px] lg:shrink-0">
-          <div className="p-3">
-            <DcSearchField value={search} onChange={setSearch} placeholder="Subject, sender or words" label="Search mail" />
+        <DcPanel className="w-full rounded-xl lg:w-[380px] lg:shrink-0">
+          <div className="border-b border-dc-line p-3">
+            <DcSearchField value={search} onChange={setSearch} placeholder="Subject, sender or words" label="Search mail" className="w-full" />
           </div>
           {list.isError && !list.data ? (
             <SectionError what="Mail" error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
           ) : list.isPending ? (
             <SectionLoading rows={5} />
           ) : items.length === 0 ? (
-            <p className="dc-small border-t border-dc-line px-5 py-4 text-dc-muted">{q ? "Nothing matches that." : view.folder === "sent" ? "Nothing sent yet." : `Nothing yet. Mail sent to ${view.mailbox ? addressOf(view.mailbox, addresses) : "the platform’s addresses"} shows here.`}</p>
+            <p className="dc-small px-5 py-4 text-dc-muted">{q ? "Nothing matches that." : view.folder === "sent" ? "Nothing sent yet." : `Nothing yet. Mail sent to ${view.mailbox ? addressOf(view.mailbox, addresses) : "the platform’s addresses"} shows here.`}</p>
           ) : (
             <>
-              <ul aria-label="Conversations" className="border-t border-dc-line">
+              <ul aria-label="Conversations" className="-mb-px">
                 {items.map((t) => (
-                  <ThreadRow key={t.id} t={t} folder={view.folder} active={openId === t.id} onPick={() => setOpenId(t.id)} now={now} tag={!view.mailbox && t.mailbox ? `${t.mailbox}@` : undefined} />
+                  <MailRow
+                    key={t.id}
+                    t={t}
+                    sent={view.folder === "sent"}
+                    active={shownId === t.id}
+                    onPick={() => setOpenId(t.id)}
+                    now={now}
+                    tag={!view.mailbox && t.mailbox ? `${t.mailbox}@` : undefined}
+                    canDelete={canDelete}
+                    onGone={(id) => {
+                      setGone((g) => new Set(g).add(id));
+                      if (openId === id) setOpenId(null);
+                    }}
+                  />
                 ))}
               </ul>
               {list.hasNextPage ? (
@@ -184,28 +189,24 @@ function Inbox({ addresses, total, canDelete }: { addresses: MailAddress[]; tota
             </>
           )}
         </DcPanel>
-        <DcPanel className="flex min-h-[460px] min-w-0 flex-1 flex-col">
-          {openId === null ? (
+        <DcPanel className="flex min-w-0 flex-1 flex-col rounded-xl">
+          {shownId === null ? (
             <p className="dc-small m-auto p-6 text-dc-muted">Pick a conversation.</p>
           ) : (
             <>
-              <LeadBar key={`lead-${openId}`} threadId={openId} />
-              <ThreadView
-                key={openId}
-                threadId={openId}
+              <MailReader
+                key={shownId}
+                threadId={shownId}
                 poll={THREAD_POLL_MS}
-                canSend
-                canDelete={canDelete}
-                onBack={() => setOpenId(null)}
+                mailboxWord={(t) => (t.mailbox ? `${t.mailbox}@` : "")}
                 onAnswer={(mode, original, own, thread) => answer(mode, original, own, thread)}
-                onGone={() => setOpenId(null)}
-                tag={(t) => addressOf(t.mailbox, addresses)}
+                onMakeLead={() => setMaking(true)}
               />
+              <MakeLead key={`lead-${shownId}`} threadId={shownId} making={making} setMaking={setMaking} />
             </>
           )}
         </DcPanel>
       </div>
-      <p className="dc-caption text-dc-muted">Replies go out as “MyOtherApp” from the address picked under From.</p>
       {compose ? (
         <Composer
           key={compose.key}

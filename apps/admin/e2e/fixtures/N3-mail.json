@@ -1,0 +1,167 @@
+{
+ "GET /api/v1/admin/mail": {
+  "addresses": [
+   {
+    "mailbox": "admin",
+    "address": "admin@myotherapp.in",
+    "unread": 2
+   },
+   {
+    "mailbox": "info",
+    "address": "info@myotherapp.in",
+    "unread": 1
+   },
+   {
+    "mailbox": "developers",
+    "address": "developers@myotherapp.in",
+    "unread": 0
+   }
+  ],
+  "unread_total": 3,
+  "can_delete": true
+ },
+ "GET /api/v1/admin/mail/threads": {
+  "items": [
+   {
+    "id": 901,
+    "folder": "inbox",
+    "subject": "Sponsoring three student events in January",
+    "participants": [],
+    "message_count": 1,
+    "unread_count": 1,
+    "last_message_at": "2026-12-07T10:12:00+05:30",
+    "last_inbound_at": "2026-12-07T10:12:00+05:30",
+    "last_outbound_at": null,
+    "last_from": "Priya Sharma",
+    "snippet": "",
+    "has_attachments": false,
+    "mailbox": "info",
+    "from_org": "Nimbus Cloud",
+    "support_case_id": null
+   },
+   {
+    "id": 900,
+    "folder": "inbox",
+    "subject": "Didn’t get the email to confirm my club",
+    "participants": [],
+    "message_count": 1,
+    "unread_count": 1,
+    "last_message_at": "2026-12-06T17:40:00+05:30",
+    "last_inbound_at": "2026-12-06T17:40:00+05:30",
+    "last_outbound_at": null,
+    "last_from": "Akhil R.",
+    "snippet": "",
+    "has_attachments": false,
+    "mailbox": "admin",
+    "from_org": null,
+    "support_case_id": null
+   },
+   {
+    "id": 899,
+    "folder": "inbox",
+    "subject": "Question about API rate limits",
+    "participants": [],
+    "message_count": 1,
+    "unread_count": 0,
+    "last_message_at": "2026-12-06T12:05:00+05:30",
+    "last_inbound_at": "2026-12-06T12:05:00+05:30",
+    "last_outbound_at": null,
+    "last_from": "Faris M.",
+    "snippet": "",
+    "has_attachments": false,
+    "mailbox": "developers",
+    "from_org": "Tide Robotics",
+    "support_case_id": null
+   },
+   {
+    "id": 898,
+    "folder": "inbox",
+    "subject": "Settlement report for 5 Dec",
+    "participants": [],
+    "message_count": 1,
+    "unread_count": 1,
+    "last_message_at": "2026-12-05T09:02:00+05:30",
+    "last_inbound_at": "2026-12-05T09:02:00+05:30",
+    "last_outbound_at": null,
+    "last_from": "Razorpay",
+    "snippet": "",
+    "has_attachments": false,
+    "mailbox": "admin",
+    "from_org": null,
+    "support_case_id": null
+   }
+  ],
+  "total": 4,
+  "counts": {
+   "unread_total": 3,
+   "unread_threads": 3,
+   "spam_unread": 0,
+   "archive_unread": 0
+  }
+ },
+ "GET /api/v1/admin/mail/threads/901": {
+  "thread": {
+   "id": 901,
+   "folder": "inbox",
+   "subject": "Sponsoring three student events in January",
+   "participants": [],
+   "message_count": 1,
+   "unread_count": 1,
+   "last_message_at": "2026-12-07T10:12:00+05:30",
+   "last_inbound_at": "2026-12-07T10:12:00+05:30",
+   "last_outbound_at": null,
+   "last_from": "Priya Sharma",
+   "snippet": "",
+   "has_attachments": false,
+   "mailbox": "info",
+   "from_org": "Nimbus Cloud",
+   "support_case_id": null
+  },
+  "messages": [
+   {
+    "id": 5001,
+    "thread_id": 901,
+    "direction": "in",
+    "status": "received",
+    "from_address": "priya.s@example.com",
+    "from_name": "Priya Sharma",
+    "to": [
+     "info@myotherapp.in"
+    ],
+    "cc": [],
+    "bcc": [],
+    "reply_to": null,
+    "subject": "Sponsoring three student events in January",
+    "text": "Hi team,\n\nNimbus Cloud would like to sponsor three student tech events in Kerala in January — ideally cloud or AI workshops with 150+ attendees. Could you suggest clubs running something like that, and tell us how sponsorship works on MyOtherApp?\n\nThanks,\nPriya",
+    "html": null,
+    "has_remote_images": false,
+    "snippet": "",
+    "unread": true,
+    "spam": false,
+    "delivered_to": "info@myotherapp.in",
+    "sent_at": "2026-12-07T10:12:00+05:30",
+    "created_at": "2026-12-07T10:12:00+05:30",
+    "sent_by": null,
+    "attachments": [],
+    "mailbox": "info"
+   }
+  ],
+  "own_addresses": [
+   "info@myotherapp.in"
+  ]
+ },
+ "GET /api/v1/admin/mail/threads/901/lead-match": {
+  "email": "priya.s@example.com",
+  "domain": "example.com",
+  "leads": [
+   {
+    "id": 61,
+    "name": "Nimbus Cloud",
+    "stage": "talking",
+    "via": "domain",
+    "owner_name": "Rahul P.",
+    "last_contact_at": "2026-11-18T12:00:00+05:30"
+   }
+  ]
+ }
+}

@@ -43,6 +43,10 @@ export const threadSchema = z.object({
   has_attachments: z.boolean().catch(false),
   /** The platform's mailbox it belongs to ("info"); a club's threads have none. */
   mailbox: str,
+  /** The admin inbox: the support case it became (POST /admin/mail/threads/{id}/to-case); a club's threads have none. */
+  support_case_id: z.coerce.number().nullish().catch(null),
+  /** Proposed (admin N3): the sender's organisation, "Priya Sharma · Nimbus Cloud". */
+  from_org: str,
 });
 export type MailThread = z.infer<typeof threadSchema>;
 

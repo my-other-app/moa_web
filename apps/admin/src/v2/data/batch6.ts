@@ -179,7 +179,17 @@ export const leadMatchSchema = z.object({
   email: z.string().nullish().catch(null),
   domain: z.string().nullish().catch(null),
   leads: z
-    .array(z.object({ id: z.coerce.number(), name: z.string(), city: z.string().nullish(), stage: z.string().nullish(), type: z.string().nullish(), via: z.string().nullish().catch(null) }))
+    .array(z.object({
+        id: z.coerce.number(),
+        name: z.string(),
+        city: z.string().nullish(),
+        stage: z.string().nullish(),
+        type: z.string().nullish(),
+        via: z.string().nullish().catch(null),
+        // Proposed (N3's lead card): "Owner Rahul P. · stage: Talking · last contact 18 Nov".
+        owner_name: z.string().nullish().catch(null),
+        last_contact_at: z.string().nullish().catch(null),
+      }))
     .catch([]),
 });
 export type LeadMatch = z.infer<typeof leadMatchSchema>;
