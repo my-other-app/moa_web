@@ -18,6 +18,8 @@ const countsSchema = z.object({
   past_due: count,
   /* Also counted in past_due: never add the two. */
   in_grace: count,
+  /* Proposed (batch 19), RV1 "₹14,700 at risk": what the past-due and in-grace clubs owe. */
+  at_risk_paise: z.number().nullish().catch(null),
   /* Proposed (batch 19), M1 "Grace ends 12 Dec": the soonest grace end among them. */
   in_grace_first_ends_at: z.string().nullish().catch(null),
   paused: count,
@@ -62,6 +64,8 @@ export const revenueSchema = z.object({
   /* Proposed (batch 19): MRR at the end of last month, M1's "+4.2% on November". */
   mrr_last_month_paise: z.number().nullish().catch(null),
   arr_paise: paise,
+  /* Proposed (batch 19): the run rate a year ago, RV1's "+18% on last year". */
+  arr_year_ago_paise: z.number().nullish().catch(null),
   counts: countsSchema.default({}),
   by_plan: z.array(planRowSchema).default([]),
   by_cycle: z
@@ -78,7 +82,32 @@ export const revenueSchema = z.object({
     .default({}),
   /* Oldest first, one entry per month. */
   series: z.array(monthPointSchema).default([]),
-  upcoming_renewals: z.object({ next_30_days_paise: paise, count }).default({}),
+  upcoming_renewals: z
+    .object({
+      next_30_days_paise: paise,
+      count,
+      /* Proposed (batch 19), RV1 "Renewing in the next 14 days": the count and the soonest few. */
+      next_14_days: z
+        .object({
+          count,
+          items: z
+            .array(
+              z.object({
+                club: z.object({ id: z.coerce.number(), name: z.string() }),
+                plan_name: z.string().nullish(),
+                cycle: z.string().nullish(),
+                renews_at: z.string().nullish(),
+                /* Set when the last charge failed: Razorpay tries again then. */
+                retry_at: z.string().nullish(),
+                amount_paise: paise,
+              })
+            )
+            .default([]),
+        })
+        .nullish()
+        .catch(null),
+    })
+    .default({}),
   /* The clubs' money taken through MyOtherApp's Razorpay account: held for them, not revenue. */
   ticket_sales: z
     .object({ this_month_paise: paise, all_time_paise: paise, note: z.string().nullish() })

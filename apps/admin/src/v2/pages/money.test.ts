@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Dispute } from "@/features/disputes";
 import { chargedLine, daysLeft, disputeQuery, disputeTitle, dueTag, stateOf } from "./disputes";
-import { chargeTag, refundable } from "./revenue";
+import { chargeTag, refundable, renewalLine, yearChange } from "./revenue";
 
 import { shortId } from "./payout-statement";
 import { payoutQuery } from "./payouts";
@@ -59,6 +59,15 @@ describe("M5 disputes", () => {
     expect(disputeTitle(d)).toBe("₹1,499 · Kayal Labs Pro plan");
     expect(disputeTitle({ ...d, amount: 799, kind: "ticket", event: { name: "Flutter Forward Kochi" } })).toBe("₹799 · Flutter Forward Kochi");
     expect(chargedLine({ charged_at: "2026-12-05T10:00:00+05:30", card_last4: "4410", razorpay_payment_id: "pay_KL5512", kind: "subscription" })).toBe("5 Dec · card ••4410 · pay_KL5512");
+  });
+});
+
+describe("RV1 revenue lines", () => {
+  it("reads like Figma", () => {
+    expect(yearChange(289560000, 245390000)).toBe("+18% on last year");
+    expect(yearChange(100, null)).toBeNull();
+    expect(renewalLine({ plan_name: "Pro", cycle: "monthly", renews_at: "2026-12-07T10:00:00+05:30", retry_at: "2026-12-09T10:00:00+05:30" })).toBe("Pro monthly · retry Wed 9 Dec");
+    expect(renewalLine({ plan_name: "Pro", cycle: "yearly", renews_at: "2026-12-19T10:00:00+05:30" })).toBe("Pro yearly · 19 Dec");
   });
 });
 

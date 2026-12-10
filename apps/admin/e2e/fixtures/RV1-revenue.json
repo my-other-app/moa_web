@@ -1,0 +1,181 @@
+{
+ "_doc": "RV1 (724:20704 / 728:23784): 12 months, this month's charges. Proposed (batch 19): arr_year_ago_paise (+18%), counts.at_risk_paise, upcoming_renewals.next_14_days.",
+ "GET /api/v1/admin/revenue?months=12": {
+  "mrr_paise": 24130000,
+  "arr_paise": 289560000,
+  "arr_year_ago_paise": 245390000,
+  "counts": {
+   "paying": 41,
+   "past_due": 3,
+   "in_grace": 1,
+   "at_risk_paise": 1470000
+  },
+  "by_plan": [
+   {
+    "plan_id": 1,
+    "plan_key": "pro",
+    "plan_name": "Pro",
+    "cycle": "monthly",
+    "paying": 27,
+    "mrr_paise": 13473000
+   },
+   {
+    "plan_id": 1,
+    "plan_key": "pro",
+    "plan_name": "Pro",
+    "cycle": "yearly",
+    "paying": 11,
+    "mrr_paise": 8217000
+   },
+   {
+    "plan_id": 2,
+    "plan_key": "enterprise",
+    "plan_name": "Enterprise",
+    "paying": 3,
+    "mrr_paise": 2440000
+   }
+  ],
+  "collected": {
+   "this_month_paise": 11240000,
+   "year_to_date_paise": 160400000
+  },
+  "series": [
+   {
+    "month": "2026-01",
+    "collected_paise": 9125500
+   },
+   {
+    "month": "2026-02",
+    "collected_paise": 10349700
+   },
+   {
+    "month": "2026-03",
+    "collected_paise": 11462600
+   },
+   {
+    "month": "2026-04",
+    "collected_paise": 10794900
+   },
+   {
+    "month": "2026-05",
+    "collected_paise": 12909300
+   },
+   {
+    "month": "2026-06",
+    "collected_paise": 13577000
+   },
+   {
+    "month": "2026-07",
+    "collected_paise": 14133500
+   },
+   {
+    "month": "2026-08",
+    "collected_paise": 15246300
+   },
+   {
+    "month": "2026-09",
+    "collected_paise": 16136600
+   },
+   {
+    "month": "2026-10",
+    "collected_paise": 17360800
+   },
+   {
+    "month": "2026-11",
+    "collected_paise": 18585000
+   },
+   {
+    "month": "2026-12",
+    "collected_paise": 11240000
+   }
+  ],
+  "upcoming_renewals": {
+   "count": 9,
+   "next_30_days_paise": 12000000,
+   "next_14_days": {
+    "count": 6,
+    "items": [
+     {
+      "club": {
+       "id": 1,
+       "name": "Kayal Labs"
+      },
+      "plan_name": "Pro",
+      "cycle": "monthly",
+      "renews_at": "2026-12-07T10:00:00+05:30",
+      "retry_at": "2026-12-09T10:00:00+05:30",
+      "amount_paise": 499000
+     },
+     {
+      "club": {
+       "id": 2,
+       "name": "GDG Cloud Trivandrum"
+      },
+      "plan_name": "Pro",
+      "cycle": "yearly",
+      "renews_at": "2026-12-19T10:00:00+05:30",
+      "amount_paise": 4990000
+     },
+     {
+      "club": {
+       "id": 3,
+       "name": "Kochi Devs Collective"
+      },
+      "plan_name": "Pro",
+      "cycle": "monthly",
+      "renews_at": "2026-12-21T10:00:00+05:30",
+      "amount_paise": 499000
+     }
+    ]
+   }
+  }
+ },
+ "GET /api/v1/admin/revenue/charges?offset=0&limit=20&month=2026-12": {
+  "items": [
+   {
+    "id": 1,
+    "club": {
+     "id": 21,
+     "name": "Kayal Labs"
+    },
+    "plan_name": "Pro",
+    "cycle": "monthly",
+    "amount_paise": 499000,
+    "refunded_paise": 0,
+    "status": "failed",
+    "razorpay_payment_id": "pay_1",
+    "charged_at": "2026-12-07T10:00:00+05:30"
+   },
+   {
+    "id": 2,
+    "club": {
+     "id": 22,
+     "name": "Tide Robotics"
+    },
+    "plan_name": "Pro",
+    "cycle": "monthly",
+    "amount_paise": 499000,
+    "refunded_paise": 499000,
+    "status": "refunded",
+    "razorpay_payment_id": "pay_2",
+    "charged_at": "2026-12-05T10:00:00+05:30"
+   },
+   {
+    "id": 3,
+    "club": {
+     "id": 23,
+     "name": "GDG Cloud Trivandrum"
+    },
+    "plan_name": "Enterprise",
+    "cycle": null,
+    "amount_paise": 1240000,
+    "refunded_paise": 0,
+    "status": "captured",
+    "razorpay_payment_id": "pay_3",
+    "charged_at": "2026-12-01T10:00:00+05:30"
+   }
+  ],
+  "total": 18,
+  "sum_paise": 0
+ }
+}
