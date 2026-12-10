@@ -25,7 +25,8 @@ export function ListExport<T>({
   fetchPage: (offset: number, limit: number) => Promise<{ items: T[]; total?: number | null }>;
   disabled?: boolean;
   /** Figma draws most list headers' Export as the ghost App Button (OR1, PL1, CLL1). */
-  tone?: "secondary" | "ghost";
+  /** "link": a panel header's green Export (S6). */
+  tone?: "secondary" | "ghost" | "link";
 }) {
   const allowed = useCanV2("export_data");
   const [busy, setBusy] = React.useState(false);
@@ -55,7 +56,13 @@ export function ListExport<T>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled || busy}>
-        <DcButton tone={tone} disabled={disabled || busy}>{busy ? "Exporting…" : "Export"}</DcButton>
+        {tone === "link" ? (
+          <button type="button" disabled={disabled || busy} className="dc-small-medium whitespace-nowrap text-dc-link hover:underline disabled:opacity-50">
+            {busy ? "Exporting…" : "Export"}
+          </button>
+        ) : (
+          <DcButton tone={tone} disabled={disabled || busy}>{busy ? "Exporting…" : "Export"}</DcButton>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="dc min-w-48 rounded-dc-xl border border-dc-line bg-dc-bg p-1 text-dc-ink">
         {EXPORT_FORMATS.map((f) => (

@@ -31,13 +31,15 @@ export interface ViewChip<V extends string> {
   label: string;
   /** null while loading or when it can't be counted. */
   count?: number | null;
+  /** A worded count in the count's place (S6's "2 failing"). */
+  text?: string | null;
 }
 
 export function ViewChips<V extends string>({ views, value, onPick }: { views: readonly ViewChip<V>[]; value: V; onPick: (v: V) => void }) {
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label="Views">
       {views.map((v) => (
-        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.count == null ? undefined : v.count.toLocaleString("en-IN")} onClick={() => onPick(v.id)} />
+        <DcChip key={v.id} on={v.id === value} label={v.label} count={v.text ?? (v.count == null ? undefined : v.count.toLocaleString("en-IN"))} onClick={() => onPick(v.id)} />
       ))}
     </div>
   );

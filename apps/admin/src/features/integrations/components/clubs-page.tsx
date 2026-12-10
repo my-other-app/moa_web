@@ -56,7 +56,7 @@ export const ALLOCATION_COLUMNS: CsvColumn<Allocation>[] = [
   { header: "Notes", value: (r) => r.notes ?? "" },
 ];
 
-type Editing = { club: PickedClub; row: Allocation | null } | { club: null; row: null };
+export type Editing = { club: PickedClub; row: Allocation | null } | { club: null; row: null };
 
 /**
  * Integrations → Clubs with access: which clubs may use the API, at what
@@ -204,7 +204,7 @@ function PlatformUsage() {
 }
 
 /** Give access to a club, change its terms, or take it away. */
-function AllocationDialog({ editing, onClose }: { editing: Editing; onClose: () => void }) {
+export function AllocationDialog({ editing, onClose }: { editing: Editing; onClose: () => void }) {
   const save = useSaveAllocation();
   const row = editing.row;
   const [club, setClub] = React.useState<PickedClub | null>(editing.club);
@@ -321,7 +321,7 @@ function AllocationDialog({ editing, onClose }: { editing: Editing; onClose: () 
 }
 
 /** One club's access: 30 days of use, every key (revoked too), and the partner apps it connected. */
-function DetailSheet({ row, manage, onClose }: { row: Allocation | null; manage: boolean; onClose: () => void }) {
+export function DetailSheet({ row, manage, onClose }: { row: Allocation | null; manage: boolean; onClose: () => void }) {
   const detail = useClubDetail(row?.club.id ?? null);
   const days = (detail.data?.usage ?? []).map((d) => ({ date: d.date, total: d.requests, bad: d.errors }));
   const keys = detail.data?.keys ?? [];

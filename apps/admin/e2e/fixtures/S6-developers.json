@@ -1,0 +1,684 @@
+{
+ "_doc": "S6 Developers (711:10995): Figma's figures; 23 clubs with access (Figma draws the first 3 rows: the rest are masked), usage 1.8 M / 7,210 errors, previous_requests for +12%, 4 apps (1 in review), 2 webhooks failing, 6 docs links. since / requests_per_min / requests_30d / webhook_failing / previous_requests are proposed (batch 22).",
+ "GET /api/v1/admin/integrations/clubs": {
+  "clubs": [
+   {
+    "club": {
+     "id": 500,
+     "name": "Kayal Labs",
+     "slug": "kayal-labs",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 3,
+    "since": "2025-06-12T10:00:00+05:30",
+    "requests_per_min": 42,
+    "requests_30d": 900000,
+    "webhook_failing": true
+   },
+   {
+    "club": {
+     "id": 501,
+     "name": "GDG Cloud Trivandrum",
+     "slug": "gdg-cloud-trivandrum",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "high",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 4,
+    "since": "2025-01-20T10:00:00+05:30",
+    "requests_per_min": 118,
+    "requests_30d": 600000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 502,
+     "name": "Tide Robotics",
+     "slug": "tide-robotics",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-11-03T10:00:00+05:30",
+    "requests_per_min": 6,
+    "requests_30d": 200000,
+    "webhook_failing": true
+   },
+   {
+    "club": {
+     "id": 503,
+     "name": "Club 4",
+     "slug": "club-4",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 504,
+     "name": "Club 5",
+     "slug": "club-5",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 505,
+     "name": "Club 6",
+     "slug": "club-6",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 506,
+     "name": "Club 7",
+     "slug": "club-7",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 507,
+     "name": "Club 8",
+     "slug": "club-8",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 508,
+     "name": "Club 9",
+     "slug": "club-9",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 509,
+     "name": "Club 10",
+     "slug": "club-10",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 510,
+     "name": "Club 11",
+     "slug": "club-11",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 511,
+     "name": "Club 12",
+     "slug": "club-12",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 512,
+     "name": "Club 13",
+     "slug": "club-13",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 513,
+     "name": "Club 14",
+     "slug": "club-14",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 514,
+     "name": "Club 15",
+     "slug": "club-15",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 515,
+     "name": "Club 16",
+     "slug": "club-16",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 516,
+     "name": "Club 17",
+     "slug": "club-17",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 517,
+     "name": "Club 18",
+     "slug": "club-18",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 518,
+     "name": "Club 19",
+     "slug": "club-19",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 519,
+     "name": "Club 20",
+     "slug": "club-20",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 1,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 520,
+     "name": "Club 21",
+     "slug": "club-21",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 2,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 521,
+     "name": "Club 22",
+     "slug": "club-22",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 2,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   },
+   {
+    "club": {
+     "id": 522,
+     "name": "Club 23",
+     "slug": "club-23",
+     "verified": true
+    },
+    "enabled": true,
+    "rate_tier": "standard",
+    "max_keys": 5,
+    "notes": null,
+    "source": "admin",
+    "updated_at": "2026-11-01T10:00:00+05:30",
+    "live_keys": 2,
+    "since": "2026-03-01T10:00:00+05:30",
+    "requests_per_min": 1,
+    "requests_30d": 4000,
+    "webhook_failing": false
+   }
+  ]
+ },
+ "GET /api/v1/admin/integrations/usage?days=30": {
+  "days": [
+   {
+    "day": "2026-11-08",
+    "requests": 60000,
+    "errors": 250
+   },
+   {
+    "day": "2026-11-09",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-10",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-11",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-12",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-13",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-14",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-15",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-16",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-17",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-18",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-19",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-20",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-21",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-22",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-23",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-24",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-25",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-26",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-27",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-28",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-29",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-11-30",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-01",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-02",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-03",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-04",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-05",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-06",
+    "requests": 60000,
+    "errors": 240
+   },
+   {
+    "day": "2026-12-07",
+    "requests": 60000,
+    "errors": 240
+   }
+  ],
+  "previous_requests": 1607143
+ },
+ "GET /api/v1/admin/integrations/partner-apps": {
+  "apps": [
+   {
+    "id": "app0",
+    "name": "Konfhub",
+    "client_id": "cid0",
+    "status": "active",
+    "redirect_uris": [],
+    "allowed_scopes": [],
+    "rate_tier": "standard"
+   },
+   {
+    "id": "app1",
+    "name": "Townscript sync",
+    "client_id": "cid1",
+    "status": "active",
+    "redirect_uris": [],
+    "allowed_scopes": [],
+    "rate_tier": "standard"
+   },
+   {
+    "id": "app2",
+    "name": "Slack bot",
+    "client_id": "cid2",
+    "status": "active",
+    "redirect_uris": [],
+    "allowed_scopes": [],
+    "rate_tier": "standard"
+   },
+   {
+    "id": "app3",
+    "name": "Campus CRM",
+    "client_id": "cid3",
+    "status": "review",
+    "redirect_uris": [],
+    "allowed_scopes": [],
+    "rate_tier": "standard"
+   }
+  ]
+ },
+ "GET /api/v1/admin/integrations/webhooks/health?days=7": {
+  "endpoints": {
+   "total": 40,
+   "enabled": 38,
+   "turned_off_failing": 0,
+   "failing_now": 2
+  },
+  "per_day": [],
+  "top_clubs_7d": [],
+  "failing_endpoints": []
+ },
+ "GET /api/v1/admin/integrations/docs-links": {
+  "links": [
+   {
+    "id": "0",
+    "kind": "admin",
+    "status": "active"
+   },
+   {
+    "id": "1",
+    "kind": "admin",
+    "status": "active"
+   },
+   {
+    "id": "2",
+    "kind": "admin",
+    "status": "active"
+   },
+   {
+    "id": "3",
+    "kind": "admin",
+    "status": "active"
+   },
+   {
+    "id": "4",
+    "kind": "admin",
+    "status": "active"
+   },
+   {
+    "id": "5",
+    "kind": "admin",
+    "status": "active"
+   }
+  ]
+ }
+}

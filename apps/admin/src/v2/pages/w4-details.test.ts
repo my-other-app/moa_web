@@ -166,6 +166,15 @@ describe("S6 and N5 helpers", () => {
     expect(usageTotals([{ requests: 10, errors: 1 }, { requests: 5, errors: 0 }])).toEqual({ requests: 15, errors: 1 });
     expect(usageTotals([])).toEqual({ requests: 0, errors: 0 });
   });
+  it("words S6's figures as Figma does", async () => {
+    const { compact, errorShare, accessLine } = await import("./developers");
+    expect(compact(1_800_000)).toBe("1.8 M");
+    expect(compact(960)).toBe("960");
+    expect(errorShare(7210, 1_800_000)).toBe("0.4%");
+    expect(errorShare(0, 0)).toBe("0%");
+    expect(accessLine({ allocated: true, since: "2025-06-12T10:00:00+05:30", webhook_failing: true })).toBe("Access since Jun 2025 · webhook failing");
+    expect(accessLine({ allocated: true, since: null, webhook_failing: null })).toBe("Access on");
+  });
   it("finds the club a report concerns", () => {
     expect(reportClub({ target_type: "club", target_id: "7", club: null, target_preview: "Chess" })).toEqual({ id: 7, name: "Chess" });
     expect(reportClub({ target_type: "thread", target_id: "uuid", club: { id: 3, name: "Run" }, target_preview: "" })).toEqual({ id: 3, name: "Run" });

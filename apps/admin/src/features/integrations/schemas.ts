@@ -115,6 +115,11 @@ export const allocationSchema = z
     source: z.string().nullable().optional().catch(null),
     updated_at: z.string().nullable().optional().catch(null),
     live_keys: z.number().optional().catch(0),
+    /** Proposed (batch 22, optional; S6): when access was first given, requests a minute now and over 30 days, a webhook failing. */
+    since: z.string().nullish().catch(null),
+    requests_per_min: z.number().nullish().catch(null),
+    requests_30d: z.number().nullish().catch(null),
+    webhook_failing: z.boolean().nullish().catch(null),
   })
   .transform(({ enabled, allocated, live_keys, ...r }) => ({ ...r, allocated: Boolean(enabled ?? allocated), keys_active: live_keys ?? 0 }));
 export type Allocation = z.infer<typeof allocationSchema>;
@@ -138,6 +143,8 @@ export const clubKeySchema = z.object({
 export type ClubKey = z.infer<typeof clubKeySchema>;
 
 export const usageSchema = z.object({
+  /** Proposed (batch 22, optional; S6's "+12%"): requests in the 30 days before. */
+  previous_requests: z.number().nullish().catch(null),
   days: z
     .array(
       z

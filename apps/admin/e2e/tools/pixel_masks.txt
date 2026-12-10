@@ -12,3 +12,5 @@ RS1-home-1280-light 350,418,628,436 Assumed 11 Dec (RS1 vs RS2): Figma's RS1 dra
 RS1-home-1280-dark 350,418,628,436 Assumed 11 Dec (RS1 vs RS2): Figma's RS1 draws the full Disputes line 12px past its 266px cell; RS2 draws the same cell with the short line. We show the short line whenever the full one doesn't fit; the line's text only
 S4-settings-light 1100,686,1290,708 O18 (owner 8 Dec): the refund window is days after an event, so the value reads 'Up to 1 day after the event' where Figma's sample says 'Up to 24 h before start'; the value only
 S4-settings-dark 1100,686,1290,708 O18 (owner 8 Dec): as light
+S6-developers-light 296,644,1424,1024 Sample size: Figma draws the first 3 of its 23 clubs with access (no pager); the fixture keeps 23 so the counts match, and the rows below the third are masked
+S6-developers-dark 296,644,1424,1024 Sample size: Figma draws the first 3 of its 23 clubs with access (no pager); the fixture keeps 23 so the counts match, and the rows below the third are masked
