@@ -27,6 +27,10 @@ export const gatewayRowSchema = z.object({
   created_at: z.string().nullish(),
   /** When it stopped taking payments: disconnected, disabled or replaced. */
   ended_at: z.string().nullish(),
+  /* Proposed (batch 19), GW1: "Webhook failing 12× since yesterday" and "Turned off by Nikhil Varma · 7 Dec". */
+  failing_count: z.number().nullish().catch(null),
+  failing_since: z.string().nullish().catch(null),
+  disabled_by: z.object({ id: z.coerce.number().nullish(), name: z.string() }).nullish().catch(null),
 });
 export type GatewayRow = z.infer<typeof gatewayRowSchema>;
 

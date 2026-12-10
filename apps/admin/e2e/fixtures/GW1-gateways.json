@@ -1,0 +1,131 @@
+{
+ "_doc": "GW1 (724:21754 / 728:23962): Payments ?view=gateways. 3 of 14 shown (a short page is the last one). Proposed (batch 19): sort=problems, failing_count, failing_since, disabled_by.",
+ "GET /api/v1/admin/payment-gateways?sort=problems&offset=0&limit=25": {
+  "items": [
+   {
+    "club": {
+     "id": 1,
+     "name": "Kayal Labs",
+     "slug": "kayal-labs"
+    },
+    "status": "failed",
+    "key_id": "rzp_live_Kx81mQ2a4Qx",
+    "mode": "keys",
+    "verified_at": "2025-02-01T10:00:00+05:30",
+    "last_webhook_at": "2026-12-06T18:20:00+05:30",
+    "failing_count": 12,
+    "failing_since": "2026-12-06T18:20:00+05:30"
+   },
+   {
+    "club": {
+     "id": 2,
+     "name": "GDG Cloud Trivandrum",
+     "slug": "gdg-tvm"
+    },
+    "status": "active",
+    "key_id": "rzp_live_Pq07Zt3n9Lm",
+    "mode": "keys",
+    "verified_at": "2025-01-03T10:00:00+05:30",
+    "last_webhook_at": "2026-12-07T09:51:00+05:30"
+   },
+   {
+    "club": {
+     "id": 3,
+     "name": "Tide Robotics",
+     "slug": "tide"
+    },
+    "status": "disabled",
+    "key_id": "rzp_live_Ae55Rw1k2Ab",
+    "mode": "keys",
+    "verified_at": "2025-06-01T10:00:00+05:30",
+    "last_webhook_at": "2026-12-05T11:00:00+05:30",
+    "ended_at": "2026-12-07T08:00:00+05:30",
+    "disabled_by": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    }
+   }
+  ],
+  "total": 14
+ },
+ "GET /api/v1/admin/payment-gateways?offset=0&limit=1": {
+  "items": [],
+  "total": 14
+ },
+ "GET /api/v1/payments/admin/list?status=refunded&sort=date&since=2026-11-07&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": "pay_5",
+    "razorpay_payment_id": "pay_FF2045",
+    "status": "refunded",
+    "amount": 799,
+    "payment_method": "upi",
+    "created_at": "2026-11-30T05:56:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 105,
+     "full_name": "Sana Joseph",
+     "email": "sana.j@example.com"
+    },
+    "is_refundable": false,
+    "gateway": "platform",
+    "ticket_amount": 799,
+    "merch_amount": 0,
+    "refund_method": "club",
+    "for_label": "Flutter Forward Kochi · ticket",
+    "club": {
+     "id": 1,
+     "name": "Kochi Devs Collective"
+    },
+    "kind": "ticket",
+    "refund_to": null
+   }
+  ],
+  "total": 3,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/payments/admin/list?status=failed&sort=date&since=2026-11-07&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": "pay_4",
+    "razorpay_payment_id": "pay_FF2044",
+    "status": "failed",
+    "amount": 350,
+    "payment_method": "upi",
+    "created_at": "2026-12-05T15:33:00Z",
+    "order_id": null,
+    "razorpay_order_id": null,
+    "receipt": null,
+    "order_status": null,
+    "user": {
+     "id": 104,
+     "full_name": "Rohan K.",
+     "email": "rohan.k@example.com"
+    },
+    "is_refundable": false,
+    "gateway": "platform",
+    "ticket_amount": 0,
+    "merch_amount": 350,
+    "refund_method": null,
+    "for_label": "Pitch Night #5 · T-shirt",
+    "club": {
+     "id": 4,
+     "name": "Byteforge Club"
+    },
+    "kind": "store",
+    "refund_to": null
+   }
+  ],
+  "total": 7,
+  "limit": 1,
+  "offset": 0
+ },
+ "GET /api/v1/payments/admin/list?sort=date&since=2026-11-07&order=desc&offset=0&limit=25": {
+  "items": [],
+  "total": 0
+ }
+}

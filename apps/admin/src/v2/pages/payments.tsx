@@ -174,7 +174,23 @@ export function Payments() {
   const chips = <ViewChips views={PAYMENT_VIEWS.map((v) => ({ ...v, count: counts[v.id] ?? null }))} value={view} onPick={(v) => params.setParam("view", v === "all" ? undefined : v)} />;
   const header = { title: "Payments", subtitle: "Every ticket, store and plan charge in one list · refunds start here" };
 
-  if (view === "gateways") return <Gateways views={chips} header={header} />;
+  // GW1 draws its own three chips: All payments / Refunds / Club gateways.
+  if (view === "gateways")
+    return (
+      <Gateways
+        views={
+          <ViewChips
+            views={[
+              { id: "all" as const, label: "All payments" },
+              { id: "refunded" as const, label: "Refunds", count: counts.refunded ?? null },
+              { id: "gateways" as const, label: "Club gateways", count: counts.gateways ?? null },
+            ]}
+            value="gateways"
+            onPick={(v) => params.setParam("view", v === "all" ? undefined : v)}
+          />
+        }
+      />
+    );
   if (view === "plans") return <PlanCharges views={chips} />;
   const source = sourceOf(view);
   const ignored = page.data ? sourceIgnored(view, page.data.items) : false;

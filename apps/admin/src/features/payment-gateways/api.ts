@@ -7,6 +7,8 @@ const BASE = "/api/v1/admin/payment-gateways";
 
 export interface GatewayQuery {
   status?: string | undefined;
+  /** Proposed (batch 19): "problems" puts failing gateways first (GW1). */
+  sort?: string | undefined;
   /** The club's name or slug. */
   search?: string | undefined;
   offset: number;
@@ -16,7 +18,7 @@ export interface GatewayQuery {
 /** `{items, total}`, given the page shape the list scaffold reads. */
 export async function fetchGateways(query: GatewayQuery): Promise<Paginated<GatewayRow>> {
   const raw = await api.get<unknown>(BASE, {
-    query: { status: query.status, q: query.search, offset: query.offset, limit: query.limit },
+    query: { status: query.status, sort: query.sort, q: query.search, offset: query.offset, limit: query.limit },
   });
   const page = gatewayPageSchema.parse(raw);
   return { items: page.items, total: page.total, limit: query.limit, offset: query.offset, next: null };

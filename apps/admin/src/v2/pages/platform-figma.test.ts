@@ -60,3 +60,17 @@ describe("M3 needs-attention lines", () => {
     expect(pastDueLine({ in_grace: true, grace_ends_at: "2026-12-12T10:00:00+05:30", failed_attempts: null, last_attempt_at: null, last_failure_reason: null })).toBe("In grace until 12 Dec");
   });
 });
+
+describe("GW1 gateway cells", () => {
+  it("masks keys, words webhook times and the line under the club", async () => {
+    const { gatewayLine, maskKey, webhookWhen } = await import("./gateways");
+    const now = new Date("2026-12-07T04:00:00Z");
+    expect(maskKey("rzp_live_Kx81mQ2a4Qx")).toBe("rzp_live_…4Qx");
+    expect(webhookWhen("2026-12-07T09:51:00+05:30", now)).toBe("Today 09:51");
+    expect(webhookWhen("2026-12-06T18:20:00+05:30", now)).toBe("Yesterday 18:20");
+    expect(webhookWhen("2026-12-05T11:00:00+05:30", now)).toBe("5 Dec");
+    const base = { club: { id: 1, name: "K" }, status: "failed", failing_count: 12, failing_since: "2026-12-06T18:20:00+05:30" } as never;
+    expect(gatewayLine(base, now)).toBe("Webhook failing 12× since yesterday");
+    expect(gatewayLine({ ...(base as object), status: "disabled", ended_at: "2026-12-07T08:00:00+05:30", disabled_by: { name: "Nikhil Varma" } } as never, now)).toBe("Turned off by Nikhil Varma · 7 Dec");
+  });
+});

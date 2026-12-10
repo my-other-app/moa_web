@@ -298,7 +298,8 @@
    "width": 1440,
    "height": 1024,
    "light": "724:21754",
-   "dark": "728:23962"
+   "dark": "728:23962",
+   "query": "?view=gateways"
   },
   {
    "name": "S1-admins",
