@@ -67,7 +67,7 @@ function TwoFactorPanel() {
     <Section eyebrow="Two-factor" query={totp} what="Your two-factor status" rows={3}>
       {(t) => (
         <>
-          <SectionRow title="Authenticator app" meta={[t.enabled && dayOf(t.two_factor_enabled_at) ? `Turned on ${dayOf(t.two_factor_enabled_at)}` : null, required ? "Required for every admin" : null].filter(Boolean).join(" · ") || undefined}>
+          <SectionRow title="Authenticator app" meta={[t.enabled && dayOf(t.two_factor_enabled_at) ? `Turned on ${dayOf(t.two_factor_enabled_at)}` : null, required ? "required for every admin" : null].filter(Boolean).join(" · ").replace(/^r/, "R") || undefined}>
             {t.enabled ? (
               <DcTag tone="good">On</DcTag>
             ) : (
@@ -203,8 +203,9 @@ function TrustedPanel() {
   const trusted = useTrustedDevices();
   const forget = useForgetDevice();
   const [asking, setAsking] = React.useState<string | null>(null);
-  // An older server has no trusted computers: nothing to show.
-  if (trusted.data === null) return null;
+  // An older server has no trusted computers, and Figma draws no panel while
+  // there are none (assumed, 11 Dec): it shows once a computer is trusted.
+  if (trusted.data === null || trusted.data?.items.length === 0) return null;
   return (
     <Section eyebrow="Trusted computers" meta={(d: { items: unknown[] } | null) => (d ? `${d.items.length}` : "")} query={trusted} what="Your trusted computers" rows={1}>
       {(d) =>

@@ -41,18 +41,20 @@ function useSeed(screen: string) {
   React.useState(() => {
     qc.setDefaultOptions({ queries: { staleTime: Infinity, retry: false, retryOnMount: false, refetchInterval: false, refetchOnWindowFocus: false } });
     const role = screen === "x1" ? "support" : "owner";
-    qc.setQueryData(qk.session, { ...fx.previewUser, admin_role: role });
+    // SEC1 draws Figma's address in its subtitle.
+    qc.setQueryData(qk.session, { ...fx.previewUser, admin_role: role, ...(screen === "sec1" ? { email: "nikhil.v@example.com" } : {}) });
     qc.setQueryData(OPS_ME_KEY, fx.opsMe(role));
     // S1 reads its pixel fixture (e2e/fixtures/S1-admins.json) through the gateway.
     if (screen !== "admins") qc.setQueryData(["admin", "admins"], fx.admins);
     // S7 draws "2 sessions" from its pixel fixture (e2e/fixtures/S7-backups.json).
-    if (screen !== "backups") qc.setQueryData(OVERVIEW_KEY, fx.sessions);
+    if (screen !== "backups" && screen !== "sec1") qc.setQueryData(OVERVIEW_KEY, fx.sessions);
     qc.setQueryData(["v2", "invite", "preview"], fx.invite);
     if (screen === "sec1-error") {
       qc.getQueryCache()
         .build(qc, { queryKey: TOTP_KEY })
         .setState({ status: "error", fetchStatus: "idle", error: new Error("502 Bad Gateway"), errorUpdatedAt: Date.now() });
-    } else {
+    } else if (screen !== "sec1") {
+      // SEC1 reads its pixel fixture (e2e/fixtures/SEC1-my-security.json).
       qc.setQueryData(TOTP_KEY, fx.totp);
     }
     return true;
