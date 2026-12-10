@@ -394,18 +394,21 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
                     eventName={d.name}
                   />
                 ) : null}
-                <table className="w-full table-fixed border-collapse">
+                <table className={cn("w-full table-fixed border-collapse", panel && "xl:w-[776px] xl:max-w-none")}>
                   <thead className="bg-dc-sunken max-md:hidden">
                     <tr className="dc-eyebrow text-left text-dc-muted">
                       <th className="w-[46px] py-2.5 pl-4">
                         <Check on={allOnPage} some={!allOnPage && pageIds.some((id) => selected.has(id))} label="Pick everyone on this page" onChange={(v) => setSelected(v ? new Set(pageIds) : new Set())} />
                       </th>
                       <th className="py-2.5 pr-3 font-normal">Guest</th>
-                      <th className={cn("w-[162px] py-2.5 pr-3 font-normal", panel ? "hidden" : "max-xl:hidden")}>Institution</th>
-                      <th className={cn("w-[92px] py-2.5 pr-3 font-normal", panel ? "hidden" : "max-lg:hidden")}>Role</th>
-                      <th className="w-[162px] py-2.5 pr-3 font-normal max-lg:hidden">Ticket</th>
-                      <th className="w-[104px] py-2.5 pr-3 font-normal">{day || after ? "Delivery" : "Ticket sent"}</th>
-                      <th className={cn("w-[116px] py-2.5 pr-3 font-normal", panel && "max-2xl:hidden")}>{day || after ? "Check-in" : "Registered"}</th>
+                      {/* F2.6 (owner, 10 Dec: "exactly as Figma"): with the panel open the head reads Ticket · Check-in, 20px left of
+                          the columns below; the open guest's row carries ticket + delivery there, every other row institution · role · ticket,
+                          the table running on under the panel's edge. */}
+                      <th className={cn("w-[162px] py-2.5 pr-3 font-normal", !panel && "max-xl:hidden")}>{panel ? <span className="relative -left-5">Ticket</span> : "Institution"}</th>
+                      <th className={cn("w-[92px] py-2.5 pr-3 font-normal", !panel && "max-lg:hidden")}>{panel ? <span className="relative -left-5 whitespace-nowrap">{day || after ? "Check-in" : "Registered"}</span> : "Role"}</th>
+                      <th className="w-[162px] py-2.5 pr-3 font-normal max-lg:hidden">{panel ? null : "Ticket"}</th>
+                      <th className={cn("w-[104px] py-2.5 pr-3 font-normal", panel && "hidden")}>{day || after ? "Delivery" : "Ticket sent"}</th>
+                      <th className={cn("w-[116px] py-2.5 pr-3 font-normal", panel && "hidden")}>{day || after ? "Check-in" : "Registered"}</th>
                       <th className="w-[42px] py-2.5" aria-label="Actions" />
                     </tr>
                   </thead>
@@ -613,6 +616,21 @@ function GuestRow({
       Not in
     </DcTag>
   );
+  // Figma's ticket frame is 30 tall with its code hanging 6px below; centred the same way here.
+  const ticketCell = (
+    <span className="flex h-[30px] min-w-0 flex-col gap-0.5 [&>*]:shrink-0">
+      <span className="dc-small truncate text-dc-ink">{r.ticket_type_name || "Ticket"}</span>
+      <span className="dc-mono truncate text-[12px] text-dc-muted">{r.ticket_id || "—"}</span>
+    </span>
+  );
+  // Figma row (412:90356): the tag and the time hang from the top of a 24px slot centred in the row.
+  const tagCell = (
+    <span className="flex h-6 items-start">
+      <DcTag tone={tag.tone} size="sm">
+        {tag.label}
+      </DcTag>
+    </span>
+  );
   return (
     <tr onClick={onOpen} className={cn(arrived && "dc-arrived", "cursor-pointer align-middle transition-colors max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-3", picked ? "bg-dc-accent-soft" : open ? "bg-dc-subtle" : "hover:bg-dc-subtle")}>
       <td className="py-3 pl-4 max-md:p-0">
@@ -627,24 +645,21 @@ function GuestRow({
           </span>
         </span>
       </td>
-      <td className={cn("dc-small truncate py-3 pr-3 text-dc-text", panel ? "hidden" : "max-xl:hidden")}>{r.institution || "—"}</td>
-      <td className={cn("dc-small py-3 pr-3 text-dc-text", panel ? "hidden" : "max-lg:hidden")}>{ROLE[r.role]}</td>
-      <td className="py-3 pr-3 max-lg:hidden">
-        {/* Figma's ticket frame is 30 tall with its code hanging 6px below; centred the same way here. */}
-        <span className="flex h-[30px] min-w-0 flex-col gap-0.5 [&>*]:shrink-0">
-          <span className="dc-small truncate text-dc-ink">{r.ticket_type_name || "Ticket"}</span>
-          <span className="dc-mono truncate text-[12px] text-dc-muted">{r.ticket_id || "—"}</span>
-        </span>
-      </td>
-      <td className="py-3 pr-3 max-md:hidden">
-        {/* Figma row (412:90356): the tag and the time hang from the top of a 24px slot centred in the row. */}
-        <span className="flex h-6 items-start">
-          <DcTag tone={tag.tone} size="sm">
-            {tag.label}
-          </DcTag>
-        </span>
-      </td>
-      <td className={cn("py-3 pr-3 max-md:p-0", panel && "max-2xl:hidden")}>{day || after ? checkIn : <span className="dc-mono flex h-6 items-start pt-0.5 text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
+      {panel && open ? (
+        <>
+          <td className="py-3 pr-3">{ticketCell}</td>
+          <td className="overflow-visible py-3 pr-3">{tagCell}</td>
+          <td className="max-lg:hidden" />
+        </>
+      ) : (
+        <>
+          <td className={cn("dc-small truncate py-3 pr-3 text-dc-text", !panel && "max-xl:hidden")}>{r.institution || "—"}</td>
+          <td className={cn("dc-small py-3 pr-3 text-dc-text", !panel && "max-lg:hidden")}>{ROLE[r.role]}</td>
+          <td className="py-3 pr-3 max-lg:hidden">{ticketCell}</td>
+        </>
+      )}
+      <td className={cn("py-3 pr-3 max-md:hidden", panel && "hidden")}>{tagCell}</td>
+      <td className={cn("py-3 pr-3 max-md:p-0", panel && "hidden")}>{day || after ? checkIn : <span className="dc-mono flex h-6 items-start pt-0.5 text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
       <td className="py-3 pr-3 text-right max-md:p-0" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -389,9 +389,9 @@ function DoorLive({ eventId, s, team, now }: { eventId: number; s: EventSummary;
         action={
           can.edit_events ? (
             s.door_open ? (
-              <DcButton size="sm" onClick={() => setShutting(true)}>Shut the door now</DcButton>
+              <DcButton size="sm" className="h-9" onClick={() => setShutting(true)}>Shut the door now</DcButton>
             ) : (
-              <DcButton tone="accent" disabled={update.isPending} onClick={() => update.mutate({ door_mode: "open" }, { onSuccess: () => toast.success("The door is open") })}>
+              <DcButton tone="accent" size="sm" className="h-9" disabled={update.isPending} onClick={() => update.mutate({ door_mode: "open" }, { onSuccess: () => toast.success("The door is open") })}>
                 Open the door
               </DcButton>
             )
@@ -560,7 +560,7 @@ function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; te
         title="Door report"
         subtitle={`${how} · ${n(s.checked_in)} came · ${n(noShows)} no-shows`}
         action={
-          <DcButton icon={DownloadIcon} onClick={() => void exportAll(eventId)}>
+          <DcButton size="sm" className="h-9" icon={DownloadIcon} onClick={() => void exportAll(eventId)}>
             Export
           </DcButton>
         }

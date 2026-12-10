@@ -7,3 +7,7 @@ F1.6-overview-test both 660,460,820,480 1230,818,1390,842
 F1.6-overview-test both 1255,534,1325,559
 # O28 (owner, 8 Dec): F1.1's preview-card date is a Figma slip (SUN 21 DEC under a header on Sun 20 Dec); the card shows the event's date.
 F1.1-overview-draft both 1100,510,1240,524
+# O13 (owner, 10 Dec): F5.1 keeps the "Change times" link in the door panel's header (Figma draws no control there).
+F5.1-door-setup both 1250,288,1376,314
+# Owner, 10 Dec: Kiran V.'s avatar reads "KV"; Figma's "SS" is a slip.
+F5.1-door-setup both 417,732,451,767
