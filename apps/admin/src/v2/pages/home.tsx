@@ -201,7 +201,7 @@ function MoneyPanel({ now }: { now: Date }) {
     <DcPanel className="hidden sm:block">
       <DcPanelHeader eyebrow={`Money · ${month}`} action="Open Money" href="/v2/money" />
       {revenue.isError ? (
-        <SectionError what="Money this month" error={revenue.error} onRetry={() => void revenue.refetch()} retrying={revenue.isFetching} />
+        <SectionError what="The money summary" error={revenue.error} onRetry={() => void revenue.refetch()} retrying={revenue.isFetching} />
       ) : !d ? (
         <SectionLoading rows={3} />
       ) : (

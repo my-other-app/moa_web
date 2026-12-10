@@ -1,0 +1,35 @@
+{
+ "_doc": "X3 My day, nothing due (711:12624): every list empty, 3 unassigned, this week as N2.",
+ "GET /api/v1/admin/teams": [
+  {
+   "key": "support",
+   "members": [
+    {
+     "user_id": 1,
+     "name": "Nikhil Varma",
+     "email": "nikhil@myotherapp.in",
+     "away": false
+    }
+   ]
+  }
+ ],
+ "GET /api/v1/admin/teamwork/my-day": {
+  "follow_ups_overdue": [],
+  "follow_ups_due": [],
+  "cases_mine_open": [],
+  "counts": {
+   "unassigned": 3
+  }
+ },
+ "GET /api/v1/admin/my-week": {
+  "this_week": {
+   "cases_solved": 14,
+   "first_reply_median_h": 2.1666667,
+   "follow_ups": {
+    "done": 9,
+    "of": 11
+   },
+   "leads_moved": 3
+  }
+ }
+}

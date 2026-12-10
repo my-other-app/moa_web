@@ -592,7 +592,12 @@
    "width": 1440,
    "height": 1024,
    "light": "711:12307",
-   "dark": "713:13726"
+   "dark": "713:13726",
+   "fixture": "H1-home",
+   "fail": [
+    "GET /api/v1/admin/revenue"
+   ],
+   "wait": 600
   },
   {
    "name": "X3-my-day-empty",

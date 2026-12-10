@@ -14,3 +14,5 @@ S4-settings-light 1100,686,1290,708 O18 (owner 8 Dec): the refund window is days
 S4-settings-dark 1100,686,1290,708 O18 (owner 8 Dec): as light
 S6-developers-light 296,644,1424,1024 Sample size: Figma draws the first 3 of its 23 clubs with access (no pager); the fixture keeps 23 so the counts match, and the rows below the third are masked
 S6-developers-dark 296,644,1424,1024 Sample size: Figma draws the first 3 of its 23 clubs with access (no pager); the fixture keeps 23 so the counts match, and the rows below the third are masked
+X2-home-error-light 1160,850,1236,868 the error reference is per failure (Figma R-7F3K2)
+X2-home-error-dark 1160,850,1236,868 the error reference is per failure (Figma R-7F3K2)

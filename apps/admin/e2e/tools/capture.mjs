@@ -63,6 +63,9 @@ try {
         const req = route.request();
         const u = new URL(req.url());
         const p = u.pathname.replace(/^\/api\/gateway/, "");
+        // "fail": calls the frame draws as failed (X2's money panel) answer 502.
+        if ((f.fail ?? []).some((k) => `${req.method()} ${p}${u.search}`.startsWith(k)))
+          return route.fulfill({ status: 502, contentType: "application/json", body: '{"detail":"Bad Gateway"}' });
         const body = stubs[`${req.method()} ${p}${u.search}`] ?? stubs[`${req.method()} ${p}${decodeURIComponent(u.search)}`] ?? stubs[`${req.method()} ${p}`];
         if (body === undefined) {
           missing.add(`${req.method()} ${p}${u.search}`);
