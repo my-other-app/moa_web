@@ -112,6 +112,13 @@ function Audience({ value, onChange, roles, onRoles }: { value: CertificateAudie
   );
 }
 
+/** O17: only the chosen rule; pressing it (or "Change") opens the three. */
+function ChosenRule({ value, roles, onChange }: { value: CertificateAudience; roles: string[]; onChange: () => void }) {
+  const a = CERTIFICATE_AUDIENCES.find((x) => x.value === value) ?? CERTIFICATE_AUDIENCES[0]!;
+  const picked = value === "roles" && roles.length ? ROLES.filter((r) => roles.includes(r.value)).map((r) => r.label).join(", ") : null;
+  return <DcChoiceCard on title={a.label} body={picked ?? a.note} onClick={onChange} />;
+}
+
 function useChannel(eventId: number) {
   const chans = useDeliveryChannels(eventId);
   const save = useSaveDeliveryChannels(eventId);
@@ -189,6 +196,7 @@ function AfterFeedback({ eventId }: { eventId: number }) {
 function Issue({ eventId, design }: { eventId: number; design: number }) {
   const [audience, setAudience] = React.useState<CertificateAudience>("checked_in");
   const [roles, setRoles] = React.useState<string[]>([]);
+  const [picking, setPicking] = React.useState(false);
   const preview = useIssuePreview(eventId, { audience, roles });
   const p = preview.data;
   const ch = useChannel(eventId);
@@ -198,9 +206,14 @@ function Issue({ eventId, design }: { eventId: number; design: number }) {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_440px]">
         <DesignPanel eventId={eventId} version={design} />
         <DcPanel className="overflow-hidden">
-          <DcPanelHeader eyebrow="Issue" />
+          {/* O17 (owner, 8 Dec): the chosen rule as Figma draws it, plus a "Change" link that opens the three rules. */}
+          <DcPanelHeader eyebrow="Issue" action={picking ? "Done" : "Change"} onAction={() => setPicking(!picking)} />
           <div className="flex flex-col gap-3.5 p-5">
-            <Audience value={audience} onChange={setAudience} roles={roles} onRoles={setRoles} />
+            {picking ? (
+              <Audience value={audience} onChange={(v) => (setAudience(v), v !== "roles" && setPicking(false))} roles={roles} onRoles={setRoles} />
+            ) : (
+              <ChosenRule value={audience} roles={roles} onChange={() => setPicking(true)} />
+            )}
             <dl className="flex flex-wrap gap-6">
               {[
                 ["Earned", p?.eligible],
