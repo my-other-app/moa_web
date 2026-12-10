@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 6 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 32 · Pixel light yes: 11 · Pixel dark yes: 11 · Scale (FE) yes: 37 · rows waiting on backend/deploy: 31.
+**Done in code 9 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 34 · Pixel light yes: 12 · Pixel dark yes: 12 · Scale (FE) yes: 38 · rows waiting on backend/deploy: 30.
 
 ## Screens
 
@@ -27,15 +27,15 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F1.5 | Overview — Cancelled | 219:6667 / 252:39652 | 1440x963 | `/v2/events/[id]` | event-cancelled | yes | yes | no (1.34, 8 edges) | no (1.24, 8 edges) | yes | yes (notice delivery counts) | no | no |
 | F1.6 | Overview — Test event | 252:37749 / 252:39354 | 1440x1086 | `/v2/events/[id]` | event-test | yes | partial | yes | yes (every box within 1px; the checker flags the Check button's top line, a 47 vs 48px run, the button 1px narrow from its text) | yes | yes (`is_test`, `test_source`) | no | no |
 | F2.1 | Guest list — Registrations coming in | 220:7836 / 221:10209 | 1440x1078 | `/v2/events/[id]/guests` | guests | yes | yes | no (2.99, 9 edges) | no (2.75, 10 edges) | yes | — | no | no |
-| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | partial | yes (0.61) | yes (0.6) | yes | yes (`published_at` on /events/info: batch 6 put it on event cards only) | no | no |
-| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (3.05, 41 edges) | no (2.81, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
+| F2.2 | Guest list — No guests yet | 220:9838 / 221:10652 | 1440x963 | `/v2/events/[id]/guests` | guests-empty | yes | yes | yes (0.61) | yes (0.6) | yes | waits on deploy (`published_at` on /events/info, BATCH8 item 11) | yes | no |
+| F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (2.96, 41 edges) | no (2.72, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
 | F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | yes (0.96) | yes (0.92) | yes | waits on deploy (Walk-ups count/filter, BATCH6 E4) | yes | no |
-| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.68, 25 edges) | no (2.91, 35 edges) | yes | yes (delivered/bounced split) | no | no |
-| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (4.21, 24 edges) | no (4.1, 24 edges) | yes | — | no | no |
+| F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.58, 25 edges) | no (2.81, 35 edges) | yes | yes (delivered/bounced split) | no | no |
+| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (4.13, 24 edges) | no (4.03, 24 edges) | yes | — | no | no |
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
-| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | yes | yes (1.1; O27: sidebar Guest list 141 vs 182, Figma’s “12 of 41” beside two ticks) | yes (1.5; same) | yes | waits on deploy (G71 note + source, BATCH6 E2/E3; O22, BATCH4) | yes | no |
-| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | yes (1.49; O27 sidebar count) | yes (1.31; same) | yes | waits on deploy (`decided`, `unsent_by_outcome`, BATCH6 E1; O22, BATCH4) | yes | no |
-| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | — | yes (1.48, 0 edges) | yes (1.41, 0 edges) | — | — | no | no |
+| F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | yes | yes (1.01; O27/O29 built: preview menu 182/41 and “12 of 41” carried apart from the data) | yes (1.42; same) | yes | waits on deploy (G71 note + source, BATCH6 E2/E3; O22, BATCH4) | yes | no |
+| F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | yes (1.41; O27 built) | yes (1.24; same) | yes | waits on deploy (`decided`, `unsent_by_outcome`, BATCH6 E1; O22, BATCH4) | yes | no |
+| F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | yes (the F3.1 page with registration closed: no actions) | yes (1.42, 0 edges; O27 built; DcChip gap 7px puts each chip within 1px) | yes (1.36, 0 edges; same) | yes | — | yes | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.65, 25 edges) | no (8.46, 26 edges) | — | — | no | no |
 | F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (5.25, 31 edges) | no (5.94, 32 edges) | yes | waits on backend deploy | no | no |
 | F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (6.93, 53 edges) | no (6.99, 54 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
@@ -66,9 +66,9 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F8.6 | Tickets — Where the money goes | 253:39270 / 253:41405 | 1440x1153 | `/v2/events/[id]/setup/tickets` | tickets-money | yes | partial | no (5.45, 70 edges) | no (5.47, 79 edges) | yes | — | no | no |
 | F9.1 | Certificates — Set up before the day | 237:24316 / 253:41755 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates | yes | yes | no (4.3, 35 edges) | no (4.77, 35 edges) | yes | waits on backend deploy | no | no |
 | F9.2 | Closeout — Wrap up the day | 237:24935 / 253:41818 | 1440x963 | `/v2/events/[id]/closeout` | closeout-live | yes | yes | no (2.47, 15 edges) | no (2.67, 17 edges) | yes | waits on backend deploy | no | no |
-| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | no (4.12, 21 edges) | no (7.49, 22 edges) | yes | waits on backend deploy | no | no |
+| F9.3 | Certificates — Ready to issue | 237:25581 / 253:41903 | 1440x963 | `/v2/events/[id]/closeout/certificates` | certificates-issue | yes | yes | no (2.53, 13 edges; O17 built: chosen rule + Change. Left: the design preview with a sample guest (“Meera T.”, QR, number), “v2 · made 17 Dec”, “Takes about 2 minutes”) | no (2.36, 14 edges; same) | yes | waits on backend deploy | no | no |
 | F9.4 | Certificates — Issued | 238:25841 / 253:42039 | 1440x1087 | `/v2/events/[id]/closeout/certificates` | certificates-issued | yes | yes | no (4.16, 55 edges) | no (4.02, 56 edges) | yes | waits on backend deploy | no | no |
-| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | no (4.07, 39 edges) | no (4.38, 39 edges) | yes | waits on backend deploy | no | no |
+| F9.5 | Feedback — Results | 238:26573 / 253:42165 | 1440x963 | `/v2/events/[id]/closeout/feedback` | feedback-results | yes | yes | no (1.09, 0 edges; O18 built. Copy left: Answered caption “· good for a free event”, owner question) | no (1.03, 0 edges; same) | yes | waits on deploy (choices/quotes/show/export BATCH3 item 21; anonymous quotes BATCH8 item 5) | no | no |
 | F9.6 | Money — After a paid event | 238:27237 / 253:42282 | 1440x963 | `/v2/events/[id]/closeout/money` | money | yes | yes | yes | yes | yes | — (O16 ledger kept) | yes | no |
 | F9.7 | Closeout — Guest data | 253:40019 / 253:42404 | 1440x963 | `/v2/events/[id]/closeout/guest-data` | guest-data | yes | yes | no (3.94, 39 edges) | no (5.56, 39 edges) | yes | waits on backend deploy | no | no |
 | F10.1 | Automatic emails — Before the event | 240:28180 / 253:42465 | 1440x1325 | `/v2/events/[id]/messages/automatic` | automatic | yes | — | no | no | — | — | no | no |
@@ -229,7 +229,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F41.5 | Settings — Security | 619:98362 / 619:99974 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
 | F41.6 | Security — Turn on two-factor | 619:98763 / 619:100106 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
 | F41.7 | Security — Recovery codes | 619:99388 / 619:100486 | 1440x1363 | `—` | — | no | — | no | no | — | — | no | no |
-| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | yes (1.03, copy identical) | yes (0.94) | yes | yes (doors_open `door` name, not in a batch) + deploy (BATCH2, O26 role_line BATCH6 E6) | no | no |
+| F42.1 | Events — season strip and what’s waiting on you | 620:100259 / 620:100958 | 1440x1499 | `/v2/events` | events | yes | yes | yes (1.03, copy identical) | yes (0.94) | yes | waits on deploy (`doors_open[].door`, BATCH8 item 12; BATCH2; O26 role_line BATCH6 E6) | yes | no |
 | F42.2 | Events — invitations, past included | 620:100653 / 620:101035 | 1440x1139 | `—` | — | no | — | no | no | — | — | no | no |
 | F43.1 | Quest — Tasks, milestones and rewards | 624:103435 / 624:105722 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
 | F43.2 | Quest — Add a task | 624:104032 / 624:105888 | 1440x1121 | `/v2/events/[id]/day/activities` | — | no | — | no | no | — | — | no | no |
@@ -292,8 +292,8 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 | O14 | F5.1 | ~~Figma opens the door at 08:30 for a 09:00 start; the product opens it a day before the start. Which is right?~~ **Decided: the door opens a per-event number of minutes before the start, default 30 (backend batch 3). Built as "Opens before the start" under "Opens and shuts itself"; waits on deploy.** | Kept the product rule |
 | O15 | F5.4 | **Decided 8 Dec: Copy Figma exactly ('scans' on row 1 only).** "Who ran the door" shows "scans" only on the first row ("256 scans · 89%", then "18 · 6%"). Slip? | "scans" on every row |
 | O16 | F9.6 | ~~Figma's Money is a payout statement (Sold / Taken off / To your account, fees, a payout row with status, by ticket type, GST note); ours is a club ledger (came in / went out / left, merch, logged costs, how people paid). Clubs take money in their own Razorpay, so there is no platform payout. Which one?~~ **Decided: keep the club ledger. The layout difference is approved and masked in the pixel check.** | Kept the ledger; amounts in sans like Figma |
-| O17 | F9.3 | **Decided 8 Dec: Chosen rule + a 'Change' link opening the 3 rules.** Ready-to-issue shows only the chosen rule ("Everyone who checked in"). Where does a club pick another rule there? | All three rules stay as choices |
-| O18 | F9.5 | **Decided 8 Dec: Build all of Figma: multi-choice, name+session, club-page reviews switch, Download CSV (backend).** Figma shows multi-choice results (Best parts / What to fix), names + session under each quote, and an "On the club page · show chosen reviews" switch; the header action is "Download CSV". | Questions drawn from the survey we have; "Edit questions" kept |
+| O17 | F9.3 | **Decided 8 Dec: Chosen rule + a 'Change' link opening the 3 rules.** Ready-to-issue shows only the chosen rule ("Everyone who checked in"). Where does a club pick another rule there? | Built 10 Dec: the chosen rule card + a header “Change” link (a copy difference Figma lacks, decided by the owner); F9.3 4.12 → 2.53 |
+| O18 | F9.5 | **Decided 8 Dec: Build all of Figma: multi-choice, name+session, club-page reviews switch, Download CSV (backend).** Figma shows multi-choice results (Best parts / What to fix), names + session under each quote, and an "On the club page · show chosen reviews" switch; the header action is "Download CSV". | Built 10 Dec: choice panels, quotes, club-page switch, Download CSV (BATCH3 item 21, waits on deploy). Names under quotes follow BATCH8 item 5 (only when the guest shared one); session stays. F9.5 4.07 → 1.09, 0 edges |
 | O19 | F4.2 | ~~Figma's audiences are Everyone registered / Confirmed / Waiting for review / Not in yet; the product sends to everyone, inside, or not in yet (the last two on the event day). Add "Confirmed" and "Waiting for review" (backend audience values)?~~ **Decided: add Figma's "Confirmed" and "Waiting for review" (backend batch 3 audience values). Built; waits on deploy (email only: the app push has no such audience).** | Product's audiences |
 | O20 | F1.2 | **Decided 8 Dec: Copy Figma exactly in preview data; live numbers stay real.** Figma's "+23 this week" and "today · 25" don't match its own chart (the last 7 bars add up to far more), and the chart starts 30 Nov for a 14-day window ending 14 Dec. Slip? | Numbers come from the data |
 | O21 | F9.x | **Decided 8 Dec: Add an 'Ended' stage between Live and Closed.** Every closeout frame's header shows an amber "Ended" badge with "Finish closeout": a stage between Live and Closed that the product doesn't have (ours: Upcoming/Live/Closed). Add it (ended, not closed)? | Not built; it is the main dark-header diff on F9.x |
@@ -461,7 +461,19 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - **Website:** `moa_events` `scripts/sync-tokens.mjs` copies `tokens.css`, so the next sync brings opsz auto. Its `layout.jsx` comment about opsz 14 goes stale. Not edited here.
 - **Admin:** shares `@moa/dc`; its C1 "2–4px narrower" note should be re-measured after it picks this up.
 - **Owner decisions recorded (8 Dec, "copy Figma exactly"):**
-  - **O27 and O29:** no masks. Preview fixtures carry Figma's sample numbers independently, like O24. Not built yet.
+  - **O27 and O29:** no masks. Preview fixtures carry Figma's sample numbers independently, like O24. Built 10 Dec (`PreviewFigures.menu`, `oneOf`).
   - **O28:** F1.1's card date is masked as a Figma slip. F1.1 passes light and dark.
   - **O25:** the backend is moving `short_url` to the site host in batch 8.
 
+
+
+### 10 Dec (session 5): BATCH8–10 wiring, O17/O18/O27/O29, DcChip
+
+- **Done in code 6 → 9:** F2.2 (`published_at` on /events/info, BATCH8 item 11) and F42.1 (`doors_open[].door`, BATCH8 item 12) only waited on fields; both were read already. F3.4 marked working (the F3.1 page with registration closed).
+- **Waits on deploy, wired:** Settings › Payouts gets per-payout “Lines” per event with Razorpay fee and MyOtherApp commission (`/clubs/finance/payouts/{id}`, BATCH8 item 2). Certificates get an “After feedback” panel (`GET/PUT …/certificates/settings`, waiting count, “Unlocked for everyone on …: the survey closed” from `unlocked_at`; BATCH9 item 3, BATCH10 item 2); hidden on a server without it and in previews (no Figma frame). Payments: `source: "admin"` reads “Refunded by MyOtherApp support · reason” with no retry, `self_cancel` reads “Guest cancelled” (BATCH10 item 3; also fixes the old page’s schema). Ratings anonymous (BATCH8 item 5): the reviews panel lost faces and names (a name only when `name_shown`), and the closeout and feedback quotes use the same rule.
+- **O27/O29 built:** `PreviewFigures.menu` (Guest list 182, Review queue 41 on F3.1–F3.4) and `oneOf` (F3.2 “12 of 41”).
+- **DcChip:** label-to-count gap 8 → 7px. F3.4’s four chips are each within 1px (they ran about 1px wide each, adding up along the row). No frame regressed in the full 78-capture run; F2.3/F2.5/F2.6/F3.3 means fell slightly.
+- **O17 (F9.3):** the chosen rule + “Change”. Left on F9.3: the design preview Figma draws with a sample guest (needs a rendered sample of the design), “made 17 Dec” and the time estimate.
+- **O18 (F9.5):** built as above. The preview carries Figma’s “46%” (beside “121 of 288”) and “survey closed 23 Dec” (3 days after the event, while the real window is 7) as O24-style figures. Left: “good for a free event” (owner question: what benchmark?).
+- **Not reached:** F2.6 (4.13), O13 (F5.1), messages/door/tickets frames.
+- **Refs needed from Figma** (no MCP this session): none for the frames above. For the rows with no ref: D1, D2, E1, E2, V1, F4.6, F4.7, F5.3, F6.1–F6.4, F7.1–F7.6, F10.1–F10.6, F11.x and later.
