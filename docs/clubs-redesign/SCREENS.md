@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 11 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 34 · Pixel light yes: 16 · Pixel dark yes: 15 · Scale (FE) yes: 38 · rows waiting on backend/deploy: see column. (Counted from the table, 11 Dec.)
+**Done in code 14 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 34 · Pixel light yes: 18 · Pixel dark yes: 18 · Scale (FE) yes: 38 · rows waiting on backend/deploy: see column. (Counted from the table, 11 Dec.)
 
 ## Screens
 
@@ -40,14 +40,14 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | yes (1.27, 0 edges; This month from BATCH17 `thisMonth`, rows in small-medium, header line, quiet header) | yes (1.2, 0 edges; same) | yes | waits on deploy (BATCH17 summary/thisMonth/stage) | yes | no |
 | F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (5.82, 29 edges; shares F4.1 data) | no (6.14, 30 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
 | F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | no (4.99, 57 edges) | no (5.52, 57 edges) | yes | waits on backend deploy | no | no |
-| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes (rebuilt as Figma, 11 Dec) | yes | yes (1.44, 0 edges) | no (1.33, 2 edges: a 1px line under the Closeout report row, see PROGRESS) | yes | waits on deploy (BATCH17 /messages/after) | no | no |
+| F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes (rebuilt as Figma, 11 Dec) | yes | yes (1.22, 0 edges) | yes (1.14, 0 edges; the menu marks Automatic emails on a closed event's Messages page, owner 11 Dec) | yes | waits on deploy (BATCH17 /messages/after) | yes | no |
 | F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.2, 46 edges) | no (6.36, 52 edges) | yes | waits on backend deploy | no | no |
 | F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no | no |
 | F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no | no |
 | F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | yes (1.05, 0 edges; masks: O13 “Change times” and Kiran V.’s “KV” avatar, owner 10 Dec; invited_at shown when sent, asked of backend) | yes (1.0, 0 edges; same) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at; BATCH14 test_scans) | yes | no |
-| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (0.84, 0 edges; copy left: Open since/Last 15 minutes/reminder/Rahul P. 7 — owner Qs) | no (0.78, 0 edges; same) | yes | waits on backend (again, lost_tickets, door_opened_at) | no | no |
+| F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | yes (0.66, 0 edges; copy identical: clock 10:16, last complete quarter, scanners caption incl. the owner — owner 11 Dec) | yes (0.63, 0 edges; same) | yes | waits on deploy (backend batch: `again`, `by_door[].lost_tickets`, `by_door[].scanners`, `timing.door_opened_at`; all optional) | yes | no |
 | F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no | no |
-| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (1.05, 0 edges; copy left: Figma 17:30 shut/chart end, busiest 09:30 — owner Qs) | no (1.0, 0 edges; same) | yes | waits on backend (door_opened_at; BATCH14 test_scans) | no | no |
+| F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | yes (0.85, 0 edges; masks: Figma slips 17:30 shut/chart end and busiest 09:30, owner 11 Dec) | yes (0.81, 0 edges; same) | yes | waits on deploy (door_opened_at; BATCH14 test_scans) | yes | no |
 | F6.1 | Live room — Prepare | 229:17201 / 230:19355 | 1440x963 | `/v2/events/[id]/day/live` | live-prepare | yes | — | no | no | — | — | no | no |
 | F6.2 | Live room — Run | 229:17913 / 230:19466 | 1440x1086 | `/v2/events/[id]/day/live` | live-run | yes | — | no | no | — | — | no | no |
 | F6.3 | Live room — Nothing on air yet | 230:17784 / 230:19571 | 1440x1036 | `/v2/events/[id]/day/live` | live-empty | yes | — | no | no | — | — | no | no |

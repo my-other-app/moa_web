@@ -86,8 +86,15 @@ function ClubSidebar({ clubName, rail, onToggle, onNavigate, inEvent }: { clubNa
 
 /* ── Event Menu ───────────────────────────────────────────────────────── */
 
+/** The menu's path: the page's own, or the one it asked to mark (useDcPage `menuAs`) while it is open. */
+function useMenuPath(): string {
+  const real = useDcPath();
+  const as = React.useContext(MenuAsCtx);
+  return as && as.on === real ? as.as : real;
+}
+
 function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Record<string, number>> }) {
-  const pathname = useDcPath();
+  const pathname = useMenuPath();
   return (
     <nav aria-label="Event" className="flex flex-col gap-0.5">
       {/* Figma "Menu Back Link" (412:86533): 13/18 medium, 8px left, 10px under; the arrow is the text glyph. */}
@@ -106,7 +113,7 @@ function EventMenu({ eventId, counts }: { eventId: string; counts?: Partial<Reco
 
 /** The event menu folded into a row of App Chips, for tablets and phones (Figma F25.1 "sections"). */
 function EventSwitcher({ eventId }: { eventId: string }) {
-  const pathname = useDcPath();
+  const pathname = useMenuPath();
   return (
     <nav aria-label="Event" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-1 sm:px-1">
       {eventNav(eventId).map((i) => (
@@ -118,7 +125,7 @@ function EventSwitcher({ eventId }: { eventId: string }) {
 
 /** Under the switcher on tablets and phones: the open section's sub-pages (Setup › Details, Tickets…), as underline links. */
 function EventSubSwitcher({ eventId }: { eventId: string }) {
-  const pathname = useDcPath();
+  const pathname = useMenuPath();
   const section = eventNav(eventId).find((i) => i.children && isActive(pathname, i));
   if (!section?.children) return null;
   return (
@@ -175,14 +182,23 @@ function TopBar({ crumbs, eventId, onMenu, onSearch }: { crumbs: Crumb[]; eventI
 /* ── Frame ────────────────────────────────────────────────────────────── */
 
 type MenuCounts = Partial<Record<string, number>>;
-const ShellCtx = React.createContext<{ setCrumbs: (c: Crumb[]) => void; setEvent: (id: string | null) => void; setCounts: (c: MenuCounts) => void } | null>(null);
+type MenuAs = { on: string; as: string } | null;
+const MenuAsCtx = React.createContext<MenuAs>(null);
+const ShellCtx = React.createContext<{ setCrumbs: (c: Crumb[]) => void; setEvent: (id: string | null) => void; setCounts: (c: MenuCounts) => void; setMenuAs: (m: MenuAs) => void } | null>(null);
 
 /**
  * A page names its breadcrumb; an event page names its event so the menu
  * appears, and may pass counts for the menu (by label: "Guests", "Closeout").
+ * `menuAs` marks another menu entry while this page is open (Figma F4.4: a
+ * closed event's Messages page is "After the event", under Automatic emails).
  */
-export function useDcPage({ crumbs, eventId, counts }: { crumbs: Crumb[]; eventId?: string | number | null; counts?: MenuCounts }) {
+export function useDcPage({ crumbs, eventId, counts, menuAs }: { crumbs: Crumb[]; eventId?: string | number | null; counts?: MenuCounts; menuAs?: string | null }) {
   const ctx = React.useContext(ShellCtx);
+  const path = useDcPath();
+  React.useEffect(() => {
+    ctx?.setMenuAs(menuAs ? { on: path, as: menuAs } : null);
+    return () => ctx?.setMenuAs(null);
+  }, [ctx, path, menuAs]);
   const key = JSON.stringify(crumbs);
   const countKey = JSON.stringify(counts ?? null);
   React.useEffect(() => {
@@ -200,12 +216,14 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
   const [crumbs, setCrumbs] = React.useState<Crumb[]>([{ label: "Home" }]);
   const [eventId, setEventState] = React.useState<string | null>(null);
   const [counts, setCounts] = React.useState<MenuCounts>({});
+  const [menuAs, setMenuAs] = React.useState<MenuAs>(null);
   const notVerified = useClubNotVerified();
   const eventRef = React.useRef<string | null>(null);
   const ctx = React.useMemo(
     () => ({
       setCrumbs,
       setCounts,
+      setMenuAs,
       // A different event (or none) starts with no counts. Checked here, not
       // inside a state updater, so a page's counts set just after aren't wiped.
       setEvent: (id: string | null) => {
@@ -223,6 +241,7 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
   const inEvent = eventId !== null;
   return (
     <ShellCtx.Provider value={ctx}>
+      <MenuAsCtx.Provider value={menuAs}>
       <DcFrame
         railByDefault={inEvent}
         flushTopBar={inEvent}
@@ -247,6 +266,7 @@ export function DcShell({ user, children }: { user: SessionUser; children: React
       >
         <DcRouteGate>{children}</DcRouteGate>
       </DcFrame>
+      </MenuAsCtx.Provider>
     </ShellCtx.Provider>
   );
 }

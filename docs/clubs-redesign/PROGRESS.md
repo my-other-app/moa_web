@@ -1,6 +1,29 @@
 # Club dashboard /v2 — progress
 
-## Resume here (end of session 8, 11 Dec)
+## Resume here (session 9, 11–12 Dec)
+
+**Counts (measured):** done in code 14 / 252 · built 138 · working 34 · pixel light 18 · pixel dark 18.
+
+**Done this session (owner answers of 11 Dec applied)**
+- **F4.4 passes both themes** (1.22 / 1.14, 0 edges). `useDcPage({ menuAs })` lets a page mark another menu entry while it is open; a closed event's Messages page marks Automatic emails (Figma F4.4).
+- **F5.2 passes, copy identical** (0.66 / 0.63, no masks):
+  - frame clock 10:16;
+  - "Last 15 minutes" is the last complete quarter while the newest still fills;
+  - the By-door caption lists everyone who scanned there, owner included, from `by_door[].scanners` (new backend ask, optional; falls back to the door's volunteers);
+  - "registered at the desk" (Figma copy); the chart reads "<door opened> → now".
+  - Fixtures: event 203 pinned to 09:00–18:00 on 20 Dec, door opened 08:30, admissions 10:15…10:13, live-phase reminder at start + 2 h (11:00). Same values as before on the 11:00 frames: every FIGMA_DAY frame re-measured, no number moved.
+- **F5.4 passes** (0.85 / 0.81). Masks (owner, 11 Dec, Figma slips): "shut itself at 17:30" and the chart's "→ 17:30" (we show 18:30; the chart now runs to the door's shut time when it shut itself), "Busiest 09:30 – 09:45" (we show 09:15 – 09:30). The volunteer advice line lost its 1px top margin.
+
+**Backend asks (batch, optional in code):** check-in row `again`; `by_door[].lost_tickets`; `by_door[].scanners [{id, name, admits}]`; `timing.door_opened_at`.
+
+**Next (in order)**
+1. F4.2 compose (4.35), F4.3 (5.06), F4.5 (5.58), F4.7 (14.26), then tickets F8.1–F8.6.
+2. Near-passes: F2.1, F2.3 (40 edges), F2.5, F1.4, F1.5, F9.2, F9.3, D1.
+3. Frames at 3–7, then F26.2, F29.2, F32.3, F33.3, F35.2, F30.1, F36.5.
+4. Build the 114 unbuilt screens; F2.6 missing-answers state + ask button.
+- F1.3 passes on numbers but its copy differs from Figma ("Now 10:15", "Door open since 08:30 · 2 doors · 3 volunteers on duty", "reminder goes at 11:00", door captions). Revisit with the F5.2 fixtures.
+
+## Earlier: Resume here (end of session 8, 11 Dec)
 
 **Counts (measured, 11 Dec full run of 95 frames × 2 themes):** done in code 11 / 252 · built 138 · working 34 · pixel light 16 · pixel dark 15.
 

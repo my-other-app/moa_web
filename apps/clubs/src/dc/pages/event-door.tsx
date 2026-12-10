@@ -377,7 +377,9 @@ function DoorLive({ eventId, s, team, now }: { eventId: number; s: EventSummary;
   const st = team.settings;
   const a = s.analytics;
   const buckets = a.arrivals;
-  const last = buckets.at(-1);
+  // While the newest quarter is still filling, "Last 15 minutes" is the last complete one (owner, 11 Dec).
+  const newest = buckets.at(-1);
+  const last = newest && now < new Date(newest.starts_at).getTime() + QUARTER && buckets.length > 1 ? buckets.at(-2) : newest;
   const notIn = Math.max(0, s.registered - s.checked_in);
   const walkups = a.via.filter((v) => v.via === "walkup").reduce((t, v) => t + v.admits, 0);
   const reminder = templates.data?.journey.find((j) => j.stage === "REMINDER" && j.template.enabled && j.dueAt && new Date(j.dueAt).getTime() > now);
@@ -409,11 +411,11 @@ function DoorLive({ eventId, s, team, now }: { eventId: number; s: EventSummary;
         <DcKpiCard label="In the house" value={n(s.checked_in)} caption={`${s.registered ? Math.round((s.checked_in / s.registered) * 100) : 0}% of ${n(s.registered)}`} />
         <DcKpiCard label="Last 15 minutes" value={n(last?.admits ?? 0)} caption={last?.admits ? `about ${Math.max(1, Math.round(last.admits / 15))} a minute` : "nobody yet"} />
         <DcKpiCard label="Not in yet" value={n(notIn)} caption={reminder?.dueAt ? `reminder at ${time(reminder.dueAt)}` : `of ${n(s.registered)} registered`} />
-        <DcKpiCard label="Walk-ups" value={n(walkups)} caption="registered at the door" />
+        <DcKpiCard label="Walk-ups" value={n(walkups)} caption="registered at the desk" />
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
         <DcPanel className="overflow-hidden">
-          <DcPanelHeader eyebrow="Arrivals per 15 minutes" meta={buckets[0] ? `${time(buckets[0].starts_at)} → now` : undefined} />
+          <DcPanelHeader eyebrow="Arrivals per 15 minutes" meta={buckets[0] ? `${time(since ?? buckets[0].starts_at)} → now` : undefined} />
           <div className="p-5">
             {buckets.length ? <DcBars values={buckets.map((b) => b.admits)} highlight={peak} label="Arrivals per 15 minutes" height={110} /> : <p className="dc-small py-8 text-dc-muted">Nobody has come in yet.</p>}
           </div>
@@ -435,8 +437,11 @@ function ByDoor({ s, team, walkups }: { s: EventSummary; team: Team; walkups: nu
       <div className="flex flex-col gap-3.5 p-5">
         {rows.length ? (
           rows.map((r) => {
-            const vols = team.volunteers.filter((v) => r.door_id && v.door_id === r.door_id && v.check_ins > 0);
-            const caption = vols.length ? vols.map((v) => `${short(v.name)} ${n(v.check_ins)}`).join(" · ") : r.kind === "desk" && walkups ? `${n(walkups)} walk-ups${r.lost_tickets ? ` · ${n(r.lost_tickets)} lost tickets` : ""}` : undefined;
+            // Everyone who scanned here, the owner included (owner, 11 Dec), when the server sends it; else the door's volunteers.
+            const byWho = r.scanners?.length
+              ? r.scanners.filter((x) => x.admits > 0).map((x) => ({ name: x.name, count: x.admits }))
+              : team.volunteers.filter((v) => r.door_id && v.door_id === r.door_id && v.check_ins > 0).map((v) => ({ name: v.name, count: v.check_ins }));
+            const caption = byWho.length ? byWho.map((v) => `${short(v.name ?? "Someone")} ${n(v.count)}`).join(" · ") : r.kind === "desk" && walkups ? `${n(walkups)} walk-ups${r.lost_tickets ? ` · ${n(r.lost_tickets)} lost tickets` : ""}` : undefined;
             return <DcBarRow key={r.door_id ?? r.name} label={r.name} value={`${n(r.admits)} · ${Math.round(r.share_pct)}%`} share={r.share_pct / 100} tone="data" muted={r.admits !== top} caption={caption} />;
           })
         ) : (
@@ -562,6 +567,8 @@ function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; te
   const noShows = Math.max(0, s.registered - s.checked_in);
   const buckets = a.arrivals;
   const peak = buckets.reduce((hi, b, i) => (b.admits > (buckets[hi]?.admits ?? -1) ? i : hi), 0);
+  // The chart spans the door's day: to when it shut itself, else the end of the last quarter with an arrival.
+  const chartEnd = buckets.length ? new Date(buckets.at(-1)!.starts_at).getTime() + QUARTER : 0;
   return (
     <div className="flex flex-col gap-5">
       <Title
@@ -582,7 +589,7 @@ function DoorReport({ eventId, s, team }: { eventId: number; s: EventSummary; te
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
         <DcPanel className="overflow-hidden">
-          <DcPanelHeader eyebrow="Arrivals through the day" meta={buckets.length ? `${time(buckets[0]!.starts_at)} → ${time(new Date(buckets.at(-1)!.starts_at).getTime() + QUARTER)}` : undefined} />
+          <DcPanelHeader eyebrow="Arrivals through the day" meta={buckets.length ? `${time(buckets[0]!.starts_at)} → ${time(team.settings.door_mode === "auto" ? Math.max(shuts, chartEnd) : chartEnd)}` : undefined} />
           <div className="p-5">
             {buckets.length ? <DcBars values={buckets.map((b) => b.admits)} highlight={peak} label="Arrivals through the day" height={110} className="gap-1" /> : <p className="dc-small py-8 text-dc-muted">Nobody came in through the door.</p>}
           </div>
@@ -633,7 +640,7 @@ function WhoRan({ facets, team }: { facets: { total: number; staff: { id: number
         {!staff.length && !byHand && !kiosk ? <p className="dc-small text-dc-muted">Nobody scanned at the door.</p> : null}
         {top && staff.length >= 1 && topShare >= 0.75 && facets.total >= 50 ? (
           // Figma F5.4: the advice is caption type.
-          <p className="dc-caption mt-px text-dc-warn-ink">
+          <p className="dc-caption text-dc-warn-ink">
             One volunteer did {Math.round(topShare * 100)}% of the scanning — add a second scanner{door ? ` at ${door}` : ""} next time.
           </p>
         ) : null}

@@ -76,7 +76,7 @@ export const TICKETS: DcFrame[] = [
 
 export const DOOR: DcFrame[] = [
   { name: "F5.1-door-setup", preview: "door", width: 1440, height: 985, light: "227:15418", dark: "228:16784", now: FIGMA_BEFORE },
-  { name: "F5.2-door-live", preview: "door-live", width: 1440, height: 1034, light: "227:16143", dark: "228:16907", now: FIGMA_DAY },
+  { name: "F5.2-door-live", preview: "door-live", width: 1440, height: 1034, light: "227:16143", dark: "228:16907", now: new Date("2026-12-20T10:16:00+05:30") /* owner, 11 Dec: Figma's latest admission */ },
   { name: "F5.4-door-report", preview: "door-report", width: 1440, height: 963, light: "228:16130", dark: "228:17082", now: FIGMA_AFTER },
 ];
 

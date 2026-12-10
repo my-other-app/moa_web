@@ -24,6 +24,8 @@ export const doorFiguresSchema = z.object({
   peak_admits: z.number(),
   /** Asked of the backend (F5.2 "4 walk-ups · 4 lost tickets"): tickets reissued at this desk; absent from a server without it. */
   lost_tickets: z.number().nullish(),
+  /** Asked of the backend (F5.2 "Kiran V. 156 · Neha S. 41 · Rahul P. 7"): everyone who scanned here, staff and owner too, most first; absent from a server without it. */
+  scanners: z.array(z.object({ id: z.number().nullable(), name: z.string().nullable(), admits: z.number() })).nullish(),
 });
 
 export const typeFiguresSchema = z.object({

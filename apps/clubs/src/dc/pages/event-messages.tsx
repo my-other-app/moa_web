@@ -60,9 +60,12 @@ export function DcEventMessages({ eventId, compose }: { eventId: number; compose
   const { can } = useAccess();
   const [now] = React.useState(() => Date.now());
   const d = detail.data;
+  // Figma F4.4: once the event is over this page is "After the event", and the menu marks Automatic emails (owner, 11 Dec).
+  const closed = d ? stageOf(d, summary.data) === "closed" : false;
   useDcPage({
     crumbs: [{ label: "Events", href: `${V2}/events` }, { label: d?.name ?? "Event", href: `${V2}/events/${eventId}` }, { label: "Messages" }],
     eventId,
+    menuAs: closed ? `${V2}/events/${eventId}/messages/automatic` : null,
   });
   if (detail.isError) return <DcErrorState onRetry={() => detail.refetch()} />;
   if (!d || !client) return <DcSkeletonPage />;

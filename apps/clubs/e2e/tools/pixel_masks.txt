@@ -11,3 +11,7 @@ F1.1-overview-draft both 1100,510,1240,524
 F5.1-door-setup both 1250,288,1376,314
 # Owner, 10 Dec: Kiran V.'s avatar reads "KV"; Figma's "SS" is a slip.
 F5.1-door-setup both 417,732,451,767
+# Owner, 11 Dec: F5.4's "shut itself at 17:30" and the chart's "→ 17:30" are Figma slips (09:00–18:00 with a 30-minute close shuts at 18:30); we show 18:30.
+F5.4-door-report both 535,236,582,252 990,510,1034,528
+# Owner, 11 Dec: F5.4 "Busiest 15 minutes 09:30 – 09:45" is a Figma slip (its dark bar is the 4th from 08:30, 09:15); we show 09:15 – 09:30.
+F5.4-door-report both 920,434,1016,452

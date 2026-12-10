@@ -266,7 +266,9 @@ const perDay = [17, 26, 39, 22, 52, 79, 48, 35, 61, 96, 70, 57, 83, 110].map((co
 export const overviewAnalytics = { total_registrations: 182, total_revenue: 0, attendance_rate: 0, conversion_rate: 0, attendance_over_time: [], top_institutions: [], requests_total: 182, requests_per_view: 0.15, requests_by_day: perDay };
 
 const quarter = 15 * 60_000;
-const arrivalsStart = Date.now() - 7 * quarter;
+const LIVE_START = "2026-12-20T09:00:00+05:30";
+// F5.2 (owner, 11 Dec): at the frame clock the newest quarter is still filling, so the bars start a minute into a quarter.
+const arrivalsStart = Date.now() - 7 * quarter + 60_000;
 const arrivals = [3, 12, 28, 45, 52, 61, 11].map((admits, i, all) => ({ starts_at: new Date(arrivalsStart + i * quarter).toISOString(), admits, cumulative: all.slice(0, i + 1).reduce((a, b) => a + b, 0) }));
 
 const dayStart = Date.now() - 16 * 24 * H - 30 * 60_000;
@@ -291,11 +293,12 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
   },
   "event-live": {
     id: 203,
-    detail: detailOf(203, "live", { event_datetime: at(-2 * H), max_participants: null, reg_enddate: at(-17 * H) }),
+    // Figma's day: 09:00–18:00 on 20 Dec (the same as "2 h ago / in 7 h" on the 11:00 frame clock; F5.2 runs at 10:16).
+    detail: detailOf(203, "live", { event_datetime: LIVE_START, max_participants: null, reg_enddate: at(-17 * H) }),
     summary: summaryOf(203, "live", {
       door_open: true,
-      starts_at: at(-2 * H),
-      ends_at: at(7 * H),
+      starts_at: LIVE_START,
+      ends_at: "2026-12-20T18:00:00+05:30",
       registered: 389,
       checked_in: 212,
       recent: [{ id: "1", name: "Aditya S.", door: "Registration", by: "Kiran V.", via: "scan", checked_in_at: at(-60_000) }],
@@ -303,10 +306,10 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
         total_admitted: 212,
         arrivals,
         by_door: [
-          { door_id: "d1", name: "Registration", kind: "entry", admits: 204, share_pct: 96, last_admit_at: at(-60_000), peak_admits: 58 },
+          { door_id: "d1", name: "Registration", kind: "entry", admits: 204, share_pct: 96, last_admit_at: at(-60_000), peak_admits: 58, scanners: [{ id: 31, name: "Kiran V.", admits: 156 }, { id: 32, name: "Neha S.", admits: 41 }, { id: 1, name: "Rahul P.", admits: 7 }] },
           { door_id: "d2", name: "Help desk", kind: "desk", admits: 8, share_pct: 4, last_admit_at: at(-9 * 60_000), peak_admits: 3, lost_tickets: 4 },
         ],
-        timing: { door_opened_at: at(-150 * 60_000), first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
+        timing: { door_opened_at: "2026-12-20T08:30:00+05:30", first_admit_at: new Date(arrivalsStart).toISOString(), last_admit_at: at(-60_000), peak_starts_at: arrivals[5]!.starts_at, peak_admits: 61, half_house_at: null, half_house_minutes: null },
         via: [{ via: "gate", label: "Scanned at a door", admits: 186 }, { via: "kiosk", label: "Self check-in kiosk", admits: 18 }, { via: "walkup", label: "Walk-up at the door", admits: 4 }, { via: "desk", label: "By hand at the desk", admits: 4 }],
         cards: { printed: 164, failed: 2, holders: 166 },
       }),
@@ -824,7 +827,9 @@ export const journeyTemplates = (startIso: string, phase: "before" | "live" | "a
       : { INVITE: jm("INVITE", "SENT", 312, 310, 2, 300), PRE_EVENT: jm("PRE_EVENT", "SENT", 312, 311, 1, 280), REMINDER: jm("REMINDER", "SENT", 96, 96, 0, 266), POST_EVENT: null };
   // F4.4: after the event the club has a "Recording and slides" draft to the people who came.
   const custom = phase === "after" ? [...base.custom, tpl("t-rec", "CUSTOM", "Links to YouTube and the slide deck", false, "CHECKED_IN")] : base.custom;
-  return { ...base, custom, journey: base.journey.map((j) => ({ ...j, lastMessage: last[j.stage] ?? null })) };
+  // F5.2/F1.3 "reminder at 11:00": on the day the last call to those not in yet goes two hours after the start.
+  const due = (j: (typeof base.journey)[number]) => (phase === "live" && j.stage === "REMINDER" ? new Date(new Date(startIso).getTime() + 2 * 3_600_000).toISOString() : j.dueAt);
+  return { ...base, custom, journey: base.journey.map((j) => ({ ...j, dueAt: due(j), lastMessage: last[j.stage] ?? null })) };
 };
 const journeyBase = (startIso: string) => ({
   journey: [
@@ -934,20 +939,20 @@ export const doorTeam = (live: boolean) => ({
   ],
   settings: { door_mode: "auto", close_after_minutes: 30, spot_registration_checks_in: true, capture_contact_at_gate: false, require_contact_at_gate: false },
 });
-const admit = (i: number, name: string, doorName: string, via: string, by: string | null, minsAgo: number) => ({
+const admit = (i: number, name: string, doorName: string, via: string, by: string | null, minsAgo: number | string) => ({
   id: `c${i}`, registration_id: `r${i}`, name, ticket_id: "•••• 88N9", role: "attendee", door: { id: doorName === "Help desk" ? "d2" : "d1", name: doorName, kind: doorName === "Help desk" ? "desk" : "door" },
-  via, checked_in_at: at(-minsAgo * 60_000), recorded_at: at(-minsAgo * 60_000), by: { kind: by ? "VOLUNTEER" : "KIOSK", id: by ? 1 : null, name: by },
+  via, checked_in_at: typeof minsAgo === "string" ? minsAgo : at(-minsAgo * 60_000), recorded_at: typeof minsAgo === "string" ? minsAgo : at(-minsAgo * 60_000), by: { kind: by ? "VOLUNTEER" : "KIOSK", id: by ? 1 : null, name: by },
 });
 export const checkInLog = (closed: boolean) => ({
   items: closed
     ? []
     : [
-        // F5.2: Figma's 10:15 … 10:13 on the 11:00 frame clock; Sneha was let in again.
-        admit(1, "Anjali Menon", "Registration", "gate", "Kiran Varma", 45),
-        admit(2, "Arun Nair", "Registration", "gate", "Neha Sharma", 45),
-        admit(3, "Joel Mathew", "Help desk", "walkup", "Rahul Pillai", 46),
-        admit(4, "Arjun Pillai", "Registration", "gate", "Kiran Varma", 46),
-        { ...admit(5, "Sneha Thomas", "Registration", "gate", "Kiran Varma", 47), again: true },
+        // F5.2: Figma's 10:15 … 10:13 on 20 Dec; Sneha was let in again.
+        admit(1, "Anjali Menon", "Registration", "gate", "Kiran Varma", "2026-12-20T10:15:00+05:30"),
+        admit(2, "Arun Nair", "Registration", "gate", "Neha Sharma", "2026-12-20T10:15:00+05:30"),
+        admit(3, "Joel Mathew", "Help desk", "walkup", "Rahul Pillai", "2026-12-20T10:14:00+05:30"),
+        admit(4, "Arjun Pillai", "Registration", "gate", "Kiran Varma", "2026-12-20T10:14:00+05:30"),
+        { ...admit(5, "Sneha Thomas", "Registration", "gate", "Kiran Varma", "2026-12-20T10:13:00+05:30"), again: true },
       ],
   // The frame draws the whole log (5 rows, no "latest N of M" line).
   total: closed ? 288 : 5,
