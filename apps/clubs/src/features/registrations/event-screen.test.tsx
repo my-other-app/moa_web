@@ -68,25 +68,32 @@ describe("event status derivation", () => {
   const now = new Date("2026-06-15T12:00:00Z");
 
   it("is live while registration is still open", () => {
-    expect(eventStatus({ event_datetime: "2026-07-01T10:00:00Z", duration: 120, reg_enddate: "2026-06-20T00:00:00Z" }, now)).toBe("live");
+    expect(eventStatus({ event_datetime: "2026-07-01T10:00:00Z", duration: 2, reg_enddate: "2026-06-20T00:00:00Z" }, now)).toBe("live");
   });
 
   it("is live when there is no registration deadline at all", () => {
-    expect(eventStatus({ event_datetime: "2026-07-01T10:00:00Z", duration: 120, reg_enddate: null }, now)).toBe("live");
+    expect(eventStatus({ event_datetime: "2026-07-01T10:00:00Z", duration: 2, reg_enddate: null }, now)).toBe("live");
   });
 
   it("is closed once registration has ended but the event has not run", () => {
-    expect(eventStatus({ event_datetime: "2026-07-01T10:00:00Z", duration: 120, reg_enddate: "2026-06-01T00:00:00Z" }, now)).toBe("closed");
+    expect(eventStatus({ event_datetime: "2026-07-01T10:00:00Z", duration: 2, reg_enddate: "2026-06-01T00:00:00Z" }, now)).toBe("closed");
   });
 
   it("is ended once the event itself is over, whatever registration says", () => {
     // Registration nominally still open, but the event ran in May. Reporting
     // "live" here would be the less useful of two true things.
-    expect(eventStatus({ event_datetime: "2026-05-01T10:00:00Z", duration: 120, reg_enddate: "2026-12-01T00:00:00Z" }, now)).toBe("ended");
+    expect(eventStatus({ event_datetime: "2026-05-01T10:00:00Z", duration: 2, reg_enddate: "2026-12-01T00:00:00Z" }, now)).toBe("ended");
   });
 
   it("counts duration, so an event mid-session is not yet ended", () => {
-    expect(eventStatus({ event_datetime: "2026-06-15T11:00:00Z", duration: 180, reg_enddate: "2026-06-14T00:00:00Z" }, now)).toBe("closed");
+    expect(eventStatus({ event_datetime: "2026-06-15T11:00:00Z", duration: 3, reg_enddate: "2026-06-14T00:00:00Z" }, now)).toBe("closed");
+  });
+
+  it("reads duration as hours, a float (BATCH17 §5)", () => {
+    // 11:00 + 0.5 h = 11:30, over by 12:00; read as minutes it would still be on.
+    expect(eventStatus({ event_datetime: "2026-06-15T11:00:00Z", duration: 0.5, reg_enddate: "2026-06-14T00:00:00Z" }, now)).toBe("ended");
+    // 11:00 + 1.5 h = 12:30, still running at 12:00.
+    expect(eventStatus({ event_datetime: "2026-06-15T11:00:00Z", duration: 1.5, reg_enddate: "2026-06-14T00:00:00Z" }, now)).toBe("closed");
   });
 
   it("treats an unparseable date as not yet ended rather than throwing", () => {

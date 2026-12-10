@@ -10,6 +10,9 @@ import { pinFormShape, refinePin } from "@/features/venue";
  * so a question of either kind -- an AI assistant writes them through MCP --
  * was read as text, and the next save in the dashboard turned it into one.
  */
+/** The server's DECIDE_BY_AFTER_START (422), in the form's words. */
+export const DECIDE_BY_AFTER_START = "Decide by has to be before the event starts";
+
 export const FIELD_TYPES = [
   "text",
   "textarea",
@@ -190,6 +193,12 @@ export const eventFormSchema = z
      */
     requires_approval: z.boolean().optional(),
     /**
+     * BATCH15: an optional "Decide by" for an event that reviews registrations
+     * (datetime-local). "" = none: an edit then sends `clear_fields=decide_by`.
+     * Undefined when the event's detail doesn't carry it: never sent.
+     */
+    decide_by: z.string().optional(),
+    /**
      * The "High demand" tag on the public page (no numbers). Undefined when
      * the event's detail doesn't say (an older server, or a new event): then
      * never sent.
@@ -273,6 +282,10 @@ export const eventFormSchema = z
         path: ["reg_enddate"],
         message: "Registration must close before the event starts",
       });
+    }
+    // BATCH17: the server refuses a decide-by after the start (DECIDE_BY_AFTER_START).
+    if (value.requires_approval && value.decide_by && value.event_datetime && value.decide_by > value.event_datetime) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["decide_by"], message: DECIDE_BY_AFTER_START });
     }
     if (value.reg_startdate && value.reg_enddate && value.reg_startdate >= value.reg_enddate) {
       ctx.addIssue({

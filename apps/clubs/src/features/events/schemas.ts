@@ -229,8 +229,8 @@ export function eventStatus(
   if (event.event_datetime) {
     const start = new Date(event.event_datetime);
     if (!Number.isNaN(start.getTime())) {
-      // `duration` is minutes; an event with none is treated as a point in time.
-      const end = new Date(start.getTime() + (event.duration ?? 0) * 60_000);
+      // `duration` is hours, a float (BATCH17 §5: `events.duration Float`); an event with none is treated as a point in time.
+      const end = new Date(start.getTime() + (event.duration ?? 0) * 3_600_000);
       if (end < now) return "ended";
     }
   }

@@ -3,7 +3,7 @@
 import { FlameIcon, UserCheckIcon } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { formatNumber } from "@moa/app-kit";
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, Notice, Switch, cn } from "@moa/ui";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, Input, Notice, Switch, cn } from "@moa/ui";
 
 import { useAccess } from "@/features/access";
 
@@ -33,7 +33,9 @@ export const REVIEW_ON_NOTE =
   "Anyone on this event's waiting list moves into Review as a registration under review, and gets the 'Thanks for registering' email once.";
 
 export function ApprovalField({ eventId }: { eventId?: number }) {
-  const form = useFormContext<{ requires_approval?: boolean }>();
+  const form = useFormContext<{ requires_approval?: boolean; decide_by?: string; event_datetime?: string }>();
+  const decideBy = useWatch({ control: form.control, name: "decide_by" });
+  const start = useWatch({ control: form.control, name: "event_datetime" });
   const value = useWatch({ control: form.control, name: "requires_approval" });
   const { can } = useAccess();
   const onServer = useRequestsOnServer(eventId);
@@ -62,6 +64,25 @@ export function ApprovalField({ eventId }: { eventId?: number }) {
               <Switch checked={Boolean(field.value)} onCheckedChange={(next) => field.onChange(next)} aria-label={REVIEW_LABEL} />
             </FormControl>
           </div>
+          {/* BATCH15 "Decide by": Figma has no spot for it, so it sits under the switch (assumption, 10 Dec). Shown when the server carries the field. */}
+          {field.value && (decideBy !== undefined || !eventId) ? (
+            <FormField
+              control={form.control}
+              name="decide_by"
+              render={({ field: f }) => (
+                <FormItem className="mt-3">
+                  <FormLabel className="text-[13px]">
+                    Decide by <span className="text-ink-3 font-normal">· optional</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input {...f} value={f.value ?? ""} type="datetime-local" max={start || undefined} className="max-w-[240px]" />
+                  </FormControl>
+                  <FormDescription>When you mean to have confirmed or declined everyone. It must be before the event starts.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ) : null}
           {eventId && !wasOn && field.value ? (
             <p className="text-ink-2 mt-2 text-[12px]">{REVIEW_ON_NOTE}</p>
           ) : null}

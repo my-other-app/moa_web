@@ -15,7 +15,7 @@ import { TICKETING_KEY, ticketingError } from "@/features/ticketing/queries";
 import { skippedNotice } from "@/features/plan/schemas";
 
 import { createEvent, deleteEvent, fetchCategories, fetchEvent, publishEvent, saveDraftAgenda, updateEvent, duplicateEvent, type DuplicateInput } from "./api";
-import type { EventFormParsed } from "./schemas";
+import { DECIDE_BY_AFTER_START, type EventFormParsed } from "./schemas";
 
 export function useEventCategories() {
   return useQuery({
@@ -38,7 +38,7 @@ export function useCreateEvent() {
   return useMutation({
     mutationFn: async ({ values, status }: { values: EventFormParsed; status: "draft" | "published" }) => {
       // With several ticket types the event's own fee is what they charge (the lowest price).
-      const made = await createEvent(feeFromTypes(values), status);
+      const made = await createEvent(feeFromTypes(values), status).catch(decideByError);
       // The running order goes to the agenda once there is an event to hang it on.
       const agenda = await saveDraftAgenda(made.id, values.event_datetime, values.agenda);
       // Its ticket types, once there is an event to sell them; the event stands either way.
@@ -97,7 +97,7 @@ export function useUpdateEvent(eventId: number) {
           throw new ApiError({ message: ticketingError(error), status: error.status, errorCode: error.errorCode });
         }
       }
-      return updateEvent(eventId, feeFromTypes(values));
+      return updateEvent(eventId, feeFromTypes(values)).catch(decideByError);
     },
     onSuccess: async () => {
       toast.success("Event updated");
@@ -138,4 +138,12 @@ export function useDuplicateEvent(eventId: number) {
     },
     onError: toastError,
   });
+}
+
+/** BATCH17: a decide-by after the start comes back 422 DECIDE_BY_AFTER_START; said in the form's words. */
+function decideByError(error: unknown): never {
+  if (error instanceof ApiError && error.errorCode === "DECIDE_BY_AFTER_START") {
+    throw new ApiError({ message: DECIDE_BY_AFTER_START, status: error.status, errorCode: error.errorCode });
+  }
+  throw error;
 }

@@ -562,7 +562,8 @@ export function triggerTime(t: Trigger, e: EventClock, now: Date = new Date()): 
     }
     case "after_end": {
       const s = ms(e.start);
-      at = Number.isNaN(s) ? null : new Date(s + ((e.duration ?? 0) + t.minutes) * 60_000);
+      // `duration` is hours (BATCH17 §5).
+      at = Number.isNaN(s) ? null : new Date(s + (e.duration ?? 0) * 3_600_000 + t.minutes * 60_000);
       break;
     }
   }

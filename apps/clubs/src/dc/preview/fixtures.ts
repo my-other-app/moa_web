@@ -850,8 +850,8 @@ export const sentMessages = {
   ],
   total: 9, page: 1, pageSize: 20,
   summary: { messages: 9, sends: 1120, guests: 333, deliveredPct: 98, readPct: 61, failed: 3 },
-  // F4.1 "This month" (Figma's numbers until backend batch 17 sends the club's month).
-  month: { sends: 1120, deliveredPct: 98, readPct: 61, failed: 3 },
+  // F4.1 "This month" (BATCH17 `thisMonth`, Figma's numbers).
+  thisMonth: { messages: 9, sends: 1120, guests: 333, deliveredPct: 98, readPct: 61, failed: 3, month: "2026-12", startsAt: "2026-11-30T18:30:00Z", endsAt: "2026-12-31T18:30:00Z" },
 };
 /** Automatic emails (F10): the review emails and their send-again state. */
 export const reviewEmails = (eventId: number) =>

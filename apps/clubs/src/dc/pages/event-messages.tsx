@@ -106,7 +106,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
 
   // F4.1: with the server's totals, "9 sent · 1,120 sends to 333 guests · 98% delivered"; before it, this page's.
   const sum = messages.data?.summary ?? null;
-  const mon = messages.data?.month ?? null;
+  const mon = messages.data?.thisMonth ?? null;
   const subtitle = sum && sum.messages
     ? `${n(sum.messages)} sent · ${n(sum.sends)} sends to ${n(sum.guests)} guests · ${sum.deliveredPct}% delivered${coming.length ? ` · ${coming.length} coming up` : ""}`
     : items.length
@@ -148,7 +148,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
         </DcPanel>
         {!composing ? (
           <DcPanel className="max-lg:hidden">
-            {/* F4.1 (owner, 10 Dec): the club's month, exactly as Figma; the numbers come with backend batch 17 ("—" before it). */}
+            {/* F4.1 (owner, 10 Dec): the club's month, exactly as Figma; BATCH17 `thisMonth` ("—" from a server without it). */}
             <DcPanelHeader eyebrow="This month" />
             <dl className="flex flex-col gap-3 px-5 pt-[19px] pb-5">
               <Kv label="Sends" value={mon ? n(mon.sends) : "—"} />

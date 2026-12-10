@@ -91,6 +91,11 @@ export function toEventFormData(values: EventFormParsed, status?: "draft" | "pub
   // Only when the form carries it: an API without it never sees the field.
   if (values.requires_approval !== undefined) fd.append("requires_approval", String(values.requires_approval));
   if (values.high_demand_label !== undefined) fd.append("high_demand_label", String(values.high_demand_label));
+  // BATCH15 decide_by: a time when set on an event that reviews registrations; an edit that emptied it (or turned review off) clears it.
+  if (values.decide_by !== undefined) {
+    if (values.decide_by && values.requires_approval) fd.append("decide_by", values.decide_by);
+    else if (!status) fd.append("clear_fields", "decide_by");
+  }
   if (values.allow_self_cancel !== undefined) fd.append("allow_self_cancel", String(values.allow_self_cancel));
   if (values.external_payments_allowed !== undefined) fd.append("external_payments_allowed", String(values.external_payments_allowed));
 

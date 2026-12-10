@@ -192,7 +192,8 @@ describe("counters and warnings", () => {
 });
 
 describe("when a post goes out", () => {
-  const clock = { start: "2026-11-22T10:00:00+05:30", duration: 480, regClose: "2026-11-21T23:59:00+05:30", status: "published" };
+  // duration is hours (BATCH17 §5).
+  const clock = { start: "2026-11-22T10:00:00+05:30", duration: 8, regClose: "2026-11-21T23:59:00+05:30", status: "published" };
   const ist = (d: Date | null) => (d ? new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 16) : null);
 
   it("relative to the start, to registrations closing, and to the end", () => {

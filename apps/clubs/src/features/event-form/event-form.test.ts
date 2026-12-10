@@ -397,3 +397,28 @@ describe("eventDetailToFormValues", () => {
     expect(JSON.parse(String(fd.get("speakers")))[0]).toMatchObject({ id: 3, bio: "Teaches control systems.", link: "https://example.com/a", photo_url: "https://cdn/p.png" });
   });
 });
+
+describe("decide_by (BATCH15/17)", () => {
+  it("sends the time on an event that reviews registrations", () => {
+    expect(toEventFormData(parse({ requires_approval: true, decide_by: "2026-10-30T18:00" }), "published").get("decide_by")).toBe("2026-10-30T18:00");
+  });
+
+  it("clears it on an edit that emptied it, never on a create", () => {
+    const edit = toEventFormData(parse({ requires_approval: true, decide_by: "" }));
+    expect(edit.get("decide_by")).toBeNull();
+    expect(edit.getAll("clear_fields")).toEqual(["decide_by"]);
+    expect(toEventFormData(parse({ requires_approval: true, decide_by: "" }), "draft").getAll("clear_fields")).toEqual([]);
+  });
+
+  it("is never sent when the form does not carry it", () => {
+    const fd = toEventFormData(parse({ requires_approval: true }));
+    expect(fd.get("decide_by")).toBeNull();
+    expect(fd.getAll("clear_fields")).toEqual([]);
+  });
+
+  it("refuses a time after the start, in the server's words", () => {
+    const r = eventFormSchema.safeParse({ ...base, requires_approval: true, decide_by: "2026-11-02T10:00" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.find((i) => i.path[0] === "decide_by")?.message).toBe("Decide by has to be before the event starts");
+  });
+});

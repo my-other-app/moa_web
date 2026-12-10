@@ -38,6 +38,8 @@ const detailSchema = z
     swag_enabled: z.boolean().nullish(),
     // Confirm each registration; absent from an API without it: off.
     requires_approval: z.boolean().nullish(),
+    // BATCH15: decide registrations by; absent from an API without it.
+    decide_by: z.string().nullish(),
     // The "High demand" tag on the public page; absent from an API without it.
     high_demand_label: z.boolean().nullish(),
     // Guests may give a free ticket back; absent from an API without it.
@@ -145,6 +147,7 @@ export function eventDetailToFormValues(raw: unknown): EventFormValues {
     // Only what the event said: absent (an API without it), it stays unset and is never sent,
     // so a save can't switch off what it never read.
     requires_approval: d.requires_approval ?? undefined,
+    decide_by: d.decide_by === undefined ? undefined : toDateTimeLocal(d.decide_by),
     // The same: only what the event said, so a save never switches off a label it never read.
     high_demand_label: d.high_demand_label ?? undefined,
     // The same: a save never switches off giving tickets back on a server it never heard it from.
