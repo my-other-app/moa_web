@@ -92,6 +92,10 @@ export const followUpSchema = z.object({
   lead_name: z.string().nullish(),
   case_number: id.nullish(),
   case_subject: z.string().nullish(),
+  /** Proposed (N2): what the row says after its kind ("refund question", "Proposal stage · ₹54,000 a year"). */
+  context: z.string().nullish().catch(null),
+  /** Proposed (N2): a club this follow-up is about (a club application to check). */
+  club: z.object({ id, name: text }).nullish().catch(null),
 });
 export type FollowUp = z.infer<typeof followUpSchema>;
 
@@ -131,6 +135,11 @@ export const caseLiteSchema = z.object({
   priority: z.string().catch("normal"),
   updated_at: z.string().nullish(),
   overdue: z.boolean().catch(false),
+  /** Proposed (N2): who asked, by which channel, and when our reply is due. */
+  requester_name: z.string().nullish().catch(null),
+  channel: z.string().nullish().catch(null),
+  reply_due_at: z.string().nullish().catch(null),
+  due_at: z.string().nullish().catch(null),
 });
 export type CaseLite = z.infer<typeof caseLiteSchema>;
 

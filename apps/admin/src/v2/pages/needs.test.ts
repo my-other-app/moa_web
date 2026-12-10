@@ -11,8 +11,19 @@ describe("N2 My day", () => {
     expect(dueTag("2026-12-07T12:00:00Z", now)).toEqual({ label: "Today", tone: "neutral" });
   });
   it("sums up the day, and says nothing due (X3)", () => {
-    expect(daySummary(4, 1, now)).toBe("Monday 7 December · 4 things due today, 1 overdue");
+    // Figma: 3 due + 1 overdue = "4 things due today, 1 overdue".
+    expect(daySummary(3, 1, now)).toBe("Monday 7 December · 4 things due today, 1 overdue");
     expect(daySummary(0, 0, now)).toBe("Monday 7 December · nothing due");
+  });
+  it("words follow-ups and open cases as Figma does", async () => {
+    const { followUpMeta, caseTag } = await import("./my-day");
+    const f = { id: 1, kind: "other", title: "x", due_at: "2026-12-04T06:00:00Z", done: false, overdue: true, lead: { id: 3, name: "Byteforge" } } as never;
+    expect(followUpMeta(f, true)).toBe("Lead · was due Fri 4 Dec");
+    expect(followUpMeta({ ...(f as object), context: "Proposal stage" } as never, false)).toBe("Lead · Proposal stage");
+    const c = { id: 1, subject: "s", status: "open", priority: "normal", overdue: false } as never;
+    expect(caseTag({ ...(c as object), reply_due_at: "2026-12-07T06:40:00Z" } as never, now)).toEqual({ label: "Reply due 40 min", tone: "warn" });
+    expect(caseTag({ ...(c as object), status: "waiting_on_customer" } as never, now)?.label).toBe("Waiting on them");
+    expect(caseTag({ ...(c as object), due_at: "2026-12-08T06:00:00Z" } as never, now)?.label).toBe("Due tomorrow");
   });
   it("writes the reply median", () => {
     expect(replyTime(2 + 10 / 60)).toBe("2 h 10 min");
