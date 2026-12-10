@@ -11,6 +11,8 @@ import { z } from "zod";
  * here gives the table real types and fails loudly if the shape changes.
  */
 export const adminUserSchema = z.object({
+  /* B1's person picker: "8 events" (proposed on the list rows; absent → the email alone). */
+  events_attended: z.number().nullish(),
   id: z.coerce.number(),
   full_name: z.string().nullish(),
   email: z.string().nullish(),

@@ -14,7 +14,7 @@
  * A frame's "check" ticks checkboxes by label first (CL1's two ticked rows);
  * "fill" types into fields by label ([{label, text}], N1's reply box);
  * "click" presses a button by name, the "clickIndex"-th match (0 = first;
- * M4's Record payout on the second row opens the dialog).
+ * M4's Record payout on the second row opens the dialog); "wait" ms after.
  * Saves to $PX_OUT (default /tmp/admin-px)/<name>-<theme>.png, padded to the
  * frame's height with the page background.
  *
@@ -79,7 +79,9 @@ try {
       if (f.click) await page.getByRole("button", { name: f.click, exact: true }).nth(f.clickIndex ?? 0).click();
       for (const x of f.fill ?? []) await page.getByLabel(x.label, { exact: true }).first().fill(x.text, { timeout: 5000 }).catch(() => console.log(`  no field "${x.label}"`));
       if (f.focus) await page.focus(f.focus);
-      await page.waitForTimeout(250);
+      // "wait": ms after the steps (B1's person search waits out its 300 ms debounce, then its fetch).
+      await page.waitForTimeout(f.wait ?? 250);
+      if (f.wait) await page.waitForLoadState("networkidle");
       const file = path.join(out, `${f.name}-${theme}.png`);
       await page.screenshot({ path: file, fullPage: true });
       if (process.env.PX_PROBE)

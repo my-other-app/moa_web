@@ -2,3 +2,5 @@ P1-person-light 1093,1005,1152,1023 Q-pronoun (owner 9 Dec): "Export their data"
 P1-person-dark 1093,1005,1152,1023 Q-pronoun (owner 9 Dec): "Export their data" for Figma's sample "his"; the word and the shifted " data" only
 C1-club-light 1150,222,1338,241 Q-pronoun (owner 9 Dec): banner "send to them" for Figma's sample "her"; the word and the shifted rest of the line only
 C1-club-dark 1150,222,1338,241 Q-pronoun (owner 9 Dec): banner "send to them" for Figma's sample "her"; the word and the shifted rest of the line only
+B1-badge-light 1140,193,1390,293 O8 (owner 8 Dec): the 4th tile is Trials ending this week, Figma draws Collected today; the tile's inside only (its border is compared)
+B1-badge-dark 1140,193,1390,293 O8 (owner 8 Dec): as light

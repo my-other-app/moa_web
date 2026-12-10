@@ -1,0 +1,122 @@
+{
+ "_doc": "B1 (706:9472 / 713:13366): Early Bird with 'Arj' typed in Person (3 matches, the first lit; Arjun K. already has it) and Why filled. The 4th tile is O8's Trials ending this week (owner): masked against Figma's 'Collected today'. Proposed fields: recent_awards[].event_name, list rows' events_attended, badge created_at.",
+ "GET /api/v1/badges/admin/1/stats": {
+  "badge": {
+   "id": 1,
+   "slug": "early-bird",
+   "name": "Early Bird",
+   "description": "Given automatically to the first 50 people who sign up for any event",
+   "emoji": "🐦",
+   "badge_type": "user",
+   "trigger_metric": "early_signup",
+   "threshold": 50,
+   "created_at": "2025-03-04T10:00:00+05:30"
+  },
+  "total_awarded": 6412,
+  "awards_last_7_days": 188,
+  "awards_last_30_days": 842,
+  "recent_awards": [
+   {
+    "id": 1,
+    "entity_id": 11,
+    "entity_name": "Diya Menon",
+    "entity_email": "diya.m@example.com",
+    "awarded_at": "2026-12-06T10:00:00+05:30",
+    "reason": null,
+    "awarded_by": null,
+    "event_name": "Build with AI Day"
+   },
+   {
+    "id": 2,
+    "entity_id": 12,
+    "entity_name": "Rohan K.",
+    "entity_email": "rohan.k@example.com",
+    "awarded_at": "2026-12-05T10:00:00+05:30",
+    "reason": null,
+    "awarded_by": null,
+    "event_name": "Pitch Night #5"
+   },
+   {
+    "id": 3,
+    "entity_id": 13,
+    "entity_name": "Sana Joseph",
+    "entity_email": "sana.j@example.com",
+    "awarded_at": "2026-12-02T10:00:00+05:30",
+    "reason": "Ran the door",
+    "awarded_by": {
+     "id": 3,
+     "name": "Kiran V."
+    },
+    "event_name": "Flutter Forward Kochi"
+   },
+   {
+    "id": 4,
+    "entity_id": 14,
+    "entity_name": "Fathima N.",
+    "entity_email": "fathima.n@example.com",
+    "awarded_at": "2026-12-01T10:00:00+05:30",
+    "reason": null,
+    "awarded_by": null,
+    "event_name": "Build with AI Day"
+   }
+  ]
+ },
+ "GET /api/v1/admin/subscriptions/trials-ending": {
+  "days": 7,
+  "count": 4,
+  "items": [],
+  "next_before": null
+ },
+ "GET /api/v1/user/admin/list": {
+  "items": [
+   {
+    "id": 48213,
+    "username": "arjun.nair",
+    "user_type": "user",
+    "is_active": true,
+    "full_name": "Arjun Nair",
+    "email": "arjun.n@example.com",
+    "events_attended": 8
+   },
+   {
+    "id": 48214,
+    "username": "arjun.suresh",
+    "user_type": "user",
+    "is_active": true,
+    "full_name": "Arjun Suresh",
+    "email": "arjun.s@example.com",
+    "events_attended": 2
+   },
+   {
+    "id": 48215,
+    "username": "arjun.k.",
+    "user_type": "user",
+    "is_active": true,
+    "full_name": "Arjun K.",
+    "email": "arjun.k@example.com",
+    "events_attended": 5
+   }
+  ],
+  "total": 3,
+  "limit": 5,
+  "offset": 0,
+  "next": null
+ },
+ "GET /api/v1/badges/user/48213": {
+  "user_id": 48213,
+  "badges": []
+ },
+ "GET /api/v1/badges/user/48214": {
+  "user_id": 48214,
+  "badges": []
+ },
+ "GET /api/v1/badges/user/48215": {
+  "user_id": 48215,
+  "badges": [
+   {
+    "id": 1,
+    "name": "Early Bird"
+   }
+  ]
+ }
+}

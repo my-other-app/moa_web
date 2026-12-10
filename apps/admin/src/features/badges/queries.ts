@@ -33,10 +33,11 @@ export function useBadgeStats(badgeId: number) {
   });
 }
 
-export function useBadgeRecipients(badgeId: number) {
+export function useBadgeRecipients(badgeId: number, enabled = true) {
   return useQuery({
     queryKey: qk.badges.recipients(badgeId),
     queryFn: () => fetchBadgeRecipients(badgeId),
+    enabled,
   });
 }
 

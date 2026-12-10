@@ -364,7 +364,19 @@
    "width": 1440,
    "height": 1024,
    "light": "706:9472",
-   "dark": "713:13366"
+   "dark": "713:13366",
+   "fill": [
+    {
+     "label": "Person",
+     "text": "Arj"
+    },
+    {
+     "label": "Why",
+     "text": "Signed up early but the form failed"
+    }
+   ],
+   "focus": "input[role=\"combobox\"]",
+   "wait": 900
   },
   {
    "name": "SP1-speaker-duplicates",

@@ -3,6 +3,8 @@ import { z } from "zod";
 
 export const badgeSchema = z.object({
   id: z.coerce.number(),
+  /* B1 "Since Mar 2025" under Total given (absent on an older read: no caption). */
+  created_at: z.string().nullish(),
   slug: z.string(),
   name: z.string(),
   description: z.string().nullish(),
@@ -64,6 +66,8 @@ export const badgeStatsSchema = z.object({
         /* Backend batch 4 D: why it was given by hand; awarded_by null = earned on its own. */
         reason: z.string().nullish(),
         awarded_by: z.unknown().nullish(),
+        /* Proposed (B1, 10 Dec): the event it was earned at; the email shows until the server sends it. */
+        event_name: z.string().nullish(),
       })
     )
     .default([]),
