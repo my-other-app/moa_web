@@ -1,0 +1,196 @@
+{
+  "GET /api/v1/admin/speakers/1": {
+    "id": 1,
+    "slug": "diya-menon",
+    "name": "Diya Menon",
+    "headline": "Data scientist",
+    "pronoun": "her",
+    "photo": null,
+    "bio": "Builds recommendation systems for a Kochi retail startup. Talks about getting models off laptops and into apps.",
+    "links": {},
+    "city": "Kochi",
+    "topics": [
+      {
+        "id": 3,
+        "name": "AI & ML",
+        "slug": "ai-ml"
+      }
+    ],
+    "status": "active",
+    "claimed": true,
+    "claimed_at": "2026-03-02T11:20:00+05:30",
+    "claimed_by": {
+      "user_id": 48213,
+      "name": "Diya Menon",
+      "email": "diya.m@example.com"
+    },
+    "talks_count": 9,
+    "talks_this_term": 2,
+    "talks": [
+      {
+        "event_id": 501,
+        "event_name": "Build with AI Day",
+        "talk_title": "Shipping ML to phones",
+        "date": "2026-12-12T10:00:00+05:30",
+        "status": "published",
+        "club": {
+          "id": 21,
+          "name": "GDG Cloud Trivandrum"
+        }
+      },
+      {
+        "event_id": 502,
+        "event_name": "Kayal Labs Demo Day",
+        "talk_title": "Feature stores, simply",
+        "date": "2026-11-12T16:00:00+05:30",
+        "status": "published",
+        "club": {
+          "id": 22,
+          "name": "Kayal Labs"
+        }
+      },
+      {
+        "event_id": 503,
+        "event_name": "DevFest Kochi",
+        "talk_title": "Notebooks to production",
+        "date": "2026-11-14T11:00:00+05:30",
+        "status": "published",
+        "club": {
+          "id": 23,
+          "name": "Kochi Devs Collective"
+        }
+      }
+    ],
+    "contacts": [
+      {
+        "club": {
+          "id": 22,
+          "name": "Kayal Labs"
+        },
+        "email": "diya.m@example.com",
+        "phone": null
+      },
+      {
+        "club": {
+          "id": 21,
+          "name": "GDG Cloud Trivandrum"
+        },
+        "email": null,
+        "phone": null
+      }
+    ],
+    "history": [
+      {
+        "id": 3,
+        "action": "merged_from",
+        "actor_kind": "admin",
+        "actor_name": "Kavya P.",
+        "before": {
+          "name": "Diya M."
+        },
+        "created_at": "2026-12-06T15:10:00+05:30"
+      },
+      {
+        "id": 2,
+        "action": "claimed",
+        "actor_kind": "speaker",
+        "actor_name": "Diya Menon",
+        "created_at": "2026-03-02T11:20:00+05:30"
+      },
+      {
+        "id": 1,
+        "action": "created",
+        "actor_kind": "club",
+        "club_id": 22,
+        "created_at": "2025-06-18T18:00:00+05:30"
+      }
+    ],
+    "merged_from": [
+      {
+        "id": 7,
+        "slug": "diya-m",
+        "name": "Diya M."
+      }
+    ],
+    "merged_into": null,
+    "created_by_club": {
+      "id": 22,
+      "name": "Kayal Labs"
+    },
+    "removed_at": null,
+    "followers_count": 64,
+    "invites": [],
+    "page_url": null,
+    "people_reached": 1940,
+    "rating": 4.8,
+    "ratings_count": 312
+  },
+  "GET /api/v1/admin/speakers/duplicates?status=open": [
+    {
+      "id": 1,
+      "a": {
+        "id": 11,
+        "name": "A",
+        "photo": null,
+        "links": {},
+        "topics": [],
+        "clubs": [],
+        "talks": []
+      },
+      "b": {
+        "id": 21,
+        "name": "B",
+        "photo": null,
+        "links": {},
+        "topics": [],
+        "clubs": [],
+        "talks": []
+      },
+      "status": "open"
+    },
+    {
+      "id": 2,
+      "a": {
+        "id": 12,
+        "name": "A",
+        "photo": null,
+        "links": {},
+        "topics": [],
+        "clubs": [],
+        "talks": []
+      },
+      "b": {
+        "id": 22,
+        "name": "B",
+        "photo": null,
+        "links": {},
+        "topics": [],
+        "clubs": [],
+        "talks": []
+      },
+      "status": "open"
+    },
+    {
+      "id": 3,
+      "a": {
+        "id": 13,
+        "name": "A",
+        "photo": null,
+        "links": {},
+        "topics": [],
+        "clubs": [],
+        "talks": []
+      },
+      "b": {
+        "id": 23,
+        "name": "B",
+        "photo": null,
+        "links": {},
+        "topics": [],
+        "clubs": [],
+        "talks": []
+      },
+      "status": "open"
+    }
+  ]
+}

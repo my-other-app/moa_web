@@ -1,11 +1,15 @@
 "use client";
 
 /**
- * SPD1 Speaker page (724:22986) on GET /admin/speakers/{id}: KPIs talks,
- * clubs, following; talks; history; about; contact per club; Hide / Show,
- * Unmerge, Remove on request, Make a lead (prefilled New lead), Edit
- * profile and photo, Invite to claim (today's dialogs), Move to Trash
- * (backend batch 3, G28; Owner).
+ * SPD1 Speaker page (724:22986) on GET /admin/speakers/{id}, as Figma
+ * draws it: KPIs Talks (N this term) / Clubs (the clubs that keep them) /
+ * People reached / Rating; Talks table (Talk / Club / Date); History in
+ * words; About; Contact, per club ("Via club only" when a club kept none);
+ * More: Hide / Show again, Invite… (unclaimed), Unmerge (this one, or the
+ * newest profile merged into it), Remove on request (typed). Make a lead
+ * and Edit profile in the header; the photo and Move to Trash (batch 3,
+ * G28; Owner) sit in the Edit profile dialog's footer (assumed: Figma
+ * draws neither). Proposed (optional): `pronoun`, `talks_this_term`.
  *
  * Waits on deploy (batch 6 D29): "People reached" (checked in at their
  * talks' events, also per talk) and "Rating" (those events' average; no
@@ -18,7 +22,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@moa/app-kit";
-import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
+import { DcButton, DcKpiCard, DcPanel, DcTag } from "@moa/dc";
 
 import {
   EditSpeakerDialog,
@@ -39,11 +43,11 @@ import {
 } from "@/features/speakers";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
-import { ActionsPanel, DetailBanner, DetailGate, DetailHeader, KpiRow, TwoColumns } from "../ui/detail";
+import { DetailBanner, DetailGate, DetailHeader, Facts, KpiRow, PanelHead, RecordRow, TwoColumns } from "../ui/detail";
 import { AdminTextField } from "../ui/field";
-import { dayLabel, num } from "../ui/list-screen";
+import { dayLabel, num, sep } from "../ui/list-screen";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
-import { ListEmpty } from "../ui/table";
+import { ListEmpty, ListHead, ListPanel, ListRow, PersonCell } from "../ui/table";
 
 /** Distinct clubs across the talks (exported for tests). */
 export function clubsOfTalks(talks: readonly { club?: { id: number } | null }[]): number {
@@ -52,27 +56,71 @@ export function clubsOfTalks(talks: readonly { club?: { id: number } | null }[])
 
 const validEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v.trim());
 
+/** "6 Dec" within the last 30 days, else "2 Mar 2026" (Figma's history). */
+export function historyDay(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const recent = now.getTime() - d.getTime() < 30 * 86_400_000 && now.getTime() >= d.getTime();
+  return recent ? sep(d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })) : dayLabel(iso);
+}
+
+const nameIn = (x: unknown): string | null => (x && typeof x === "object" && typeof (x as { name?: unknown }).name === "string" ? (x as { name: string }).name : null);
+
+/** One history row as Figma words it: "Merged with “Diya M.” by Kavya P.", "Claimed her profile", "First added from a talk at Kayal Labs". */
+export function historyLine(h: SpeakerDetail["history"][number], s: Pick<SpeakerDetail, "pronoun" | "claimed_by" | "contacts" | "talks" | "created_by_club" | "merged_from">, now = new Date()): { title: string; line: string } {
+  const when = historyDay(h.created_at, now);
+  const by = h.actor_name ? ` by ${h.actor_name}` : "";
+  if (h.action === "merged_from") {
+    const other = nameIn(h.before) ?? nameIn(h.after) ?? s.merged_from[0]?.name ?? "another profile";
+    const undoable = h.created_at ? now.getTime() - new Date(h.created_at).getTime() < 30 * 86_400_000 : false;
+    return { title: `Merged with “${other}”${by}`, line: undoable ? `${when} · can be undone for 30 days` : when };
+  }
+  if (h.action === "claimed") return { title: `Claimed ${s.pronoun ?? "their"} profile`, line: [when, s.claimed_by?.email].filter(Boolean).join(" · ") };
+  if (h.action === "created") {
+    const clubs = [...s.contacts.map((c) => c.club), ...s.talks.flatMap((t) => (t.club ? [t.club] : [])), ...(s.created_by_club ? [s.created_by_club] : [])];
+    const club = h.club_id != null ? clubs.find((c) => c.id === h.club_id) : s.created_by_club;
+    return { title: club ? `First added from a talk at ${club.name}` : historyLabel(h.action), line: when };
+  }
+  return { title: historyLabel(h.action), line: [when, h.actor_name ?? (h.actor_kind === "system" ? "the system" : null)].filter(Boolean).join(" · ") };
+}
+
+/** Figma's talks table: Talk (its title over the event) / Club / Date, 320 / 170 / 110, gap 12. */
+const TALK_GRID = "grid-cols-[minmax(0,1fr)_170px_110px] gap-3";
+
 function Talks({ s }: { s: SpeakerDetail }) {
+  const router = useRouter();
   return (
-    <DcPanel>
-      <DcPanelHeader eyebrow={`Talks · ${num(s.talks_count)}`} />
+    <ListPanel eyebrow={`Talks · ${num(s.talks_count)}`} meta="Newest first">
       {s.talks.length === 0 ? (
         <ListEmpty>No talks linked.</ListEmpty>
       ) : (
-        <ul className="flex flex-col">
+        <>
+          <ListHead grid={TALK_GRID}>
+            <span>Talk</span>
+            <span>Club</span>
+            <span>Date</span>
+          </ListHead>
           {s.talks.map((t) => (
-            <li key={t.event_id} className="flex flex-col gap-0.5 border-t border-dc-line px-5 py-2.5 first:border-t-0">
-              <Link href={`/v2/events/${t.event_id}`} className="dc-small-medium text-dc-ink hover:underline">
-                {t.event_name}
-              </Link>
-              <span className="dc-caption text-dc-muted">
-                {[t.club?.name, t.date ? dayLabel(t.date) : null, t.talk_title ? `“${t.talk_title}”` : null, t.status && t.status !== "published" ? t.status : null, t.people_reached != null ? `${num(t.people_reached)} checked in` : null].filter(Boolean).join(" · ")}
-              </span>
-            </li>
+            <ListRow key={t.event_id} grid={TALK_GRID} className="py-3" onOpen={() => router.push(`/v2/events/${t.event_id}`)} label={`Open ${t.event_name}`}>
+              <PersonCell avatar="none" name={t.talk_title || t.event_name} sub={[t.talk_title ? t.event_name : null, t.status && t.status !== "published" ? t.status : null].filter(Boolean).join(" · ") || null} />
+              <span className="truncate text-dc-text">{t.club?.name ?? "—"}</span>
+              <span className="text-dc-text">{dayLabel(t.date)}</span>
+            </ListRow>
           ))}
-        </ul>
+        </>
       )}
-    </DcPanel>
+    </ListPanel>
+  );
+}
+
+/** A "More" row (Figma 57 tall): what it does, the button at the right. */
+function MoreRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex h-[57px] items-center gap-3 border-t border-dc-line px-5">
+      <p className="dc-small min-w-0 flex-1 text-dc-ink">{label}</p>
+      {children}
+    </div>
   );
 }
 
@@ -81,6 +129,7 @@ export function Speaker({ speakerId }: { speakerId: number }) {
   const qc = useQueryClient();
   const speaker = useSpeaker(speakerId);
   const canChange = useCanV2("manage_content");
+  const canTrash = useCanV2("destroy");
   const teamwork = useTeamworkProbe();
   const hide = useHideSpeaker();
   const unhide = useUnhideSpeaker();
@@ -94,39 +143,40 @@ export function Speaker({ speakerId }: { speakerId: number }) {
   const [open, setOpen] = React.useState<"hide" | "remove" | "unmerge" | "trash" | "invite" | null>(null);
   const [editing, setEditing] = React.useState(false);
   const [email, setEmail] = React.useState("");
-  useAdminCrumbs([{ label: "Catalogue" }, { label: "Speakers", href: "/v2/speakers" }, { label: speaker.data?.name ?? "Speaker" }]);
+  useAdminCrumbs([{ label: "Speakers", href: "/v2/speakers" }, { label: speaker.data?.name ?? "Speaker" }]);
 
   return (
     <DetailGate query={speaker} what="Speaker" back={{ href: "/v2/speakers", label: "Speakers" }}>
       {(s) => {
         const merged = s.status === "merged";
+        // Unmerge: this profile itself when it was merged away, else the newest profile merged into it.
+        const unmergeTarget = merged ? { id: s.id, name: s.name } : (s.merged_from[s.merged_from.length - 1] ?? null);
         const links = Object.entries(s.links).flatMap(([k, v]) => (safeLink(v) ? [{ kind: k, url: safeLink(v)! }] : []));
         const page = safeLink(s.page_url);
+        const pron = s.pronoun ?? "their";
+        const clubs = s.contacts.length > 0 ? s.contacts.map((c) => c.club.name) : [...new Set(s.talks.flatMap((t) => (t.club ? [t.club.name] : [])))];
         return (
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             <DetailHeader
-              back={{ href: "/v2/speakers", label: "Speakers" }}
+              center
               title={s.name}
               tags={
-                <>
-                  <DcTag tone={s.status === "active" ? "good" : s.status === "hidden" ? "warn" : "neutral"}>{STATUS_LABEL[s.status] ?? s.status}</DcTag>
-                  {s.claimed ? <DcTag tone="info">Claimed{s.claimed_at ? ` ${dayLabel(s.claimed_at)}` : ""}</DcTag> : null}
-                  {s.removed_at ? <DcTag tone="bad">Removed on request</DcTag> : null}
-                </>
+                s.status !== "active" || s.removed_at ? (
+                  <>
+                    <DcTag tone={s.status === "hidden" ? "warn" : "neutral"}>{STATUS_LABEL[s.status] ?? s.status}</DcTag>
+                    {s.removed_at ? <DcTag tone="bad">Removed on request</DcTag> : null}
+                  </>
+                ) : null
               }
-              subtitle={[s.headline, s.city, s.topics.map((t) => t.name).join(", ")].filter(Boolean).join(" · ")}
+              subtitle={[s.headline, s.city, s.claimed ? `claimed ${pron} profile${s.claimed_at ? ` on ${dayLabel(s.claimed_at)}` : ""}` : null].filter(Boolean).join(" · ")}
               actions={
                 <>
                   {teamwork && !merged ? (
-                    <DcButton size="sm" href={makeLeadHref(s.headline)}>
+                    <DcButton tone="ghost" href={makeLeadHref(s.headline)}>
                       Make a lead
                     </DcButton>
                   ) : null}
-                  {canChange && !merged ? (
-                    <DcButton size="sm" tone="dark" onClick={() => setEditing(true)}>
-                      Edit profile
-                    </DcButton>
-                  ) : null}
+                  {canChange && !merged ? <DcButton onClick={() => setEditing(true)}>Edit profile</DcButton> : null}
                 </>
               }
             />
@@ -135,33 +185,36 @@ export function Speaker({ speakerId }: { speakerId: number }) {
                 Unmerge brings this profile and its talks back on their own.
               </DetailBanner>
             ) : null}
-            {s.merged_from.length > 0 ? (
-              <DetailBanner tone="info" title="Merged in">
-                {s.merged_from.map((m, i) => (
-                  <React.Fragment key={m.id}>
-                    {i > 0 ? ", " : ""}
-                    <Link href={`/v2/speakers/${m.id}`} className="underline">
-                      {m.name}
-                    </Link>
-                  </React.Fragment>
-                ))}{" "}
-                {s.merged_from.length === 1 ? "was" : "were"} merged into this profile; open one to take it back out.
-              </DetailBanner>
-            ) : null}
-            <KpiRow>
-              <DcKpiCard label="Talks" value={num(s.talks_count)} />
-              <DcKpiCard label="Clubs" value={num(clubsOfTalks(s.talks))} caption="they spoke at" />
-              <DcKpiCard label="Following" value={num(s.followers_count)} />
-              {s.people_reached != null ? <DcKpiCard label="People reached" value={num(s.people_reached)} caption="checked in at their talks" /> : null}
-              {s.people_reached != null ? <DcKpiCard label="Rating" value={s.rating != null ? s.rating.toFixed(1) : "—"} caption={s.ratings_count ? `events’ average · ${num(s.ratings_count)} ratings` : "no ratings yet"} /> : null}
+            <KpiRow stretch>
+              <DcKpiCard label="Talks" value={num(s.talks_count)} caption={s.talks_this_term != null ? `${num(s.talks_this_term)} this term` : "linked to events"} />
+              <DcKpiCard label="Clubs" value={num(clubs.length)} caption={clubs.join(", ") || "none yet"} />
+              {s.people_reached != null ? <DcKpiCard label="People reached" value={num(s.people_reached)} caption={`checked in to ${pron} talks`} /> : null}
+              {s.people_reached != null ? <DcKpiCard label="Rating" value={s.rating != null ? s.rating.toFixed(1) : "—"} caption={s.ratings_count ? `from ${num(s.ratings_count)} ratings` : "no ratings yet"} /> : null}
             </KpiRow>
             <TwoColumns
+              wideSide
               main={
                 <>
+                  <Talks s={s} />
                   <DcPanel>
-                    <DcPanelHeader eyebrow="About" />
-                    <div className="flex flex-col gap-3 px-5 py-4">
-                      {s.bio ? <p className="dc-body whitespace-pre-wrap text-dc-ink">{s.bio}</p> : <p className="dc-small text-dc-muted">No bio yet.</p>}
+                    <PanelHead eyebrow="History" />
+                    {s.history.length === 0 ? (
+                      <ListEmpty>Nothing yet.</ListEmpty>
+                    ) : (
+                      s.history.map((h) => {
+                        const l = historyLine(h, s);
+                        return <RecordRow key={h.id} title={l.title} line={l.line} />;
+                      })
+                    )}
+                  </DcPanel>
+                </>
+              }
+              side={
+                <>
+                  <DcPanel>
+                    <PanelHead eyebrow="About" />
+                    <div className="flex flex-col gap-3 px-5 py-3">
+                      {s.bio ? <p className="dc-small whitespace-pre-wrap text-dc-ink">{s.bio}</p> : <p className="dc-small text-dc-muted">No bio yet.</p>}
                       {links.length || page ? (
                         <div className="flex flex-wrap gap-3">
                           {links.map((l) => (
@@ -178,98 +231,76 @@ export function Speaker({ speakerId }: { speakerId: number }) {
                       ) : null}
                     </div>
                   </DcPanel>
-                  <Talks s={s} />
-                  <DcPanel>
-                    <DcPanelHeader eyebrow="History" />
-                    {s.history.length === 0 ? (
-                      <ListEmpty>Nothing yet.</ListEmpty>
-                    ) : (
-                      <ol className="flex flex-col">
-                        {s.history.map((h) => (
-                          <li key={h.id} className="dc-small border-t border-dc-line px-5 py-2 first:border-t-0">
-                            <span className="dc-small-medium text-dc-ink">{historyLabel(h.action)}</span>
-                            <span className="text-dc-muted"> · {h.actor_name ?? h.actor_kind ?? "the system"} · {dayLabel(h.created_at)}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </DcPanel>
-                </>
-              }
-              side={
-                <>
-                  <DcPanel>
-                    <DcPanelHeader eyebrow="Contact, per club" />
-                    <p className="dc-caption px-5 pt-3 text-dc-muted">Each club’s own: never shown to other clubs, and not for sales outreach.</p>
-                    {s.contacts.length === 0 ? (
-                      <p className="dc-small px-5 py-3 text-dc-muted">No club has kept a contact.</p>
-                    ) : (
-                      <ul className="flex flex-col py-2">
-                        {s.contacts.map((c) => (
-                          <li key={c.club.id} className="dc-small px-5 py-1.5">
-                            <Link href={`/v2/clubs/${c.club.id}`} className="dc-small-medium text-dc-ink hover:underline">
-                              {c.club.name}
-                            </Link>
-                            <p className="break-words text-dc-text">{[c.email, c.phone].filter(Boolean).join(" · ") || "—"}</p>
-                            {c.consent_at ? <p className="dc-caption text-dc-muted">Agreed {dayLabel(c.consent_at)}{c.consent_by ? `, ticked by ${c.consent_by}` : ""}</p> : null}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </DcPanel>
-                  <DcPanel>
-                    <DcPanelHeader eyebrow="Where it came from" />
-                    <p className="dc-small px-5 py-3 text-dc-text">
-                      {s.created_by_club ? (
-                        <>
-                          Added by{" "}
-                          <Link href={`/v2/clubs/${s.created_by_club.id}`} className="text-dc-link hover:underline">
-                            {s.created_by_club.name}
-                          </Link>
-                        </>
-                      ) : (
-                        "Made from existing event speakers"
-                      )}
-                      {s.claimed_by ? ` · claimed by ${s.claimed_by.name ?? s.claimed_by.email ?? "the speaker"}` : ""}
-                    </p>
-                  </DcPanel>
+                  {s.contacts.length > 0 ? (
+                    <Facts
+                      eyebrow="Contact, per club"
+                      rows={s.contacts.map((c) => [
+                        <Link key={c.club.id} href={`/v2/clubs/${c.club.id}`} className="hover:underline" title={c.consent_at ? `Agreed ${dayLabel(c.consent_at)}${c.consent_by ? `, ticked by ${c.consent_by}` : ""}` : undefined}>
+                          {c.club.name}
+                        </Link>,
+                        c.email || c.phone || "Via club only",
+                      ])}
+                    />
+                  ) : null}
                   {canChange ? (
-                    <ActionsPanel eyebrow="Actions">
-                      {!merged ? <SpeakerPhotoButton speaker={s} /> : null}
-                      {!merged && !s.claimed && s.status === "active" ? (
-                        <LimitedButton cap="manage_content" onClick={() => setOpen("invite")}>
-                          Invite to claim…
-                        </LimitedButton>
-                      ) : null}
-                      {s.status === "active" ? (
-                        <LimitedButton cap="manage_content" onClick={() => setOpen("hide")}>
-                          Hide
-                        </LimitedButton>
+                    <DcPanel>
+                      <PanelHead eyebrow="More" />
+                      {s.status === "active" && !merged ? (
+                        <MoreRow label="Hide from the app">
+                          <LimitedButton cap="manage_content" tone="ghost" onClick={() => setOpen("hide")}>
+                            Hide
+                          </LimitedButton>
+                        </MoreRow>
                       ) : null}
                       {s.status === "hidden" ? (
-                        <LimitedButton cap="manage_content" disabled={unhide.isPending} onClick={() => unhide.mutate(s.id)}>
-                          Show again
-                        </LimitedButton>
+                        <MoreRow label="Hidden from the app">
+                          <LimitedButton cap="manage_content" tone="ghost" disabled={unhide.isPending} onClick={() => unhide.mutate(s.id)}>
+                            Show again
+                          </LimitedButton>
+                        </MoreRow>
                       ) : null}
-                      {merged ? (
-                        <LimitedButton cap="manage_content" onClick={() => setOpen("unmerge")}>
-                          Unmerge
-                        </LimitedButton>
+                      {!merged && !s.claimed && s.status === "active" ? (
+                        <MoreRow label="Ask them to claim it">
+                          <LimitedButton cap="manage_content" tone="ghost" onClick={() => setOpen("invite")}>
+                            Invite…
+                          </LimitedButton>
+                        </MoreRow>
+                      ) : null}
+                      {unmergeTarget ? (
+                        <MoreRow label="Undo the merge">
+                          <LimitedButton cap="manage_content" tone="ghost" onClick={() => setOpen("unmerge")}>
+                            Unmerge
+                          </LimitedButton>
+                        </MoreRow>
                       ) : null}
                       {!merged && !s.removed_at ? (
-                        <LimitedButton cap="manage_content" danger onClick={() => setOpen("remove")}>
-                          Remove on request…
-                        </LimitedButton>
+                        <MoreRow label="Remove on request">
+                          <LimitedButton cap="manage_content" danger onClick={() => setOpen("remove")}>
+                            Remove…
+                          </LimitedButton>
+                        </MoreRow>
                       ) : null}
-                      <LimitedButton cap="destroy" danger onClick={() => setOpen("trash")}>
-                        Move to Trash…
-                      </LimitedButton>
-                    </ActionsPanel>
+                    </DcPanel>
                   ) : null}
                 </>
               }
             />
-            {editing ? <EditSpeakerDialog speaker={s} onOpenChange={setEditing} /> : null}
+            {editing ? (
+              <EditSpeakerDialog
+                speaker={s}
+                onOpenChange={setEditing}
+                footerStart={
+                  <>
+                    <SpeakerPhotoButton speaker={s} />
+                    {canTrash ? (
+                      <DcButton size="sm" tone="ghost" className="text-dc-bad-ink" onClick={() => { setEditing(false); setOpen("trash"); }}>
+                        Move to Trash…
+                      </DcButton>
+                    ) : null}
+                  </>
+                }
+              />
+            ) : null}
             <AdminConfirm
               open={open != null}
               onOpenChange={(v) => (v ? undefined : setOpen(null))}
@@ -285,7 +316,7 @@ export function Speaker({ speakerId }: { speakerId: number }) {
                   : open === "hide"
                     ? { title: `Hide ${s.name}?`, body: "No longer suggested to clubs and no public page; past event pages keep the name.", confirmLabel: "Hide" }
                     : open === "unmerge"
-                      ? { title: `Unmerge ${s.name}?`, body: "This profile and its talks stand on their own again.", confirmLabel: "Unmerge" }
+                      ? { title: `Unmerge ${unmergeTarget?.name ?? s.name}?`, body: `${unmergeTarget?.name ?? "This profile"} and its talks stand on their own again.`, confirmLabel: "Unmerge" }
                       : open === "trash"
                         ? { title: `Move ${s.name} to Trash?`, body: "Hidden everywhere and out of the list and merge queue. Restore it from Trash.", confirmLabel: "Move to Trash", danger: true }
                         : {
@@ -299,7 +330,7 @@ export function Speaker({ speakerId }: { speakerId: number }) {
               onConfirm={async () => {
                 if (open === "invite") await invite.mutateAsync({ id: s.id, email: email.trim() });
                 else if (open === "hide") await hide.mutateAsync(s.id);
-                else if (open === "unmerge") await unmerge.mutateAsync(s.id);
+                else if (open === "unmerge" && unmergeTarget) await unmerge.mutateAsync(unmergeTarget.id);
                 else if (open === "remove") await removeOnRequest.mutateAsync(s.id);
                 else if (open === "trash") {
                   await trash.mutateAsync(s.id);

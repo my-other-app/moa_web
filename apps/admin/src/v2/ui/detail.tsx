@@ -93,12 +93,12 @@ export function DetailTabs<T extends string>({ items, value, onChange, label }: 
   );
 }
 
-/** 686 + 360 at 1440; stacked below lg. */
-export function TwoColumns({ main, side }: { main: React.ReactNode; side: React.ReactNode }) {
+/** 686 + 360 at 1440 (SPD1 draws 666 + 380: `wideSide`); stacked below lg. */
+export function TwoColumns({ main, side, wideSide = false }: { main: React.ReactNode; side: React.ReactNode; wideSide?: boolean }) {
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
       <div className="flex w-full min-w-0 flex-1 flex-col gap-4">{main}</div>
-      <div className="flex w-full flex-col gap-4 lg:w-[360px] lg:shrink-0">{side}</div>
+      <div className={cn("flex w-full flex-col gap-4 lg:shrink-0", wideSide ? "lg:w-[380px]" : "lg:w-[360px]")}>{side}</div>
     </div>
   );
 }

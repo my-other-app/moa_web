@@ -32,7 +32,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
  * The events keep the copy each club published: a club copies the profile
  * onto its upcoming events itself.
  */
-export function EditSpeakerDialog({ speaker, onOpenChange }: { speaker: SpeakerDetail; onOpenChange: (open: boolean) => void }) {
+export function EditSpeakerDialog({ speaker, onOpenChange, footerStart }: { speaker: SpeakerDetail; onOpenChange: (open: boolean) => void; /** v2 SPD1: the photo and Move to Trash, left of Cancel / Save. */ footerStart?: React.ReactNode }) {
   const update = useUpdateSpeaker();
   const topics = useTopicTree();
   const before = React.useMemo(() => draftOf(speaker), [speaker]);
@@ -128,6 +128,7 @@ export function EditSpeakerDialog({ speaker, onOpenChange }: { speaker: SpeakerD
             <p className={cn("m-0 text-[12px]", problems.topics ? "text-refuse" : "text-ink-3")}>{problems.topics ?? `Up to ${PROFILE_MAX.topics}. Clubs find past speakers by topic.`}</p>
           </fieldset>
           <DialogFooter>
+            {footerStart ? <div className="mr-auto flex flex-wrap items-center gap-2">{footerStart}</div> : null}
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>

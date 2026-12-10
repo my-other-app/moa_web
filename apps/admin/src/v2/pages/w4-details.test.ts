@@ -136,6 +136,18 @@ describe("SPD1", () => {
     const { clubsOfTalks } = await import("./speaker");
     expect(clubsOfTalks([{ club: { id: 1 } }, { club: { id: 1 } }, { club: { id: 2 } }, { club: null }])).toBe(2);
   });
+  it("words the history as Figma does", async () => {
+    const { historyLine, historyDay } = await import("./speaker");
+    const now = new Date("2026-12-07T09:30:00+05:30");
+    const s = { pronoun: "her" as const, claimed_by: { user_id: 1, name: "D", email: "diya.m@example.com" }, contacts: [{ club: { id: 22, name: "Kayal Labs" } }], talks: [], created_by_club: null, merged_from: [{ id: 7, name: "Diya M." }] };
+    expect(historyDay("2026-12-06T15:10:00+05:30", now)).toBe("6 Dec");
+    expect(historyDay("2026-03-02T11:20:00+05:30", now)).toBe("2 Mar 2026");
+    const h = (x: object) => ({ id: 1, action: "x", created_at: null, ...x });
+    expect(historyLine(h({ action: "merged_from", actor_name: "Kavya P.", before: { name: "Diya M." }, created_at: "2026-12-06T15:10:00+05:30" }), s as never, now)).toEqual({ title: "Merged with “Diya M.” by Kavya P.", line: "6 Dec · can be undone for 30 days" });
+    expect(historyLine(h({ action: "claimed", created_at: "2026-03-02T11:20:00+05:30" }), s as never, now)).toEqual({ title: "Claimed her profile", line: "2 Mar 2026 · diya.m@example.com" });
+    expect(historyLine(h({ action: "created", club_id: 22, created_at: "2025-06-18T18:00:00+05:30" }), s as never, now).title).toBe("First added from a talk at Kayal Labs");
+    expect(historyLine(h({ action: "claimed" }), { ...s, pronoun: null } as never, now).title).toBe("Claimed their profile");
+  });
 });
 
 describe("S4 settings", () => {

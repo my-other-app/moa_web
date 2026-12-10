@@ -128,6 +128,10 @@ export const speakerDetailSchema = z.object({
   people_reached: z.coerce.number().nullish().catch(null),
   rating: z.coerce.number().nullish().catch(null),
   ratings_count: z.coerce.number().nullish().catch(null),
+  /* Proposed (batch 23, optional; SPD1): the profile's own pronoun for "claimed her profile"
+     ("her" | "his" | "their"; "their" when absent), and talks since the term began ("2 this term"). */
+  pronoun: z.enum(["her", "his", "their"]).nullish().catch(null),
+  talks_this_term: z.coerce.number().nullish().catch(null),
 });
 export type SpeakerDetail = z.infer<typeof speakerDetailSchema>;
 
