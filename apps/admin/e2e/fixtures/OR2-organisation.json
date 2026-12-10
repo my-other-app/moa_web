@@ -1,0 +1,94 @@
+{
+ "_doc": "OR2 Model Engineering College (723:20572): Figma's KPIs, four clubs, details (proposed region/created_at/created_by_name filled).",
+ "GET /api/v1/orgs/1": {
+  "id": 1,
+  "name": "Model Engineering College",
+  "type": "college",
+  "city": "Kochi",
+  "region": "Kerala",
+  "email": "office@mec.example.org",
+  "phone": "+919812345104",
+  "website": "https://mec.example.org",
+  "created_at": "2025-01-04T10:00:00+05:30",
+  "created_by_name": "Nikhil Varma",
+  "is_blocked": false,
+  "logo": null
+ },
+ "GET /api/v1/orgs/admin/1/analytics": {
+  "total_clubs": 6,
+  "total_events": 48,
+  "total_followers": 4812,
+  "students": 3400,
+  "students_with_college_email": 2960,
+  "college_domain": "mec.ac.in",
+  "paying_clubs": 2,
+  "events_this_term": 11
+ },
+ "GET /api/v1/clubs/admin/list?org_id=1&sort=followers&order=desc&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 11,
+    "name": "Kochi Devs Collective",
+    "slug": null,
+    "logo": null,
+    "followers_count": 3940,
+    "events_count": 52,
+    "is_verified": true,
+    "plan": {
+     "name": "Pro",
+     "cycle": "monthly",
+     "source": "paid",
+     "status": "active"
+    }
+   },
+   {
+    "id": 12,
+    "name": "Byteforge Club",
+    "slug": null,
+    "logo": null,
+    "followers_count": 644,
+    "events_count": 11,
+    "is_verified": true,
+    "plan": {
+     "name": "Free",
+     "cycle": null,
+     "source": "free",
+     "status": "active"
+    }
+   },
+   {
+    "id": 13,
+    "name": "MEC Robotics Society",
+    "slug": null,
+    "logo": null,
+    "followers_count": 212,
+    "events_count": 6,
+    "is_verified": true,
+    "plan": {
+     "name": "Free",
+     "cycle": null,
+     "source": "free",
+     "status": "active"
+    }
+   },
+   {
+    "id": 14,
+    "name": "IEEE SB MEC",
+    "slug": null,
+    "logo": null,
+    "followers_count": 16,
+    "events_count": 3,
+    "is_verified": true,
+    "plan": {
+     "name": "Pro",
+     "cycle": "yearly",
+     "source": "paid",
+     "status": "active"
+    }
+   }
+  ],
+  "total": 6,
+  "offset": 0,
+  "limit": 25
+ }
+}

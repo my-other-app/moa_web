@@ -13,6 +13,10 @@ export const orgSchema = z.object({
   /* Batch 8 item 9 (waits on deploy): "CET", "Kollam"; null on an older server. */
   short_name: z.string().nullish(),
   city: z.string().nullish(),
+  /* Proposed (batch 19), OR2: "Kochi, Kerala", "on MyOtherApp since Jan 2025", "Added by Nikhil Varma · 4 Jan 2025". */
+  region: z.string().nullish().catch(null),
+  created_at: z.string().nullish().catch(null),
+  created_by_name: z.string().nullish().catch(null),
   logo: imageFieldSchema,
   is_blocked: z.boolean().default(false),
 });
@@ -50,6 +54,9 @@ export const orgAnalyticsSchema = z.object({
   students: z.coerce.number().nullish().catch(null),
   students_with_college_email: z.coerce.number().nullish().catch(null),
   college_domain: z.string().nullish().catch(null),
+  /* Proposed (batch 19), OR2 captions: "2 paying", "11 this term". */
+  paying_clubs: z.coerce.number().nullish().catch(null),
+  events_this_term: z.coerce.number().nullish().catch(null),
 });
 
 /**

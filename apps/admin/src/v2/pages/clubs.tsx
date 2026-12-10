@@ -33,7 +33,7 @@ import { CreateClubWizard, fetchClubs, requestedPlanText, useClubs, type AdminCl
 import { approveClub } from "@/features/clubs/api";
 import { AdminConfirm } from "../ui/confirm";
 import { ListExport } from "../ui/export";
-import { ListScreen, ViewChips, countEyebrow, monthLabel, num } from "../ui/list-screen";
+import { ListScreen, ViewChips, countEyebrow, monthLabel, num, shortDayLabel } from "../ui/list-screen";
 import { useCanV2 } from "../ui/role-limit";
 import { ListRow, PersonCell } from "../ui/table";
 import { useOrgPage } from "./orgs-data";
@@ -51,14 +51,17 @@ export const CLUB_VIEWS = [
   { id: "verified", label: "Verified" },
   { id: "warned", label: "Warned" },
 ] as const;
+// CL1 (Applications open) and CLL1 (every other view) draw different chip rows for the same views.
 const CHIP_VIEWS: readonly ClubView[] = ["waiting", "all", "paying", "domains", "blocked"];
+const CHIP_VIEWS_ALL: readonly ClubView[] = ["all", "waiting", "verified", "paying", "domains"];
+const CHIP_LABEL_ALL: Partial<Record<ClubView, string>> = { waiting: "Waiting for checks", domains: "Web addresses" };
 export type ClubView = (typeof CLUB_VIEWS)[number]["id"];
 
 export const CLUB_SORTS = [
-  { value: "followers", label: "Most followers" },
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "name", label: "Name A–Z" },
+  { value: "followers", label: "Most followers", meta: "Most followers first" },
+  { value: "newest", label: "Newest first", meta: "Newest first" },
+  { value: "oldest", label: "Oldest first", meta: "Oldest first" },
+  { value: "name", label: "Name A–Z", meta: "Name A–Z" },
 ] as const;
 export type ClubSort = (typeof CLUB_SORTS)[number]["value"];
 
@@ -91,7 +94,8 @@ export function clubQuery(view: ClubView, sort: ClubSort, search: string, org: s
   };
 }
 
-const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.7fr)_minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,0.9fr)]";
+// Figma CLL1: 400 / 200 / 90 / 70 / 90 / 110 at gap 12 inside the 1020 row.
+const GRID = "gap-3 grid-cols-[minmax(0,400fr)_minmax(0,200fr)_minmax(0,90fr)_minmax(0,70fr)_minmax(0,90fr)_minmax(0,110fr)]";
 // CL1's columns at 1440: tick 36, club 180, organisation 232, plan 152, checks 162, waiting 108, Open.
 const APP_GRID = "gap-0 grid-cols-[36px_minmax(0,180fr)_minmax(0,232fr)_minmax(0,152fr)_minmax(0,162fr)_minmax(0,108fr)_minmax(0,150fr)]";
 const PAGE = 25;
@@ -130,26 +134,36 @@ function ClubViewChips({ value, onPick }: { value: ClubView; onPick: (v: ClubVie
     blocked: useCount("blocked"),
     domains: useClubDomains({ offset: 0, limit: 1 }).data?.total ?? null,
   };
-  const shown = CLUB_VIEWS.filter((v) => CHIP_VIEWS.includes(v.id) || v.id === value);
-  return <ViewChips views={shown.map((v) => ({ ...v, count: counts[v.id] }))} value={value} onPick={onPick} />;
+  const order = value === "waiting" ? CHIP_VIEWS : CHIP_VIEWS_ALL;
+  const ids = order.includes(value) ? order : [...order, value];
+  const shown = ids.map((id) => CLUB_VIEWS.find((v) => v.id === id)!);
+  return <ViewChips views={shown.map((v) => ({ ...v, label: value === "waiting" ? v.label : (CHIP_LABEL_ALL[v.id] ?? v.label), count: counts[v.id] }))} value={value} onPick={onPick} />;
 }
 
-function subtitleOf(all: number | null, verified: number | null, waiting: number | null): string {
+function subtitleOf(all: number | null, verified: number | null, waiting: number | null, apps: boolean): string {
   if (all == null) return "Every club on MyOtherApp";
   const parts = [`${num(all)} clubs`];
   if (verified != null) parts.push(`${num(verified)} verified`);
-  if (waiting != null) parts.push(`${num(waiting)} waiting for approval`);
+  if (waiting != null) parts.push(`${num(waiting)} waiting for ${apps ? "approval" : "checks"}`);
   return parts.join(" · ");
 }
 
 /** The Plan column: the current plan (batch 3), else the plan asked for on a waiting club (exported for tests). */
 export function planCell(c: Pick<AdminClub, "plan" | "is_verified" | "requested_plan" | "requested_cycle">): string {
+  if (!c.is_verified && (c.plan?.name || c.requested_plan)) return `${planPicked(c)} picked`;
+  if (c.plan?.name && c.plan.cycle) return `${c.plan.name} ${c.plan.cycle}${c.plan.status === "past_due" ? " · past due" : ""}`;
   if (c.plan?.name) {
     const trial = c.plan.source === "free_trial" || c.plan.source === "enterprise_trial";
-    return `${c.plan.name}${trial ? " · trial" : c.plan.source === "complimentary" ? " · given" : ""}`;
+    return `${c.plan.name}${trial ? " · trial" : c.plan.source === "complimentary" ? " · given" : c.plan.status === "past_due" ? " · past due" : ""}`;
   }
   if (!c.is_verified && c.requested_plan) return `${requestedPlanText(c.requested_plan, c.requested_cycle)} picked`;
   return "—";
+}
+
+/** CLL1's Events: the count, or "1 draft" while a club has only drafts (proposed draft_events_count; exported for tests). */
+export function eventsCell(c: Pick<AdminClub, "events_count" | "draft_events_count">): string {
+  if (c.events_count === 0 && c.draft_events_count) return `${num(c.draft_events_count)} ${c.draft_events_count === 1 ? "draft" : "drafts"}`;
+  return num(c.events_count);
 }
 
 /** CL1's Checks words: "All clear", "Email not confirmed" (the applicant's step, alone), else "N to look at" (exported for tests). */
@@ -225,7 +239,7 @@ export function Clubs() {
   };
   const header = {
     title: "Clubs",
-    subtitle: subtitleOf(all, verified, waiting),
+    subtitle: subtitleOf(all, verified, waiting, view === "waiting"),
     actions: canCreate ? (
       <DcButton onClick={() => setCreating(true)}>Create a club</DcButton>
     ) : null,
@@ -235,7 +249,7 @@ export function Clubs() {
   if (view === "domains") {
     return (
       <>
-        <ClubDomains views={chips} header={header} />
+        <ClubDomains views={chips} />
         <CreateClubWizard open={creating} onOpenChange={setCreating} />
       </>
     );
@@ -274,6 +288,7 @@ export function Clubs() {
       actions={
         apps ? header.actions : <>
           <ListExport<AdminClub>
+            tone="ghost"
             filename="clubs"
             columns={[
               { header: "Club", value: (c) => c.name },
@@ -305,7 +320,7 @@ export function Clubs() {
         ) : null
       }
       eyebrow={apps ? "Waiting for approval" : countEyebrow(page.data?.total, "club", "clubs")}
-      meta={apps ? [page.data?.total != null ? num(page.data.total) : null, CLUB_SORTS.find((s) => s.value === sort)!.label.toLowerCase()].filter(Boolean).join(" · ") : CLUB_SORTS.find((s) => s.value === sort)!.label}
+      meta={apps ? [page.data?.total != null ? num(page.data.total) : null, CLUB_SORTS.find((s) => s.value === sort)!.label.toLowerCase()].filter(Boolean).join(" · ") : CLUB_SORTS.find((s) => s.value === sort)!.meta}
       grid={apps ? APP_GRID : GRID}
       head={apps ? [<DcCheckbox key="all" aria-label="Tick every club on this page" className={TICK} checked={rows.length > 0 && selected.length === rows.length} disabled={!canModerate} onChange={(e) => setTicked(e.target.checked ? rows.map((r) => r.id) : [])} />, "Club", "Organisation", "Plan picked", "Checks", "Waiting", ""] : ["Club", "Organisation", "Followers", "Events", "Plan", "Status"]}
       query={ignored ? { ...page, data: { items: [], total: 0 } } : page}
@@ -345,14 +360,14 @@ export function Clubs() {
             </span>
           </ListRow>
         ) : (
-          <ListRow key={c.id} grid={GRID} onOpen={() => router.push(`/v2/clubs/${c.id}`)} label={`Open ${c.name}`}>
-            <PersonCell name={c.name} sub={[c.slug, monthLabel(c.created_at) && `since ${monthLabel(c.created_at)}`].filter(Boolean).join(" · ")} />
-            <span className="truncate">{c.org?.name ?? "—"}</span>
-            <span className="dc-mono">{num(c.followers_count)}</span>
-            <span className="dc-mono">{num(c.events_count)}</span>
-            <span className="truncate">{planCell(c)}</span>
+          <ListRow key={c.id} grid={GRID} className="py-3" onOpen={() => router.push(`/v2/clubs/${c.id}`)} label={`Open ${c.name}`}>
+            <PersonCell avatar="none" name={c.name} sub={[c.slug, c.is_verified ? monthLabel(c.created_at) && `since ${monthLabel(c.created_at)}` : c.created_at && `applied ${shortDayLabel(c.created_at)}`].filter(Boolean).join(" · ")} />
+            <span className="truncate text-dc-text">{c.org?.name ?? "—"}</span>
+            <span className="text-right">{num(c.followers_count)}</span>
+            <span className="text-right">{eventsCell(c)}</span>
+            <span className="line-clamp-2 text-dc-text">{planCell(c)}</span>
             <span className="flex flex-wrap gap-1">
-              {standingCell(c) ? <DcTag tone={c.moderation_state === "blocked" ? "bad" : "warn"}>{standingCell(c)}</DcTag> : c.is_verified ? <DcTag tone={c.verified_badge ? "brand" : "good"}>{c.verified_badge ? "Verified tag" : "Approved"}</DcTag> : <DcTag tone="warn">Waiting</DcTag>}
+              {standingCell(c) ? <DcTag tone={c.moderation_state === "blocked" ? "bad" : "warn"}>{standingCell(c)}</DcTag> : c.is_verified ? <DcTag tone="good">Verified</DcTag> : <DcTag tone="info">Waiting</DcTag>}
             </span>
           </ListRow>
         )

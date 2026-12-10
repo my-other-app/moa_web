@@ -40,6 +40,8 @@ export interface V2Item {
   built?: boolean;
   feature?: OpsFeature;
   probe?: V2Probe;
+  /** Other v2 paths drawn under this item (GM1 Games sits under Events). */
+  also?: string[];
 }
 
 export interface V2Group {
@@ -77,7 +79,7 @@ export const V2_NAV: V2Group[] = [
       it("people", "People", "/people", "/users"),
       it("clubs", "Clubs", "/clubs", "/clubs"),
       it("organisations", "Organisations", "/organisations", "/organizations"),
-      it("events", "Events", "/events", "/events"),
+      it("events", "Events", "/events", "/events", { also: [`${V2}/games`] }),
     ],
   },
   {
@@ -188,7 +190,7 @@ export function locate(pathname: string, groups: V2Group[]): { group?: NavGroupI
       if (pathname === g.href || pathname === g.legacy) return { group: g.id };
       continue;
     }
-    for (const i of g.items) if (under(pathname, i.href) || (i.legacy !== "/" && under(pathname, i.legacy))) return { group: g.id, item: i.id };
+    for (const i of g.items) if (under(pathname, i.href) || (i.legacy !== "/" && under(pathname, i.legacy)) || (i.also ?? []).some((a) => under(pathname, a))) return { group: g.id, item: i.id };
   }
   return {};
 }

@@ -11,11 +11,13 @@ import * as React from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "@moa/ui";
 
+import { sep } from "./list-screen";
+
 /** "1 Nov 2026" for a yyyy-mm-dd day. */
 export function dayWords(iso: string): string {
   const d = new Date(`${iso}T12:00:00+05:30`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+  return sep(d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }));
 }
 
 export function DayPill({ label, prefix, empty, value, onChange, min, max, invalid, className }: { label: string; prefix: string; empty: string; value: string | undefined; onChange: (v: string | undefined) => void; min?: string; max?: string; invalid?: boolean; className?: string }) {

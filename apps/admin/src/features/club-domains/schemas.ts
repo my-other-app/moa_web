@@ -24,6 +24,9 @@ export const clubDomainRowSchema = z.object({
   last_error: z.string().nullish(),
   verified_at: z.string().nullish(),
   created_at: z.string().nullish(),
+  /* Proposed (batch 19), CD1: when the current problem started ("… since 5 Dec") and the certificate's end ("Valid to Mar 2027" / "Expired 6 Dec"). */
+  failing_since: z.string().nullish().catch(null),
+  ssl_expires_at: z.string().nullish().catch(null),
 });
 export type ClubDomainRow = z.infer<typeof clubDomainRowSchema>;
 

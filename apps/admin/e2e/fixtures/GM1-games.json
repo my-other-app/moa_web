@@ -1,0 +1,88 @@
+{
+ "_doc": "GM1 Games at events (723:21528): 1 Sep – 7 Dec 2026, Figma's KPIs and three events (proposed totals filled).",
+ "GET /api/v1/admin/games/overview?from=2026-09-01&to=2026-12-07&sort=players&limit=25": {
+  "totals": {
+   "cards": {
+    "events": 20,
+    "players": 5000,
+    "reveals": 21480,
+    "collects": 16902,
+    "decks_completed": 1318,
+    "prizes_claimed": 402
+   },
+   "hunt": {
+    "events": 17,
+    "players": 4000,
+    "claims": 14260,
+    "hunts_completed": 1204,
+    "started": 1876,
+    "avg_minutes": 18,
+    "connected_now": 37
+   },
+   "events": 31,
+   "players": 8940,
+   "connected_now": 37,
+   "events_in_range": 412,
+   "clubs": 12,
+   "clubs_both": 6,
+   "checkins": 14656
+  },
+  "rows": [
+   {
+    "club_id": 1,
+    "club_name": "Kochi Devs Collective",
+    "event_id": 1,
+    "event_name": "DevFest Kochi",
+    "event_datetime": "2026-11-14T10:00:00+05:30",
+    "cards_on": true,
+    "hunt_on": true,
+    "players": 1140,
+    "connected_now": 0,
+    "reveals": 0,
+    "collects": 0,
+    "hunt_claims": 0,
+    "decks_completed": 200,
+    "hunts_completed": 86
+   },
+   {
+    "club_id": 2,
+    "club_name": "GDG Cloud Trivandrum",
+    "event_id": 2,
+    "event_name": "Build with AI Day",
+    "event_datetime": "2026-12-12T10:00:00+05:30",
+    "cards_on": true,
+    "hunt_on": false,
+    "players": 0,
+    "connected_now": 0,
+    "reveals": 0,
+    "collects": 0,
+    "hunt_claims": 0,
+    "decks_completed": 0,
+    "hunts_completed": 0
+   },
+   {
+    "club_id": 3,
+    "club_name": "Byteforge Club",
+    "event_id": 3,
+    "event_name": "Pitch Night #4",
+    "event_datetime": "2026-10-30T18:00:00+05:30",
+    "cards_on": false,
+    "hunt_on": true,
+    "players": 212,
+    "connected_now": 0,
+    "reveals": 0,
+    "collects": 0,
+    "hunt_claims": 0,
+    "decks_completed": 0,
+    "hunts_completed": 148
+   }
+  ],
+  "plans": [],
+  "clubs_with": {
+   "game_cards": 12,
+   "game_hunt": 9
+  },
+  "limit": 25,
+  "next_cursor": null
+ }
+}

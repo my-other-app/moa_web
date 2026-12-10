@@ -15,7 +15,8 @@ import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty, ListHead, ListPager, ListPanel, ListRow, PersonCell } from "../ui/table";
 import { PEOPLE_VIEWS, SIGN_IN_OPTIONS, SORT_OPTIONS, TYPE_LABEL, TYPE_OPTIONS, usePeople, useViewCount, type PeopleView } from "./people-data";
 
-const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]";
+// Figma PL1: 340 / 220 / 100 / 90 / 110 / 100 at gap 12 inside the 1020 row.
+const GRID = "gap-3 grid-cols-[minmax(0,340fr)_minmax(0,220fr)_minmax(0,100fr)_minmax(0,90fr)_minmax(0,110fr)_minmax(0,100fr)]";
 
 /** "12 Mar 2025", or "Today 09:14". */
 export function joinedLabel(iso: string | null | undefined, now: Date = new Date()): string {
@@ -37,12 +38,12 @@ function Row({ user, onOpen }: { user: AdminUser; onOpen: () => void }) {
   const name = user.full_name || user.username;
   const sub = user.user_type === "club" ? "club login" : `@${user.username}`;
   return (
-    <ListRow grid={GRID} onOpen={onOpen} label={`Open ${name}`}>
-      <PersonCell name={name} sub={sub} />
-      <span className="truncate">{user.email ?? "—"}</span>
+    <ListRow grid={GRID} className="py-3" onOpen={onOpen} label={`Open ${name}`}>
+      <PersonCell name={name} sub={sub} avatar={32} spaced />
+      <span className="truncate text-dc-text">{user.email ?? "—"}</span>
       <span>{TYPE_LABEL[user.user_type] ?? user.user_type}</span>
-      <span>{providerLabel(user.provider)}</span>
-      <span>{joinedLabel(user.created_at)}</span>
+      <span className="text-dc-text">{providerLabel(user.provider)}</span>
+      <span className="text-dc-text">{joinedLabel(user.created_at)}</span>
       <span>{user.is_active ? <DcTag tone="good">Active</DcTag> : <DcTag tone="bad">Suspended</DcTag>}</span>
     </ListRow>
   );
@@ -59,7 +60,7 @@ export function People() {
   const sortLabel = SORT_OPTIONS.find((o) => o.value === sort)!.label;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <AdminPageHeader
         title="People"
         subtitle={`${all == null ? "" : `${all.toLocaleString("en-IN")} people · `}app users, club logins, admins and guests`}

@@ -55,7 +55,8 @@ export function PagedPanel<T>({
   });
   const rows = q.data?.items ?? [];
   const total = q.data?.total ?? null;
-  const next = total != null ? offset + rows.length < total : rows.length >= pageSize;
+  // A page shorter than the page size is the last one, whatever the total says (ListScreen's rule).
+  const next = rows.length >= pageSize && (total == null || offset + rows.length < total);
   return (
     <ListPanel
       eyebrow={eyebrow(q.data ? total : null)}

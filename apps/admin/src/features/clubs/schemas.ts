@@ -40,6 +40,8 @@ export const adminClubSchema = z.object({
       paying: z.boolean().nullish(),
       mrr_paise: z.number().nullish(),
       trial_ends_at: z.string().nullish(),
+      /* Proposed (batch 19): "monthly" / "yearly", CLL1's "Pro yearly". */
+      cycle: z.string().nullish(),
     })
     .nullish()
     .catch(null),
@@ -49,6 +51,8 @@ export const adminClubSchema = z.object({
   moderation_at: z.string().nullish(),
   /* Backend batch 5 item 2: the public Verified tag (not is_verified, which means approved). */
   verified_badge: z.boolean().nullish().catch(null),
+  /* Proposed (batch 19): CLL1's "1 draft" for a club with no published events yet. */
+  draft_events_count: z.number().nullish().catch(null),
 });
 
 export const adminClubPageSchema = paginatedSchema(adminClubSchema);

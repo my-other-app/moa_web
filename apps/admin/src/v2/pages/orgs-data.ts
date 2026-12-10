@@ -7,7 +7,8 @@
  *
  * Backend batch 3 (waits on deploy): clubs / events / followers per row
  * (`clubs_count`, `events_count`, `followers_count`); null on an older
- * server, drawn "—". Waits on backend: a sort param (server order: name).
+ * server, drawn "—". Sort (proposed, batch 19): `sort=clubs|name|created`
+ * with `order`; an older server ignores it and keeps its name order.
  */
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -28,6 +29,11 @@ export const orgRowSchema = z.object({
   clubs_count: z.number().nullish().catch(null),
   events_count: z.number().nullish().catch(null),
   followers_count: z.number().nullish().catch(null),
+  // Batch 8 (short name / city) and proposed batch 19 (created_at, blocked_at):
+  // OR1's "Kochi · since Jan 2025" / "Thrissur · blocked 2 Nov". Optional.
+  city: z.string().nullish().catch(null),
+  created_at: z.string().nullish().catch(null),
+  blocked_at: z.string().nullish().catch(null),
 });
 export type OrgRow = z.infer<typeof orgRowSchema>;
 
@@ -39,13 +45,14 @@ export interface OrgQuery {
   type?: string | undefined;
   isVerified?: boolean | undefined;
   isBlocked?: boolean | undefined;
+  sort?: OrgSort | undefined;
   offset: number;
   limit: number;
 }
 
 export async function fetchOrgPage(query: OrgQuery, signal?: AbortSignal): Promise<OrgPage> {
   const raw = await api.get<unknown>("/api/v1/orgs/admin/list", {
-    query: { q: query.q, type: query.type, is_verified: query.isVerified, is_blocked: query.isBlocked, offset: query.offset, limit: query.limit },
+    query: { q: query.q, type: query.type, is_verified: query.isVerified, is_blocked: query.isBlocked, ...(query.sort ? ORG_SORT_PARAMS[query.sort] : {}), offset: query.offset, limit: query.limit },
     signal,
   });
   return orgPageSchema.parse(raw);
@@ -83,13 +90,28 @@ export const ORG_TYPE_LABEL: Record<string, string> = {
 
 export const ORG_TYPE_OPTIONS = [{ value: "", label: "Any type" }, ...Object.entries(ORG_TYPE_LABEL).map(([value, label]) => ({ value, label }))];
 
+export const ORG_SORTS = [
+  { value: "clubs", label: "Sort: most clubs", meta: "Most clubs first" },
+  { value: "name", label: "Sort: name A–Z", meta: "Name A–Z" },
+  { value: "newest", label: "Sort: newest", meta: "Newest first" },
+] as const;
+export type OrgSort = (typeof ORG_SORTS)[number]["value"];
+const ORG_SORT_PARAMS: Record<OrgSort, { sort: string; order: string }> = {
+  clubs: { sort: "clubs", order: "desc" },
+  name: { sort: "name", order: "asc" },
+  newest: { sort: "created", order: "desc" },
+};
+export function orgSortOf(v: string | undefined): OrgSort {
+  return ORG_SORTS.some((s) => s.value === v) ? (v as OrgSort) : "clubs";
+}
+
 export function orgViewOf(v: string | undefined): OrgView {
   return ORG_VIEWS.some((x) => x.id === v) ? (v as OrgView) : "all";
 }
 
 /** A view's preset, then the type dropdown inside it (a view's type wins). */
-export function orgQuery(view: OrgView, type: string | undefined, q: string, offset: number, limit: number): OrgQuery {
+export function orgQuery(view: OrgView, type: string | undefined, q: string, offset: number, limit: number, sort?: OrgSort): OrgQuery {
   const preset: Partial<OrgQuery> =
     view === "colleges" ? { type: "college" } : view === "companies" ? { type: "company" } : view === "communities" ? { type: "community" } : view === "blocked" ? { isBlocked: true } : {};
-  return { q: q.trim() || undefined, type: preset.type ?? (type || undefined), isBlocked: preset.isBlocked, offset, limit };
+  return { q: q.trim() || undefined, type: preset.type ?? (type || undefined), isBlocked: preset.isBlocked, ...(sort ? { sort } : {}), offset, limit };
 }

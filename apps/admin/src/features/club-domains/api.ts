@@ -9,6 +9,8 @@ export interface ClubDomainQuery {
   status?: string | undefined;
   /** The club's name or slug, or the domain. */
   search?: string | undefined;
+  /** Proposed (batch 19): "problems" = not working, then waiting, then live. An older server ignores it. */
+  sort?: "problems" | undefined;
   offset: number;
   limit: number;
 }
@@ -16,7 +18,7 @@ export interface ClubDomainQuery {
 /** `{items, total}`, given the page shape the list scaffold reads. */
 export async function fetchClubDomains(query: ClubDomainQuery): Promise<Paginated<ClubDomainRow>> {
   const raw = await api.get<unknown>(BASE, {
-    query: { status: query.status, q: query.search, offset: query.offset, limit: query.limit },
+    query: { status: query.status, q: query.search, sort: query.sort, offset: query.offset, limit: query.limit },
   });
   const page = clubDomainPageSchema.parse(raw);
   return { items: page.items, total: page.total, limit: query.limit, offset: query.offset, next: null };

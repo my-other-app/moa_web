@@ -163,7 +163,8 @@
    "width": 1440,
    "height": 1024,
    "light": "715:17215",
-   "dark": "715:19098"
+   "dark": "715:19098",
+   "query": "?size=5"
   },
   {
    "name": "PL1-people",
@@ -171,7 +172,8 @@
    "width": 1440,
    "height": 1024,
    "light": "723:19624",
-   "dark": "728:23431"
+   "dark": "728:23431",
+   "query": "?size=6"
   },
   {
    "name": "CLL1-clubs-all",
@@ -179,7 +181,8 @@
    "width": 1440,
    "height": 1024,
    "light": "723:20106",
-   "dark": "728:23509"
+   "dark": "728:23509",
+   "query": "?size=6"
   },
   {
    "name": "OR2-organisation",
@@ -195,7 +198,8 @@
    "width": 1440,
    "height": 1024,
    "light": "723:21076",
-   "dark": "728:23655"
+   "dark": "728:23655",
+   "query": "?view=domains"
   },
   {
    "name": "GM1-games",
@@ -203,7 +207,8 @@
    "width": 1440,
    "height": 1024,
    "light": "723:21528",
-   "dark": "728:23716"
+   "dark": "728:23716",
+   "query": "?from=2026-09-01&to=2026-12-07"
   },
   {
    "name": "M1-money",

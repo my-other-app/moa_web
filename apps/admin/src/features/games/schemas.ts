@@ -11,13 +11,16 @@ const count = z.number().catch(0);
 const text = z.string().catch("");
 
 // "Connected now" is one platform number (totals.connected_now), not one per game.
+// Proposed (batch 19), GM1: optional, null on today's server (the tile or row says "—").
+const maybe = z.number().nullish().catch(null).transform((v) => v ?? null);
+
 const cardsTotals = z
-  .object({ events: count, players: count, reveals: count, collects: count, decks_completed: count })
-  .catch({ events: 0, players: 0, reveals: 0, collects: 0, decks_completed: 0 });
+  .object({ events: count, players: count, reveals: count, collects: count, decks_completed: count, prizes_claimed: maybe })
+  .catch({ events: 0, players: 0, reveals: 0, collects: 0, decks_completed: 0, prizes_claimed: null });
 
 const huntTotals = z
-  .object({ events: count, players: count, claims: count, hunts_completed: count })
-  .catch({ events: 0, players: 0, claims: 0, hunts_completed: 0 });
+  .object({ events: count, players: count, claims: count, hunts_completed: count, started: maybe, avg_minutes: maybe, connected_now: maybe })
+  .catch({ events: 0, players: 0, claims: 0, hunts_completed: 0, started: null, avg_minutes: null, connected_now: null });
 
 export const gameRowSchema = z.object({
   club_id: z.union([z.number(), z.string()]).nullish().catch(null),
@@ -49,8 +52,19 @@ const planCount = z.object({
 
 export const gamesOverviewSchema = z.object({
   totals: z
-    .object({ cards: cardsTotals, hunt: huntTotals, events: count, players: count, connected_now: count })
-    .catch({ cards: cardsTotals.parse({}), hunt: huntTotals.parse({}), events: 0, players: 0, connected_now: 0 }),
+    .object({
+      cards: cardsTotals,
+      hunt: huntTotals,
+      events: count,
+      players: count,
+      connected_now: count,
+      /* Proposed (batch 19): every event in the range ("of 412 events"), clubs with a game on and with both, check-ins at game events ("61% of check-ins"). */
+      events_in_range: maybe,
+      clubs: maybe,
+      clubs_both: maybe,
+      checkins: maybe,
+    })
+    .catch({ cards: cardsTotals.parse({}), hunt: huntTotals.parse({}), events: 0, players: 0, connected_now: 0, events_in_range: null, clubs: null, clubs_both: null, checkins: null }),
   rows: z
     .array(z.unknown())
     .catch([])
@@ -84,6 +98,8 @@ export interface GamesRange {
   to: string;
   /** Batch 6: words of 3+ letters (422 QUERY_TOO_SHORT otherwise), a page size (1–100) and the cursor of the page before. An older server ignores them. */
   q?: string | undefined;
+  /** Proposed (batch 19): "players" = most players first (GM1). An older server keeps its date order. */
+  sort?: "players" | undefined;
   limit?: number | undefined;
   after?: string | null | undefined;
 }

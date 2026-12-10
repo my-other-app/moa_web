@@ -1,0 +1,244 @@
+{
+ "_doc": "CLL1 Clubs — all (723:20106): Figma's six rows of 186 (?size=6), most followers first.",
+ "GET /api/v1/clubs/admin/list?sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 186,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?is_verified=false&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 6,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?is_verified=true&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 179,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?paying=true&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 41,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?moderation=warned&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null,
+    "moderation_state": "warned"
+   }
+  ],
+  "total": 4,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?moderation=blocked&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null,
+    "moderation_state": "blocked"
+   }
+  ],
+  "total": 3,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/admin/club-domains?offset=0&limit=1": {
+  "items": [
+   {
+    "id": 1,
+    "club": {
+     "id": 1,
+     "name": "x",
+     "slug": "x"
+    },
+    "host": "x.example.org",
+    "status": "failed"
+   }
+  ],
+  "total": 23
+ },
+ "GET /api/v1/orgs/admin/list?offset=0&limit=100": {
+  "items": [],
+  "total": 0
+ },
+ "GET /api/v1/clubs/admin/list?sort=followers&order=desc&offset=0&limit=6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "GDG Cloud Trivandrum",
+    "slug": "gdgcloudtvm",
+    "logo": null,
+    "created_at": "2025-01-10T10:00:00+05:30",
+    "org": {
+     "id": 1,
+     "name": "Technopark Kochi Hub"
+    },
+    "followers_count": 5608,
+    "events_count": 38,
+    "plan": {
+     "name": "Pro",
+     "cycle": "yearly",
+     "source": "paid",
+     "status": "active"
+    },
+    "is_verified": true,
+    "moderation_state": "ok",
+    "moderation_at": null,
+    "draft_events_count": null,
+    "requested_plan": null
+   },
+   {
+    "id": 2,
+    "name": "Kochi Devs Collective",
+    "slug": "kochidevs",
+    "logo": null,
+    "created_at": "2025-01-20T10:00:00+05:30",
+    "org": {
+     "id": 2,
+     "name": "Model Engineering College"
+    },
+    "followers_count": 3940,
+    "events_count": 52,
+    "plan": {
+     "name": "Pro",
+     "cycle": "monthly",
+     "source": "paid",
+     "status": "active"
+    },
+    "is_verified": true,
+    "moderation_state": "ok",
+    "moderation_at": null,
+    "draft_events_count": null,
+    "requested_plan": null
+   },
+   {
+    "id": 3,
+    "name": "Kayal Labs",
+    "slug": "kayallabs",
+    "logo": null,
+    "created_at": "2025-06-05T10:00:00+05:30",
+    "org": {
+     "id": 3,
+     "name": "Brightline Software"
+    },
+    "followers_count": 2115,
+    "events_count": 21,
+    "plan": {
+     "name": "Pro",
+     "cycle": "monthly",
+     "source": "paid",
+     "status": "past_due"
+    },
+    "is_verified": true,
+    "moderation_state": "ok",
+    "moderation_at": null,
+    "draft_events_count": null,
+    "requested_plan": null
+   },
+   {
+    "id": 4,
+    "name": "Tide Robotics",
+    "slug": "tiderobotics",
+    "logo": null,
+    "created_at": "2026-11-02T10:00:00+05:30",
+    "org": {
+     "id": 4,
+     "name": "Coastal Institute of Technology"
+    },
+    "followers_count": 1212,
+    "events_count": 4,
+    "plan": {
+     "name": "Free",
+     "source": "free",
+     "status": "active"
+    },
+    "is_verified": true,
+    "moderation_state": "warned",
+    "moderation_at": "2026-12-07T08:00:00+05:30",
+    "draft_events_count": null,
+    "requested_plan": null
+   },
+   {
+    "id": 5,
+    "name": "Byteforge Club",
+    "slug": "byteforge",
+    "logo": null,
+    "created_at": "2026-02-11T10:00:00+05:30",
+    "org": {
+     "id": 5,
+     "name": "Model Engineering College"
+    },
+    "followers_count": 644,
+    "events_count": 11,
+    "plan": {
+     "name": "Free",
+     "source": "free",
+     "status": "active"
+    },
+    "is_verified": true,
+    "moderation_state": "ok",
+    "moderation_at": null,
+    "draft_events_count": null,
+    "requested_plan": null
+   },
+   {
+    "id": 6,
+    "name": "Campus Coders",
+    "slug": "campuscoders",
+    "logo": null,
+    "created_at": "2026-12-04T10:00:00+05:30",
+    "org": {
+     "id": 6,
+     "name": "Kollam Polytechnic"
+    },
+    "followers_count": 0,
+    "events_count": 0,
+    "plan": {
+     "name": "Pro",
+     "source": "free_trial",
+     "status": "trialing"
+    },
+    "is_verified": false,
+    "moderation_state": "ok",
+    "moderation_at": null,
+    "draft_events_count": 1,
+    "requested_plan": "pro"
+   }
+  ],
+  "total": 186,
+  "offset": 0,
+  "limit": 6
+ }
+}

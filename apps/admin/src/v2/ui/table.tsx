@@ -25,7 +25,8 @@ export function ListPanel({ eyebrow, meta, children, footer, className }: { eyeb
         {meta ? <p className="dc-small text-dc-muted">{meta}</p> : null}
       </header>
       {children}
-      {footer ? <footer className="border-t border-dc-line px-5 py-3">{footer}</footer> : null}
+      {/* -mt-px: the last row keeps its rule, which is also the footer's top (Figma draws one line). */}
+      {footer ? <footer className="-mt-px border-t border-dc-line px-5 py-3">{footer}</footer> : null}
     </section>
   );
 }

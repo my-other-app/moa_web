@@ -23,7 +23,7 @@ import { DcChip, DcPanel, DcPanelHeader } from "@moa/dc";
 
 import { SectionError, SectionLoading } from "./section";
 
-export function DetailHeader({ back, title, tags, subtitle, actions }: { back?: { href: string; label: string }; title: React.ReactNode; tags?: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+export function DetailHeader({ back, title, tags, subtitle, actions, center }: { back?: { href: string; label: string }; title: React.ReactNode; tags?: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode; /** Figma's plain Page Header (OR2): actions centred on the 50px title block. */ center?: boolean }) {
   return (
     <header className="flex flex-col gap-3">
       {back ? (
@@ -31,7 +31,7 @@ export function DetailHeader({ back, title, tags, subtitle, actions }: { back?: 
           ← {back.label}
         </Link>
       ) : null}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-2">
+      <div className={cn("flex flex-col gap-3 sm:flex-row sm:gap-2", center ? "sm:min-h-[50px] sm:items-center" : "sm:items-start")}>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.11px] text-dc-ink">{title}</h1>

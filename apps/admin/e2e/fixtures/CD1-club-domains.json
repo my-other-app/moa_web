@@ -1,0 +1,165 @@
+{
+ "_doc": "CD1 Club web addresses (723:21076): Figma's four domains of 23 (a short page: no pager), problems first.",
+ "GET /api/v1/clubs/admin/list?sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 186,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?is_verified=false&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 6,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?is_verified=true&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 179,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?paying=true&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null
+   }
+  ],
+  "total": 41,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?moderation=warned&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null,
+    "moderation_state": "warned"
+   }
+  ],
+  "total": 4,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/clubs/admin/list?moderation=blocked&sort=created&order=desc&offset=0&limit=1": {
+  "items": [
+   {
+    "id": 900,
+    "name": "x",
+    "logo": null,
+    "moderation_state": "blocked"
+   }
+  ],
+  "total": 3,
+  "offset": 0,
+  "limit": 1
+ },
+ "GET /api/v1/admin/club-domains?offset=0&limit=1": {
+  "items": [
+   {
+    "id": 1,
+    "club": {
+     "id": 1,
+     "name": "x",
+     "slug": "x"
+    },
+    "host": "x.example.org",
+    "status": "failed"
+   }
+  ],
+  "total": 23
+ },
+ "GET /api/v1/orgs/admin/list?offset=0&limit=100": {
+  "items": [],
+  "total": 0
+ },
+ "GET /api/v1/admin/club-domains?sort=problems&offset=0&limit=25": {
+  "items": [
+   {
+    "id": 1,
+    "club": {
+     "id": 1,
+     "name": "Kayal Labs",
+     "slug": null
+    },
+    "host": "events.kayallabs.example.com",
+    "status": "failed",
+    "ssl_status": "expired",
+    "ssl_expires_at": "2026-12-06T10:00:00+05:30",
+    "last_error": "DNS points to the wrong place",
+    "failing_since": "2026-12-05T10:00:00+05:30",
+    "verified_at": null,
+    "created_at": "2025-02-10T10:00:00+05:30"
+   },
+   {
+    "id": 2,
+    "club": {
+     "id": 2,
+     "name": "Tide Robotics",
+     "slug": null
+    },
+    "host": "tide.example.org",
+    "status": "pending",
+    "ssl_status": null,
+    "ssl_expires_at": null,
+    "last_error": null,
+    "failing_since": null,
+    "verified_at": null,
+    "created_at": "2025-02-10T10:00:00+05:30"
+   },
+   {
+    "id": 3,
+    "club": {
+     "id": 3,
+     "name": "GDG Cloud Trivandrum",
+     "slug": null
+    },
+    "host": "events.gdgcloudtvm.example.org",
+    "status": "active",
+    "ssl_status": "active",
+    "ssl_expires_at": "2027-03-01T10:00:00+05:30",
+    "last_error": null,
+    "failing_since": null,
+    "verified_at": "2026-12-06T14:02:00+05:30",
+    "created_at": "2025-02-10T10:00:00+05:30"
+   },
+   {
+    "id": 4,
+    "club": {
+     "id": 4,
+     "name": "Kochi Devs Collective",
+     "slug": null
+    },
+    "host": "kochidevs.example.org",
+    "status": "active",
+    "ssl_status": "active",
+    "ssl_expires_at": "2027-02-01T10:00:00+05:30",
+    "last_error": null,
+    "failing_since": null,
+    "verified_at": "2025-02-10T10:00:00+05:30",
+    "created_at": "2025-02-10T10:00:00+05:30"
+   }
+  ],
+  "total": 23
+ }
+}

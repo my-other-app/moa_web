@@ -1,0 +1,78 @@
+{
+ "_doc": "PL1 People (723:19624): Figma's six rows of 31,486 (?size=6).",
+ "GET /api/v1/user/admin/counts": {
+  "all": 31486,
+  "suspended": 14,
+  "clubs": 212,
+  "admins": 10,
+  "joined_this_week": 1904,
+  "joined_since": "2026-11-30T00:00:00+05:30"
+ },
+ "GET /api/v1/user/admin/list?sort=joined&order=desc&offset=0&limit=6": {
+  "items": [
+   {
+    "id": 100,
+    "full_name": "Arjun Nair",
+    "username": "arjun.n",
+    "email": "arjun.n@example.com",
+    "user_type": "app_user",
+    "provider": "google",
+    "created_at": "2025-03-12T10:00:00+05:30",
+    "is_active": true
+   },
+   {
+    "id": 101,
+    "full_name": "Meera T.",
+    "username": "meerat",
+    "email": "meera.t@example.com",
+    "user_type": "app_user",
+    "provider": "apple",
+    "created_at": "2026-12-07T09:14:00+05:30",
+    "is_active": true
+   },
+   {
+    "id": 102,
+    "full_name": "Kochi Devs Collective",
+    "username": "kochidevs",
+    "email": "team@kochidevs.example.org",
+    "user_type": "club",
+    "provider": "email",
+    "created_at": "2025-01-04T10:00:00+05:30",
+    "is_active": true
+   },
+   {
+    "id": 103,
+    "full_name": "Sanjay R.",
+    "username": "sanjay_r",
+    "email": "sanjay.r@example.com",
+    "user_type": "app_user",
+    "provider": "email",
+    "created_at": "2026-12-02T10:00:00+05:30",
+    "is_active": false
+   },
+   {
+    "id": 104,
+    "full_name": "Neha S.",
+    "username": "nehas",
+    "email": "neha.s@example.com",
+    "user_type": "admin",
+    "provider": "google",
+    "created_at": "2025-08-01T10:00:00+05:30",
+    "is_active": true
+   },
+   {
+    "id": 105,
+    "full_name": "Fathima Z.",
+    "username": "fathimaz",
+    "email": "fathima.z@example.com",
+    "user_type": "guest",
+    "provider": "email",
+    "created_at": "2026-11-28T10:00:00+05:30",
+    "is_active": true
+   }
+  ],
+  "total": 31486,
+  "offset": 0,
+  "limit": 6
+ }
+}
