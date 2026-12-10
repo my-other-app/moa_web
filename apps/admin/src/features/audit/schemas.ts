@@ -12,6 +12,8 @@ export const auditEntrySchema = z.object({
   details: z.record(z.unknown()).nullish(),
   ip_address: z.string().nullish(),
   created_at: z.string(),
+  /* Proposed (batch 19), S2's Record column: "Payment · Arjun Nair", "Topic · AI & ML". */
+  entity_label: z.string().nullish().catch(null),
   actor: z
     .object({
       id: z.coerce.number().nullish(),
@@ -30,6 +32,8 @@ export const auditPageSchema = paginatedSchema(auditEntrySchema).extend({
    * is how the page knows not to offer a search box it would ignore.
    */
   search: z.string().nullish(),
+  /* Proposed (batch 19), S2 "Today · 42 changes": changes per India day over the filters, newest first. */
+  days: z.array(z.object({ date: z.string(), count: z.number() })).nullish().catch(null),
 });
 
 /** GET /admin/notifications — one row per send, not per recipient. */

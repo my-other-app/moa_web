@@ -1,0 +1,96 @@
+{
+ "_doc": "S2 (709:10133 / 713:12852): last 7 days, today's panel. 6 rows of today's 42 shown (the fixture's page is short, so no pager). Proposed (batch 19): since, entity_label, days.",
+ "GET /api/v1/admin/audit-log?since=2026-12-01&sort=date&order=desc&offset=0&limit=50": {
+  "items": [
+   {
+    "id": 1,
+    "action": "payment.refund",
+    "entity_type": "payment",
+    "entity_id": "101",
+    "summary": "Refunded ₹799 · “Club cancelled the event”",
+    "entity_label": "Payment · Arjun Nair",
+    "created_at": "2026-12-07T10:41:00+05:30",
+    "actor": {
+     "id": 1,
+     "full_name": "Nikhil Varma"
+    }
+   },
+   {
+    "id": 2,
+    "action": "support.reply",
+    "entity_type": "support_case",
+    "entity_id": "102",
+    "summary": "Replied to case #1042",
+    "entity_label": "Case #1042",
+    "created_at": "2026-12-07T10:12:00+05:30",
+    "actor": {
+     "id": 2,
+     "full_name": "Neha S."
+    }
+   },
+   {
+    "id": 3,
+    "action": "support.note",
+    "entity_type": "support_case",
+    "entity_id": "103",
+    "summary": "Added an internal note",
+    "entity_label": "Case #1042",
+    "created_at": "2026-12-07T09:58:00+05:30",
+    "actor": {
+     "id": 3,
+     "full_name": "Neha S."
+    }
+   },
+   {
+    "id": 4,
+    "action": "club.approve",
+    "entity_type": "club",
+    "entity_id": "104",
+    "summary": "Approved club",
+    "entity_label": "Nila Design Circle",
+    "created_at": "2026-12-07T09:40:00+05:30",
+    "actor": {
+     "id": 4,
+     "full_name": "Kiran V."
+    }
+   },
+   {
+    "id": 5,
+    "action": "interest.rename",
+    "entity_type": "topic",
+    "entity_id": "105",
+    "summary": "Renamed interest “Gen AI” to “GenAI”",
+    "entity_label": "Topic · AI & ML",
+    "created_at": "2026-12-07T09:22:00+05:30",
+    "actor": {
+     "id": 5,
+     "full_name": "Anjali Menon"
+    }
+   },
+   {
+    "id": 6,
+    "action": "subscription.trial",
+    "entity_type": "subscription",
+    "entity_id": "106",
+    "summary": "Gave a Growth trial until 18 Dec · “sign-up promo”",
+    "entity_label": "Campus Coders",
+    "created_at": "2026-12-07T09:05:00+05:30",
+    "actor": {
+     "id": 6,
+     "full_name": "Rahul P."
+    }
+   }
+  ],
+  "total": 6,
+  "limit": 50,
+  "offset": 0,
+  "next": null,
+  "search": null,
+  "days": [
+   {
+    "date": "2026-12-07",
+    "count": 42
+   }
+  ]
+ }
+}

@@ -74,3 +74,17 @@ describe("GW1 gateway cells", () => {
     expect(gatewayLine({ ...(base as object), status: "disabled", ended_at: "2026-12-07T08:00:00+05:30", disabled_by: { name: "Nikhil Varma" } } as never, now)).toBe("Turned off by Nikhil Varma · 7 Dec");
   });
 });
+
+describe("S2 activity cells", () => {
+  it("groups by India day and words the columns like Figma", async () => {
+    const { areaOf, dayHeading, recordLabel, timeLabel } = await import("./activity");
+    const now = new Date("2026-12-07T04:00:00Z");
+    expect(dayHeading("2026-12-07", now)).toBe("Today");
+    expect(dayHeading("2026-12-06", now)).toBe("Yesterday");
+    expect(dayHeading("2026-12-04", now)).toBe("Fri 4 Dec");
+    expect(timeLabel("2026-12-07T09:58:00+05:30")).toBe("9:58");
+    expect(timeLabel("2026-12-07T10:41:00+05:30")).toBe("10:41");
+    expect(areaOf("support_case", "support.reply")).toBe("Support");
+    expect(recordLabel({ entity_label: null, entity_type: "club", entity_id: "12" })).toBe("Club #12");
+  });
+});
