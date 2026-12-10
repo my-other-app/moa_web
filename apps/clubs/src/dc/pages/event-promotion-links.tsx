@@ -197,7 +197,7 @@ const ITEM = "dc-body gap-2.5 rounded-dc px-2.5 py-2 text-dc-ink focus:bg-dc-sun
 function LinksTable({ rows, avg, compact, selected, scope, onOpen, editable }: { rows: LinkRow[]; avg: number; compact: boolean; selected: string | null; scope: LinkScope; onOpen: (id: string) => void; editable: boolean }) {
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">All links</h3>
         <span className="dc-small text-dc-muted">
           {rows.length} {rows.length === 1 ? "link" : "links"} · most registrations first
@@ -341,7 +341,7 @@ function DetailPanel({ scope, row, days, editable, onClose }: { scope: LinkScope
 
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">Link details</h3>
         <span className="dc-small text-dc-muted">{created(row.created_at)}</span>
         <button type="button" onClick={onClose} className="dc-small-medium text-dc-link hover:underline">
@@ -479,7 +479,7 @@ function NewLinkPanel({ scope, slug, onClose, onMade }: { scope: LinkScope; slug
 
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow text-dc-muted">New link</h3>
       </header>
       <div className="flex flex-col gap-4 px-5 py-5">

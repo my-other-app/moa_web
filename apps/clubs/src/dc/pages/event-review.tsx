@@ -732,7 +732,7 @@ function Summary({ eventId, counts }: { eventId: number; counts: RequestCounts }
       </div>
       {days.length > 1 ? (
         <DcPanel>
-          <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-4">
+          <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-2.5">
             <h3 className="dc-eyebrow text-dc-muted">Registrations per day</h3>
             <span className="dc-caption text-dc-muted">busiest {short.format(new Date(days[peak]!.date))}</span>
           </header>

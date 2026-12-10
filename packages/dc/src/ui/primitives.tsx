@@ -201,10 +201,11 @@ const TAG: Record<TagTone, { box: string; dot: string }> = {
  * Status of a row or item (Figma App Tag 202:828): a 28px pill (1px tone
  * border, 4/10/4/8 padding, 13/18 medium, 6px dot). Figma has one size, so
  * `size` is kept only so callers compile: "sm" draws the same tag.
+ * Figma App Tag: 8 / 10 around a text box Figma rounds up to whole px; the extra half px on the right lands our unrounded text on the same outer width.
  */
 export function DcTag({ tone, children, dot = true, className }: { tone: TagTone; children: React.ReactNode; dot?: boolean; size?: "md" | "sm"; className?: string }) {
   return (
-    <span className={cn("dc-small-medium inline-flex h-7 shrink-0 items-center gap-1.5 rounded-dc-full border py-1 pr-2.5 pl-2 whitespace-nowrap", TAG[tone].box, className)}>
+    <span className={cn("dc-small-medium inline-flex h-7 shrink-0 items-center gap-1.5 rounded-dc-full border py-1 pr-[10.5px] pl-2 whitespace-nowrap", TAG[tone].box, className)}>
       {dot ? <span aria-hidden="true" className={cn("size-1.5 rounded-full", TAG[tone].dot)} /> : null}
       {children}
     </span>

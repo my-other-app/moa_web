@@ -812,7 +812,7 @@ function GivenBack({ eventId }: { eventId: number }) {
   const items = list.data ?? [];
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow text-dc-muted">Gave their ticket back</h3>
         <a href={`/events/${eventId}/attendees`} className="dc-caption text-dc-link hover:underline">
           Export on the current page

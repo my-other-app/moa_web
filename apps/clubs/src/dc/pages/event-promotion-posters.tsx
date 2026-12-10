@@ -166,7 +166,7 @@ function Preview({ eventId, s, moment, stage }: { eventId: number; s: PosterSett
   const title = stage === "closed" ? "After the event" : stage === "live" ? "Today" : "What guests see";
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow text-dc-muted">{title}</h3>
         {!s.enabled ? (
           <DcTag tone="neutral" size="sm">
@@ -208,7 +208,7 @@ function HowItWorks({ eventId, s, canEdit }: { eventId: number; s: PosterSetting
   };
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow text-dc-muted">How it works</h3>
         <a href={`/events/${eventId}/posters`} className="dc-caption text-dc-link hover:underline">
           Words &amp; formats
@@ -308,7 +308,7 @@ function Row({ title, body, control, muted }: { title: string; body: React.React
 function TopSharers({ st }: { st: PosterStats }) {
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center justify-between gap-3 border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow text-dc-muted">Top sharers</h3>
         {st.top.length ? <span className="dc-caption text-dc-muted">by sign-ups</span> : null}
       </header>

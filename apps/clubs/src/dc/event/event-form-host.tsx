@@ -218,11 +218,9 @@ function SaveBar({ dirty, changed, broken, saving, savedAt, onSave, onDiscard }:
     return () => window.clearInterval(t);
   }, []);
   if (!dirty) {
-    return (
-      <p className="dc-caption text-dc-muted">
-        {savedAt ? `Saved ${ago(savedAt, now)}` : "Everything here is saved"} · changes show the moment they save
-      </p>
-    );
+    // Figma's Setup frames end at their last panel: an untouched page says nothing. After a save, "Saved 2 min ago" confirms it.
+    if (!savedAt) return null;
+    return <p className="dc-caption text-dc-muted">Saved {ago(savedAt, now)} · changes show the moment they save</p>;
   }
   const count = Math.max(changed, 1);
   return (

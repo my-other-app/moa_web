@@ -215,7 +215,7 @@ function Body({ detail, now, startOpen }: { detail: EventDetail; now: number; st
 
 function PanelHead({ title, meta, link }: { title: string; meta?: string; link?: { href: string; label: string } }) {
   return (
-    <header className="flex min-h-[50px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-dc-line px-5 py-4">
+    <header className="flex min-h-[50px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-dc-line px-5 py-2.5">
       <h3 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">{title}</h3>
       {meta ? <span className="dc-small text-dc-muted">{meta}</span> : null}
       {link ? (

@@ -150,7 +150,7 @@ function TransferRow() {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center border-b border-dc-line px-5 py-2.5">
         <h3 className="dc-eyebrow text-dc-muted">{title}</h3>
       </header>
       <ul className="flex flex-col divide-y divide-dc-line">{children}</ul>

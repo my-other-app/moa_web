@@ -230,13 +230,12 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
           </div>
         </>
       )}
-      {paid && several ? (
+      {/* Figma F8.2/F8.6: a paid event's page ends at Discount codes, Waitlist and Sales. Places come from the types ("214 of 250" is their sum)
+          and who gets a ticket is set in Features, so neither panel is drawn. An overall cap set earlier that differs from the sum stays visible here. */}
+      {paid && several && capSum !== null && asNum(values.max_participants) !== null && asNum(values.max_participants) !== capSum ? (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <TotalPlaces rows={rows} />
-          <WhoGets />
         </div>
-      ) : paid ? (
-        <WhoGets />
       ) : null}
     </div>
   );
@@ -398,8 +397,9 @@ function TypeMenu({ row, count, several, onEdit }: { row: Row; count: number; se
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={`More for ${row.name}`} className="inline-grid size-8 place-items-center rounded-dc-img text-dc-muted hover:bg-dc-sunken hover:text-dc-ink data-[state=open]:bg-dc-sunken">
-            <MoreHorizontalIcon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          <button type="button" aria-label={`More for ${row.name}`} className="-my-0.5 inline-grid size-9 place-items-center rounded-dc-img text-dc-muted hover:bg-dc-sunken hover:text-dc-ink data-[state=open]:bg-dc-sunken">
+            {/* Figma App Icon Button: 36 square, an 18px icon at 1.5. */}
+            <MoreHorizontalIcon className="size-[18px]" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="dc w-56 rounded-dc-lg border border-dc-line bg-dc-bg p-1 shadow-[0_8px_24px_rgba(17,24,39,0.08)]">
@@ -684,7 +684,7 @@ function CodesPanel() {
   const list = codes.data ?? [];
   return (
     <DcPanel>
-      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4">
+      <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-2.5">
         <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">Discount codes</h2>
         {list.length ? <span className="dc-small text-dc-muted">{list.length === 1 ? "1 code" : `${list.length} codes`}</span> : null}
         <button type="button" onClick={gate.locked ? gate.prompt : () => start(null)} className="dc-small-medium inline-flex items-center gap-1 text-dc-link hover:underline">

@@ -368,7 +368,7 @@ function SpeakersPanel({ items, onEdit }: { items: AgendaItem[]; onEdit: () => v
   return (
     <div className="flex flex-col gap-4">
       <DcPanel>
-        <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-4">
+        <header className="flex min-h-[50px] items-center gap-3 border-b border-dc-line px-5 py-2.5">
           <h2 className="dc-eyebrow min-w-0 flex-1 text-dc-muted">Speakers</h2>
           {list.length ? <span className="dc-small text-dc-muted">{list.length}</span> : null}
           {can.edit_events ? (

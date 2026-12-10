@@ -19,3 +19,7 @@ F5.4-door-report both 920,434,1016,452
 F8.2-tickets-paid both 690,132,790,154
 # O10 (owner, 8 Dec, approved difference): the list holds confirmed guests only, so no "Confirmed 141" chip (the chips after Everyone sit one chip to the left) and Arjun reads "Read", not Figma's "Waiting review".
 F2.1-guests-coming-in both 512,336,1040,376 1136,676,1250,714
+# Owner, 11 Dec (decision 2), Figma slip: F8.1's main card hugs its content and stops at y 836, while every other frame runs the card to the frame's bottom; we keep the full-height card.
+F8.1-tickets-free both 0,828,1440,963
+# Owner, 11 Dec (decision 1), Figma slip: F8.2's CLUBMEMBER row is 125 tall because of an empty 87x100 spacer inside it; every other row is 53, so we keep 53 and mask that row and the EARLY10 row it pushes down.
+F8.2-tickets-paid both 398,700,1000,884
