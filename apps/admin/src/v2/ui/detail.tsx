@@ -68,8 +68,9 @@ export function DetailBanner({ tone, title, children, actions }: { tone: keyof t
   );
 }
 
-export function KpiRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 items-start gap-3 sm:gap-4 lg:grid-cols-4">{children}</div>;
+/** Figma tops the cards (S6); B1 draws them one height (`stretch`). */
+export function KpiRow({ children, stretch = false }: { children: React.ReactNode; stretch?: boolean }) {
+  return <div className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4", stretch ? "items-stretch" : "items-start")}>{children}</div>;
 }
 
 /** The tab in the URL, kept to the known ones (unknown → the first). */

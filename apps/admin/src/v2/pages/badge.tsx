@@ -288,7 +288,7 @@ export function BadgePage({ badgeId }: { badgeId: number }) {
                 </>
               }
             />
-            <KpiRow>
+            <KpiRow stretch>
               <DcKpiCard label="Total given" value={num(s.total_awarded)} caption={b.created_at ? `Since ${monthLabel(b.created_at)}` : undefined} />
               <DcKpiCard label="Last 7 days" value={num(s.awards_last_7_days)} />
               <DcKpiCard label="Last 30 days" value={num(s.awards_last_30_days)} />
