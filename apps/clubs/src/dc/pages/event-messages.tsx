@@ -147,7 +147,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
         {!composing ? (
           <DcPanel className="max-lg:hidden">
             <DcPanelHeader eyebrow="This event" />
-            <dl className="flex flex-col gap-3.5 p-5">
+            <dl className="flex flex-col gap-3 px-5 pt-[19px] pb-5">
               <Kv label="Sends" value={n(sum?.sends ?? sends)} />
               <Kv label="Delivered" value={`${sum?.deliveredPct ?? pct(sent, sends)}%`} />
               {sum?.readPct != null ? <Kv label="Read (app + WhatsApp)" value={`${sum.readPct}%`} /> : <Kv label="Skipped (no email)" value={n(items.reduce((a, m) => a + m.skippedCount, 0))} />}
@@ -211,9 +211,9 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
 }
 
 function Kv({ label, value, bad, href }: { label: string; value: string; bad?: boolean; href?: string }) {
-  const v = <span className={cn("dc-mono text-[13px]", bad ? "text-dc-bad-ink" : "text-dc-ink")}>{value}</span>;
+  const v = <span className={cn("dc-mono text-[13px] font-medium", bad ? "text-dc-bad-ink" : "text-dc-ink")}>{value}</span>;
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex h-5 items-center justify-between gap-3">
       <dt className="dc-small text-dc-text">{label}</dt>
       <dd>{href ? <a href={href} className="hover:underline">{v}</a> : v}</dd>
     </div>
