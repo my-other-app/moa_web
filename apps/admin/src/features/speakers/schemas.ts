@@ -47,7 +47,12 @@ export const speakerRowSchema = z.object({
 });
 export type SpeakerRow = z.infer<typeof speakerRowSchema>;
 
-export const speakerPageSchema = z.object({ items: z.array(speakerRowSchema), total: z.coerce.number().catch(0) });
+export const speakerPageSchema = z.object({
+  items: z.array(speakerRowSchema),
+  total: z.coerce.number().catch(0),
+  /** Proposed (batch 22, optional; SPL1's "Any city"): every city speakers list, most first. */
+  cities: z.array(z.string()).nullish().catch(null),
+});
 export type SpeakerPage = z.infer<typeof speakerPageSchema>;
 
 export const sessionSchema = z.object({ id: z.union([z.string(), z.number()]).transform(String), title: text, starts_at: z.string().nullish(), ends_at: z.string().nullish() });

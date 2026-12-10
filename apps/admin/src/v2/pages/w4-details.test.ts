@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { usageTotals } from "./developers";
 import { expiresLabel, nightlyBanner, sizeLabel, takenLine } from "./backups";
 import { givenWhen, sinceLabel } from "./badges";
+import { cityOptions, firstAndMore } from "./speakers";
 import { reportClub } from "./flagged";
 import { rangeOf } from "./money";
 import { leftPaise, parseRefund } from "./plan-refund";
@@ -292,5 +293,17 @@ describe("BL1 badges", () => {
     expect(sinceLabel("2025-01-10T10:00:00+05:30")).toBe("Since Jan 2025");
     expect(sinceLabel("2025-09-10T10:00:00+05:30")).toBe("Since Sep 2025");
     expect(sinceLabel(null)).toBeNull();
+  });
+});
+
+describe("SPL1 speakers", () => {
+  it("names the first club and how many more", () => {
+    expect(firstAndMore([])).toBe("—");
+    expect(firstAndMore(["Byteforge Club"])).toBe("Byteforge Club");
+    expect(firstAndMore(["Kayal Labs", "Kochi Devs"])).toBe("Kayal Labs +1");
+  });
+  it("lists cities from the server, else the page, keeping the picked one", () => {
+    expect(cityOptions(["Kochi", "Trivandrum"], [], undefined)).toEqual(["Kochi", "Trivandrum"]);
+    expect(cityOptions(null, [{ city: "Kozhikode" }, { city: "Kochi" }, { city: "Kochi" }, { city: null }], "Pune")).toEqual(["Pune", "Kochi", "Kozhikode"]);
   });
 });

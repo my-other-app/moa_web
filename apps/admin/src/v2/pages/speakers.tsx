@@ -2,10 +2,13 @@
 
 /**
  * SPL1 Speakers (724:22551) on GET /admin/speakers (q, topic, city, club,
- * status, claimed, sort; paged on the server): views Active / Not claimed /
- * Hidden / Merged with counts; topic, club, sort; Export (the server's
- * workbook); Merge queue with its open count. Hide / Show per row with a
- * confirm. A row opens today's speaker page until SPD1.
+ * status, claimed; most talks first; paged on the server): views Active /
+ * Not claimed / Hidden / Merged with counts; topic, club and city selects;
+ * Export (the server's workbook); Merge queue with its open count. Figma's
+ * table: Speaker / Topics / Clubs ("Kayal Labs +1") / Talks / Last talk /
+ * Claimed (Yes / No). Hide / Show live on the speaker page (SPD1): Figma
+ * draws no row actions here (assumed). The city list is the proposed
+ * `cities` on the list, else the cities on the page (assumed).
  *
  * Audit defect fixed: a failed list says "Couldn't load", never "No
  * speakers match"; an API without speakers says so instead of an empty list.
@@ -14,16 +17,15 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useListParams } from "@moa/app-kit";
-import { DcButton, DcSearchField, DcSelect, DcTag, type TagTone } from "@moa/dc";
+import { DcButton, DcSearchField, DcSelect, DcTag } from "@moa/dc";
 
-import { ClubPicker } from "@/components/club-picker";
 import { useTopicTree } from "@/features/interests";
 import { speakersExportUrl, useSpeakers, type SpeakerQuery } from "@/features/speakers";
-import { useDuplicates, useHideSpeaker, useUnhideSpeaker } from "@/features/speakers/queries";
-import { SORTS, STATUS_LABEL, type SpeakerRow } from "@/features/speakers/schemas";
-import { AdminConfirm } from "../ui/confirm";
-import { ListScreen, ViewChips, countEyebrow, dayLabel, num, useRowAction } from "../ui/list-screen";
-import { LimitedButton, useCanV2 } from "../ui/role-limit";
+import { useDuplicates } from "@/features/speakers/queries";
+import { STATUS_LABEL, type SpeakerRow } from "@/features/speakers/schemas";
+import { ClubSelect } from "../ui/club-select";
+import { ListScreen, ViewChips, countEyebrow, dayLabel, num } from "../ui/list-screen";
+import { useCanV2 } from "../ui/role-limit";
 import { ListEmpty, ListRow, PersonCell } from "../ui/table";
 
 export const SPEAKER_VIEWS = [
@@ -47,22 +49,36 @@ export function pickedClub(v: string | undefined): { id: number; name: string } 
   return { id, name: at < 0 ? `Club ${id}` : v.slice(at + 1) };
 }
 
-export function speakerQuery(view: SpeakerView, f: { q?: string; topic?: string; club?: string; sort?: string }, page: number, pageSize: number): SpeakerQuery {
+export function speakerQuery(view: SpeakerView, f: { q?: string; topic?: string; club?: string; city?: string; sort?: string }, page: number, pageSize: number): SpeakerQuery {
   return {
     q: f.q?.trim() || undefined,
     topic: f.topic || undefined,
+    city: f.city || undefined,
     clubId: pickedClub(f.club)?.id,
     status: view === "unclaimed" ? "active" : view,
     claimed: view === "unclaimed" ? false : undefined,
-    sort: f.sort || "last_talk",
+    sort: f.sort || "talks",
     page,
     pageSize,
   };
 }
 
-const TONE: Record<string, TagTone> = { active: "good", hidden: "warn", merged: "neutral" };
-const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,1.4fr)_minmax(0,0.6fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]";
+// Figma: Speaker 360 / Topics 150 / Clubs 170 / Talks 70 / Last talk 110 / Claimed 100, 12 apart.
+const GRID = "grid-cols-[minmax(0,360fr)_minmax(0,150fr)_minmax(0,170fr)_minmax(0,70fr)_minmax(0,110fr)_minmax(0,100fr)] gap-3";
 const PAGE = 25;
+
+/** "Kayal Labs +1": the first name and how many more (exported for tests). */
+export function firstAndMore(names: string[]): string {
+  if (names.length === 0) return "—";
+  return names.length === 1 ? names[0]! : `${names[0]} +${names.length - 1}`;
+}
+
+/** "Any city" options: the server's list when it sends one, else the page's cities, plus the picked one (exported for tests). */
+export function cityOptions(server: string[] | null | undefined, rows: { city?: string | null }[], picked: string | undefined): string[] {
+  const out = server?.length ? [...server] : [...new Set(rows.map((r) => r.city?.trim()).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b));
+  if (picked && !out.includes(picked)) out.unshift(picked);
+  return out;
+}
 
 function useCount(view: SpeakerView): number | null {
   const q = useSpeakers(speakerQuery(view, {}, 1, 1));
@@ -73,17 +89,17 @@ export function Speakers() {
   const router = useRouter();
   const params = useListParams({ pageSize: PAGE });
   const view = speakerViewOf(params.param("view"));
-  const f = { q: params.search, topic: params.param("topic"), club: params.param("club"), sort: params.param("sort") };
+  const f = { q: params.search, topic: params.param("topic"), club: params.param("club"), city: params.param("city") };
   const query = speakerQuery(view, f, params.page, params.pageSize);
   const list = useSpeakers(query);
   const topics = useTopicTree();
   const dupes = useDuplicates("open");
-  const hide = useHideSpeaker();
-  const unhide = useUnhideSpeaker();
-  const act = useRowAction<SpeakerRow, "hide" | "show">();
   const canExport = useCanV2("export_data");
   const counts: Record<SpeakerView, number | null> = { active: useCount("active"), unclaimed: useCount("unclaimed"), hidden: useCount("hidden"), merged: useCount("merged") };
   const open = dupes.data?.length ?? null;
+  const cities = cityOptions(list.data?.cities, list.data?.items ?? [], f.city);
+  // "1,284 speakers": everyone with a profile (merged ones included, as Figma adds them up).
+  const all = counts.active != null && counts.hidden != null && counts.merged != null ? counts.active + counts.hidden + counts.merged : null;
   const topicOptions = [{ value: "", label: "Any topic" }, ...(topics.data ?? []).map((t) => ({ value: t.slug ?? String(t.id), label: t.name }))];
   const { page: _p, pageSize: _s, ...exportFilters } = query;
   void _p;
@@ -101,15 +117,15 @@ export function Speakers() {
   return (
     <ListScreen<SpeakerRow>
       title="Speakers"
-      subtitle="Everyone who has spoken at a MyOtherApp event, one profile each"
+      subtitle={all != null ? `${num(all)} speakers · built from every talk listed on club events` : "Built from every talk listed on club events"}
       actions={
         <>
           {canExport ? (
-            <DcButton size="sm" tone="ghost" href={speakersExportUrl(exportFilters)}>
+            <DcButton size="md" tone="ghost" href={speakersExportUrl(exportFilters)}>
               Export
             </DcButton>
           ) : null}
-          <DcButton size="sm" href="/v2/speakers/duplicates">
+          <DcButton size="md" href="/v2/speakers/duplicates">
             Merge queue{open ? ` · ${num(open)}` : ""}
           </DcButton>
         </>
@@ -117,63 +133,33 @@ export function Speakers() {
       views={<ViewChips views={SPEAKER_VIEWS.map((v) => ({ ...v, count: counts[v.id] }))} value={view} onPick={(v) => params.setParam("view", v === "active" ? undefined : v)} />}
       filters={
         <>
-          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Name, headline or city…" label="Search speakers" className="min-w-60 flex-1" />
-          <DcSelect label="Topic" value={f.topic ?? ""} options={topicOptions} onChange={(v) => params.setParam("topic", v || undefined)} />
-          <ClubPicker
-            className="w-[220px]"
-            label="Club"
-            value={pickedClub(f.club)}
-            onChange={(c) => params.setParam("club", c ? `${c.id}:${c.name}` : undefined)}
-          />
-          <DcSelect label="Sort" value={query.sort ?? "last_talk"} options={SORTS} onChange={(v) => params.setParam("sort", v === "last_talk" ? undefined : v)} />
+          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Name or headline…" label="Search speakers" className="min-w-60 flex-1" />
+          <DcSelect label="Topic" value={f.topic ?? ""} options={topicOptions} onChange={(v) => params.setParam("topic", v || undefined)} className="w-[180px]" />
+          <ClubSelect label="Club" value={pickedClub(f.club)} onChange={(c) => params.setParam("club", c ? `${c.id}:${c.name}` : undefined)} />
+          <DcSelect label="City" value={f.city ?? ""} options={[{ value: "", label: "Any city" }, ...cities.map((c) => ({ value: c, label: c }))]} onChange={(v) => params.setParam("city", v || undefined)} className="w-[180px]" />
         </>
       }
       eyebrow={countEyebrow(list.data?.total, "speaker", "speakers")}
-      meta={SORTS.find((s) => s.value === query.sort)?.label}
+      meta="Most talks first"
       grid={GRID}
-      head={["Speaker", "Topics", "Clubs", "Talks", "Last talk", "Status", ""]}
+      head={["Speaker", "Topics", "Clubs", <span key="t" className="block text-right">Talks</span>, "Last talk", "Claimed"]}
       query={{ ...list, data: list.data ?? undefined }}
       what="Speakers"
-      empty={params.search || f.topic || f.club ? "No speakers match these filters." : view === "active" ? "No speakers yet. They appear when a club adds one to an event." : `No ${STATUS_LABEL[view]?.toLowerCase() ?? "such"} speakers.`}
+      empty={params.search || f.topic || f.club || f.city ? "No speakers match these filters." : view === "active" ? "No speakers yet. They appear when a club adds one to an event." : `No ${STATUS_LABEL[view]?.toLowerCase() ?? "such"} speakers.`}
       offset={params.offset}
       page={params.page}
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(s) => (
-        <ListRow key={s.id} grid={GRID} onOpen={() => router.push(`/v2/speakers/${s.id}`)} label={`Open ${s.name}`}>
-          <PersonCell name={s.name} sub={[s.headline, s.city].filter(Boolean).join(" · ")} />
-          <span className="truncate">{s.topics.map((t) => t.name).join(", ") || "—"}</span>
-          <span className="truncate">{s.clubs.map((c) => c.name).join(", ") || "—"}</span>
-          <span className="dc-mono">{num(s.talks_count)}</span>
-          <span>{dayLabel(s.last_talk_at)}</span>
-          <span className="flex flex-wrap gap-1">
-            <DcTag tone={TONE[s.status] ?? "neutral"}>{STATUS_LABEL[s.status] ?? s.status}</DcTag>
-            {s.claimed ? <DcTag tone="info">Claimed</DcTag> : null}
-          </span>
-          <span className="flex justify-end" onClick={(e) => e.stopPropagation()}>
-            {s.status === "active" ? (
-              <LimitedButton cap="manage_content" tone="ghost" onClick={() => act.open(s, "hide")}>
-                Hide…
-              </LimitedButton>
-            ) : s.status === "hidden" ? (
-              <LimitedButton cap="manage_content" tone="ghost" onClick={() => act.open(s, "show")}>
-                Show
-              </LimitedButton>
-            ) : null}
-          </span>
+        <ListRow key={s.id} grid={GRID} onOpen={() => router.push(`/v2/speakers/${s.id}`)} label={`Open ${s.name}`} className="py-3">
+          <PersonCell name={s.name} sub={[s.headline, s.city].filter(Boolean).join(" · ")} avatar={32} spaced />
+          <span className="truncate text-dc-text">{firstAndMore(s.topics.map((t) => t.name))}</span>
+          <span className="truncate text-dc-text">{firstAndMore(s.clubs.map((c) => c.name))}</span>
+          <span className="text-right">{num(s.talks_count)}</span>
+          <span className="text-dc-text">{dayLabel(s.last_talk_at)}</span>
+          <span>{s.claimed ? <DcTag tone="good" dot={false}>Yes</DcTag> : <DcTag tone="neutral" dot={false}>No</DcTag>}</span>
         </ListRow>
       )}
-    >
-      <AdminConfirm
-        open={act.row != null}
-        onOpenChange={(v) => (v ? undefined : act.close())}
-        spec={
-          act.action === "show"
-            ? { title: `Show ${act.row?.name ?? ""} again?`, body: "Clubs get the profile as a suggestion again.", confirmLabel: "Show" }
-            : { title: `Hide ${act.row?.name ?? ""}?`, body: "Clubs stop getting the profile as a suggestion. Event pages that list them keep it.", confirmLabel: "Hide", danger: true }
-        }
-        onConfirm={() => (act.action === "show" ? unhide.mutateAsync(act.row!.id) : hide.mutateAsync(act.row!.id))}
-      />
-    </ListScreen>
+    />
   );
 }

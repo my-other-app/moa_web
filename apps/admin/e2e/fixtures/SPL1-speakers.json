@@ -1,0 +1,275 @@
+{
+ "_doc": "SPL1 Speakers (724:22551): Figma's 4 rows (most talks first) of 1,251 active; counts 908 not claimed / 19 hidden / 14 merged; 3 open duplicates.",
+ "GET /api/v1/admin/speakers?status=active&sort=talks&page=1&page_size=25": {
+  "items": [
+   {
+    "id": 1,
+    "slug": "diya-menon",
+    "name": "Diya Menon",
+    "headline": "Data scientist",
+    "photo": null,
+    "city": "Kochi",
+    "topics": [
+     {
+      "id": 1,
+      "name": "AI & ML"
+     }
+    ],
+    "talks_count": 9,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kayal Labs"
+     },
+     {
+      "id": 101,
+      "name": "Kochi Devs Collective"
+     }
+    ],
+    "last_talk_at": "2026-11-12T18:00:00+05:30",
+    "status": "active",
+    "claimed": true,
+    "links": {}
+   },
+   {
+    "id": 2,
+    "slug": "rohan-mathew",
+    "name": "Rohan Mathew",
+    "headline": "Android lead",
+    "photo": null,
+    "city": "Trivandrum",
+    "topics": [
+     {
+      "id": 2,
+      "name": "Development"
+     }
+    ],
+    "talks_count": 7,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "GDG Cloud Trivandrum"
+     }
+    ],
+    "last_talk_at": "2026-12-05T18:00:00+05:30",
+    "status": "active",
+    "claimed": true,
+    "links": {}
+   },
+   {
+    "id": 3,
+    "slug": "aisha-k",
+    "name": "Aisha K.",
+    "headline": "Product designer",
+    "photo": null,
+    "city": "Kochi",
+    "topics": [
+     {
+      "id": 3,
+      "name": "Design"
+     }
+    ],
+    "talks_count": 6,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kochi Devs Collective"
+     },
+     {
+      "id": 101,
+      "name": "Kayal Labs"
+     },
+     {
+      "id": 102,
+      "name": "Byteforge Club"
+     }
+    ],
+    "last_talk_at": "2026-11-14T18:00:00+05:30",
+    "status": "active",
+    "claimed": false,
+    "links": {}
+   },
+   {
+    "id": 4,
+    "slug": "vivek-pillai",
+    "name": "Vivek Pillai",
+    "headline": "Founder",
+    "photo": null,
+    "city": "Kozhikode",
+    "topics": [
+     {
+      "id": 4,
+      "name": "Startups"
+     }
+    ],
+    "talks_count": 4,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Byteforge Club"
+     }
+    ],
+    "last_talk_at": "2026-10-30T18:00:00+05:30",
+    "status": "active",
+    "claimed": false,
+    "links": {}
+   }
+  ],
+  "total": 1251,
+  "cities": [
+   "Kochi",
+   "Trivandrum",
+   "Kozhikode",
+   "Bengaluru"
+  ]
+ },
+ "GET /api/v1/admin/speakers?status=active&sort=talks&page=1&page_size=1": {
+  "items": [
+   {
+    "id": 1,
+    "slug": "diya-menon",
+    "name": "Diya Menon",
+    "headline": "Data scientist",
+    "photo": null,
+    "city": "Kochi",
+    "topics": [
+     {
+      "id": 1,
+      "name": "AI & ML"
+     }
+    ],
+    "talks_count": 9,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kayal Labs"
+     },
+     {
+      "id": 101,
+      "name": "Kochi Devs Collective"
+     }
+    ],
+    "last_talk_at": "2026-11-12T18:00:00+05:30",
+    "status": "active",
+    "claimed": true,
+    "links": {}
+   }
+  ],
+  "total": 1251
+ },
+ "GET /api/v1/admin/speakers?status=active&claimed=false&sort=talks&page=1&page_size=1": {
+  "items": [
+   {
+    "id": 3,
+    "slug": "aisha-k",
+    "name": "Aisha K.",
+    "headline": "Product designer",
+    "photo": null,
+    "city": "Kochi",
+    "topics": [
+     {
+      "id": 3,
+      "name": "Design"
+     }
+    ],
+    "talks_count": 6,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kochi Devs Collective"
+     },
+     {
+      "id": 101,
+      "name": "Kayal Labs"
+     },
+     {
+      "id": 102,
+      "name": "Byteforge Club"
+     }
+    ],
+    "last_talk_at": "2026-11-14T18:00:00+05:30",
+    "status": "active",
+    "claimed": false,
+    "links": {}
+   }
+  ],
+  "total": 908
+ },
+ "GET /api/v1/admin/speakers?status=hidden&sort=talks&page=1&page_size=1": {
+  "items": [],
+  "total": 19
+ },
+ "GET /api/v1/admin/speakers?status=merged&sort=talks&page=1&page_size=1": {
+  "items": [],
+  "total": 14
+ },
+ "GET /api/v1/admin/speakers/duplicates?status=open": [
+  {
+   "id": 1,
+   "a": {
+    "id": 11,
+    "name": "A",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "clubs": [],
+    "talks": []
+   },
+   "b": {
+    "id": 21,
+    "name": "B",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "clubs": [],
+    "talks": []
+   },
+   "status": "open"
+  },
+  {
+   "id": 2,
+   "a": {
+    "id": 12,
+    "name": "A",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "clubs": [],
+    "talks": []
+   },
+   "b": {
+    "id": 22,
+    "name": "B",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "clubs": [],
+    "talks": []
+   },
+   "status": "open"
+  },
+  {
+   "id": 3,
+   "a": {
+    "id": 13,
+    "name": "A",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "clubs": [],
+    "talks": []
+   },
+   "b": {
+    "id": 23,
+    "name": "B",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "clubs": [],
+    "talks": []
+   },
+   "status": "open"
+  }
+ ],
+ "GET /api/v1/interests/list": []
+}
