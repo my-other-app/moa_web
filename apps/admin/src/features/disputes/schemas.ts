@@ -32,9 +32,28 @@ export const disputeSchema = z.object({
   closed_at: z.string().nullish(),
   updated_at: z.string().nullish(),
   last_event: z.string().nullish(),
-  club: z.object({ id: z.number(), name: z.string(), slug: z.string().nullish() }).nullish(),
+  club: z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      slug: z.string().nullish(),
+      /* Proposed (batch 19), M5 "Kayal Labs · on Pro since Mar 2025". */
+      plan_name: z.string().nullish().catch(null),
+      plan_since: z.string().nullish().catch(null),
+    })
+    .nullish(),
   event: z.object({ id: z.number().nullish(), name: z.string().nullish() }).nullish(),
   notes: z.array(disputeNoteSchema).catch([]),
+  /* Proposed (batch 19), M5: what the payer told the bank, the plan charged
+     and the month it paid for, the charge's date and card, who added that
+     card, and the payer's earlier disputes with us. */
+  payer_says: z.string().nullish().catch(null),
+  plan_name: z.string().nullish().catch(null),
+  charge_for: z.string().nullish().catch(null),
+  charged_at: z.string().nullish().catch(null),
+  card_last4: z.string().nullish().catch(null),
+  card_owner: z.object({ name: z.string(), role: z.string().nullish() }).nullish().catch(null),
+  earlier_disputes: z.number().nullish().catch(null),
 });
 export type Dispute = z.infer<typeof disputeSchema>;
 
@@ -42,6 +61,8 @@ export const disputePageSchema = z.object({
   items: z.array(disputeSchema),
   total: z.number().catch(0),
   open: z.number().catch(0),
+  /* Proposed (batch 19): a count per M5 view. */
+  counts: z.object({ answer: z.number(), waiting: z.number(), won: z.number(), lost: z.number() }).partial().nullish().catch(null),
   offset: z.number().catch(0),
   limit: z.number().catch(50),
 });

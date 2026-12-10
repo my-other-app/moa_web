@@ -1,0 +1,81 @@
+{
+ "_doc": "M5 (705:9196 / 713:12800): Need an answer view, first dispute open in the reader. Proposed (batch 19): state filter + counts per view, payer_says, plan_name, charge_for, charged_at, card_last4, club plan_name/plan_since, card_owner, earlier_disputes.",
+ "GET /api/v1/admin/disputes?status=open&state=answer&offset=0&limit=20": {
+  "items": [
+   {
+    "id": 1,
+    "razorpay_dispute_id": "disp_KL7781",
+    "razorpay_payment_id": "pay_KL5512",
+    "kind": "subscription",
+    "amount": 1499,
+    "amount_deducted": 1499,
+    "reason": "Not authorised",
+    "reason_code": "fraud",
+    "status": "open",
+    "is_open": true,
+    "respond_by": "2026-12-09T06:00:00Z",
+    "opened_at": "2026-12-02T10:00:00+05:30",
+    "club": {
+     "id": 11,
+     "name": "Kayal Labs",
+     "plan_name": "Pro",
+     "plan_since": "2025-03-10T10:00:00+05:30"
+    },
+    "event": null,
+    "notes": [
+     {
+      "at": "2026-12-03T11:00:00+05:30",
+      "by_name": "Rahul P.",
+      "text": "Kavya says a new treasurer didn’t recognise “MyOtherApp” on the statement. She’ll ask the bank to withdraw it."
+     }
+    ],
+    "payer_says": "I didn’t authorise this charge",
+    "plan_name": "Pro",
+    "charge_for": "December",
+    "charged_at": "2026-12-05T10:00:00+05:30",
+    "card_last4": "4410",
+    "card_owner": {
+     "name": "Kavya P.",
+     "role": "club owner"
+    },
+    "earlier_disputes": 0
+   },
+   {
+    "id": 2,
+    "razorpay_dispute_id": "disp_FF2210",
+    "razorpay_payment_id": "pay_FF9031",
+    "kind": "ticket",
+    "amount": 799,
+    "amount_deducted": 799,
+    "reason": "Not as described",
+    "status": "open",
+    "is_open": true,
+    "respond_by": "2026-12-14T06:00:00Z",
+    "opened_at": "2026-12-04T10:00:00+05:30",
+    "club": {
+     "id": 12,
+     "name": "Flutter Kochi"
+    },
+    "event": {
+     "id": 5,
+     "name": "Flutter Forward Kochi"
+    },
+    "notes": [],
+    "payer_says": "Event didn’t happen as described",
+    "charged_at": "2026-11-20T10:00:00+05:30",
+    "card_last4": "1187",
+    "earlier_disputes": 0
+   }
+  ],
+  "total": 2,
+  "open": 5,
+  "counts": {
+   "answer": 2,
+   "waiting": 3,
+   "won": 11,
+   "lost": 2
+  },
+  "offset": 0,
+  "limit": 20
+ }
+}

@@ -183,6 +183,14 @@ export function shortDayLabel(iso: string | null | undefined, now = new Date()):
   return sep(d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", ...(year(d) === year(now) ? {} : { year: "numeric" }) }));
 }
 
+/** "Thu 10 Dec" in India (Figma's "Trial ends Thu 10 Dec", "Due Wed 9 Dec"). */
+export function weekdayDay(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return sep(d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).replace(",", ""));
+}
+
 /** "Jan 2025" (Figma's "since Jan 2025"). */
 export function monthLabel(iso: string | null | undefined): string {
   if (!iso) return "";

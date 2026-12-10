@@ -43,7 +43,7 @@ import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
 import { DetailTabs, KpiRow, LegacyTab, PanelHead, useDetailTab } from "../ui/detail";
 import { AdminTextField } from "../ui/field";
-import { dayLabel, num, shortDayLabel, sep } from "../ui/list-screen";
+import { dayLabel, num, shortDayLabel, weekdayDay } from "../ui/list-screen";
 import { PagedPanel } from "../ui/record-lists";
 import { AdminPageHeader } from "../ui/page-header";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
@@ -59,9 +59,6 @@ const WINDOWS = [
   { value: "14", label: "14 days" },
   { value: "30", label: "30 days" },
 ] as const;
-
-/** "Thu 10 Dec" in India. */
-const weekdayDay = (iso: string) => sep(new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).replace(",", ""));
 
 /** "3 days left" / "ends today" (exported for tests). */
 export function daysLeftLabel(days: number): string {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Dispute } from "@/features/disputes";
-import { daysLeft, disputeQuery, dueTag } from "./disputes";
+import { chargedLine, daysLeft, disputeQuery, disputeTitle, dueTag, stateOf } from "./disputes";
 import { chargeTag, refundable } from "./revenue";
 
 import { shortId } from "./payout-statement";
@@ -48,9 +48,17 @@ describe("M5 disputes", () => {
     expect(dueTag({ ...base, overdue: true }, now)?.label).toBe("Past the date");
     expect(dueTag({ ...base, is_open: false, status: "won" }, now)).toEqual({ label: "Won", tone: "good" });
   });
-  it("sends the view as the server's status", () => {
-    expect(disputeQuery("open", " pay_1 ", undefined, 0, 20)).toEqual({ status: "open", q: "pay_1", sort: undefined, order: undefined, offset: 0, limit: 20 });
-    expect(disputeQuery("closed", "", "amount", 20, 20)).toMatchObject({ status: "closed", sort: "amount", order: "desc" });
+  it("sends the view's side as the server's status, plus the proposed state", () => {
+    expect(disputeQuery("answer", " pay_1 ", undefined, 0, 20)).toEqual({ status: "open", state: "answer", q: "pay_1", sort: undefined, order: undefined, offset: 0, limit: 20 });
+    expect(disputeQuery("won", "", "amount", 20, 20)).toMatchObject({ status: "closed", state: "won", sort: "amount", order: "desc" });
+    expect(stateOf({ is_open: true, status: "under_review" })).toBe("waiting");
+    expect(stateOf({ is_open: false, status: "closed" })).toBeNull();
+  });
+  it("titles and charge lines read like Figma", () => {
+    const d = { amount: 1499, kind: "subscription", club: { id: 1, name: "Kayal Labs" }, event: null, plan_name: "Pro" } as Dispute;
+    expect(disputeTitle(d)).toBe("₹1,499 · Kayal Labs Pro plan");
+    expect(disputeTitle({ ...d, amount: 799, kind: "ticket", event: { name: "Flutter Forward Kochi" } })).toBe("₹799 · Flutter Forward Kochi");
+    expect(chargedLine({ charged_at: "2026-12-05T10:00:00+05:30", card_last4: "4410", razorpay_payment_id: "pay_KL5512", kind: "subscription" })).toBe("5 Dec · card ••4410 · pay_KL5512");
   });
 });
 

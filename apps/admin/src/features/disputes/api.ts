@@ -4,6 +4,8 @@ import { disputePageSchema, disputeSchema, type DisputeTab } from "./schemas";
 
 export interface DisputeQuery {
   status: DisputeTab;
+  /** Proposed (batch 19), M5's views: answer / waiting / won / lost. Ignored by today's server. */
+  state?: string | undefined;
   q?: string | undefined;
   /** A column clicked; unset: the list's own order. */
   sort?: string | undefined;
@@ -14,7 +16,7 @@ export interface DisputeQuery {
 
 export async function fetchDisputes(query: DisputeQuery) {
   return disputePageSchema.parse(
-    await api.get<unknown>("/api/v1/admin/disputes", { query: { status: query.status, q: query.q, sort: query.sort, order: query.order, offset: query.offset, limit: query.limit } })
+    await api.get<unknown>("/api/v1/admin/disputes", { query: { status: query.status, state: query.state, q: query.q, sort: query.sort, order: query.order, offset: query.offset, limit: query.limit } })
   );
 }
 
