@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { usageTotals } from "./developers";
+import { expiresLabel, nightlyBanner, sizeLabel, takenLine } from "./backups";
 import { reportClub } from "./flagged";
 import { rangeOf } from "./money";
 import { leftPaise, parseRefund } from "./plan-refund";
@@ -263,3 +264,21 @@ describe("C1 application", () => {
   });
 });
 
+
+describe("S7 backups", () => {
+  it("writes sizes, who took it and when it goes as Figma does", () => {
+    expect(sizeLabel(4402341478)).toBe("4.1 GB");
+    expect(takenLine({ created_at: "2026-12-01T18:20:00+05:30", created_by: { id: 1, name: "Nikhil Varma" } })).toBe("Nikhil Varma · 1 Dec 18:20");
+    expect(takenLine({ created_at: "2026-12-01T18:20:00+05:30", created_by: null })).toBe("1 Dec 18:20");
+    expect(expiresLabel({ created_at: "2026-12-01T18:20:00+05:30", pinned: false, expires_at: null }, 30)).toBe("31 Dec");
+    expect(expiresLabel({ created_at: "2026-10-01T09:00:00+05:30", pinned: true, expires_at: null }, 30)).toBe("Kept (pinned)");
+    expect(expiresLabel({ created_at: "2026-10-01T09:00:00+05:30", pinned: false, expires_at: null }, null)).toBeNull();
+  });
+  it("words the nightly banner from the last run", () => {
+    const now = new Date("2026-12-07T09:30:00+05:30");
+    const ok = nightlyBanner({ state: "ok", last_run_at: null, last_ok_at: "2026-12-07T02:14:00+05:30", size_bytes: 4509715661, last_ok_size_bytes: null, error: null }, now);
+    expect(ok?.line).toBe("Last one finished 02:14 today (4.2 GB). Snapshots here are extra copies for audits or before big changes.");
+    expect(nightlyBanner({ state: "failed", last_run_at: null, last_ok_at: null, size_bytes: null, last_ok_size_bytes: null, error: "pg_dump exited 1" }, now)?.tone).toBe("bad");
+    expect(nightlyBanner(null, now)).toBeNull();
+  });
+});

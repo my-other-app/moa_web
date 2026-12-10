@@ -1,0 +1,44 @@
+{
+ "_doc": "S7 Backups (711:11425) with the account menu open: two snapshots (label/created_by/keep_days proposed), nightly ok 02:14 today 4.2 GB; two-factor on, 2 sessions, on the support team (Taking new cases: On).",
+ "GET /api/v1/admin/backups": {
+  "items": [
+   {
+    "name": "moa-2026-12-01T1820.sql.gz",
+    "size_bytes": 4402341478,
+    "created_at": "2026-12-01T18:20:00+05:30",
+    "pinned": false,
+    "label": "Before plan price change",
+    "created_by": {"id": 1, "name": "Nikhil Varma"}
+   },
+   {
+    "name": "moa-2026-10-01T0900.sql.gz",
+    "size_bytes": 4080218931,
+    "created_at": "2026-10-01T09:00:00+05:30",
+    "pinned": true,
+    "label": "Quarterly audit",
+    "created_by": {"id": 1, "name": "Nikhil Varma"}
+   }
+  ],
+  "directory": "/var/backups/moa",
+  "is_offsite": true,
+  "keep_days": 30,
+  "nightly": {
+   "state": "ok",
+   "last_run_at": "2026-12-07T02:00:00+05:30",
+   "last_ok_at": "2026-12-07T02:14:00+05:30",
+   "size_bytes": 4509715661,
+   "last_ok_size_bytes": 4509715661,
+   "error": null
+  }
+ },
+ "GET /api/v1/auth/2fa": {"enabled": true, "recovery_codes_remaining": 10},
+ "GET /api/v1/auth/security/overview": {
+  "sessions": [
+   {"id": "s1", "device": "Chrome on Mac", "current": true},
+   {"id": "s2", "device": "Safari on iPhone", "current": false}
+  ]
+ },
+ "GET /api/v1/admin/teams": [
+  {"key": "support", "members": [{"user_id": 1, "name": "Nikhil Varma", "email": "nikhil@myotherapp.in", "away": false}]}
+ ]
+}

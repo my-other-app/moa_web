@@ -6,8 +6,9 @@ export async function fetchBackups(): Promise<BackupList> {
   return backupListSchema.parse(await api.get<unknown>("/api/v1/admin/backups"));
 }
 
-export async function createBackup(): Promise<Backup> {
-  return backupSchema.parse(await api.post<unknown>("/api/v1/admin/backups"));
+/** `label` (proposed, S7: "Before plan price change") is ignored by an older server. */
+export async function createBackup(label?: string): Promise<Backup> {
+  return backupSchema.parse(await api.post<unknown>("/api/v1/admin/backups", label ? { label } : undefined));
 }
 
 export async function deleteBackup(name: string): Promise<void> {

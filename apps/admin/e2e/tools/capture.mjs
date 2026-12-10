@@ -71,7 +71,8 @@ try {
         return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
       });
       await page.clock.setFixedTime(new Date(f.now ?? frames.now));
-      await page.addInitScript((t) => window.localStorage.setItem("moa.theme", t), theme);
+      // "systemTheme": the app follows the device (S7's menu reads "Match my device"); colorScheme picks light or dark.
+      await page.addInitScript((t) => window.localStorage.setItem("moa.theme", t), f.systemTheme ? "system" : theme);
       await page.goto(`${base}/dc-preview/${f.preview}${f.query ?? ""}`, { waitUntil: "networkidle", timeout: 90_000 });
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() =>

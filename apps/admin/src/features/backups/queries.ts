@@ -20,10 +20,10 @@ export function useBackups() {
 export function useCreateBackup() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createBackup,
+    mutationFn: (label?: string) => createBackup(label),
     onSuccess: async (backup) => {
       await queryClient.invalidateQueries({ queryKey: key });
-      toast.success(`Snapshot taken — ${backup.name}`);
+      toast.success(`Snapshot taken — ${backup.label || backup.name}`);
     },
     onError: (error) => toast.error(error.message || "Could not take a snapshot"),
   });

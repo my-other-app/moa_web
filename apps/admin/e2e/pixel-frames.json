@@ -355,7 +355,14 @@
    "width": 1440,
    "height": 1024,
    "light": "711:11425",
-   "dark": "713:13125"
+   "dark": "713:13125",
+   "click": [
+    {
+     "name": "Nikhil Varma: account menu"
+    }
+   ],
+   "wait": 800,
+   "systemTheme": true
   },
   {
    "name": "SEC1-my-security",

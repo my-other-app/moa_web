@@ -11,7 +11,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, cn } from "@moa/ui";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@moa/ui";
 import { useIsClient } from "@moa/dc";
 
 import { useTeams } from "@/features/teamwork";
@@ -66,12 +66,12 @@ export function AccountMenu({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent side={side} align="start" sideOffset={8} className="dc w-[280px] overflow-hidden rounded-dc-xl border border-dc-line bg-dc-bg p-0 text-dc-ink shadow-lg">
-        <div className="flex flex-col gap-1 border-b border-dc-line px-4 pt-3.5 pb-[15px]">
+      <DropdownMenuContent side={side} align="start" sideOffset={side === "top" ? 14 : 8} alignOffset={side === "top" ? -17 : 0} className="dc w-[280px] overflow-hidden rounded-dc-xl border border-dc-line !bg-dc-bg p-0 text-dc-ink shadow-lg">
+        <div className="flex flex-col gap-1 border-b border-dc-line px-4 pt-3.5 pb-[14px]">
           <p className="dc-body-medium truncate text-dc-ink">
             {name} · {ROLE_NAME[role]}
           </p>
-          <p className="dc-caption text-dc-muted">{ROLE_REACH[role]}</p>
+          <p className="dc-caption text-dc-text">{ROLE_REACH[role]}</p>
         </div>
         <DropdownMenuItem asChild className={ROW}>
           <Link href={V2_PAGES.security}>
@@ -99,7 +99,7 @@ export function AccountMenu({
             }}
           >
             <span className="flex-1">Taking new cases</span>
-            <span className={cn("dc-caption", me.away ? "text-dc-muted" : "text-dc-ink")}>{setAway.isPending ? "Saving…" : me.away ? "Off" : "On"}</span>
+            <span className="dc-caption text-dc-muted">{setAway.isPending ? "Saving…" : me.away ? "Off" : "On"}</span>
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem

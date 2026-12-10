@@ -45,7 +45,8 @@ function useSeed(screen: string) {
     qc.setQueryData(OPS_ME_KEY, fx.opsMe(role));
     // S1 reads its pixel fixture (e2e/fixtures/S1-admins.json) through the gateway.
     if (screen !== "admins") qc.setQueryData(["admin", "admins"], fx.admins);
-    qc.setQueryData(OVERVIEW_KEY, fx.sessions);
+    // S7 draws "2 sessions" from its pixel fixture (e2e/fixtures/S7-backups.json).
+    if (screen !== "backups") qc.setQueryData(OVERVIEW_KEY, fx.sessions);
     qc.setQueryData(["v2", "invite", "preview"], fx.invite);
     if (screen === "sec1-error") {
       qc.getQueryCache()
