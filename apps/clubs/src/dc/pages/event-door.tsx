@@ -150,7 +150,7 @@ function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; tea
     <div className="flex flex-col gap-5">
       <Title
         title="Door"
-        subtitle={`${state} · ${n(entrances)} ${entrances === 1 ? "door" : "doors"} · ${n(approved)} of ${n(team.volunteers.length)} volunteers confirmed`}
+        subtitle={`${state} · ${n(entrances)} ${entrances === 1 ? "door" : "doors"} · ${n(approved)} of ${n(team.volunteers.length)} volunteers confirmed${s.test_scans?.count ? ` · ${n(s.test_scans.count)} test ${s.test_scans.count === 1 ? "scan" : "scans"}, nobody let in` : ""}`}
         action={<DcButton href={`/gate/${eventId}?test=1`} icon={ScanLineIcon}>Test the scanner</DcButton>}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">

@@ -168,6 +168,8 @@ export const eventSummarySchema = z.object({
   stage: z.string().nullish().catch(null),
   status_clock: z.boolean(),
   door_open: z.boolean(),
+  /** BATCH14 item 2 (waits on deploy): scans made in the door's test mode; nobody was admitted by them. */
+  test_scans: z.object({ count: z.number().catch(0), first_at: z.string().nullish(), at: z.string().nullish() }).nullish().catch(null),
   starts_at: z.string(),
   ends_at: z.string(),
   timezone: z.string(),
