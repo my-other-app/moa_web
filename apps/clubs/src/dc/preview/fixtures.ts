@@ -322,6 +322,8 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
     summary: summaryOf(101, "closed", {
       starts_at: at(-16 * 24 * H),
       ends_at: at(-16 * 24 * H + 9 * H),
+      // Figma F8.5/F10.5: "ended 18:20" (the last door shut 20 minutes after the end).
+      ended_at: at(-16 * 24 * H + 9 * H + 20 * 60_000),
       registered: 389,
       checked_in: 288,
       // F5.4 (BATCH14): two scans in test mode the night before, left out of the figures.
@@ -397,7 +399,8 @@ export const TICKETS: Record<number, { types: object; sales: object; codes: obje
   202: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   // Figma F8.4: 266 / 63 / 60 taken on the day; door sales on for General only.
   203: { types: types(dayTypes), sales: sales(dayTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
-  101: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
+  // Figma F8.5: 266 / 63 / 60 taken, 205 / 53 / 30 came, 38 walk-ins on General (backend asks: per-type checked_in, walk_ins).
+  101: { types: types(dayTypes), sales: { ...sales(dayTypes), types: dayTypes.map((t) => ({ ...sale(t), checked_in: t.id === 11 ? 205 : t.id === 12 ? 53 : 30, walk_ins: t.id === 11 ? 38 : 0 })) }, codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   205: {
     types: types(paidTypes),
     sales: sales(paidTypes),

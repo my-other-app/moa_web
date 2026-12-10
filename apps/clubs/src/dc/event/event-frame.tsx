@@ -132,9 +132,13 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
             : stage === "closed" && (detail.cohosts?.length ?? 0) > 0
             ? `with ${detail.cohosts!.map((c) => c.name).join(", ")}`
             : null;
-  const line = [when, place, tail].filter(Boolean).join(" · ");
-
   const ended = stage === "closed" && isEnded(detail, summary, now);
+  // Figma F8.5/F10.5/F2.5 (badge Ended, closeout not done): "Sun 20 Dec · ended 18:20 · Technopark Phase 3 · 288 came".
+  // A closed-out event keeps its times and co-hosts (F1.4, F4.4, F21.4).
+  const endedAt = summary?.ended_at ?? end;
+  const line = ended && start
+    ? [dayLabel(start, tz), endedAt ? `ended ${clock(endedAt, tz)}` : null, place, summary ? `${summary.checked_in.toLocaleString("en-IN")} came` : null].filter(Boolean).join(" · ")
+    : [when, place, tail].filter(Boolean).join(" · ");
   // F1.6: an event an integration made with a test key reads "Hidden" and offers a guest preview (waits on the API's `is_test`).
   const test = Boolean((detail as EventDetail & { is_test?: boolean | null }).is_test);
   const badge: EventStage = test ? "Test" : ended ? "Ended" : stage === "draft" ? "Draft" : stage === "live" ? "Live" : stage === "closed" ? "Closed" : stage === "cancelled" ? "Cancelled" : "Upcoming";

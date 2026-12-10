@@ -178,6 +178,8 @@ export const eventSummarySchema = z.object({
   test_scans: z.object({ count: z.number().catch(0), first_at: z.string().nullish(), at: z.string().nullish() }).nullish().catch(null),
   starts_at: z.string(),
   ends_at: z.string(),
+  /** Backend ask (12 Dec): when the event actually ended (its last door shut, or ended by hand); "ended 18:20" in the header (Figma F8.5). Optional. */
+  ended_at: z.string().nullish().catch(null),
   timezone: z.string(),
   capacity: z.number().nullable(),
   registered: z.number(),

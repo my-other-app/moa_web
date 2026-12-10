@@ -98,6 +98,10 @@ export const typeSalesSchema = z.object({
    * server that doesn't count them apart.
    */
   held: optionalNum.catch(null),
+  /** Backend ask (owner decision 6, 11 Dec): guests of this type let in at the door. Null from a server that doesn't count it. */
+  checked_in: optionalNum.catch(null),
+  /** Backend ask (12 Dec): of those, registered at the door (walk-ins). Null when not counted. */
+  walk_ins: optionalNum.catch(null),
 });
 export type TypeSales = z.infer<typeof typeSalesSchema>;
 

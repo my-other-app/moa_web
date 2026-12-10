@@ -116,6 +116,9 @@ interface Row {
   held: boolean;
   /** Sold at the door (F8.4); null: the server has no per-type door sales (G23). */
   door: boolean | null;
+  /** Let in, and of those registered at the door (F8.5); null until the server counts them per type. */
+  came: number | null;
+  walkIns: number | null;
 }
 
 function useRows(): { rows: Row[]; several: boolean; available: boolean } {
@@ -143,6 +146,8 @@ function useRows(): { rows: Row[]; several: boolean; available: boolean } {
       link: hiddenTypeLink({ is_hidden: t.is_hidden, link: t.link }),
       held: Boolean(t.has_registrations),
       door: typeof t.sell_at_door === "boolean" ? t.sell_at_door : null,
+      came: s?.checked_in ?? null,
+      walkIns: s?.walk_ins ?? null,
     };
   });
   return { rows, several: Boolean(several), available: true };
@@ -198,7 +203,7 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
   ].join(" · ");
 
   if (stage === "live") return <OnTheDay rows={rows} summary={summary} detail={detail} total={total} taken={taken} onEdit={setEditing} editing={editing} />;
-  if (stage === "closed") return <FinalNumbers rows={rows} summary={summary} />;
+  if (stage === "closed") return <FinalNumbers rows={rows} summary={summary} eventName={detail.name} />;
 
   return (
     <div className="flex flex-col gap-5">
@@ -963,62 +968,87 @@ function listOf(names: string[]): string {
 
 /* ── Final numbers (F8.5) ─────────────────────────────────────────────── */
 
-function FinalNumbers({ rows, summary }: { rows: Row[]; summary: EventSummary | undefined }) {
+function FinalNumbers({ rows, summary, eventName }: { rows: Row[]; summary: EventSummary | undefined; eventName: string }) {
   const registered = summary?.registered ?? rows.reduce((a, r) => a + r.sold, 0);
   const came = summary?.checked_in ?? 0;
-  const walkIns = summary?.analytics?.via?.find((v) => v.via === "walkup")?.admits ?? 0;
-  const notes: { title: string; body: string }[] = [];
-  for (const r of rows) {
-    if (r.capacity !== null && r.sold >= r.capacity) notes.push({ title: `${r.name} filled up`, body: `All ${n(r.capacity)} places taken. Next time: more places, or a waiting list.` });
-    else if (r.capacity !== null && r.capacity - r.sold > 0) notes.push({ title: `${r.name} had room to spare`, body: `${n(r.capacity - r.sold)} of ${n(r.capacity)} places stayed empty.` });
-  }
-  if (walkIns) notes.push({ title: "Walk-ins", body: `${n(walkIns)} people registered at the door.` });
+  const byType = rows.every((r) => r.came !== null);
+  const typeWalkIns = rows.some((r) => r.walkIns !== null) ? rows.reduce((a, r) => a + (r.walkIns ?? 0), 0) : null;
+  const walkIns = typeWalkIns ?? summary?.analytics?.via?.find((v) => v.via === "walkup")?.admits ?? 0;
+  const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : null);
+  const notes = finalNotes(rows, walkIns);
+  const download = () => {
+    const lines = [["Ticket", "Taken", "Came", "No-shows", "Show-up"], ...rows.map((r) => [r.name, r.sold, r.came ?? "", r.came !== null ? Math.max(0, r.sold - r.came) : "", r.came !== null && r.sold ? `${pct(r.came, r.sold)}%` : ""]), ["All tickets", registered, came, Math.max(0, registered - came), registered ? `${pct(came, registered)}%` : ""]];
+    const csv = lines.map((l) => l.map((v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v))).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `${eventName.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "event"}-tickets.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  // Figma F8.5 grid: ticket · taken 60 · came 60 · no-shows 80 · show-up 150, 12 apart, 20 in.
+  const GRID = "grid grid-cols-[minmax(0,1fr)_60px_60px_80px_150px] items-center gap-3 px-5 max-sm:grid-cols-[minmax(0,1fr)_60px_60px]";
+  const showUp = (a: number | null, b: number) => {
+    const v = a !== null ? pct(a, b) : null;
+    if (v === null) return <span className="dc-small text-dc-muted max-sm:hidden">—</span>;
+    return (
+      <span className="flex items-center gap-2 max-sm:hidden">
+        <DcDataBar share={v / 100} tone="data" className="min-w-0 flex-1" />
+        <span className={cn("dc-small-medium w-9 shrink-0 tabular-nums", v < 60 ? "text-dc-text" : "text-dc-ink")}>{v}%</span>
+      </span>
+    );
+  };
   return (
     <div className="flex flex-col gap-5">
-      <TitleRow title="Tickets & pricing" sub="Final numbers" />
+      <TitleRow
+        title="Tickets & pricing"
+        sub="Locked · final numbers"
+        action={
+          <DcButton onClick={download}>Download CSV</DcButton>
+        }
+      />
       <div className="flex flex-col gap-0.5 rounded-dc-lg bg-dc-sunken px-4 py-3.5">
-        <p className="dc-small-medium text-dc-ink">The event is over</p>
-        <p className="dc-caption text-dc-text">These are the final numbers. Turnout by ticket type isn&apos;t counted yet: the totals are below.</p>
+        <p className="dc-small-medium text-dc-ink">Ticket types are locked now the event is over</p>
+        <p className="dc-caption text-dc-text">An owner can reopen them from Closeout if something needs fixing.</p>
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <DcPanel>
           <DcPanelHeader eyebrow="Taken → came" meta={rows.length === 1 ? "1 ticket type" : `${rows.length} ticket types`} />
-          <table className="w-full border-collapse">
-            <thead className="border-y border-dc-line bg-dc-sunken">
-              <tr>
-                <th className={TH}>Ticket</th>
-                <th className={cn(TH, "w-20 text-right")}>Taken</th>
-                <th className={cn(TH, "w-20 text-right")}>Came</th>
-                <th className={cn(TH, "w-28 text-right whitespace-nowrap max-sm:hidden")}>No-shows</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-dc-line">
-              {rows.map((r) => (
-                <tr key={r.index}>
-                  <td className="px-3 py-3 pl-5">
-                    <span className="dc-small-medium block text-dc-ink">{r.name}</span>
-                    <span className="dc-caption text-dc-text">
-                      {priceText(r.price)}
-                      {r.hidden ? " · hidden link" : ""}
-                    </span>
-                  </td>
-                  <td className="dc-mono px-3 py-3 text-right text-dc-ink">{n(r.sold)}</td>
-                  <td className="dc-mono px-3 py-3 text-right text-dc-muted">—</td>
-                  <td className="dc-mono px-3 py-3 pr-5 text-right text-dc-muted max-sm:hidden">—</td>
-                </tr>
-              ))}
-              <tr className="bg-dc-subtle">
-                <td className="dc-small-medium px-3 py-3 pl-5 text-dc-ink">All tickets</td>
-                <td className="dc-mono-medium px-3 py-3 text-right text-dc-ink">{n(registered)}</td>
-                <td className="dc-mono-medium px-3 py-3 text-right text-dc-ink">{n(came)}</td>
-                <td className="dc-mono-medium px-3 py-3 pr-5 text-right text-dc-ink max-sm:hidden">{n(Math.max(0, registered - came))}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div role="row" className={cn(GRID, "dc-caption h-[34px] border-y border-dc-line bg-dc-sunken uppercase text-dc-muted")}>
+            <span role="columnheader">Ticket</span>
+            <span role="columnheader" className="text-right">Taken</span>
+            <span role="columnheader" className="text-right">Came</span>
+            <span role="columnheader" className="text-right max-sm:hidden">No-shows</span>
+            <span role="columnheader" className="max-sm:hidden">Show-up</span>
+          </div>
+          <ul className="flex flex-col divide-y divide-dc-line">
+            {rows.map((r) => (
+              <li key={r.index} className={cn(GRID, "py-3")}>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="dc-small-medium text-dc-ink">{r.name}</span>
+                  <span className="dc-caption text-dc-muted">
+                    {priceText(r.price)}
+                    {r.walkIns ? ` · incl. ${n(r.walkIns)} walk-ins` : r.hidden ? " · hidden link" : ""}
+                  </span>
+                </span>
+                <span className="dc-small text-right text-dc-ink tabular-nums">{n(r.sold)}</span>
+                <span className={cn("dc-small-medium text-right tabular-nums", r.came !== null ? "text-dc-ink" : "text-dc-muted")}>{r.came !== null ? n(r.came) : "—"}</span>
+                <span className="dc-small text-right text-dc-text tabular-nums max-sm:hidden">{r.came !== null ? n(Math.max(0, r.sold - r.came)) : "—"}</span>
+                {showUp(r.came, r.sold)}
+              </li>
+            ))}
+            <li className={cn(GRID, "min-h-[53px] bg-dc-sunken py-3")}>
+              <span className="dc-small-medium text-dc-ink">All tickets</span>
+              <span className="dc-small-medium text-right text-dc-ink tabular-nums">{n(registered)}</span>
+              <span className="dc-small-medium text-right text-dc-ink tabular-nums">{n(came)}</span>
+              <span className="dc-small-medium text-right text-dc-ink tabular-nums max-sm:hidden">{n(Math.max(0, registered - came))}</span>
+              {showUp(came, registered)}
+            </li>
+          </ul>
+          {!byType ? <p className="dc-caption border-t border-dc-line px-5 py-3 text-dc-muted">Turnout by ticket type isn&apos;t counted yet: the totals are in the last row.</p> : null}
         </DcPanel>
         <DcPanel>
           <DcPanelHeader eyebrow="What the numbers say" />
-          <ul className="flex flex-col gap-4 px-5 py-4">
+          <ul className="flex flex-col gap-3.5 p-5">
             {notes.length ? (
               notes.slice(0, 4).map((x) => (
                 <li key={x.title} className="flex flex-col gap-0.5">
@@ -1034,4 +1064,30 @@ function FinalNumbers({ rows, summary }: { rows: Row[]; summary: EventSummary | 
       </div>
     </div>
   );
+}
+
+/**
+ * F8.5 "What the numbers say": types that filled (and how many of them came), the walk-ins, then the type with the
+ * most room left. "Business Track filled first — half didn't come", "Walk-ins all came", "App Track had room to spare".
+ */
+export function finalNotes(rows: Pick<Row, "name" | "capacity" | "sold" | "came" | "walkIns">[], walkIns: number): { title: string; body: string }[] {
+  const notes: { title: string; body: string }[] = [];
+  const full = rows.filter((r) => r.capacity !== null && r.capacity > 0 && r.sold >= r.capacity);
+  for (const r of full) {
+    const filled = `${r.name} ${full.length === 1 ? "filled first" : "filled up"}`;
+    if (r.came !== null && r.sold > 0) {
+      const away = 1 - r.came / r.sold;
+      const tail = away >= 0.45 && away <= 0.55 ? " — half didn’t come" : away > 0.3 ? ` — ${Math.round(away * 100)}% didn’t come` : "";
+      notes.push({ title: `${filled}${tail}`, body: tail ? `${n(r.sold)} taken, ${n(r.came)} came. Next time: a waitlist, or ask people to confirm the day before.` : `All ${n(r.capacity!)} places taken. Next time: more places, or a waitlist.` });
+    } else notes.push({ title: filled, body: `All ${n(r.capacity!)} places taken. Next time: more places, or a waitlist.` });
+  }
+  if (walkIns > 0) {
+    const on = rows.filter((r) => (r.walkIns ?? 0) > 0);
+    notes.push({ title: "Walk-ins all came", body: `${n(walkIns)} ${walkIns === 1 ? "person" : "people"} registered at the door${on.length === 1 ? `, all on ${on[0]!.name}` : ""}.` });
+  }
+  const spare = rows
+    .filter((r) => r.capacity !== null && r.capacity > r.sold)
+    .sort((a, b) => (b.capacity! - b.sold) / b.capacity! - (a.capacity! - a.sold) / a.capacity!)[0];
+  if (spare) notes.push({ title: `${spare.name} had room to spare`, body: `${n(spare.capacity! - spare.sold)} of ${n(spare.capacity!)} seats stayed empty.` });
+  return notes;
 }

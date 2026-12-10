@@ -31,3 +31,5 @@ F8.3-tickets-edit both 1180,640,1366,670
 F8.4-tickets-day both 416,345,600,365 1092,311,1150,343 754,311,800,343 416,576,660,596
 # Same slip as F8.1 (owner decision 2, 11 Dec): F8.4's main card hugs its content and stops at y 784; we keep the full-height card.
 F8.4-tickets-day both 0,776,1440,963
+# Standing rule (owner, 11 Dec), Figma slip: F8.5's show-up bars are 200 wide in a 150 column, so the panel cuts off their 77% / 84% / 50% / 74%, and their fills don't match the values (84% and 77% both drawn 140 of 200). We draw each bar to its value inside the column, with the % beside it.
+F8.5-tickets-final both 864,444,1038,682
