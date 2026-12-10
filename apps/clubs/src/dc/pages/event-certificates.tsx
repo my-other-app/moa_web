@@ -21,14 +21,14 @@ import { cn, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeade
 
 import { useCloseoutSettings } from "@/features/closeout";
 import { CERTIFICATE_AUDIENCES, useCertificateSummary, type CertificateAudience, type CertificateRow } from "@/features/certificates";
-import { useCertificates, useIssueCertificates, useIssuePreview, useRevokeCertificate } from "@/features/certificates/queries";
+import { useCertificateSettings, useCertificates, useIssueCertificates, useIssuePreview, useRevokeCertificate, useSaveCertificateSettings } from "@/features/certificates/queries";
 import { certificatePdfUrl } from "@/features/certificates/api";
 import { bundleUrl, isProblem, useDefaultChannel, useDeliveryChannels, useSaveDeliveryChannels, useSendOneDocument, verdictOf, type ChannelMode } from "@/features/deliveries";
 import { useSendDocuments } from "@/features/deliveries/queries";
 
 import { dayLabel } from "../event/event-frame";
 import { V2 } from "../shell/nav";
-import { DcChip, DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage } from "@moa/dc";
+import { DcChip, DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage, DcSwitch } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
 
 const ROLES = [
@@ -145,10 +145,42 @@ function Before({ eventId, design }: { eventId: number; design: number }) {
               <p className="dc-caption text-dc-muted">{ch.note}</p>
             </div>
           </DcPanel>
+          <AfterFeedback eventId={eventId} />
         </div>
       </div>
       <Note title="Issuing unlocks after the event ends" body={design ? "Everyone who earns one gets it, numbered, with a QR to check it." : "You’ll need a design, and at least one person who earns one."} />
     </>
+  );
+}
+
+/**
+ * Certificate after feedback (BATCH9 item 3, BATCH10 item 2; waits on
+ * deploy, hidden on a server without it). On: a guest's certificate stays
+ * locked until they send the feedback; the lock lifts for everyone when the
+ * survey closes (`unlocked_at`).
+ */
+function AfterFeedback({ eventId }: { eventId: number }) {
+  const q = useCertificateSettings(eventId);
+  const save = useSaveCertificateSettings(eventId);
+  const s = q.data;
+  if (!s) return null;
+  return (
+    <DcPanel className="overflow-hidden">
+      <DcPanelHeader eyebrow="After feedback" meta={s.after_feedback && !s.unlocked_at && s.waiting_feedback ? `${n(s.waiting_feedback)} waiting` : undefined} />
+      <div className="flex flex-col gap-2 px-5 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="dc-small-medium text-dc-ink">Unlock after the guest’s feedback</span>
+          <DcSwitch on={s.after_feedback} disabled={save.isPending} onChange={(v) => save.mutate(v)} label="Certificate after feedback" />
+        </div>
+        <p className="dc-caption text-dc-muted">
+          {s.unlocked_at
+            ? `Unlocked for everyone on ${dayLabel(s.unlocked_at)}: the survey closed.`
+            : s.after_feedback
+              ? "Each guest’s certificate unlocks once they send the feedback. If they don’t, it unlocks for everyone when the survey closes."
+              : "Turn on to unlock each certificate only after the guest sends the feedback."}
+        </p>
+      </div>
+    </DcPanel>
   );
 }
 
@@ -192,6 +224,7 @@ function Issue({ eventId, design }: { eventId: number; design: number }) {
           </div>
         </DcPanel>
       </div>
+      <AfterFeedback eventId={eventId} />
     </>
   );
 }
@@ -345,6 +378,7 @@ function Issued({ eventId }: { eventId: number }) {
           </DialogContent>
         </Dialog>
       ) : null}
+      <AfterFeedback eventId={eventId} />
     </>
   );
 }

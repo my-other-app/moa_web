@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { api } from "@moa/app-kit";
 import { GATEWAY_PREFIX } from "@moa/auth";
 
@@ -80,3 +81,23 @@ export async function setCertificateRevoked(eventId: number, registrationId: str
 /** The PDF itself, through the gateway -- a plain link the browser opens. */
 export const certificatePdfUrl = (ticketId: string) =>
   `${GATEWAY_PREFIX}/api/v1/events/certificates/${encodeURIComponent(ticketId)}/pdf`;
+
+/**
+ * Certificate after feedback (BATCH9 item 3; `unlocked_at` BATCH10 item 2;
+ * waits on deploy). On: a guest's certificate stays locked until they send
+ * the feedback, or until the survey closes (7 days), when `unlocked_at` is set.
+ */
+export const certificateSettingsSchema = z.object({
+  after_feedback: z.boolean().catch(false),
+  waiting_feedback: z.coerce.number().catch(0),
+  unlocked_at: z.string().nullish().transform((v) => v ?? null),
+});
+export type CertificateSettings = z.infer<typeof certificateSettingsSchema>;
+
+export async function fetchCertificateSettings(eventId: number) {
+  return certificateSettingsSchema.parse(await api.get<unknown>(`${base(eventId)}/settings`));
+}
+
+export async function saveCertificateSettings(eventId: number, after_feedback: boolean) {
+  return certificateSettingsSchema.parse(await api.put<unknown>(`${base(eventId)}/settings`, { after_feedback }));
+}

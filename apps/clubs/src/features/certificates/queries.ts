@@ -1,7 +1,7 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { qk } from "@moa/api";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { nullIfRouteMissing, qk } from "@moa/api";
 import { toast } from "@moa/ui";
 
 import { useRefreshDeliveries } from "@/features/deliveries";
@@ -10,7 +10,9 @@ import { toastError } from "@/features/plan/errors";
 
 import {
   applyDesignToIssued,
+  fetchCertificateSettings,
   fetchCertificateSummary,
+  saveCertificateSettings,
   fetchCertificates,
   fetchIssuePreview,
   issueCertificates,
@@ -89,5 +91,27 @@ export function useApplyDesignToIssued(eventId: number) {
       refresh();
     },
     onError: toastError,
+  });
+}
+
+/** The certificate-after-feedback switch; null on a server before batch 9. */
+export function useCertificateSettings(eventId: number) {
+  return useQuery({
+    queryKey: [...root(eventId), "settings"],
+    queryFn: () => nullIfRouteMissing(() => fetchCertificateSettings(eventId)),
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+export function useSaveCertificateSettings(eventId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (on: boolean) => saveCertificateSettings(eventId, on),
+    onSuccess: (data) => {
+      qc.setQueryData([...root(eventId), "settings"], data);
+      void qc.invalidateQueries({ queryKey: [...root(eventId), "summary"] });
+    },
+    onError: (e) => toastError(e),
   });
 }
