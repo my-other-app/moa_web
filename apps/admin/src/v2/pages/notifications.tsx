@@ -15,13 +15,12 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useListParams } from "@moa/app-kit";
-import { DcButton, DcPanel, DcPanelHeader, DcSelect, DcSwitch } from "@moa/dc";
+import { DcButton, DcChip, DcPanel, DcPanelHeader, DcSelect, DcSwitch } from "@moa/dc";
 
 import { NOTIFICATION_KINDS, kindLabel } from "@/features/notifications/schemas";
 import { dayGroup, useAlertActions, useAlertPrefs, useAllAlerts, useSetMuted, type BellAlert } from "../data/alerts";
 import { AlertRow } from "../shell/bell-panel";
 import { useAdminCrumbs } from "../shell/admin-shell";
-import { ViewChips } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty } from "../ui/table";
@@ -92,28 +91,38 @@ export function Notifications() {
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
   const kinds = [...new Set([...NOTIFICATION_KINDS, "owner_asked", ...(prefs.data?.kinds.map((k) => k.kind) ?? [])])];
 
+  const total = list.data?.pages.find((p) => p.total != null)?.total ?? null;
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <AdminPageHeader
         title="Notifications"
-        subtitle={first ? `${first.unread.toLocaleString("en-IN")} unread${first.mode === "shared" ? " · read state is shared by every admin on this server" : " · only changes your own bell"}` : "What the platform told the team"}
+        subtitle={first?.mode === "shared" ? "Things that happened on the platform · read state is shared by every admin on this server" : "Things that happened on the platform · the same list as the bell"}
         actions={
           <>
             {first?.mode === "mine" && prefs.data ? (
-              <DcButton size="sm" onClick={() => setChoosing((v) => !v)}>
+              <DcButton tone="ghost" onClick={() => setChoosing((v) => !v)} aria-expanded={choosing}>
                 Choose what I get
               </DcButton>
             ) : null}
-            <DcButton size="sm" tone="accent" disabled={!first?.unread || actions.readAll.isPending} onClick={() => actions.readAll.mutate(kind)}>
+            <DcButton disabled={!first?.unread || actions.readAll.isPending} onClick={() => actions.readAll.mutate(kind)}>
               Mark all read
             </DcButton>
           </>
         }
       />
       {choosing ? <ChooseWhatIGet onClose={() => setChoosing(false)} /> : null}
-      <div className="flex flex-wrap items-end gap-3">
-        <ViewChips views={[{ id: "unread", label: "Unread", count: first?.unread ?? null }, { id: "all", label: "All" }]} value={unread ? "unread" : "all"} onPick={(v) => params.setParam("show", v === "all" ? "all" : undefined)} />
-        <DcSelect label="Kind" value={kind ?? ""} options={[{ value: "", label: "Every kind" }, ...kinds.map((k) => ({ value: k, label: kindLabel(k) }))]} onChange={(v) => params.setParam("kind", v || undefined)} />
+      <div className="flex flex-wrap items-center gap-2">
+        <DcChip on={unread} label="Unread" count={first ? first.unread.toLocaleString("en-IN") : undefined} onClick={() => params.setParam("show", undefined)} />
+        <DcChip on={!unread} label="All" count={total != null ? total.toLocaleString("en-IN") : undefined} onClick={() => params.setParam("show", "all")} />
+        <span className="flex-1" />
+        <DcSelect
+          label="Kind"
+          className="w-[180px]"
+          value={kind ?? ""}
+          options={[{ value: "", label: "Every kind" }, ...kinds.map((k) => ({ value: k, label: kindLabel(k) }))]}
+          onChange={(v) => params.setParam("kind", v || undefined)}
+        />
       </div>
       {list.isError && !list.data ? (
         <DcPanel>
@@ -127,24 +136,27 @@ export function Notifications() {
         </DcPanel>
       ) : (
         <>
-          {groupByDay(items, now).map((g) => (
-            <DcPanel key={g.day}>
-              <DcPanelHeader eyebrow={g.day} meta={`${g.items.length}`} />
-              <ul>
-                {g.items.map((n) => (
-                  <AlertRow
-                    key={n.id}
-                    n={n}
-                    onOpen={(h) => {
-                      if (!n.read) actions.read.mutate(n.id);
-                      if (h) router.push(h);
-                    }}
-                    onRead={() => actions.read.mutate(n.id)}
-                  />
-                ))}
-              </ul>
-            </DcPanel>
-          ))}
+          {groupByDay(items, now).map((g) => {
+            const left = g.items.filter((n) => !n.read).length;
+            return (
+              <DcPanel key={g.day}>
+                <DcPanelHeader eyebrow={g.day} meta={left ? `${left} unread` : `${g.items.length}`} className="py-3.5" />
+                <ul>
+                  {g.items.map((n) => (
+                    <AlertRow
+                      key={n.id}
+                      n={n}
+                      page
+                      onOpen={(h) => {
+                        if (!n.read) actions.read.mutate(n.id);
+                        if (h) router.push(h);
+                      }}
+                    />
+                  ))}
+                </ul>
+              </DcPanel>
+            );
+          })}
           {list.hasNextPage ? (
             <DcButton size="sm" className="self-center" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
               {list.isFetchingNextPage ? "Loading…" : "Load more"}
@@ -152,6 +164,7 @@ export function Notifications() {
           ) : null}
         </>
       )}
+      <p className="dc-caption text-dc-muted">Notifications older than 30 days are cleared. “Choose what I get” only changes your own bell, not other admins’.</p>
     </div>
   );
 }

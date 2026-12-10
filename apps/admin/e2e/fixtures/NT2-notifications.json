@@ -1,0 +1,123 @@
+{
+ "GET /api/v1/admin/my-alerts": {
+  "items": [
+   {
+    "id": 28,
+    "kind": "payment_disputed",
+    "title": "Arjun Nair disputed ₹799 with his bank",
+    "body": "Flutter Forward Kochi ticket · answer by Wed 9 Dec",
+    "created_at": "2026-12-07T09:52:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 27,
+    "kind": "job_stuck",
+    "title": "“Send certificate emails” has been stuck for 40 minutes",
+    "body": "DevFest Kochi · 1,204 emails waiting",
+    "created_at": "2026-12-07T09:40:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 26,
+    "kind": "content_reported",
+    "title": "A Tide Robotics push was reported as spam",
+    "body": "2 reports · reached 1,212 people",
+    "created_at": "2026-12-07T08:55:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 25,
+    "kind": "club_applied",
+    "title": "Campus Coders applied to be verified",
+    "body": "Devika S. · 3 days waiting now",
+    "created_at": "2026-12-07T08:10:00+05:30",
+    "read": false,
+    "club": {
+     "id": 77,
+     "name": "Campus Coders"
+    },
+    "data": {}
+   },
+   {
+    "id": 24,
+    "kind": "payment_failed",
+    "title": "Kayal Labs’ Pro plan renewal failed",
+    "body": "Card declined · retrying Wed 9 Dec",
+    "created_at": "2026-12-07T07:30:00+05:30",
+    "read": false,
+    "club": {
+     "id": 41,
+     "name": "Kayal Labs"
+    },
+    "data": {},
+    "subscription_id": 9
+   },
+   {
+    "id": 23,
+    "kind": "daily_takings",
+    "title": "₹48,200 collected yesterday",
+    "body": "312 tickets · 6 plan payments",
+    "created_at": "2026-12-06T23:59:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 22,
+    "kind": "webhook_failing",
+    "title": "Kayal Labs’ webhook failed 12 times",
+    "body": "Last error: timed out after 10 s",
+    "created_at": "2026-12-06T18:20:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 21,
+    "kind": "club_domain_active",
+    "title": "events.gdgcloudtvm.example.org is live",
+    "body": "GDG Cloud Trivandrum · certificate issued",
+    "created_at": "2026-12-06T14:02:00+05:30",
+    "read": true,
+    "club": {
+     "id": 12,
+     "name": "GDG Cloud Trivandrum"
+    },
+    "data": {}
+   },
+   {
+    "id": 20,
+    "kind": "payment_gateway_connected",
+    "title": "Razorpay keys were changed by Nikhil Varma",
+    "body": "Settings › Payments",
+    "created_at": "2026-12-06T11:15:00+05:30",
+    "read": true,
+    "club": null,
+    "data": {}
+   }
+  ],
+  "next_before": null,
+  "unread": 7,
+  "total": 28,
+  "muted_kinds": []
+ },
+ "GET /api/v1/admin/my-alerts/prefs": {
+  "muted_kinds": [],
+  "kinds": [
+   {
+    "kind": "payment_disputed",
+    "description": null,
+    "muted": false
+   }
+  ]
+ },
+ "GET /api/v1/admin/my-alerts/unread-count": {
+  "unread": 7
+ }
+}

@@ -177,6 +177,19 @@ describe("NT1 / NT2 bell", () => {
   });
 });
 
+describe("NT1 / NT2 rows", () => {
+  it("draws Figma's short tags and India times", async () => {
+    const { alertTag, alertTime } = await import("../shell/bell-panel");
+    expect(alertTag("payment_disputed")).toEqual({ label: "Dispute", tone: "bad" });
+    expect(alertTag("club_applied")).toEqual({ label: "Club applied", tone: "info" });
+    expect(alertTag("subscription_past_due").tone).toBe("bad");
+    const now = new Date("2026-12-07T10:00:00+05:30");
+    expect(alertTime("2026-12-07T09:52:00+05:30", true, now)).toBe("9:52");
+    expect(alertTime("2026-12-06T23:59:00+05:30", false, now)).toBe("23:59");
+    expect(alertTime("2026-12-06T23:59:00+05:30", true, now)).toBe("Yesterday, 23:59");
+  });
+});
+
 describe("K1 ⌘K", () => {
   it("turns the one search into rows in K1's order", async () => {
     const { hitsFromSearch } = await import("../shell/command-k");
@@ -186,6 +199,16 @@ describe("K1 ⌘K", () => {
       ["People", "/v2/people/1"],
       ["Payments", "/v2/payments?q=pay_1"],
     ]);
+  });
+  it("adds the top club's actions and statement, in K1's group order", async () => {
+    const { searchResults, clubHits, orderHits, possessive } = await import("../shell/command-k");
+    const r = searchResults({ groups: { clubs: [{ id: 41, name: "Kayal Labs", is_verified: true, city: "Kochi", followers_count: 1240, plan: { name: "Pro" }, open_cases: 2, owed: 42300 }] } });
+    expect(r.hits[0]!.sub).toBe("Verified · Kochi · 1,240 followers · Pro plan");
+    expect(possessive("Kayal Labs")).toBe("Kayal Labs’");
+    expect(possessive("GDG")).toBe("GDG’s");
+    const owner = orderHits([...clubHits(r.club, "owner"), ...r.hits]);
+    expect(owner.map((h) => h.label)).toEqual(["Kayal Labs", "Give a plan to Kayal Labs", "Open Kayal Labs’ support cases", "Payouts › Kayal Labs statement"]);
+    expect(clubHits(r.club, "support").map((h) => h.label)).toEqual(["Open Kayal Labs’ support cases"]);
   });
   it("lists only actions after >, and only those the role may start", async () => {
     const { localHits } = await import("../shell/command-k");

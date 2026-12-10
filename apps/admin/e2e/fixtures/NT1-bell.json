@@ -1,0 +1,303 @@
+{
+ "_doc": "H1 (693:3642) sample data, Figma's now = Mon 7 Dec 2026 09:30 IST.",
+ "GET /api/v1/admin/overview": {
+  "totals": {
+   "users": 0,
+   "clubs": 0,
+   "events": 0,
+   "upcoming_events": 0,
+   "past_events": 0,
+   "registrations": 0,
+   "attended": 0,
+   "attendance_rate": 0,
+   "gmv": 0,
+   "verified_clubs": 0,
+   "pending_clubs": 0,
+   "organisations": 0
+  },
+  "today": {
+   "events_today": 14,
+   "registrations": 0,
+   "check_ins": 1286,
+   "collected": 48200,
+   "new_users": 312,
+   "check_ins_last_week": 1180,
+   "new_users_week": 1904,
+   "collected_tickets": 39700,
+   "collected_plans": 8500
+  },
+  "running": [
+   {
+    "id": 1,
+    "name": "a",
+    "club": null,
+    "event_datetime": null,
+    "registrations": 0,
+    "has_fee": false,
+    "reg_fee": 0,
+    "is_today": true
+   },
+   {
+    "id": 2,
+    "name": "b",
+    "club": null,
+    "event_datetime": null,
+    "registrations": 0,
+    "has_fee": false,
+    "reg_fee": 0,
+    "is_today": true
+   },
+   {
+    "id": 3,
+    "name": "c",
+    "club": null,
+    "event_datetime": null,
+    "registrations": 0,
+    "has_fee": false,
+    "reg_fee": 0,
+    "is_today": true
+   },
+   {
+    "id": 4,
+    "name": "d",
+    "club": null,
+    "event_datetime": null,
+    "registrations": 0,
+    "has_fee": false,
+    "reg_fee": 0,
+    "is_today": true
+   },
+   {
+    "id": 5,
+    "name": "e",
+    "club": null,
+    "event_datetime": null,
+    "registrations": 0,
+    "has_fee": false,
+    "reg_fee": 0,
+    "is_today": true
+   }
+  ],
+  "averages": {
+   "registrations_per_event": 0,
+   "attendance_rate": 0,
+   "view_to_signup": 0,
+   "average_ticket_price": 0,
+   "revenue_per_paid_event": 0,
+   "followers_per_club": 0,
+   "events_per_club": 0,
+   "average_rating": 0,
+   "page_views": 0
+  },
+  "growth": {
+   "users": [],
+   "events": [],
+   "gmv": []
+  },
+  "generated_at": "2026-12-07T09:28:00+05:30",
+  "period_days": 7,
+  "estimated": [],
+  "breakdowns": {},
+  "funnel": [],
+  "top_clubs": [],
+  "trends": {
+   "days": 7,
+   "series": [],
+   "totals": {
+    "users": 0,
+    "events": 0,
+    "registrations": 0,
+    "revenue": 0
+   },
+   "previous_totals": {
+    "users": 0,
+    "events": 0,
+    "registrations": 0,
+    "revenue": 0
+   }
+  },
+  "money": {
+   "captured": 0,
+   "refunded": 0,
+   "net": 0,
+   "failed": 0,
+   "retained_share": 0,
+   "previous_captured": 0
+  }
+ },
+ "GET /api/v1/admin/needs-you": {
+  "total": 34,
+  "generated_at": "2026-12-07T09:28:00+05:30",
+  "queues": [
+   {
+    "key": "disputes",
+    "label": "",
+    "count": 2,
+    "due_at": "2026-12-09T18:00:00+05:30",
+    "due_soon": 1
+   },
+   {
+    "key": "support",
+    "label": "",
+    "count": 12,
+    "late": 3
+   },
+   {
+    "key": "club_applications",
+    "label": "",
+    "count": 6,
+    "oldest_at": "2026-12-04T09:30:00+05:30"
+   },
+   {
+    "key": "flagged_content",
+    "label": "",
+    "count": 5,
+    "top_reason": {
+     "label": "harassment",
+     "count": 2
+    }
+   },
+   {
+    "key": "mail_unanswered",
+    "label": "",
+    "count": 3
+   },
+   {
+    "key": "whatsapp_unanswered",
+    "label": "",
+    "count": 2
+   },
+   {
+    "key": "jobs_stuck",
+    "label": "",
+    "count": 1,
+    "oldest_at": "2026-12-07T08:50:00+05:30",
+    "job_name": "Send certificate emails"
+   },
+   {
+    "key": "duplicate_speakers",
+    "label": "",
+    "count": 3
+   }
+  ]
+ },
+ "GET /api/v1/admin/health": {
+  "status": "warn",
+  "generated_at": "2026-12-07T09:28:00+05:30",
+  "payments": {
+   "status": "ok"
+  },
+  "mail": {
+   "status": "ok",
+   "today": {
+    "delivered_pct": 98.6
+   }
+  },
+  "whatsapp": {
+   "status": "ok",
+   "templates": {
+    "approved": 5,
+    "total": 5
+   }
+  },
+  "push": {
+   "status": "ok",
+   "sent_today": 12480
+  },
+  "webhooks": {
+   "status": "warn",
+   "failing": 2
+  }
+ },
+ "GET /api/v1/admin/revenue": {
+  "mrr_paise": 24130000,
+  "arr_paise": 0,
+  "collected": {
+   "this_month_paise": 18690000,
+   "refunded_paise": 645000
+  },
+  "series": [
+   {
+    "month": "2026-12",
+    "collected_paise": 18690000,
+    "refunded_paise": 645000,
+    "new_paying": 0,
+    "new_trials": 0,
+    "cancelled": 0,
+    "new_complimentary": 0
+   }
+  ],
+  "ticket_sales": {
+   "this_month_paise": 31240000,
+   "all_time_paise": 0
+  }
+ },
+ "GET /api/v1/admin/my-alerts": {
+  "items": [
+   {
+    "id": 28,
+    "kind": "payment_disputed",
+    "title": "Arjun Nair disputed ₹799 with his bank",
+    "body": "Flutter Forward Kochi ticket · answer by Wed 9 Dec",
+    "created_at": "2026-12-07T09:52:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 27,
+    "kind": "job_stuck",
+    "title": "“Send certificate emails” has been stuck for 40 minutes",
+    "body": "DevFest Kochi · 1,204 emails waiting",
+    "created_at": "2026-12-07T09:40:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 26,
+    "kind": "content_reported",
+    "title": "A Tide Robotics push was reported as spam",
+    "body": "2 reports · reached 1,212 people",
+    "created_at": "2026-12-07T08:55:00+05:30",
+    "read": false,
+    "club": null,
+    "data": {}
+   },
+   {
+    "id": 25,
+    "kind": "club_applied",
+    "title": "Campus Coders applied to be verified",
+    "body": "Devika S. · 3 days waiting now",
+    "created_at": "2026-12-07T08:10:00+05:30",
+    "read": false,
+    "club": {
+     "id": 77,
+     "name": "Campus Coders"
+    },
+    "data": {}
+   },
+   {
+    "id": 24,
+    "kind": "payment_failed",
+    "title": "Kayal Labs’ Pro plan renewal failed",
+    "body": "Card declined · retrying Wed 9 Dec",
+    "created_at": "2026-12-07T07:30:00+05:30",
+    "read": false,
+    "club": {
+     "id": 41,
+     "name": "Kayal Labs"
+    },
+    "data": {},
+    "subscription_id": 9
+   }
+  ],
+  "next_before": null,
+  "unread": 7,
+  "total": 28,
+  "muted_kinds": []
+ },
+ "GET /api/v1/admin/my-alerts/unread-count": {
+  "unread": 7
+ }
+}

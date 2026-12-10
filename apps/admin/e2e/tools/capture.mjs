@@ -16,7 +16,7 @@
  * "click" presses a button by name, the "clickIndex"-th match (0 = first;
  * M4's Record payout on the second row opens the dialog), or a list of
  * steps [{role?, name, index?}] (M2: the row's ⋯, then the menu's Refund…);
- * "wait" ms after.
+ * "press" keys after the clicks (K1: Control+k); "wait" ms after.
  * Saves to $PX_OUT (default /tmp/admin-px)/<name>-<theme>.png, padded to the
  * frame's height with the page background.
  *
@@ -80,6 +80,8 @@ try {
       for (const l of f.check ?? []) await page.getByRole("checkbox", { name: l }).check({ timeout: 5000 }).catch(() => console.log(`  no checkbox "${l}"`));
       if (typeof f.click === "string") await page.getByRole("button", { name: f.click, exact: true }).nth(f.clickIndex ?? 0).click();
       for (const c of Array.isArray(f.click) ? f.click : []) await page.getByRole(c.role ?? "button", { name: c.name, exact: true }).nth(c.index ?? 0).click({ timeout: 8000 }).catch(() => console.log(`  no ${c.role ?? "button"} "${c.name}"`));
+      // "press": keys after the clicks (K1 opens with ⌘K / Ctrl+K).
+      for (const k of f.press ?? []) await page.keyboard.press(k);
       for (const x of f.fill ?? []) await page.getByLabel(x.label, { exact: true }).first().fill(x.text, { timeout: 5000 }).catch(() => console.log(`  no field "${x.label}"`));
       // Typing leaves the field focused; Figma draws it at rest unless the frame names a "focus".
       if (f.fill && !f.focus) await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());

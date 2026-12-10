@@ -16,7 +16,18 @@
    "width": 1440,
    "height": 1024,
    "light": "699:3940",
-   "dark": "701:4913"
+   "dark": "701:4913",
+   "press": [
+    "Control+k"
+   ],
+   "fill": [
+    {
+     "label": "Search everything",
+     "text": "kayal"
+    }
+   ],
+   "focus": "input[aria-label=\"Search everything\"]",
+   "wait": 900
   },
   {
    "name": "NT1-bell",
@@ -24,7 +35,14 @@
    "width": 1440,
    "height": 1024,
    "light": "718:18746",
-   "dark": "720:19186"
+   "dark": "720:19186",
+   "now": "2026-12-07T10:00:00+05:30",
+   "click": [
+    {
+     "name": "Notifications, 7 unread"
+    }
+   ],
+   "wait": 800
   },
   {
    "name": "NT2-notifications",
@@ -32,7 +50,9 @@
    "width": 1440,
    "height": 1339,
    "light": "718:19026",
-   "dark": "720:19314"
+   "dark": "720:19314",
+   "now": "2026-12-07T10:00:00+05:30",
+   "query": "?show=all"
   },
   {
    "name": "N1-support-case",
