@@ -96,7 +96,7 @@ const attentionRef = z.object({
   places: z.number().nullish(),
   checked_in: z.number().nullish(),
   missing: z.array(z.string()).nullish(),
-  /** doors_open: the door that is open ("Gate 2"), F42.1; a backend ask (not in a batch yet), null until then. */
+  /** doors_open: the door that is open ("Gate 2"), F42.1 (BATCH8 item 12, waits on deploy); null before it. */
   door: z.string().nullish().catch(null),
 });
 
@@ -145,7 +145,7 @@ export const eventDetailSchema = z
     reg_startdate: z.string().nullish(),
     reg_enddate: z.string().nullish(),
     location_name: z.string().nullish(),
-    /** When it first left draft (BATCH6 A1; on /events/info once the backend adds it there): "published today" (F2.2). */
+    /** When it first left draft (BATCH6 A1 on cards; on /events/info from BATCH8 item 11, waits on deploy): "published today" (F2.2). */
     published_at: z.string().nullish().catch(null),
     /** The short address to share, /e/{slug} (BATCH6 E5, O25, waits on deploy); null before it. */
     short_url: z.string().nullish().catch(null),

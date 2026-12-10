@@ -50,6 +50,7 @@ import {
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
+import { usePreviewFigures } from "@/dc/preview/figures";
 import { dcInput, DcBars, DcAvatar, DcButton, DcCheckbox, DcChip, DcKpiCard, DcPanel, DcSearchField, DcTag, type TagTone, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -84,10 +85,11 @@ export function DcEventReview({ eventId, mode, preselect, tab }: { eventId: numb
   const d = detail.data;
   const head = useRequestList(eventId, "pending", "");
   const counts = head.data?.pages[0]?.counts;
+  const fig = usePreviewFigures();
   useDcPage({
     crumbs: [{ label: "Events", href: `${V2}/events` }, { label: d?.name ?? "Event", href: `${V2}/events/${eventId}` }, { label: "Review queue" }],
     eventId,
-    counts: { ...(summary.data?.registered ? { "Guest list": summary.data.registered } : {}), ...(counts?.pending ? { "Review queue": counts.pending } : {}) },
+    counts: { ...(summary.data?.registered ? { "Guest list": summary.data.registered } : {}), ...(counts?.pending ? { "Review queue": counts.pending } : {}), ...fig.menu },
   });
   if (detail.isError) return <DcErrorState onRetry={() => detail.refetch()} />;
   if (!d || !client) return <DcSkeletonPage />;
@@ -505,6 +507,8 @@ function Row({
 // ─── One by one (F3.2) ───────────────────────────────────────────────────
 
 function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail: EventDetail; now: number; counts: RequestCounts; placesLeft: number | null; hold: Hold; onBack: () => void }) {
+  // O29: a /dc-preview carries Figma's "12 of 41"; live pages count.
+  const { oneOf } = usePreviewFigures();
   const eventId = d.id;
   const list = useRequestList(eventId, "pending", "");
   const rows = (list.data?.pages ?? []).flatMap((p) => p?.items ?? []);
@@ -557,7 +561,7 @@ function OneByOne({ detail: d, now, counts, placesLeft, hold, onBack }: { detail
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="dc-title-l text-dc-ink">Review one by one</h2>
           <p className="dc-small text-dc-text">
-            {r ? `${n(index + 1)} of ${n(counts.pending)}` : "Nobody left"}
+            {r ? (oneOf ? `${n(oneOf[0])} of ${n(oneOf[1])}` : `${n(index + 1)} of ${n(counts.pending)}`) : "Nobody left"}
             {reviewed ? ` · ${n(reviewed)} decided` : ""} · J / K to move · C confirm · D decline · S skip
           </p>
         </div>

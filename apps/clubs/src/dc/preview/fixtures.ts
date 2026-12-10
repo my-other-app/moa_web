@@ -1,3 +1,4 @@
+import type { PreviewFigures } from "./figures";
 /**
  * Sample data for the dev-only preview route, matching the figures the
  * Figma frames use (GDG Cloud Trivandrum, "Build with AI: Gemini Hackathon"),
@@ -1262,7 +1263,13 @@ export const seasonFigures = () => ({
 });
 
 /** O24: Figma's caption numbers per preview, independent of the chart data above. */
-export const FIGMA_FIGURES: Record<string, { week?: number; today?: number; pace?: number; stepsDone?: number }> = {
+const F3_MENU = { "Guest list": 182, "Review queue": 41 };
+export const FIGMA_FIGURES: Record<string, PreviewFigures> = {
+  // O27/O29: F3.1–F3.4 draw the sidebar at Guest list 182 · Review queue 41 whatever the page says.
+  review: { menu: F3_MENU },
+  "review-one": { menu: F3_MENU, oneOf: [12, 41] },
+  "review-decided": { menu: F3_MENU },
+  "review-closed": { menu: F3_MENU },
   "event-draft": { stepsDone: 4 },
   "event-published": { week: 23, today: 25, pace: 210 },
   "event-test": { week: 23, today: 25, pace: 210 },
