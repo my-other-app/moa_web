@@ -806,9 +806,9 @@ export const payments205 = {
 };
 
 /** Messages (F4): the event's journey, what it sent, the update feed. */
-const tpl = (id: string, stage: string, subject: string, enabled: boolean, who = "ALL") => ({
+const tpl = (id: string, stage: string, subject: string, enabled: boolean, who = "ALL", trigger: { mode: string; minutes?: number } = { mode: "MANUAL" }) => ({
   id, clubId: 1, eventId: 202, stage, version: 1, sourceId: null, createdAt: ago(400), updatedAt: ago(40), name: subject, subject,
-  design: {}, attachments: { ticketPdf: stage === "INVITE", certificatePdf: false }, audience: { who, roles: [] }, trigger: { mode: "MANUAL" }, channels: ["email"], enabled,
+  design: {}, attachments: { ticketPdf: stage === "INVITE", certificatePdf: false }, audience: { who, roles: [] }, trigger, channels: ["email"], enabled,
 });
 const jm = (stage: string, status: "SENDING" | "SENT", recipients: number, sent: number, failed: number, h: number) =>
   ({ ...msg(`j-${stage}`, stage, "TEMPLATE", "ALL", recipients, sent, failed, h, `t-${stage.slice(0, 3).toLowerCase()}`), status });
@@ -824,23 +824,29 @@ export const journeyTemplates = (startIso: string, phase: "before" | "live" | "a
 const journeyBase = (startIso: string) => ({
   journey: [
     { stage: "INVITE", label: "Invite", description: "", template: tpl("t-inv", "INVITE", "Your ticket for Build with AI", true), dueAt: null, lastMessage: null },
-    { stage: "PRE_EVENT", label: "Pre-event", description: "", template: tpl("t-pre", "PRE_EVENT", "Reminder: see you tomorrow", true), dueAt: new Date(new Date(startIso).getTime() - 15 * 3_600_000).toISOString(), lastMessage: null },
+    { stage: "PRE_EVENT", label: "Pre-event", description: "", template: tpl("t-pre", "PRE_EVENT", "Reminder: see you Sunday", true), dueAt: new Date(new Date(startIso).getTime() - 15 * 3_600_000).toISOString(), lastMessage: null },
     { stage: "REMINDER", label: "Reminder", description: "", template: tpl("t-rem", "REMINDER", "Last call: doors open at 09:00", true, "NOT_CHECKED_IN"), dueAt: new Date(new Date(startIso).getTime() - 2 * 3_600_000).toISOString(), lastMessage: null },
-    { stage: "POST_EVENT", label: "Post-event", description: "", template: tpl("t-post", "POST_EVENT", "Thank you + your certificate", false, "CHECKED_IN"), dueAt: new Date(new Date(startIso).getTime() + 34 * 3_600_000).toISOString(), lastMessage: null },
+    { stage: "POST_EVENT", label: "Post-event", description: "", template: tpl("t-post", "POST_EVENT", "Thank you + feedback survey", true, "CHECKED_IN"), dueAt: new Date(new Date(startIso).getTime() + 10 * 3_600_000).toISOString(), lastMessage: null },
   ],
-  custom: [],
+  // F4.1: "Your certificate", a custom email 16 h after the end (Mon 10:00), off.
+  custom: [tpl("t-cert", "CUSTOM", "Your certificate", false, "CHECKED_IN", { mode: "AFTER_END", minutes: 960 }), tpl("t-poster", "CUSTOM", "Make your “I’m attending” poster", true, "CONFIRMED")],
 });
-const msg = (id: string, subject: string, kind: string, audience: string, recipients: number, sentCount: number, failed: number, h: number, templateId: string | null = null) => ({
-  id, kind, templateId, scheduled: kind === "TEMPLATE", subject, body: "", audience, roles: [], channels: ["email"], status: "SENT", recipients, sentCount, failedCount: failed, skippedCount: 0, createdAt: ago(h), createdByName: kind === "BROADCAST" ? "Meera" : null,
+const msg = (id: string, subject: string, kind: string, audience: string, recipients: number, sentCount: number, failed: number, h: number, templateId: string | null = null, extra: object = {}) => ({
+  id, kind, templateId, scheduled: kind === "TEMPLATE", subject, body: "", audience, roles: [], channels: ["email"], status: "SENT", recipients, sentCount, failedCount: failed, skippedCount: 0, createdAt: ago(h), createdByName: kind === "BROADCAST" ? "Meera" : null, ...extra,
 });
+/** A wall-clock time in India (2026). */
+const IST = (month: number, day: number, hh = 12, mm = 0) => new Date(Date.UTC(2026, month - 1, day, hh, mm) - 330 * 60_000).toISOString();
 export const sentMessages = {
   items: [
-    msg("m1", "Workshop seats are limited: choose your track", "BROADCAST", "ALL", 182, 179, 3, 1),
-    msg("m2", "Your ticket for Build with AI", "TEMPLATE", "ALL", 141, 140, 1, 30, "t-inv"),
-    msg("m3", "Action needed: add your GitHub", "BROADCAST", "PICKED", 12, 12, 0, 150),
-    msg("m4", "Make your “I’m attending” poster", "BROADCAST", "ALL", 118, 116, 2, 180),
+    // F4.1/F4.2: Figma's five rows and numbers ("Written here" with no name; Today 10:02 on the preview clock).
+    msg("m1", "Workshop seats are limited: choose your track", "BROADCAST", "ALL", 182, 182, 0, 1, null, { createdByName: null, deliveredCount: 178, createdAt: IST(12, 14, 10, 2) }),
+    msg("m2", "Your ticket for Build with AI", "TEMPLATE", "CONFIRMED", 141, 141, 0, 30, "t-inv", { deliveredCount: 140, stage: "INVITE" }),
+    msg("m3", "Thanks for registering", "TEMPLATE", "ALL", 182, 182, 0, 40, null, { deliveredCount: 177, stage: "REQUEST_RECEIVED" }),
+    msg("m4", "Action needed: add your GitHub", "BROADCAST", "PICKED", 12, 12, 0, 150, null, { createdByName: null, deliveredCount: 12, createdAt: IST(11, 30) }),
+    msg("m5", "Make your “I’m attending” poster", "TEMPLATE", "CONFIRMED", 118, 118, 0, 180, "t-poster", { deliveredCount: 116, stage: "CUSTOM", triggerMode: "MANUAL", createdAt: IST(11, 29) }),
   ],
-  total: 4, page: 1, pageSize: 20,
+  total: 9, page: 1, pageSize: 20,
+  summary: { messages: 9, sends: 1120, guests: 333, deliveredPct: 98, readPct: 61, failed: 3 },
 };
 /** Automatic emails (F10): the review emails and their send-again state. */
 export const reviewEmails = (eventId: number) =>

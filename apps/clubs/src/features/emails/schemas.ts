@@ -338,6 +338,9 @@ export const messageSchema = z.object({
   bouncedCount: z.number().nullish().catch(null).transform((v) => v ?? null),
   createdAt: z.string(),
   createdByName: z.string().nullish(),
+  /** Asked of the backend (F4.1, 10 Dec): the stage of the template it came from (INVITE, REQUEST_RECEIVED, CUSTOM…) and that template's trigger mode; null from a server without it. */
+  stage: z.string().nullish().catch(null).transform((v) => v ?? null),
+  triggerMode: z.string().nullish().catch(null).transform((v) => v ?? null),
 });
 export type Message = z.infer<typeof messageSchema>;
 
@@ -393,6 +396,12 @@ export const messagePageSchema = z.object({
   total: z.number(),
   page: z.number(),
   pageSize: z.number(),
+  /** Asked of the backend (F4.1, 10 Dec): the event's totals over every message, not just this page; null from a server without it. */
+  summary: z
+    .object({ messages: z.number(), sends: z.number(), guests: z.number(), deliveredPct: z.number(), readPct: z.number().nullable(), failed: z.number() })
+    .nullish()
+    .catch(null)
+    .transform((v) => v ?? null),
 });
 
 export const messageDeliverySchema = z.object({

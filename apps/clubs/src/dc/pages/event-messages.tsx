@@ -47,7 +47,10 @@ type Who = "ALL" | "CHECKED_IN" | "NOT_CHECKED_IN" | "CONFIRMED" | "WAITING_FOR_
 /** The app push has no confirmed / waiting audience: those go by email only. */
 const PUSH_AUDIENCE: Partial<Record<Who, "all" | "attendees" | "non_attendees">> = { ALL: "all", CHECKED_IN: "attendees", NOT_CHECKED_IN: "non_attendees" };
 const WHO_LABEL: Record<string, string> = { ALL: "Everyone registered", CHECKED_IN: "Checked in", NOT_CHECKED_IN: "Not checked in", CONFIRMED: "Confirmed", WAITING_FOR_REVIEW: "Waiting for review" };
-const JOURNEY_WHEN: Record<string, string> = { INVITE: "with the ticket", PRE_EVENT: "the day before", REMINDER: "as doors open", POST_EVENT: "after the close" };
+const JOURNEY_TO: Record<string, string> = { ALL: "everyone registered", CHECKED_IN: "everyone who came", NOT_CHECKED_IN: "confirmed, not checked in", CONFIRMED: "confirmed", WAITING_FOR_REVIEW: "people waiting for review" };
+const JOURNEY_WHEN: Record<string, string> = { INVITE: "with the ticket", REQUEST_RECEIVED: "on registering", PRE_EVENT: "the day before", REMINDER: "as doors open", POST_EVENT: "after the close" };
+/** Journey emails that go one by one as people arrive at a step: the When column says so (Figma F4.1). */
+const RUNNING_WHEN: Record<string, string> = { INVITE: "as confirmed", REQUEST_RECEIVED: "as they register" };
 
 export function DcEventMessages({ eventId, compose }: { eventId: number; compose?: boolean }) {
   const { detail, summary } = useDcEvent(eventId);
@@ -82,12 +85,29 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   const delivered = heard ? items.reduce((a, m) => a + (m.deliveredCount ?? 0), 0) : sent;
   const failed = items.reduce((a, m) => a + m.failedCount, 0);
   const journey = templates.data?.journey ?? [];
-  const coming = journey.filter((j) => (after ? j.stage === "POST_EVENT" : j.stage !== "INVITE") && (!j.lastMessage || !j.template.enabled) && (!j.dueAt || new Date(j.dueAt).getTime() > now));
-  const byTemplate = new Map(journey.map((j) => [j.template.id, j]));
+  // Custom emails on a timer (before the start / after the end) are coming up too, beside the journey's (Figma F4.1 "Your certificate").
+  const startMs = d.event_datetime ? new Date(d.event_datetime).getTime() : null;
+  const timed: JourneyStage[] = startMs === null ? [] : (templates.data?.custom ?? []).flatMap((t) => {
+    const m = t.trigger.minutes ?? 0;
+    if (t.trigger.mode === "BEFORE_START") return [{ stage: t.stage, label: t.name, description: "", template: t, dueAt: new Date(startMs - m * 60_000).toISOString(), lastMessage: null }];
+    if (t.trigger.mode === "AFTER_END") return [{ stage: t.stage, label: t.name, description: "", template: t, dueAt: new Date(startMs + ((d.duration ?? 0) + m) * 60_000).toISOString(), lastMessage: null }];
+    return [];
+  });
+  const coming = [...journey, ...timed]
+    .filter((j) => (after ? j.stage === "POST_EVENT" || j.stage === "CUSTOM" : j.stage !== "INVITE") && (!j.lastMessage || !j.template.enabled) && (!j.dueAt || new Date(j.dueAt).getTime() > now))
+    .sort((x, y) => (x.dueAt ? new Date(x.dueAt).getTime() : Infinity) - (y.dueAt ? new Date(y.dueAt).getTime() : Infinity));
+  const byTemplate = new Map<string, JourneyStage>([
+    ...(templates.data?.custom ?? []).map((t) => [t.id, { stage: t.stage, label: t.name, description: "", template: t, dueAt: null, lastMessage: null }] as const),
+    ...journey.map((j) => [j.template.id, j] as const),
+  ]);
   const canSend = Boolean(can.edit_events);
   const wide = useMedia("(min-width: 1280px)");
 
-  const subtitle = items.length
+  // F4.1: with the server's totals, "9 sent · 1,120 sends to 333 guests · 98% delivered"; before it, this page's.
+  const sum = messages.data?.summary ?? null;
+  const subtitle = sum && sum.messages
+    ? `${n(sum.messages)} sent · ${n(sum.sends)} sends to ${n(sum.guests)} guests · ${sum.deliveredPct}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
+    : items.length
     ? `${n(items.length)} sent · ${n(sends)} sends · ${heard ? pct(delivered, sent) : pct(sent, sends)}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
     : "Nothing sent yet";
 
@@ -95,13 +115,14 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   const lists = (
     <div className={cn("flex min-w-0 flex-col gap-5", side && "pt-5 pr-7 pb-8")}>
       {head}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Figma F4.1: the action is 36 tall, centred on the title block. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="dc-title-l text-dc-ink">{after ? "After the event" : "Messages"}</h2>
           <p className="dc-small text-dc-text">{after ? `What guests hear from you once it’s over · ${subtitle}` : live ? `On the day, short updates go to phones first · ${subtitle}` : subtitle}</p>
         </div>
         {canSend ? (
-          <DcButton tone={live ? "secondary" : "accent"} size="sm" icon={SendIcon} onClick={() => setComposing(true)}>
+          <DcButton tone={live ? "secondary" : "accent"} size="sm" className="h-9" icon={SendIcon} onClick={() => setComposing(true)}>
             New message
           </DcButton>
         ) : null}
@@ -110,7 +131,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
 
       <div className={cn("grid items-start gap-4", !composing && "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <DcPanel>
-          <DcPanelHeader eyebrow={after ? "After-event journey" : "Coming up — journey emails"} meta={`${coming.filter((j) => j.template.enabled).length} scheduled`} action="Journey" href={`${V2}/events/${eventId}/messages/automatic`} />
+          <DcPanelHeader eyebrow={after ? "After-event journey" : "Coming up — journey emails"} meta={`${coming.filter((j) => j.template.enabled).length} scheduled`} action="Journey →" href={`${V2}/events/${eventId}/messages/automatic`} />
           {templates.isPending ? (
             <div className="m-4 h-24 animate-pulse rounded-dc bg-dc-sunken" />
           ) : coming.length ? (
@@ -127,10 +148,10 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
           <DcPanel className="max-lg:hidden">
             <DcPanelHeader eyebrow="This event" />
             <dl className="flex flex-col gap-3.5 p-5">
-              <Kv label="Sends" value={n(sends)} />
-              <Kv label="Delivered" value={`${pct(sent, sends)}%`} />
-              <Kv label="Skipped (no email)" value={n(items.reduce((a, m) => a + m.skippedCount, 0))} />
-              <Kv label="Did not arrive" value={n(failed)} bad={failed > 0} href={failed ? `${V2}/events/${eventId}/messages/log` : undefined} />
+              <Kv label="Sends" value={n(sum?.sends ?? sends)} />
+              <Kv label="Delivered" value={`${sum?.deliveredPct ?? pct(sent, sends)}%`} />
+              {sum?.readPct != null ? <Kv label="Read (app + WhatsApp)" value={`${sum.readPct}%`} /> : <Kv label="Skipped (no email)" value={n(items.reduce((a, m) => a + m.skippedCount, 0))} />}
+              <Kv label="Did not arrive" value={n(sum?.failed ?? failed)} bad={(sum?.failed ?? failed) > 0} href={(sum?.failed ?? failed) ? `${V2}/events/${eventId}/messages/log` : undefined} />
             </dl>
           </DcPanel>
         ) : null}
@@ -202,13 +223,15 @@ function Kv({ label, value, bad, href }: { label: string; value: string; bad?: b
 function JourneyRow({ eventId, j, canEdit }: { eventId: number; j: JourneyStage; canEdit: boolean }) {
   const save = useSaveTemplate({ kind: "event", eventId });
   const on = j.template.enabled;
-  const who = WHO_LABEL[j.template.audience.who] ?? "Everyone registered";
+  // Figma F4.1: "to 182 registered", "to confirmed, not checked in", "to everyone who came".
+  const everyone = useAudienceCount(eventId, { who: "ALL", roles: [] }, j.template.audience.who === "ALL");
+  const who = j.template.audience.who === "ALL" && everyone.data ? `${n(everyone.data.recipients)} registered` : (JOURNEY_TO[j.template.audience.who] ?? "everyone registered");
   return (
     <li className="grid items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:min-h-[61px] sm:grid-cols-[150px_minmax(0,1fr)_auto]">
       <span className="dc-mono text-[12px] text-dc-text">{j.dueAt ? at(j.dueAt) : (JOURNEY_WHEN[j.stage] ?? "—")}</span>
       <span className="flex min-w-0 flex-col">
         <span className="dc-body truncate leading-[18px] text-dc-ink">{j.template.subject || j.label}</span>
-        <span className="dc-caption mt-0.5 truncate text-dc-text">to {who.toLowerCase()}</span>
+        <span className="dc-caption mt-0.5 truncate text-dc-text">to {who}</span>
       </span>
       <span className="justify-self-start sm:justify-self-end">
       {on ? (
@@ -239,7 +262,11 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
   const bounced = m.bouncedCount ?? 0;
   const created = new Date(m.createdAt);
   const today = new Date(now).toDateString() === created.toDateString();
-  const how = m.kind === "TEMPLATE" ? `Journey · ${j ? (JOURNEY_WHEN[j.stage] ?? j.label.toLowerCase()) : "automatic"}` : `Written here${m.createdByName ? ` by ${m.createdByName}` : ""}`;
+  // Figma F4.1: "Journey · with the ticket / on registering / sent by hand"; a running send says when it goes ("as confirmed").
+  const stage = m.stage ?? j?.stage ?? null;
+  const byHand = (m.triggerMode ?? j?.template.trigger.mode) === "MANUAL" && stage === "CUSTOM";
+  const how = m.kind === "TEMPLATE" ? `Journey · ${byHand ? "sent by hand" : stage ? (JOURNEY_WHEN[stage] ?? j?.label.toLowerCase() ?? "automatic") : "automatic"}` : `Written here${m.createdByName ? ` by ${m.createdByName}` : ""}`;
+  const running = m.kind === "TEMPLATE" && stage ? RUNNING_WHEN[stage] : undefined;
   return (
     <tr>
       <td className="h-[61px] py-3 pr-3 pl-5">
@@ -255,7 +282,7 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
           <div className="h-1 rounded-full bg-dc-chart" style={{ width: `${p}%` }} />
         </div>
       </td>
-      <td className={cn("dc-mono py-3 pr-5 text-[12px] text-dc-text", composing ? "hidden" : "max-lg:hidden")}>{today ? `Today ${hm.format(created)}` : dayFmt.format(created)}</td>
+      <td className={cn("dc-mono py-3 pr-5 text-[12px] text-dc-text", composing ? "hidden" : "max-lg:hidden")}>{running ?? (today ? `Today ${hm.format(created)}` : dayFmt.format(created))}</td>
     </tr>
   );
 }
