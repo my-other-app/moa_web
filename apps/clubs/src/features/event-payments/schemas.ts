@@ -5,18 +5,31 @@ const money = z.coerce.number().catch(0);
 export const REFUND_STATUSES = ["pending", "succeeded", "failed"] as const;
 export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
-/** One refund asked for on a payment: by the club, or by cancelling the event. */
+/**
+ * One refund asked for on a payment: by the club, by cancelling the event, by
+ * the guest giving the ticket back (`self_cancel`, batch 4), or by MyOtherApp
+ * support (`admin`, BATCH10 item 3, waits on deploy: `by` is always
+ * "MyOtherApp support", `reason` is the admin's, and it can't be retried).
+ */
 export const refundItemSchema = z.object({
   id: z.string(),
   amount: money,
   reason: z.string().catch(""),
   status: z.enum(REFUND_STATUSES).catch("pending"),
-  source: z.enum(["club", "cancellation"]).catch("club"),
+  source: z.enum(["club", "cancellation", "self_cancel", "admin"]).catch("club"),
   error: z.string().nullable().catch(null),
   created_at: z.string().nullable().catch(null),
   by: z.string().nullable().catch(null),
 });
 export type RefundItem = z.infer<typeof refundItemSchema>;
+
+/** Who gave the money back, in the club's words; null for the club's own refunds. */
+export function refundSourceLine(r: Pick<RefundItem, "source" | "reason">): string | null {
+  if (r.source === "admin") return `Refunded by MyOtherApp support${r.reason ? ` · ${r.reason}` : ""}`;
+  if (r.source === "self_cancel") return "Guest cancelled";
+  if (r.source === "cancellation") return "Event cancelled";
+  return null;
+}
 
 export const PAYMENT_STATUSES = ["captured", "partially_refunded", "refunded", "failed", "authorized", "pending", "created", "disputed"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];

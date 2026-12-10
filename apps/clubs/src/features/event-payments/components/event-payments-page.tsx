@@ -10,7 +10,7 @@ import { useEventStance } from "@/features/cohosts/queries";
 import { CancellationPanel } from "@/features/event-cancel";
 
 import { useEventPayments, useRetryRefund } from "../queries";
-import { STATUS_LABEL, type PaymentItem, type PaymentStatus } from "../schemas";
+import { refundSourceLine, STATUS_LABEL, type PaymentItem, type PaymentStatus } from "../schemas";
 import { RefundDialog } from "./refund-dialog";
 
 const TONE: Record<PaymentStatus, StatusTone> = {
@@ -36,11 +36,11 @@ function Refunds({ eventId, p, canRetry }: { eventId: number; p: PaymentItem; ca
           <span className={r.status === "failed" ? "text-refuse font-medium" : "text-ink-2"}>
             {formatCurrency(r.amount)} {REFUND_LABEL[r.status]}
           </span>
-          <span>· {r.source === "cancellation" ? "event cancelled" : r.reason}</span>
-          {r.by ? <span>· {r.by}</span> : null}
+          <span>· {r.source === "club" ? r.reason : refundSourceLine(r)}</span>
+          {r.by && r.source !== "admin" ? <span>· {r.by}</span> : null}
           {r.created_at ? <span>· {formatDateTime(r.created_at)}</span> : null}
           {r.status === "failed" && r.error ? <span className="text-refuse">· {r.error}</span> : null}
-          {r.status === "failed" && canRetry ? (
+          {r.status === "failed" && canRetry && r.source !== "admin" ? (
             <button type="button" className="btn btn-ghost btn-xs" disabled={retry.isPending} onClick={() => retry.mutate(r.id)}>
               {retry.isPending ? <Loader2Icon className="size-3 animate-spin" /> : <RotateCwIcon className="size-3" />} Try again
             </button>

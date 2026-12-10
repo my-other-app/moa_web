@@ -40,7 +40,7 @@ import {
   toast,
 } from "@moa/ui";
 
-import { paymentsKey, refundPayment, useEventPayments, type PaymentItem } from "@/features/event-payments";
+import { paymentsKey, refundPayment, refundSourceLine, useEventPayments, type PaymentItem } from "@/features/event-payments";
 import { removeRegistration } from "@/features/registrations";
 import { TICKETING_KEY, useOfferWaitlistEntry, useRemoveWaitlistEntry, useWaitlist, useWaitlistSettings, type WaitlistEntry } from "@/features/ticketing";
 
@@ -211,7 +211,9 @@ export function RefundedView({ rows, pending }: { rows: PaymentItem[]; pending: 
         {rows.map((p) => {
           const last = p.refunds[0];
           const going = p.refunds.some((r) => r.status === "pending");
-          const failed = last?.status === "failed";
+          // An admin's refund (BATCH10 item 3) can't be retried by the club.
+          const failed = last?.status === "failed" && last.source !== "admin";
+          const whose = last ? refundSourceLine(last) : null;
           return (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
               <div className="flex min-w-0 flex-1 flex-col">
@@ -220,7 +222,7 @@ export function RefundedView({ rows, pending }: { rows: PaymentItem[]; pending: 
               </div>
               <span className="dc-small w-[200px] text-dc-text max-md:hidden">
                 {formatCurrency(p.refunded)} of {formatCurrency(p.amount)}
-                {last?.reason ? ` · ${last.reason}` : ""}
+                {whose ? ` · ${whose}` : last?.reason ? ` · ${last.reason}` : ""}
               </span>
               {going ? <DcTag tone="warn">On its way</DcTag> : failed ? <DcTag tone="bad">Failed · retry on Money</DcTag> : <DcTag tone="good">{p.refundable > 0 ? "Part refunded" : "Refunded"}</DcTag>}
             </li>
