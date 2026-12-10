@@ -13,3 +13,5 @@ export { useQAMutations, usePollMutations, useWinners } from "./queries";
 export { roundSummarySchema, winnerSchema, NOTIFY_RULE, type Winner, type Question, type QuizQuestion, type RoundSummary } from "./schemas";
 export { useFeedbackMutations } from "./queries";
 export { DELAYS as SURVEY_DELAYS, KIND_LABEL as SURVEY_KIND_LABEL, type SurveyQuestion } from "./schemas";
+export { feedbackExportUrl } from "./api";
+export type { SurveyQuote } from "./schemas";

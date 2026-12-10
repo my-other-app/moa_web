@@ -423,8 +423,42 @@ export const resultsSchema = z.object({
   nps: z.object({ score: z.number(), promoters: z.number(), passives: z.number(), detractors: z.number(), count: z.number() }).nullable(),
   averages: z.array(z.object({ key: z.string(), label: z.string(), average: z.number().nullable(), count: z.number() })),
   texts: z.array(z.string()),
+  /** O18 (BATCH3 item 21, waits on deploy): each choice question's tallies; [] before it. */
+  choices: z
+    .array(
+      z.object({
+        key: z.string(),
+        label: z.string(),
+        multiple: z.boolean().catch(false),
+        /** "pick up to 2" (the question's cap); null for one answer or no cap. */
+        max: z.number().nullish().catch(null),
+        answered: z.number().catch(0),
+        options: z.array(z.object({ option: z.string(), count: z.number().catch(0) })).catch([]),
+      })
+    )
+    .catch([]),
+  /**
+   * O18 quotes (BATCH3 item 21). Anonymous to the club (BATCH8 item 5):
+   * `name` only when the guest ticked show-my-name (`name_shown`), and the
+   * session title stays. [] before the deploy.
+   */
+  quotes: z
+    .array(
+      z.object({
+        response_id: z.string(),
+        key: z.string().catch(""),
+        text: z.string(),
+        name: z.string().nullish().catch(null),
+        name_shown: z.boolean().catch(false),
+        session: z.object({ id: z.coerce.string(), title: z.string() }).nullish().catch(null),
+        submitted_at: z.string().nullish(),
+        show_on_club_page: z.boolean().catch(false),
+      })
+    )
+    .catch([]),
 });
 export type SurveyResults = z.infer<typeof resultsSchema>;
+export type SurveyQuote = SurveyResults["quotes"][number];
 
 export const feedbackSchema = z.object({
   auto_send: z.boolean(),

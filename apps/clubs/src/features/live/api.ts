@@ -386,3 +386,11 @@ export async function setScreenFooterImage(eventId: number, file: File | null) {
   form.append("image", file);
   return screenControlSchema.parse(await post(`${base(eventId)}/screen/footer-image`, form));
 }
+
+/** O18: quote a written answer on the club's page, or take it off (BATCH3 item 21, waits on deploy). */
+export async function showQuote(eventId: number, responseId: string, show: boolean, key?: string) {
+  return put(`${base(eventId)}/feedback/responses/${encodeURIComponent(responseId)}/show`, { show, ...(key ? { key } : {}) });
+}
+
+/** O18: every response as a file (no emails, BATCH8 item 5). */
+export const feedbackExportUrl = (eventId: number) => `${GATEWAY_PREFIX}${base(eventId)}/feedback/export.csv`;

@@ -19,6 +19,10 @@ export type PreviewFigures = {
   menu?: Record<string, number>;
   /** O29: F3.2's "12 of 41" beside two decided rows: [position, of]. */
   oneOf?: [number, number];
+  /** O24 precedent: F9.5's "46%" answered beside "121 of 288". */
+  answeredPct?: number;
+  /** F9.5's "survey closed 23 Dec" (3 days after the event; the real window is 7, so a Figma slip). */
+  surveyClosed?: string;
 };
 
 export const PreviewFiguresContext = React.createContext<PreviewFigures>({});

@@ -1156,7 +1156,7 @@ export function closeout(eventId: number, phase: "plan" | "live" | "after" | "do
   const results = { event_id: eventId, has_competition: true, tracks: [], winners: done || phase === "after" ? [1, 2, 3].map((p) => ({ registration_id: `w${p}`, ticket_id: null, full_name: ["Meera T.", "Arjun N.", "Fathima R."][p - 1], email: null, position: p, team_id: p, team_name: ["Prompt Pirates", "Lambda Lions", "Team Kappa"][p - 1], track_id: null, track_name: null })) : [] };
   const quotes: [number, string, string][] = [[5, "Best-run hackathon in Trivandrum this year — judging felt fair and fast.", "Anjali S."], [5, "The booth quest got me talking to people I’d never have met.", "Varun M."], [3, "Room B needs more power sockets.", "Kiran V."]];
   const reviews = { pages: [{ items: quotes.map(([rating, review, full_name], i) => ({ id: `rv${i}`, rating, review, created_at: new Date().toISOString(), user: null, name: full_name, name_shown: true })), limit: 20, offset: 0, total: 121 }], pageParams: [0] };
-  const feedbackSent = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }, { key: "talks", kind: "rating", label: "The talks" }, { key: "venue", kind: "rating", label: "Venue & food" }, { key: "nps", kind: "nps", label: "Would you recommend it?" }, { key: "words", kind: "text", label: "Anything else?" }], sent_at: new Date(ends.getTime() + 3_600_000).toISOString(), sent_count: 288, results: { responses: 121, invited: 288, nps: { score: 57, promoters: 80, passives: 30, detractors: 11, count: 121 }, averages: [{ key: "overall", label: "Overall", average: 4.5, count: 96 }, { key: "talks", label: "The talks", average: 4.6, count: 94 }, { key: "venue", label: "Venue & food", average: 3.8, count: 90 }], texts: ["The Flutter workshop alone was worth it — please run it again.", "Lunch queue took 40 minutes. Two counters next time?", "Loved meeting the speakers at the hallway track."] }, previous: { event_id: 99, event_name: "DevFest 2025", responses: 104, invited: 260, nps: { score: 41, promoters: 60, passives: 30, detractors: 14, count: 104 }, averages: [], texts: [] }, checked_in: 288 };
+  const feedbackSent = { auto_send: true, delay_minutes: 60, questions: [{ key: "overall", kind: "rating", label: "Overall" }, { key: "talks", kind: "rating", label: "The talks" }, { key: "venue", kind: "rating", label: "Venue & food" }, { key: "nps", kind: "nps", label: "Would you recommend it?" }, { key: "words", kind: "text", label: "Anything else?" }], sent_at: new Date(ends.getTime() + 3_600_000).toISOString(), sent_count: 288, results: { responses: 121, invited: 288, nps: { score: 57, promoters: 80, passives: 30, detractors: 11, count: 121 }, averages: [{ key: "overall", label: "Overall", average: 4.5, count: 96 }, { key: "talks", label: "The talks", average: 4.6, count: 94 }, { key: "venue", label: "Venue & food", average: 3.8, count: 90 }], texts: ["The Flutter workshop alone was worth it — please run it again.", "Lunch queue took 40 minutes. Two counters next time?", "Loved meeting the speakers at the hallway track."], choices: FIGMA_CHOICES, quotes: figmaQuotes() }, previous: { event_id: 99, event_name: "DevFest 2025", responses: 104, invited: 260, nps: { score: 41, promoters: 60, passives: 30, detractors: 14, count: 104 }, averages: [], texts: [] }, checked_in: 288 };
   return { settings, figures, reports, retention, finance, certs, issuePreview, certList, channels, results, reviews, feedbackSent };
 }
 
@@ -1262,6 +1262,25 @@ export const seasonFigures = () => ({
   generated_at: new Date(Date.now()).toISOString(),
 });
 
+/** O18 (F9.5): Figma's multi-choice results, as counts of 100 who answered each. */
+const FIGMA_CHOICES = [
+  { key: "best", label: "Best parts", multiple: true, max: 2, answered: 100, options: [{ option: "Hands-on workshops", count: 62 }, { option: "Speakers", count: 48 }, { option: "Food", count: 31 }, { option: "Meeting people", count: 29 }] },
+  { key: "fix", label: "What to fix", multiple: true, max: 2, answered: 100, options: [{ option: "Wi-Fi", count: 41 }, { option: "Room A was full", count: 27 }, { option: "Queue at the door", count: 18 }, { option: "Too long", count: 7 }] },
+];
+
+/** O18 (F9.5): Figma's three quotes first, 58 in all, 4 chosen for the club page; names only where shared (BATCH8 item 5). */
+function figmaQuotes() {
+  const top = [
+    ["The Gemma workshop was the best hour of the day — I shipped something by lunch.", "M.T.", { id: "s1", title: "App Track" }],
+    ["Please fix the Wi-Fi next time, we lost half the hack time.", "A.N.", null],
+    ["Loved meeting people from other colleges.", "F.R.", null],
+  ] as const;
+  return Array.from({ length: 58 }, (_, i) => {
+    const t = top[i];
+    return { response_id: `q${i}`, key: "words", text: t ? t[0] : `Comment ${i + 1}`, name: t ? t[1] : null, name_shown: Boolean(t), session: t ? t[2] : null, submitted_at: null, show_on_club_page: i < 4 };
+  });
+}
+
 /** O24: Figma's caption numbers per preview, independent of the chart data above. */
 const F3_MENU = { "Guest list": 182, "Review queue": 41 };
 export const FIGMA_FIGURES: Record<string, PreviewFigures> = {
@@ -1270,6 +1289,7 @@ export const FIGMA_FIGURES: Record<string, PreviewFigures> = {
   "review-one": { menu: F3_MENU, oneOf: [12, 41] },
   "review-decided": { menu: F3_MENU },
   "review-closed": { menu: F3_MENU },
+  "feedback-results": { answeredPct: 46, surveyClosed: "23 Dec" },
   "event-draft": { stepsDone: 4 },
   "event-published": { week: 23, today: 25, pace: 210 },
   "event-test": { week: 23, today: 25, pace: 210 },

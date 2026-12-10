@@ -48,6 +48,7 @@ import {
   putScreenControl,
   setScreenFooterImage,
   putSurvey,
+  showQuote,
   putTheme,
   roundHostAction,
   sendSurveyNow,
@@ -308,7 +309,8 @@ export function useFeedbackMutations(eventId: number) {
   // A refused change or send is said, not swallowed: the organiser would otherwise think the survey went out.
   const save = useMutation({ mutationFn: (change: { auto_send?: boolean; delay_minutes?: number; questions?: SurveyQuestion[] }) => putSurvey(eventId, change), onSuccess: refresh, onError: toastError });
   const send = useMutation({ mutationFn: () => sendSurveyNow(eventId), onSuccess: (r) => (toast.success(r.sent ? `Survey sent to ${r.sent} ${r.sent === 1 ? "person" : "people"}` : "Nobody checked in to send to yet"), refresh()), onError: toastError });
-  return { save, send };
+  const show = useMutation({ mutationFn: (v: { id: string; show: boolean; key?: string }) => showQuote(eventId, v.id, v.show, v.key), onSuccess: refresh, onError: toastError });
+  return { save, send, show };
 }
 
 // --- updates ----------------------------------------------------------------------
