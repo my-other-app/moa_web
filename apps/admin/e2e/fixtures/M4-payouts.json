@@ -1,0 +1,199 @@
+{
+ "_doc": "M4 (705:8701 / 713:12722): Figma's Owed money view with the Record a payout dialog open on Kayal Labs (frame click 'Record payout' #2, UTR typed). Figma lists 4 of 18 owed clubs with no pager: the server's short page is the last one. Tiles: summary owed ₹3,12,400 / 18 clubs, paid out this month ₹4,08,000 / 11 payouts, fees this month ₹18,240, next run Fri 11 Dec weekly (proposed summary fields payouts_this_month, fees_this_month, run_cadence). Club accounts 42 = gateways total.",
+ "GET /api/v1/admin/payouts?owing=true&offset=0&limit=25": {
+  "items": [
+   {
+    "club": {
+     "id": 1,
+     "name": "Kochi Devs Collective",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 310811,
+    "fees": 7334,
+    "fees_estimated": 0,
+    "refunds": 5593,
+    "chargebacks": 0,
+    "net": 297884,
+    "paid_out": 180000,
+    "outstanding": 117884,
+    "payments": 0,
+    "payouts": 3,
+    "last_payout_on": "2026-11-27"
+   },
+   {
+    "club": {
+     "id": 2,
+     "name": "Kayal Labs",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 96300,
+    "fees": 2272,
+    "fees_estimated": 0,
+    "refunds": 0,
+    "chargebacks": 0,
+    "net": 94028,
+    "paid_out": 51728,
+    "outstanding": 42300,
+    "payments": 0,
+    "payouts": 3,
+    "last_payout_on": "2026-11-20"
+   },
+   {
+    "club": {
+     "id": 3,
+     "name": "GDG Cloud Trivandrum",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 121756,
+    "fees": 2873,
+    "fees_estimated": 0,
+    "refunds": 998,
+    "chargebacks": 0,
+    "net": 117885,
+    "paid_out": 80000,
+    "outstanding": 37885,
+    "payments": 0,
+    "payouts": 3,
+    "last_payout_on": "2026-12-04"
+   },
+   {
+    "club": {
+     "id": 4,
+     "name": "Byteforge Club",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 24500,
+    "fees": 578,
+    "fees_estimated": 0,
+    "refunds": 350,
+    "chargebacks": 0,
+    "net": 23572,
+    "paid_out": 0,
+    "outstanding": 23572,
+    "payments": 0,
+    "payouts": 0,
+    "last_payout_on": null
+   }
+  ],
+  "total": 18,
+  "totals": {},
+  "owing_clubs": 18,
+  "fee_rate_estimate": 0.0236,
+  "offset": 0,
+  "limit": 25
+ },
+ "GET /api/v1/admin/payouts": {
+  "items": [
+   {
+    "club": {
+     "id": 1,
+     "name": "Kochi Devs Collective",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 310811,
+    "fees": 7334,
+    "fees_estimated": 0,
+    "refunds": 5593,
+    "chargebacks": 0,
+    "net": 297884,
+    "paid_out": 180000,
+    "outstanding": 117884,
+    "payments": 0,
+    "payouts": 3,
+    "last_payout_on": "2026-11-27"
+   },
+   {
+    "club": {
+     "id": 2,
+     "name": "Kayal Labs",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 96300,
+    "fees": 2272,
+    "fees_estimated": 0,
+    "refunds": 0,
+    "chargebacks": 0,
+    "net": 94028,
+    "paid_out": 51728,
+    "outstanding": 42300,
+    "payments": 0,
+    "payouts": 3,
+    "last_payout_on": "2026-11-20"
+   },
+   {
+    "club": {
+     "id": 3,
+     "name": "GDG Cloud Trivandrum",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 121756,
+    "fees": 2873,
+    "fees_estimated": 0,
+    "refunds": 998,
+    "chargebacks": 0,
+    "net": 117885,
+    "paid_out": 80000,
+    "outstanding": 37885,
+    "payments": 0,
+    "payouts": 3,
+    "last_payout_on": "2026-12-04"
+   },
+   {
+    "club": {
+     "id": 4,
+     "name": "Byteforge Club",
+     "slug": null,
+     "is_deleted": false
+    },
+    "gross": 24500,
+    "fees": 578,
+    "fees_estimated": 0,
+    "refunds": 350,
+    "chargebacks": 0,
+    "net": 23572,
+    "paid_out": 0,
+    "outstanding": 23572,
+    "payments": 0,
+    "payouts": 0,
+    "last_payout_on": null
+   }
+  ],
+  "total": 18,
+  "totals": {},
+  "owing_clubs": 18,
+  "fee_rate_estimate": 0.0236,
+  "offset": 0,
+  "limit": 25
+ },
+ "GET /api/v1/admin/payouts/summary": {
+  "held": 312400,
+  "available": 312400,
+  "owed": 312400,
+  "paid_out_this_month": 408000,
+  "owed_payouts": 18,
+  "owed_clubs": 18,
+  "clubs_carrying_negative": 0,
+  "next_payout_run_at": "2026-12-11T10:00:00+05:30",
+  "runs_on": true,
+  "hold_days": 7,
+  "commission": null,
+  "payouts_this_month": 11,
+  "fees_this_month": 18240,
+  "run_cadence": "weekly"
+ },
+ "GET /api/v1/admin/payment-gateways?offset=0&limit=1": {
+  "items": [],
+  "total": 42
+ },
+ "GET /api/v1/admin/payment-gateways": {
+  "items": [],
+  "total": 42
+ }
+}

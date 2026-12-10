@@ -1,0 +1,118 @@
+{
+ "_doc": "MS1 (724:21293 / 728:23896): Kayal Labs' statement for 1 Nov – 7 Dec 2026 (frame query ?from&to). Figma's sample: 23 payments in range with 3 drawn; the server's short page is the last one (no pager). Owed now due Fri 11 Dec = balance next_payout.on.",
+ "GET /api/v1/admin/payouts/clubs/1": {
+  "club": {
+   "id": 1,
+   "name": "Kayal Labs",
+   "slug": "kayal-labs",
+   "is_deleted": false
+  },
+  "summary": {
+   "gross": 173420,
+   "fees": 5880,
+   "fees_estimated": 0,
+   "refunds": 3240,
+   "chargebacks": 0,
+   "commission": null,
+   "net": 164300,
+   "paid_out": 122000,
+   "outstanding": 42300,
+   "payments": 23,
+   "payouts": 2,
+   "last_payout_on": "2026-11-20"
+  },
+  "period": {
+   "from": "2026-11-01",
+   "to": "2026-12-07"
+  },
+  "payments": [
+   {
+    "payment_log_id": "pl1",
+    "razorpay_payment_id": "pay_8KqAhT2mXo9z31",
+    "status": "captured",
+    "paid_at": "2026-12-06T18:20:00+05:30",
+    "event": {
+     "id": 1,
+     "name": "Embedded Rust Meetup #2"
+    },
+    "gross": 1200,
+    "fee": 28,
+    "fee_estimated": false,
+    "refunded": 0,
+    "chargeback": 0,
+    "net": 1172
+   },
+   {
+    "payment_log_id": "pl2",
+    "razorpay_payment_id": "pay_8KpZr7wQe1Lk77",
+    "status": "captured",
+    "paid_at": "2026-12-04T11:05:00+05:30",
+    "event": {
+     "id": 1,
+     "name": "Embedded Rust Meetup #2"
+    },
+    "gross": 600,
+    "fee": 14,
+    "fee_estimated": false,
+    "refunded": 600,
+    "chargeback": 0,
+    "net": 0
+   },
+   {
+    "payment_log_id": "pl3",
+    "razorpay_payment_id": "pay_8Kn2vB9sDf3h05",
+    "status": "captured",
+    "paid_at": "2026-12-01T09:40:00+05:30",
+    "event": {
+     "id": 1,
+     "name": "Kayal Labs Demo Day"
+    },
+    "gross": 2400,
+    "fee": 57,
+    "fee_estimated": false,
+    "refunded": 0,
+    "chargeback": 0,
+    "net": 2343
+   }
+  ],
+  "payments_total": 23,
+  "payments_next_cursor": null,
+  "payouts": [
+   {
+    "id": 2,
+    "amount": 38000,
+    "paid_on": "2026-11-20",
+    "reference": "KKBK2611200017",
+    "created_by": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "voided": false
+   },
+   {
+    "id": 1,
+    "amount": 24500,
+    "paid_on": "2026-11-06",
+    "reference": "KKBK2611060042",
+    "created_by": {
+     "id": 7,
+     "name": "Kavya P."
+    },
+    "voided": false
+   }
+  ],
+  "fee_rate_estimate": 0.0236
+ },
+ "GET /api/v1/admin/payouts/clubs/1/balance": {
+  "payments_to": "platform",
+  "balance": {},
+  "next_payout": {
+   "on": "2026-12-11",
+   "amount": 42300
+  },
+  "lines": {
+   "items": [],
+   "next": null
+  }
+ }
+}

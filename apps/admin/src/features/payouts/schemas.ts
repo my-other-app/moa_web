@@ -27,7 +27,11 @@ export const payoutClubSchema = z.object({
   is_deleted: z.boolean().catch(false),
 });
 
-export const overviewRowSchema = figuresSchema.extend({ club: payoutClubSchema });
+export const overviewRowSchema = figuresSchema.extend({
+  club: payoutClubSchema,
+  /* Proposed to the backend (M4, 10 Dec): "email" when recording a payout emails the club its reference; absent today. */
+  notify: z.string().nullish().catch(null),
+});
 export type OverviewRow = z.infer<typeof overviewRowSchema>;
 
 export const overviewSchema = z.object({

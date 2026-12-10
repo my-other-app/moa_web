@@ -17,7 +17,7 @@ export const CASE_TABS = ["mine", "unassigned", "open", "waiting", "resolved", "
 export type CaseTab = (typeof CASE_TABS)[number];
 export const TAB_LABEL: Record<CaseTab, string> = { mine: "Mine", unassigned: "Unassigned", open: "All open", waiting: "Waiting on them", resolved: "Resolved", all: "All" };
 
-export const CHANNEL_LABEL: Record<string, string> = { app: "App", web: "Website", dashboard: "Club dashboard", email: "Email", manual: "Logged by hand" };
+export const CHANNEL_LABEL: Record<string, string> = { app: "App", web: "Website", dashboard: "Club dashboard", email: "Email", whatsapp: "WhatsApp", manual: "Logged by hand" };
 export const channelLabel = (c: string) => CHANNEL_LABEL[c] ?? words(c);
 
 export const FLAG_LABEL: Record<string, string> = { unknown_sender: "Unknown sender", not_delivered: "Not delivered", spam: "Spam" };
@@ -62,6 +62,8 @@ export const caseCountsSchema = z.object({
   open: z.coerce.number().catch(0),
   waiting: z.coerce.number().catch(0),
   resolved: z.coerce.number().catch(0),
+  /** Open cases past their reply time (a newer server); absent → the subtitle leaves it out. */
+  overdue: z.coerce.number().nullish().catch(null),
 });
 export type CaseCounts = z.infer<typeof caseCountsSchema>;
 

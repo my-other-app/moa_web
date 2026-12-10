@@ -30,9 +30,9 @@ export function ListPanel({ eyebrow, meta, children, footer, className }: { eyeb
   );
 }
 
-export function ListHead({ grid, children }: { grid: string; children: React.ReactNode }) {
+export function ListHead({ grid, children, className }: { grid: string; children: React.ReactNode; /** Figma's money tables use gap 12 (M4, MS1): "gap-3". */ className?: string }) {
   return (
-    <div role="row" className={cn("dc-caption grid items-center gap-4 border-y border-dc-line bg-dc-sunken px-5 py-2 text-dc-muted", grid)}>
+    <div role="row" className={cn("dc-caption grid items-center gap-4 border-y border-dc-line bg-dc-sunken px-5 py-2 text-dc-muted", grid, className)}>
       {children}
     </div>
   );
@@ -63,7 +63,15 @@ export function ListRow({ grid, onOpen, label, children, className }: { grid: st
   );
 }
 
-export function PersonCell({ name, sub, initials, avatar = 24 }: { name: string; sub?: string | null; initials?: string; /** S1 draws the 32px App Avatar (28 inside its ring). */ avatar?: 24 | 32 }) {
+export function PersonCell({ name, sub, initials, avatar = 24 }: { name: string; sub?: string | null; initials?: string; /** S1 draws the 32px App Avatar (28 inside its ring). */ avatar?: 24 | 32 | "none" }) {
+  // Figma's Name Cell without a picture (M4, MS1, N1): name over meta, 2px apart, 36 tall.
+  if (avatar === "none")
+    return (
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="dc-small-medium truncate text-dc-ink">{name}</p>
+        {sub ? <p className="dc-caption truncate text-dc-muted">{sub}</p> : null}
+      </div>
+    );
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <DcAvatar text={initials ?? initialsOf(name)} size={avatar} />

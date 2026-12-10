@@ -95,7 +95,8 @@ export function ListScreen<T>({
 }) {
   const rows = query.data?.items ?? [];
   const total = query.data?.total ?? null;
-  const next = total != null ? offset + rows.length < total : rows.length >= pageSize;
+  // A page shorter than the page size is the last one, whatever the total says.
+  const next = rows.length >= pageSize && (total == null || offset + rows.length < total);
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader title={title} subtitle={subtitle} actions={actions} />

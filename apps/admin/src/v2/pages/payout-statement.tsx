@@ -19,12 +19,14 @@
 import * as React from "react";
 import { useListParams, withFormat } from "@moa/app-kit";
 import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcSearchField, DcTag } from "@moa/dc";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@moa/ui";
 
 import { useClubBalance } from "../data/batch7";
 import { statementCsvUrl, useStatement, useVoidPayout, type Payout, type StatementPayment } from "@/features/payouts";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { AdminConfirm } from "../ui/confirm";
-import { AdminTextField } from "../ui/field";
+import { DayPill } from "../ui/day-pill";
+import { AdminPageHeader } from "../ui/page-header";
 import { dayLabel, localPage, num, rupees } from "../ui/list-screen";
 import { LimitedButton, useCanV2 } from "../ui/role-limit";
 import { SectionError, SectionLoading } from "../ui/section";
@@ -32,8 +34,9 @@ import { ListEmpty, ListHead, ListPager, ListRow } from "../ui/table";
 import { RecordPayoutDialog } from "./record-payout";
 import { searchable, useCursorPages } from "../data/batch6";
 
-const PAY_GRID = "grid-cols-[minmax(0,1.6fr)_minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]";
-const OUT_GRID = "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)]";
+// Figma 724:21293 at 1020px, gap 12: payments 150 / 430 / 100 / 90 / 90 / 100, payouts 150 / 120 / 432 / 160 / 110.
+const PAY_GRID = "gap-3 grid-cols-[minmax(0,150fr)_minmax(0,430fr)_minmax(0,100fr)_minmax(0,90fr)_minmax(0,90fr)_minmax(0,100fr)]";
+const OUT_GRID = "gap-3 grid-cols-[minmax(0,150fr)_minmax(0,120fr)_minmax(0,432fr)_minmax(0,160fr)_minmax(0,110fr)]";
 const PAGE = 25;
 
 /** "pay_8KqA…31": the start and end of a long Razorpay id. */
@@ -53,6 +56,13 @@ export function matchesWords(term: string, name: string | null | undefined): boo
 }
 
 const dash = (n: number) => (n > 0 ? rupees(n) : "—");
+
+/** "Fri 11 Dec" for the next run's day (exported for tests). */
+export function runDay(iso: string): string {
+  const d = new Date(iso.length === 10 ? `${iso}T12:00:00+05:30` : iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+}
 
 export function PayoutStatement({ clubId }: { clubId: number }) {
   const params = useListParams({ pageSize: PAGE });
@@ -87,24 +97,35 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
   const badRange = Boolean(from && to && from > to);
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="dc-title-l text-dc-ink">{name} — statement</h1>
-          <p className="dc-small text-dc-text">Ticket money we hold for this club. The balance is all-time; dates only narrow the lists.</p>
-        </div>
-        <div className="flex gap-2">
-          {canExport ? (
-            <>
-              <DcButton size="sm" href={statementCsvUrl(clubId, { from, to })}>Export CSV</DcButton>
-              <DcButton size="sm" tone="ghost" href={withFormat(statementCsvUrl(clubId, { from, to }), "xlsx")}>Excel</DcButton>
-            </>
-          ) : null}
-          <LimitedButton cap="manage_money" tone="dark" disabled={!s} onClick={() => setRecording(true)}>
-            Record payout
-          </LimitedButton>
-        </div>
-      </header>
+    <div className="flex flex-col gap-6">
+      <AdminPageHeader
+        title={`${name} — statement`}
+        subtitle="Ticket money we hold for this club. The balance is all-time; dates only narrow the lists."
+        actions={
+          <>
+            {canExport ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <DcButton size="sm" tone="ghost">
+                    Export CSV
+                  </DcButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="dc rounded-dc-xl border border-dc-line bg-dc-bg p-1 text-dc-ink">
+                  <DropdownMenuItem asChild>
+                    <a href={statementCsvUrl(clubId, { from, to })}>CSV file</a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={withFormat(statementCsvUrl(clubId, { from, to }), "xlsx")}>Excel file</a>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+            <LimitedButton cap="manage_money" tone="secondary" disabled={!s} onClick={() => setRecording(true)}>
+              Record payout
+            </LimitedButton>
+          </>
+        }
+      />
 
       {statement.isError && !data ? (
         <DcPanel>
@@ -116,18 +137,22 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
         <DcKpiCard label="Net ticket money" value={rupees(s?.net ?? null)} caption="after fees and refunds" />
         <DcKpiCard label="Fees, refunds, chargebacks" value={s ? rupees(s.fees + s.refunds + s.chargebacks) : "—"} caption={s ? `fees ${rupees(s.fees)} · refunds ${rupees(s.refunds)}${s.chargebacks ? ` · chargebacks ${rupees(s.chargebacks)}` : ""}${s.commission ? ` · commission ${rupees(s.commission)}` : ""}` : undefined} />
         <DcKpiCard label="Paid out" value={rupees(s?.paid_out ?? null)} caption={s?.last_payout_on ? `last ${dayLabel(s.last_payout_on)}` : s ? "never" : undefined} />
-        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={nextOn ? `due ${dayLabel(nextOn)}` : balance.data === null && data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
+        <DcKpiCard label="Owed now" value={rupees(s?.outstanding ?? null)} caption={nextOn ? `due ${runDay(nextOn)}` : balance.data === null && data && (s?.outstanding ?? 0) > 0 ? "next run: waits on deploy" : undefined} />
       </div>
 
-      <div className="flex flex-wrap items-end gap-2">
-        <AdminTextField label="From" type="date" value={from ?? ""} onChange={(v) => params.setParam("from", v || undefined)} className="w-48" />
-        <AdminTextField label="To" type="date" value={to ?? ""} onChange={(v) => params.setParam("to", v || undefined)} className="w-48" error={badRange ? "Ends before it starts" : null} />
-        <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="pay_… or event name" label="Find a payment" className="min-w-60 flex-1" />
+      <div className="flex flex-wrap items-center gap-2">
+        <DayPill label="From" prefix="From" empty="From the start" value={from} max={to} onChange={(v) => params.setParam("from", v)} invalid={badRange} />
+        <DayPill label="To" prefix="To" empty="To today" value={to} min={from} onChange={(v) => params.setParam("to", v)} invalid={badRange} />
+        {badRange ? <span className="dc-caption text-dc-bad-ink">Ends before it starts</span> : null}
+        {/* Figma draws no search: it shows once the range holds more than a page (a pay_… id or event words). */}
+        {(data?.payments_total ?? 0) > PAGE || term ? (
+          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="pay_… or event name" label="Find a payment" className="min-w-60 flex-1" />
+        ) : null}
       </div>
 
       <DcPanel>
         <DcPanelHeader eyebrow="Payments on our Razorpay" meta={tooShort ? "Type 3 letters or more to find" : data ? (paged ? `${num(data.payments_total)} in range${find ? " matching" : ""}` : `${num(data.payments_total)} in range${data.payments_total > data.payments.length ? ` · newest ${num(data.payments.length)} shown` : ""}`) : undefined} />
-        <ListHead grid={PAY_GRID}>
+        <ListHead grid={PAY_GRID} className="gap-3">
           <span>Payment</span>
           <span>Event</span>
           <span className="text-right">Gross</span>
@@ -143,24 +168,24 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
           <ListEmpty>{term ? "No payment matches that." : from || to ? "No payments in these dates." : "No payments on our Razorpay yet."}</ListEmpty>
         ) : (
           payments.items.map((p) => (
-            <ListRow key={p.payment_log_id} grid={PAY_GRID}>
-              <span className="dc-mono truncate">{shortId(p.razorpay_payment_id)} · {dayLabel(p.paid_at).replace(/ \d{4}$/, "")}</span>
+            <ListRow key={p.payment_log_id} grid={PAY_GRID} className="py-3">
+              <span className="truncate text-dc-text">{shortId(p.razorpay_payment_id)} · {dayLabel(p.paid_at).replace(/ \d{4}$/, "")}</span>
               <span className="truncate">{p.event?.name ?? "—"}</span>
-              <span className="dc-mono text-right">{rupees(p.gross)}</span>
-              <span className="dc-mono text-right text-dc-muted" title={p.fee_estimated ? "Estimated until Razorpay's fee is read" : undefined}>{rupees(p.fee)}{p.fee_estimated ? "*" : ""}</span>
-              <span className="dc-mono text-right">{dash(p.refunded + p.chargeback)}</span>
-              <span className="dc-mono text-right">{dash(p.net)}</span>
+              <span className="text-right">{rupees(p.gross)}</span>
+              <span className="text-right" title={p.fee_estimated ? "Estimated until Razorpay's fee is read" : undefined}>{rupees(p.fee)}{p.fee_estimated ? "*" : ""}</span>
+              <span className="text-right">{dash(p.refunded + p.chargeback)}</span>
+              <span className="text-right">{dash(p.net)}</span>
             </ListRow>
           ))
         )}
-        {payments && payments.items.length > 0 ? (
+        {payments && payments.items.length > 0 && (params.page > 1 || params.offset + payments.items.length < payments.total) && payments.items.length >= params.pageSize ? (
           <ListPager offset={params.offset} shown={payments.items.length} total={payments.total} hasPrev={params.page > 1} hasNext={params.offset + payments.items.length < payments.total} onPrev={() => params.setPage(params.page - 1)} onNext={() => params.setPage(params.page + 1)} />
         ) : null}
       </DcPanel>
 
       <DcPanel>
         <DcPanelHeader eyebrow="Payouts" meta={data ? `${num(data.payouts.length)} in range` : undefined} />
-        <ListHead grid={OUT_GRID}>
+        <ListHead grid={OUT_GRID} className="gap-3">
           <span>Paid on</span>
           <span className="text-right">Amount</span>
           <span>Reference</span>
@@ -173,16 +198,16 @@ export function PayoutStatement({ clubId }: { clubId: number }) {
           <ListEmpty>No payouts recorded{from || to ? " in these dates" : ""}.</ListEmpty>
         ) : (
           data.payouts.map((p) => (
-            <ListRow key={p.id} grid={OUT_GRID}>
+            <ListRow key={p.id} grid={OUT_GRID} className="py-3">
               <span>{dayLabel(p.paid_on)}</span>
-              <span className={`dc-mono text-right ${p.voided ? "text-dc-muted line-through" : ""}`}>{rupees(p.amount)}</span>
-              <span className="dc-mono truncate">{p.reference}</span>
-              <span className="truncate">{p.created_by?.name ?? "—"}</span>
-              <span className="flex justify-end">
+              <span className={`text-right ${p.voided ? "text-dc-muted line-through" : ""}`}>{rupees(p.amount)}</span>
+              <span className="truncate text-dc-text">{p.reference}</span>
+              <span className="truncate text-dc-text">{p.created_by?.name ?? "—"}</span>
+              <span className="flex min-h-8 items-center">
                 {p.voided ? (
                   <DcTag tone="neutral">Voided</DcTag>
                 ) : (
-                  <LimitedButton cap="manage_money" tone="ghost" danger onClick={() => setVoiding(p)}>
+                  <LimitedButton cap="manage_money" tone="ghost" onClick={() => setVoiding(p)}>
                     Void…
                   </LimitedButton>
                 )}

@@ -13,7 +13,7 @@ import { FRAME_SANDBOX, REPLY_FILES_MAX, REPLY_FILE_MAX_BYTES, fileSize, srcdocF
 type Mode = "reply_out" | "note";
 const BODY_MAX = 10_000;
 
-function PreviewDialog({ preview, files, onClose, onSend, sending }: { preview: ReplyPreview | null; files: UploadedFile[]; onClose: () => void; onSend: () => void; sending: boolean }) {
+export function PreviewDialog({ preview, files, onClose, onSend, sending }: { preview: ReplyPreview | null; files: UploadedFile[]; onClose: () => void; onSend: () => void; sending: boolean }) {
   const doc = React.useMemo(() => (preview?.html ? srcdocFor(preview.html) : null), [preview]);
   return (
     <Dialog open={preview !== null} onOpenChange={(open) => (open ? null : onClose())}>
@@ -56,7 +56,7 @@ function PreviewDialog({ preview, files, onClose, onSend, sending }: { preview: 
  * at most, ten a message), listed with a way to take it off again before
  * anything is sent. Only someone who may answer the case attaches files.
  */
-function AttachedFiles({ files, uploading, onRemove }: { files: UploadedFile[]; uploading: number; onRemove: (key: string) => void }) {
+export function AttachedFiles({ files, uploading, onRemove }: { files: UploadedFile[]; uploading: number; onRemove: (key: string) => void }) {
   if (files.length === 0 && uploading === 0) return null;
   return (
     <ul aria-label="Attached files" className="m-0 flex list-none flex-wrap gap-1.5 p-0">

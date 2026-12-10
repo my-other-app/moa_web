@@ -9,10 +9,11 @@ import type { PayoutInput } from "./schemas";
 
 const KEY = ["admin", "payouts"] as const;
 
-export function usePayoutOverview(query: OverviewQuery) {
+export function usePayoutOverview(query: OverviewQuery, enabled = true) {
   return useQuery({
     queryKey: [...KEY, "overview", query],
     queryFn: () => fetchPayoutOverview(query),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: staleTimes.volatile,
   });

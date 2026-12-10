@@ -40,7 +40,13 @@
    "width": 1440,
    "height": 1046,
    "light": "694:2669",
-   "dark": "701:5035"
+   "dark": "701:5035",
+   "fill": [
+    {
+     "label": "Reply",
+     "text": "Hi Arjun, the refund of ₹799 was sent on 3 December. Banks usually take 5–7 working days, so it should reach you by 10 December. If it hasn’t by then, reply here and we’ll chase it with Razorpay."
+    }
+   ]
   },
   {
    "name": "N2-my-day",
@@ -197,7 +203,15 @@
    "width": 1440,
    "height": 1024,
    "light": "705:8701",
-   "dark": "713:12722"
+   "dark": "713:12722",
+   "click": "Record payout",
+   "clickIndex": 1,
+   "fill": [
+    {
+     "label": "Bank reference (UTR)",
+     "text": "KKBK2612070042"
+    }
+   ]
   },
   {
    "name": "M5-disputes",
@@ -221,7 +235,8 @@
    "width": 1440,
    "height": 1024,
    "light": "724:21293",
-   "dark": "728:23896"
+   "dark": "728:23896",
+   "query": "?from=2026-11-01&to=2026-12-07"
   },
   {
    "name": "GW1-gateways",

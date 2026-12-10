@@ -25,6 +25,7 @@ import { ROLE_NAME } from "../roles";
 import { NoRoleYet } from "../ui/role-limit";
 import { AccountMenu } from "./account-menu";
 import { AdminSidebar } from "./admin-sidebar";
+import { AdminMeContext } from "./me";
 import { BellPanel } from "./bell-panel";
 import { CommandK } from "./command-k";
 import { useAdminNav } from "./use-admin-nav";
@@ -66,6 +67,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
 
   const name = user.full_name || user.username;
   const shownRole = role ?? "viewer";
+  const me = React.useMemo(() => ({ id: user.id, name }), [user.id, name]);
 
   async function signOut() {
     try {
@@ -89,6 +91,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
 
   return (
     <CrumbsContext.Provider value={crumbsCtx}>
+      <AdminMeContext.Provider value={me}>
       <DcKpiCompact.Provider value={true}>
       <DcFrame
         railWidth={68}
@@ -114,6 +117,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
         </div>
       </DcFrame>
       </DcKpiCompact.Provider>
+      </AdminMeContext.Provider>
     </CrumbsContext.Provider>
   );
 }

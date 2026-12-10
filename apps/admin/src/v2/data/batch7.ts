@@ -32,6 +32,10 @@ export const payoutSummarySchema = z.object({
   next_payout_run_at: z.string().nullish().catch(null),
   runs_on: z.boolean().catch(false),
   hold_days: z.number().catch(7),
+  /* Proposed to the backend (M4 tiles, 10 Dec; waits on it): payouts recorded and Razorpay fees this India month, and the run's cadence ("weekly"). */
+  payouts_this_month: z.number().nullish().catch(null),
+  fees_this_month: z.coerce.number().nullish().catch(null),
+  run_cadence: z.string().nullish().catch(null),
   /* Batch 8 item 2: {plans:[{id,key,name,commission_bps}]}, null when no plan has one (or an older server). */
   commission: z.object({ plans: z.array(z.object({ id: z.number(), key: z.string().nullish(), name: z.string().nullish(), commission_bps: z.number().catch(0) })).catch([]) }).nullish().catch(null),
 });

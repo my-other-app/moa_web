@@ -5,7 +5,8 @@
  * list call, search (number, name or words), topic, server paging. Each case
  * shows who, when, the subject, its channel and how close its reply time is.
  *
- * Waits on backend: "Any channel" (the list takes no channel filter).
+ * "Any channel" is sent as `channel=`; an older server ignores it, so the
+ * rows of the page that came back are narrowed here as well.
  */
 
 import * as React from "react";
@@ -13,7 +14,7 @@ import { DcPanel, DcSearchField, DcSelect, DcTag } from "@moa/dc";
 import { cn } from "@moa/ui";
 
 import { requesterLabel, type CaseRow } from "@/features/support";
-import { channelLabel } from "@/features/support/schemas";
+import { CHANNEL_LABEL, channelLabel } from "@/features/support/schemas";
 import { usePublicTopics } from "@/features/teamwork";
 import { SectionError, SectionLoading } from "../ui/section";
 import { ListEmpty, ListPager } from "../ui/table";
@@ -58,6 +59,8 @@ export function CaseList({
   onSearch,
   topic,
   onTopic,
+  channel,
+  onChannel,
   offset,
   page,
   onPage,
@@ -69,18 +72,23 @@ export function CaseList({
   onSearch: (v: string) => void;
   topic: string | undefined;
   onTopic: (v: string | undefined) => void;
+  channel: string | undefined;
+  onChannel: (v: string | undefined) => void;
   offset: number;
   page: number;
   onPage: (p: number) => void;
 }) {
   const topics = usePublicTopics();
-  const rows = query.data?.items ?? [];
+  const rows = (query.data?.items ?? []).filter((c) => !channel || c.channel === channel);
   const total = query.data?.total ?? 0;
   return (
-    <DcPanel className="w-full lg:w-[380px] lg:shrink-0">
-      <div className="flex flex-col gap-2 p-3">
+    <DcPanel className="w-full overflow-hidden lg:w-[380px] lg:shrink-0">
+      <div className="flex flex-col gap-2 border-b border-dc-line p-3">
         <DcSearchField value={search} onChange={onSearch} placeholder="Case number, name or words" label="Search cases" />
-        <DcSelect label="Topic" value={topic ?? ""} options={[{ value: "", label: "Any topic" }, ...(topics.data ?? []).map((t) => ({ value: t.key, label: t.label }))]} onChange={(v) => onTopic(v || undefined)} />
+        <div className="grid grid-cols-2 gap-2">
+          <DcSelect label="Channel" value={channel ?? ""} options={[{ value: "", label: "Any channel" }, ...Object.entries(CHANNEL_LABEL).map(([value, label]) => ({ value, label }))]} onChange={(v) => onChannel(v || undefined)} />
+          <DcSelect label="Topic" value={topic ?? ""} options={[{ value: "", label: "Any topic" }, ...(topics.data ?? []).map((t) => ({ value: t.key, label: t.label }))]} onChange={(v) => onTopic(v || undefined)} />
+        </div>
       </div>
       {query.isError ? (
         <SectionError what="Cases" error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />
@@ -98,11 +106,14 @@ export function CaseList({
                   type="button"
                   onClick={() => onPick(c.id)}
                   aria-current={picked === c.id || undefined}
-                  className={cn("flex w-full flex-col gap-1.5 border-t border-dc-line px-4 py-3 text-left hover:bg-dc-subtle", picked === c.id && "bg-dc-sunken")}
+                  className={cn(
+                    "flex w-full flex-col gap-1.5 border-b border-dc-line py-3.5 pr-4 text-left",
+                    picked === c.id ? "border-l-[3px] border-l-dc-accent-line bg-dc-accent-soft pl-4" : "pl-4 hover:bg-dc-subtle"
+                  )}
                 >
                   <span className="flex items-center gap-2">
-                    <span className="dc-small-medium min-w-0 flex-1 truncate text-dc-ink">{requesterLabel(c.requester)}</span>
-                    <span className="dc-caption text-dc-muted">{whenLabel(c.updated_at ?? c.created_at)}</span>
+                    <span className="dc-body-medium min-w-0 flex-1 truncate text-dc-ink">{requesterLabel(c.requester)}</span>
+                    <span className="dc-caption shrink-0 text-dc-muted">{whenLabel(c.created_at)}</span>
                   </span>
                   <span className="dc-small truncate text-dc-text">{c.subject || "(no subject)"}</span>
                   <span className="flex flex-wrap gap-1.5">
@@ -115,7 +126,7 @@ export function CaseList({
           })}
         </ul>
       )}
-      {query.data && rows.length > 0 ? (
+      {query.data && rows.length > 0 && (page > 1 || offset + (query.data?.items.length ?? 0) < total) ? (
         <ListPager offset={offset} shown={rows.length} total={total} hasPrev={page > 1} hasNext={offset + rows.length < total} onPrev={() => onPage(page - 1)} onNext={() => onPage(page + 1)} busy={query.isPlaceholderData} />
       ) : null}
     </DcPanel>
