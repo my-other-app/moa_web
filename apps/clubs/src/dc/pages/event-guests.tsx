@@ -22,7 +22,7 @@
  */
 
 import * as React from "react";
-import { AwardIcon, CheckIcon, DownloadIcon, MoreHorizontalIcon, SearchIcon, SendIcon, UserPlusIcon, UsersIcon, XIcon } from "lucide-react";
+import { AwardIcon, CheckIcon, DownloadIcon, MoreHorizontalIcon, SearchIcon, SendIcon, UserPlusIcon, UsersIcon, XIcon, PanelRightCloseIcon } from "lucide-react";
 import { useListParams } from "@moa/app-kit";
 import {
   Dialog,
@@ -860,7 +860,10 @@ const STAGE_WORD: Record<GuestProfileData["status"]["stage"], { label: string; t
   cancelled: { label: "Gave the ticket back", tone: "neutral" },
   removed: { label: "Removed", tone: "neutral" },
 };
-const stamp = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+const stampDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const stampTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
+/** Figma F2.6: "20 Dec · 18:00". */
+const stamp = { format: (d: Date) => `${stampDay.format(d)} · ${stampTime.format(d)}` };
 
 function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: string; onClose: () => void; onMessage: () => void }) {
   const profile = useGuestProfile(eventId, id);
@@ -875,7 +878,8 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
             Open as page ↗
           </a>
           <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken">
-            <XIcon className="size-4" />
+            {/* Figma F2.6: the panel-collapse glyph, not a cross. */}
+            <PanelRightCloseIcon className="size-4" />
           </button>
         </span>
       </div>
@@ -897,7 +901,7 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
           </div>
           <div className="flex flex-wrap gap-1.5">
             <DcTag tone={STAGE_WORD[p.status.stage].tone}>{STAGE_WORD[p.status.stage].label}</DcTag>
-            {p.status.checked_in ? <DcTag tone="good">{p.check_in?.at ? `Checked in ${dayTime.format(new Date(p.check_in.at))}` : "Checked in"}</DcTag> : null}
+            {p.status.checked_in ? <DcTag tone="good">{p.check_in?.at ? `Checked in ${stampTime.format(new Date(p.check_in.at))}` : "Checked in"}</DcTag> : null}
             {p.status.card_printed ? <DcTag tone="neutral">Card printed</DcTag> : null}
             {p.status.email_bounced ? <DcTag tone="bad">Email bounced</DcTag> : null}
             {p.status.certificate === "issued" ? <DcTag tone="good">Certificate sent</DcTag> : p.status.checked_in ? <DcTag tone="warn">No certificate yet</DcTag> : null}
@@ -918,10 +922,24 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
                 Message
               </DcButton>
             ) : null}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" aria-label="More for this guest" className="grid size-9 place-items-center rounded-dc-img border border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover">
+                  <MoreHorizontalIcon className="size-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[200px]">
+                <DropdownMenuItem asChild>
+                  <a href={`/events/${eventId}/people/${encodeURIComponent(id)}`}>Open as page</a>
+                </DropdownMenuItem>
+                {p.actions.can_check_in && !p.status.checked_in && p.registration_id ? <DropdownMenuItem onSelect={() => mark.mutate(p.registration_id!, { onSuccess: () => void profile.refetch() })}>Check in</DropdownMenuItem> : null}
+                <DropdownMenuItem onSelect={onClose}>Close</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           {p.timeline.length ? (
-            <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[15px]">
+            <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[14px]">
               <h3 className="dc-eyebrow text-dc-muted">Timeline</h3>
               <ol className="flex flex-col gap-2.5">
                 {[...p.timeline]
@@ -942,7 +960,7 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
           ) : null}
 
           {p.answers.length ? (
-            <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[15px]">
+            <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[14px]">
               <h3 className="dc-eyebrow text-dc-muted">Answers</h3>
               <dl className="flex flex-col gap-2.5">
                 {p.answers.map((a) => (
@@ -955,10 +973,10 @@ function GuestPanel({ eventId, id, onClose, onMessage }: { eventId: number; id: 
             </section>
           ) : null}
 
-          <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[15px]">
+          <section className="flex flex-col gap-2.5 border-t border-dc-line pt-[14px]">
             <h3 className="dc-eyebrow text-dc-muted">Contact</h3>
             <ContactLine label="Email" value={p.person.email} />
-            <ContactLine label="Phone" value={p.person.phone} />
+            <ContactLine label="Phone" value={p.person.phone} hidden />
           </section>
         </>
       )}
@@ -973,11 +991,28 @@ function answerText(v: unknown): string {
   return String(v);
 }
 
-function ContactLine({ label, value }: { label: string; value: string | null }) {
+/** Figma F2.6: a phone shows as "+91 ••••• ••151 · Show" until asked for. */
+const maskPhone = (v: string) => {
+  const digits = v.replace(/\D/g, "");
+  const tail = digits.slice(-3);
+  return v.startsWith("+91") ? `+91 ••••• ••${tail}` : `••••• ••${tail}`;
+};
+
+function ContactLine({ label, value, hidden }: { label: string; value: string | null; hidden?: boolean }) {
+  const [shown, setShown] = React.useState(!hidden);
   return (
     <div className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3">
       <span className="dc-caption text-dc-text">{label}</span>
-      <span className="dc-mono truncate text-[12px] text-dc-ink">{value || "—"}</span>
+      <span className="dc-mono truncate text-[12px] text-dc-ink">
+        {!value ? "—" : shown ? value : (
+          <>
+            {maskPhone(value)} ·{" "}
+            <button type="button" className="hover:underline" onClick={() => setShown(true)}>
+              Show
+            </button>
+          </>
+        )}
+      </span>
       {value ? (
         <button
           type="button"
