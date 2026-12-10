@@ -114,6 +114,19 @@ describe("what the form saves about types", () => {
     ]);
   });
 
+  it("sends door sales per type only when the server gave them (G23)", () => {
+    const body = saveTypesBody({
+      several_types: true,
+      ticket_types: [
+        { id: 11, name: "General", price: 0, sell_at_door: true },
+        { id: 12, name: "App Track", price: 0, sell_at_door: false },
+        { id: 13, name: "Business Track", price: 0 },
+      ],
+    })!;
+    expect(body.types.map((t) => t.sell_at_door)).toEqual([true, false, undefined]);
+    expect("sell_at_door" in body.types[2]!).toBe(false);
+  });
+
   it("sends the event's own fee as its types charge: paid from the lowest price", () => {
     const v = feeFromTypes({ several_types: true, has_fee: false, reg_fee: undefined, ticket_types: [{ name: "A", price: 0 }, { name: "B", price: "300" }, { name: "C", price: 150 }] });
     expect([v.has_fee, v.reg_fee]).toEqual([true, 150]);

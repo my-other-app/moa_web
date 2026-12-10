@@ -295,7 +295,7 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
   "event-live": {
     id: 203,
     // Figma's day: 09:00–18:00 on 20 Dec (the same as "2 h ago / in 7 h" on the 11:00 frame clock; F5.2 runs at 10:16).
-    detail: detailOf(203, "live", { event_datetime: LIVE_START, max_participants: null, reg_enddate: at(-17 * H) }),
+    detail: detailOf(203, "live", { event_datetime: LIVE_START, max_participants: null, reg_enddate: "2026-12-20T08:00:00+05:30" }),
     summary: summaryOf(203, "live", {
       door_open: true,
       starts_at: LIVE_START,
@@ -365,6 +365,7 @@ const freeTypes = [
   tt(12, "App Track", "Gemma on Android workshop · Room A", 0, 80, 52, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k12", short_link: "https://myo.app/e/gemini-hack/t/app-track" }),
   tt(13, "Business Track", "AI agents for teams · Room B", 0, 60, 60, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k13" }),
 ];
+const dayTypes = freeTypes.map((t) => ({ ...t, sold: t.id === 11 ? 266 : t.id === 12 ? 63 : 60, available: t.id === 11 ? 34 : t.id === 12 ? 17 : 0, sell_at_door: t.id === 11 }));
 const paidTypes = [
   tt(21, "Early bird", null, 199, 50, 50, { sales_end: "2026-12-14T00:00:00+05:30" }),
   tt(22, "Student", "College ID at the door", 299, 120, 84, { sales_end: "2027-01-04T23:59:00+05:30" }),
@@ -394,7 +395,8 @@ const WAITING = [
 export const TICKETS: Record<number, { types: object; sales: object; codes: object[] | null; waitlist: object }> = {
   201: { types: types(freeTypes.slice(0, 2)), sales: sales(freeTypes.slice(0, 2)), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   202: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
-  203: { types: types(freeTypes.map((t) => ({ ...t, sold: t.id === 11 ? 266 : t.id === 12 ? 63 : 60 }))), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
+  // Figma F8.4: 266 / 63 / 60 taken on the day; door sales on for General only.
+  203: { types: types(dayTypes), sales: sales(dayTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   101: { types: types(freeTypes), sales: sales(freeTypes), codes: [], waitlist: { settings: { enabled: false, offer_hours: 24, allowed: true }, counts: {}, entries: [], total: 0 } },
   205: {
     types: types(paidTypes),

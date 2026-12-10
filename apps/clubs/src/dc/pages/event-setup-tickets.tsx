@@ -89,7 +89,7 @@ export function DcEventSetupTickets({ eventId, edit }: { eventId: number; edit?:
   const stage = stageOf(d, summary.data);
   return (
     <div className="flex flex-col gap-5">
-      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={stage !== "closed"} />
+      <DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={stage !== "closed" && stage !== "live"} />
       <DcEventFormHost eventId={eventId}>
         <TicketsBody stage={stage} detail={d} summary={summary.data} now={now} edit={edit} />
       </DcEventFormHost>
@@ -114,6 +114,8 @@ interface Row {
   end: string;
   link: string | null;
   held: boolean;
+  /** Sold at the door (F8.4); null: the server has no per-type door sales (G23). */
+  door: boolean | null;
 }
 
 function useRows(): { rows: Row[]; several: boolean; available: boolean } {
@@ -140,6 +142,7 @@ function useRows(): { rows: Row[]; several: boolean; available: boolean } {
       end: t.sales_end ?? "",
       link: hiddenTypeLink({ is_hidden: t.is_hidden, link: t.link }),
       held: Boolean(t.has_registrations),
+      door: typeof t.sell_at_door === "boolean" ? t.sell_at_door : null,
     };
   });
   return { rows, several: Boolean(several), available: true };
@@ -489,7 +492,8 @@ function CompactTypes({ rows, active, onPick }: { rows: Row[]; active: number; o
 /** Figma F8.3 draws the editor's boxes with the light line (--dc-line), not the field line. */
 const EDIT_LINE = "border-dc-line";
 
-function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onClose: () => void }) {
+/** `locked`: on the day (Figma F8.4 "Prices and ticket types are locked on the day"), only Places can change. */
+function TypeEditor({ row, several, locked = false, onClose }: { row: Row; several: boolean; locked?: boolean; onClose: () => void }) {
   const { form, eventId, save, saving, savedAt } = useDcEventForm();
   const plan = useEventPlan(eventId);
   const priceLock = plan.featureLock("tickets");
@@ -530,7 +534,7 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
       <DcPanelHeader eyebrow="Edit ticket type" meta={row.name} />
       <div className="flex flex-col gap-4 px-5 py-5">
         <DcField label="Name" htmlFor="tt-name" error={errs.name?.message}>
-          <input id="tt-name" className={cn(dcInput, EDIT_LINE)} maxLength={80} {...form.register(`ticket_types.${i}.name`)} placeholder={i === 0 ? DEFAULT_TYPE_NAME : "Student, VIP, Early bird…"} />
+          <input id="tt-name" disabled={locked} className={cn(dcInput, EDIT_LINE)} maxLength={80} {...form.register(`ticket_types.${i}.name`)} placeholder={i === 0 ? DEFAULT_TYPE_NAME : "Student, VIP, Early bird…"} />
         </DcField>
         {/* Figma F8.3 "price + places" is 88 tall (its focused Places box is 42): the row keeps that height so the fields below sit where Figma has them. */}
         <div className="grid gap-3 sm:min-h-[88px] sm:grid-cols-2">
@@ -539,7 +543,7 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
               <span aria-hidden="true" className="dc-small pointer-events-none absolute left-3 text-dc-muted">
                 ₹
               </span>
-              <input id="tt-price" type="number" min="0" step="any" inputMode="decimal" className={cn(dcInput, EDIT_LINE, "pl-7")} value={String(priceValue)} disabled={priceDisabled} onChange={(e) => setPrice(e.target.value)} />
+              <input id="tt-price" type="number" min="0" step="any" inputMode="decimal" className={cn(dcInput, EDIT_LINE, "pl-7")} value={String(priceValue)} disabled={priceDisabled || locked} onChange={(e) => setPrice(e.target.value)} />
             </span>
           </DcField>
           <DcField label="Places" htmlFor="tt-places" error={errs.capacity?.message} hint={row.sold > 0 ? `Can go up, not below ${n(row.sold)}` : "Blank: no cap"}>
@@ -547,15 +551,15 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
           </DcField>
         </div>
         <DcField label="Description · optional" htmlFor="tt-desc" error={errs.description?.message}>
-          <input id="tt-desc" className={cn(dcInput, EDIT_LINE)} maxLength={500} {...form.register(`ticket_types.${i}.description`)} placeholder="Who it is for, what it includes" />
+          <input id="tt-desc" disabled={locked} className={cn(dcInput, EDIT_LINE)} maxLength={500} {...form.register(`ticket_types.${i}.description`)} placeholder="Who it is for, what it includes" />
         </DcField>
         {/* Figma F8.3: written dates ("Now", "Sat 19 Dec, 18:00"), no captions; the per-person limit isn't on this form (a value set earlier is kept). */}
         <div className="grid gap-3 sm:grid-cols-2">
           <DcField label="On sale from" htmlFor="tt-start" error={errs.sales_start?.message}>
-            <DcDateTimeInput id="tt-start" className={EDIT_LINE} value={draft?.sales_start as string | undefined} placeholder="Now" invalid={Boolean(errs.sales_start)} onChange={(v) => form.setValue(`ticket_types.${i}.sales_start`, v as never, dirty)} />
+            <DcDateTimeInput id="tt-start" disabled={locked} className={EDIT_LINE} value={draft?.sales_start as string | undefined} placeholder="Now" invalid={Boolean(errs.sales_start)} onChange={(v) => form.setValue(`ticket_types.${i}.sales_start`, v as never, dirty)} />
           </DcField>
           <DcField label="Until" htmlFor="tt-end" error={errs.sales_end?.message}>
-            <DcDateTimeInput id="tt-end" className={EDIT_LINE} value={draft?.sales_end as string | undefined} placeholder="When sign-up closes" invalid={Boolean(errs.sales_end)} onChange={(v) => form.setValue(`ticket_types.${i}.sales_end`, v as never, dirty)} />
+            <DcDateTimeInput id="tt-end" disabled={locked} className={EDIT_LINE} value={draft?.sales_end as string | undefined} placeholder="When sign-up closes" invalid={Boolean(errs.sales_end)} onChange={(v) => form.setValue(`ticket_types.${i}.sales_end`, v as never, dirty)} />
           </DcField>
         </div>
         <div className="flex flex-col gap-2.5 rounded-dc-lg border border-dc-line px-3.5 py-3">
@@ -564,7 +568,7 @@ function TypeEditor({ row, several, onClose }: { row: Row; several: boolean; onC
               <span className="dc-small-medium text-dc-ink">Hidden — sold only through its own link</span>
               <span className="dc-caption text-dc-text">It won&apos;t show on the event page.</span>
             </div>
-            <DcSwitch on={hidden} label="Hidden" onChange={(v) => form.setValue(`ticket_types.${i}.is_hidden`, v, dirty)} />
+            <DcSwitch on={hidden} label="Hidden" disabled={locked} onChange={(v) => form.setValue(`ticket_types.${i}.is_hidden`, v, dirty)} />
           </div>
           {hidden ? (
             link ? (
@@ -853,65 +857,90 @@ function GatewayNotice() {
 /* ── On the day (F8.4) ────────────────────────────────────────────────── */
 
 function OnTheDay({ rows, summary, detail, total, taken, onEdit, editing }: { rows: Row[]; summary: EventSummary | undefined; detail: EventDetail; total: number | null; taken: number; onEdit: (i: number | null) => void; editing: number | null }) {
-  const { values } = useDcEventForm();
+  const { form, values } = useDcEventForm();
   const [now] = React.useState(() => Date.now());
   const walkIns = summary?.analytics?.via?.find((v) => v.via === "walkup")?.admits ?? 0;
   const regEnd = values.reg_enddate || summary?.starts_at || detail.event_datetime;
   const closed = regEnd ? new Date(regEnd).getTime() < now : false;
-  const left = total !== null ? Math.max(0, total - taken) : null;
   const several = rows.length > 1;
+  // Per-type door sales (G23): known once the server sends sell_at_door.
+  const doorKnown = rows.some((r) => r.door !== null);
+  const doorRows = rows.filter((r) => r.door);
+  const leftOf = (list: Row[]) => (list.every((r) => r.capacity !== null) ? list.reduce((a, r) => a + Math.max(0, (r.capacity ?? 0) - r.sold), 0) : null);
+  const left = doorKnown ? leftOf(doorRows) : total !== null ? Math.max(0, total - taken) : null;
+  const leftCaption = !doorKnown ? (left !== null ? "Places nobody holds yet" : "No total set") : doorRows.length === 0 ? "Door sales are off" : doorRows.length === rows.length ? "Every ticket type" : `${listOf(doorRows.map((r) => r.name))} only`;
+  const sub = [
+    closed ? `Online sign-up closed${regEnd ? ` at ${clock(new Date(regEnd).toISOString())}` : ""}` : "Online sign-up still open",
+    doorKnown ? (doorRows.length ? `door sales open for ${listOf(doorRows.map((r) => r.name))}` : "no door sales") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const setDoor = (r: Row, on: boolean) => {
+    if (r.door === null) {
+      toast.message("Selling at the door per ticket type isn't on yet", { description: "Walk-ins are added from door mode meanwhile." });
+      return;
+    }
+    form.setValue(`ticket_types.${r.index}.sell_at_door`, on, dirty);
+  };
   if (editing !== null && rows[editing]) {
     return (
       <div className="flex flex-col gap-5">
-        <TitleRow title="Tickets & pricing" sub="Editing on the day: changes apply to new registrations" />
+        <TitleRow title="Tickets & pricing" sub="On the day: places can go up; the rest is locked" />
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_460px]">
           <CompactTypes rows={rows} active={editing} onPick={onEdit} />
-          <TypeEditor key={editing} row={rows[editing]!} several={several} onClose={() => onEdit(null)} />
+          <TypeEditor key={editing} row={rows[editing]!} several={several} locked onClose={() => onEdit(null)} />
         </div>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-5">
-      <TitleRow title="Tickets & pricing" sub={closed ? `Online sign-up closed${regEnd ? ` at ${clock(new Date(regEnd).toISOString())}` : ""}` : "Online sign-up still open"} />
+      <TitleRow title="Tickets & pricing" sub={sub} />
       <div className="grid gap-4 sm:grid-cols-3">
         {/* F8.4: the smaller stat cards (mono caps label, 24px figure). */}
         <DcKpiCard compact label="Taken" value={total !== null ? `${n(taken)} / ${n(total)}` : n(taken)} caption={walkIns ? `Includes ${n(walkIns)} walk-ins` : "Across every ticket type"} />
-        <DcKpiCard compact label="Left at the door" value={left !== null ? n(left) : "No cap"} caption={left !== null ? "Places nobody holds yet" : "No total set"} />
+        <DcKpiCard compact label="Left at the door" value={left !== null ? n(left) : "No cap"} caption={leftCaption} />
         <DcKpiCard compact label="Came so far" value={n(summary?.checked_in ?? 0)} caption="Checked in at the door" />
       </div>
       <DcPanel>
-        <DcPanelHeader eyebrow="At the door" meta="Walk-ins get a ticket with places left" />
-        <div className="dc-caption hidden border-b border-dc-line bg-dc-subtle px-5 py-2 tracking-[0.02em] text-dc-text uppercase md:flex md:gap-x-4">
-          <span className="flex-1">Ticket</span>
-          <span className="w-[140px]">Places</span>
-          <span className="w-[110px]">Status</span>
+        <DcPanelHeader eyebrow="At the door" meta="Walk-ins get the ticket you allow here" />
+        {/* Figma F8.4 grid: ticket · places 120 · sell at the door 150 · status 120, 12 apart, 20 in. */}
+        <div role="row" className="dc-caption grid h-[34px] grid-cols-[minmax(0,1fr)_120px_150px_120px] items-center gap-3 border-y border-dc-line bg-dc-sunken px-5 uppercase text-dc-muted max-md:hidden">
+          <span role="columnheader">Ticket</span>
+          <span role="columnheader">Places</span>
+          <span role="columnheader">Sell at the door</span>
+          <span role="columnheader">Status</span>
         </div>
         <ul className="flex flex-col divide-y divide-dc-line">
           {rows.map((r) => {
             const free = r.capacity !== null ? Math.max(0, r.capacity - r.sold) : null;
             return (
-              <li key={r.index} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-                <button type="button" onClick={() => onEdit(r.index)} className="flex min-w-0 flex-1 basis-[200px] flex-col gap-0.5 text-left">
+              <li key={r.index} className="grid grid-cols-[minmax(0,1fr)_120px_150px_120px] items-center gap-3 px-5 py-3 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:px-4">
+                <button type="button" onClick={() => onEdit(r.index)} className="flex min-w-0 flex-col gap-0.5 text-left max-md:col-span-2">
                   <span className="dc-small-medium text-dc-ink hover:underline">{r.name}</span>
-                  {r.description ? <span className="dc-caption text-dc-text">{r.description}</span> : null}
+                  {r.description ? <span className="dc-caption text-dc-muted">{r.description}</span> : null}
                 </button>
-                <span className="w-[140px]">
-                  <span className="dc-small text-dc-ink tabular-nums">
+                <span className="min-w-0">
+                  <span className="dc-small block text-dc-ink tabular-nums">
                     {n(r.sold)}
                     {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
                   </span>
-                  {r.capacity !== null ? <DcDataBar share={r.sold / r.capacity} tone={free === 0 ? "warn" : "data"} className="mt-1" /> : null}
+                  {/* Figma Labeled Bar: 200 wide, running on under the switch. */}
+                  {r.capacity !== null ? <DcDataBar share={r.sold / r.capacity} tone={free === 0 ? "warn" : "data"} className="relative mt-1 md:w-[200px]" /> : null}
                 </span>
-                <span className="w-[110px]">
+                <span className="relative z-10 flex items-center gap-2">
+                  <DcSwitch on={Boolean(r.door)} label={`Sell ${r.name} at the door`} onChange={(v) => setDoor(r, v)} />
+                  <span className={cn("dc-small", r.door ? "text-dc-ink" : "text-dc-text")}>{r.door ? "On" : "Off"}</span>
+                </span>
+                <span>
                   {free === 0 ? (
-                    <DcTag tone="warn" size="sm">
-                      Full
+                    <DcTag tone="warn">Full</DcTag>
+                  ) : doorKnown && !r.door ? (
+                    <DcTag tone="neutral" dot={false}>
+                      Closed
                     </DcTag>
                   ) : (
-                    <DcTag tone="good" size="sm">
-                      {free === null ? "No cap" : `${n(free)} left`}
-                    </DcTag>
+                    <DcTag tone="good">{free === null ? "No cap" : `${n(free)} left`}</DcTag>
                   )}
                 </span>
               </li>
@@ -920,11 +949,16 @@ function OnTheDay({ rows, summary, detail, total, taken, onEdit, editing }: { ro
         </ul>
       </DcPanel>
       <div className="flex flex-col gap-0.5 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5">
-        <p className="dc-small-medium text-dc-ink">Walk-ins are let in at the door</p>
-        <p className="dc-caption text-dc-text">Door staff add them from door mode. You can still add places here: open a ticket type to change it.</p>
+        <p className="dc-small-medium text-dc-ink">Prices and ticket types are locked on the day</p>
+        <p className="dc-caption text-dc-text">You can still add places or switch door sales. Turning door sales off stops them on every door device at once.</p>
       </div>
     </div>
   );
+}
+
+/** "General", "General and App Track", "General, App Track and Business Track". */
+function listOf(names: string[]): string {
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /* ── Final numbers (F8.5) ─────────────────────────────────────────────── */

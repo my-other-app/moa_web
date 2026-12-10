@@ -108,7 +108,7 @@ export function dcDateTimeText(v: string | null | undefined): string {
  * A date and time field drawn as Figma's text box: the value reads "Sat 19 Dec, 18:00", an empty one shows
  * its placeholder ("Now") in muted. The native picker sits on top, invisible: a click, Enter or Space opens it.
  */
-export function DcDateTimeInput({ id, value, onChange, placeholder, min, max, invalid, className }: { id?: string; value: string | null | undefined; onChange: (v: string) => void; placeholder?: string; min?: string; max?: string; invalid?: boolean; className?: string }) {
+export function DcDateTimeInput({ id, value, onChange, placeholder, min, max, invalid, disabled, className }: { id?: string; value: string | null | undefined; onChange: (v: string) => void; placeholder?: string; min?: string; max?: string; invalid?: boolean; disabled?: boolean; className?: string }) {
   const ref = React.useRef<HTMLInputElement>(null);
   const text = dcDateTimeText(value);
   const open = () => {
@@ -119,7 +119,7 @@ export function DcDateTimeInput({ id, value, onChange, placeholder, min, max, in
     }
   };
   return (
-    <span aria-invalid={invalid || undefined} className={cn(dcInput, "relative flex items-center focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", className)}>
+    <span aria-invalid={invalid || undefined} className={cn(dcInput, "relative flex items-center focus-within:border-dc-ink focus-within:shadow-[0_0_0_3px_var(--dc-focus-halo)]", disabled && "bg-dc-sunken opacity-55", className)}>
       <span aria-hidden="true" className={cn("min-w-0 flex-1 truncate", text ? "text-dc-ink" : "text-dc-muted")}>
         {text || placeholder}
       </span>
@@ -131,6 +131,7 @@ export function DcDateTimeInput({ id, value, onChange, placeholder, min, max, in
         min={min}
         max={max}
         aria-invalid={invalid || undefined}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         onClick={open}
         onKeyDown={(e) => {
@@ -139,7 +140,7 @@ export function DcDateTimeInput({ id, value, onChange, placeholder, min, max, in
             open();
           }
         }}
-        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
       />
     </span>
   );

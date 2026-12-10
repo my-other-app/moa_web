@@ -49,6 +49,11 @@ export const ticketTypeSchema = z.object({
   link: optionalText.catch(null),
   /** A short form of `link` to read out or print (Figma F8.3 "myo.app/e/gemini-hack/t/app-track"). Backend ask; optional. */
   short_link: optionalText.catch(null),
+  /**
+   * Sold to walk-ins at the door (Figma F8.4 "Sell at the door"). Backend ask (G23); null or missing: the server
+   * doesn't have per-type door sales yet, so the switch can't be saved.
+   */
+  sell_at_door: z.boolean().nullish().catch(null).transform((v) => v ?? null),
 });
 export type TicketType = z.infer<typeof ticketTypeSchema>;
 
@@ -265,6 +270,8 @@ export const ticketTypeDraftSchema = z
     has_registrations: z.boolean().optional(),
     link: z.string().nullish(),
     short_link: z.string().nullish(),
+    /** Undefined/null: the server has no per-type door sales (G23); sent only when it was given. */
+    sell_at_door: z.boolean().nullish(),
   })
   .superRefine((v, ctx) => {
     if (v.sales_start && v.sales_end && v.sales_end <= v.sales_start) {
@@ -297,6 +304,7 @@ export function draftOf(t: TicketType): TicketTypeDraft {
     has_registrations: t.has_registrations,
     link: t.link,
     short_link: t.short_link,
+    sell_at_door: t.sell_at_door,
   };
 }
 
@@ -330,6 +338,7 @@ export interface TicketTypeItemBody {
   sales_end: string | null;
   is_hidden: boolean;
   per_person_limit: number | null;
+  sell_at_door?: boolean;
 }
 
 export interface SaveTypesBody {
@@ -354,6 +363,7 @@ function itemOf(t: TicketTypeDraft): TicketTypeItemBody {
     sales_end: t.sales_end || null,
     is_hidden: Boolean(t.is_hidden),
     per_person_limit: asNumber(t.per_person_limit),
+    ...(typeof t.sell_at_door === "boolean" ? { sell_at_door: t.sell_at_door } : {}),
   };
 }
 

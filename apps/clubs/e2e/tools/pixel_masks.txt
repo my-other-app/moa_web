@@ -27,3 +27,7 @@ F8.2-tickets-paid both 398,700,1000,884
 F8.3-tickets-edit both 1168,448,1378,518 970,839,1185,861
 # Standing rule (owner, 11 Dec), Figma data slip: F8.3's App Track sells "Until Sat 19 Dec, 18:00", but F8.1 and F8.3's own list show it with no end ("on sale until" would follow its description); we keep it open to the close of sign-up.
 F8.3-tickets-edit both 1180,640,1366,670
+# Standing rule (owner, 11 Dec), Figma data slips on F8.4: "Includes 38 walk-ins" and "Came so far 164" for the same day F5.2/F1.3 count 4 walk-ins and 212 in (we keep those); "Left at the door 31" beside General's own "34 left" (266 / 300; we show 34); App Track's meta "Room A seats are set — no door sales" where every other frame gives its description.
+F8.4-tickets-day both 416,345,600,365 1092,311,1150,343 754,311,800,343 416,576,660,596
+# Same slip as F8.1 (owner decision 2, 11 Dec): F8.4's main card hugs its content and stops at y 784; we keep the full-height card.
+F8.4-tickets-day both 0,776,1440,963
