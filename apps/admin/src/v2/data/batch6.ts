@@ -92,6 +92,11 @@ export const deletedBySchema = z.object({
         id: z.coerce.number(),
         deleted_by: z.object({ id: z.coerce.number().nullish(), name: z.string().nullish() }).nullish().catch(null),
         deleted_at: z.string().nullish().catch(null),
+        /** S5: null until a timed purge exists. */
+        removed_for_good_at: z.string().nullish().catch(null),
+        /** Proposed (batch 22, optional): "rejected" | "deleted", and the reason given. */
+        how: z.string().nullish().catch(null),
+        reason: z.string().nullish().catch(null),
       }),
     )
     .catch([]),

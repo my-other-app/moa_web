@@ -1,0 +1,79 @@
+{
+ "_doc": "S5 Trash (709:11591): Figma's two deleted clubs with deleted-by (D23) + proposed how/reason/removed_for_good_at; counts Events 5, Organisations 1, Badges 0, Speakers 1.",
+ "GET /api/v1/clubs/admin/deleted/list?offset=0&limit=25": {
+  "items": [
+   {
+    "id": 9101,
+    "name": "Code Cafe Kottayam",
+    "logo": null,
+    "slug": "code-cafe-kottayam"
+   },
+   {
+    "id": 9102,
+    "name": "Test club — please ignore",
+    "logo": null,
+    "slug": "test-club"
+   }
+  ],
+  "total": 2,
+  "limit": 25,
+  "offset": 0
+ },
+ "GET /api/v1/events/admin/deleted/list?offset=0&limit=25": {
+  "items": [],
+  "total": 5,
+  "limit": 25,
+  "offset": 0
+ },
+ "GET /api/v1/orgs/deleted/list?offset=0&limit=25": {
+  "items": [],
+  "total": 1,
+  "limit": 25,
+  "offset": 0
+ },
+ "GET /api/v1/admin/trash/badges?limit=50": {
+  "items": [],
+  "next_before": null
+ },
+ "GET /api/v1/admin/trash/speakers?limit=50": {
+  "items": [
+   {
+    "id": 77,
+    "display_name": "Arun Prakash",
+    "deleted_at": "2026-12-01T10:00:00+05:30",
+    "deleted_by": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    }
+   }
+  ],
+  "next_before": null
+ },
+ "GET /api/v1/admin/trash/deleted-by?kind=club&ids=9101,9102": {
+  "kind": "club",
+  "items": [
+   {
+    "id": 9101,
+    "deleted_by": {
+     "id": 12,
+     "name": "Kiran V."
+    },
+    "deleted_at": "2026-12-03T15:10:00+05:30",
+    "removed_for_good_at": "2027-01-02T15:10:00+05:30",
+    "how": "rejected",
+    "reason": "not a student club"
+   },
+   {
+    "id": 9102,
+    "deleted_by": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "deleted_at": "2026-11-10T11:00:00+05:30",
+    "removed_for_good_at": "2026-12-10T11:00:00+05:30",
+    "how": "deleted",
+    "reason": null
+   }
+  ]
+ }
+}
