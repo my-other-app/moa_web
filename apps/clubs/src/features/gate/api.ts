@@ -97,6 +97,15 @@ export async function checkInByHand(key: string | null, eventId: number, registr
   return scanResultSchema.parse(await gateClient(key).post<unknown>(`${base(eventId)}/check-in/${encodeURIComponent(registrationId)}`, { door, ...(testMode ? { test_mode: true } : {}) }));
 }
 
+/**
+ * An organiser lets a guest who is already in through again (owner, 11 Dec:
+ * organiser override only; backend batch 21 records and counts each one).
+ * Volunteers never see the button; the server refuses them too.
+ */
+export async function letInAgain(key: string | null, eventId: number, registrationId: string, door: string | null) {
+  return scanResultSchema.parse(await gateClient(key).post<unknown>(`${base(eventId)}/check-in/${encodeURIComponent(registrationId)}`, { door, again: true, ...(testMode ? { test_mode: true } : {}) }));
+}
+
 export async function undoCheckIn(key: string | null, eventId: number, registrationId: string) {
   await gateClient(key).del<unknown>(`${base(eventId)}/check-in/${encodeURIComponent(registrationId)}`);
 }

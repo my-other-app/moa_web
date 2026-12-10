@@ -662,7 +662,7 @@ export const posterBoard = {
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const sent = (outcome: "delivered" | "read" | "bounced" | null) => [{ channel: "email", status: outcome === "bounced" ? "failed" : "sent", outcome, attempts: 1, sent_at: ago(30) }];
-const guest = (i: number, full_name: string, email: string, institution: string | null, role: "attendee" | "speaker" | "staff", type: string, code: string, outcome: "delivered" | "read" | "bounced" | null, hours: number, attended = false) => ({
+const guest = (i: number, full_name: string, email: string, institution: string | null, role: "attendee" | "speaker" | "staff", type: string, code: string, outcome: "delivered" | "read" | "bounced" | null, hours: number | string, attended = false) => ({
   id: `g${i}`,
   ticket_id: code,
   event_id: 0,
@@ -674,20 +674,21 @@ const guest = (i: number, full_name: string, email: string, institution: string 
   ticket_type_name: type,
   is_paid: true,
   is_attended: attended,
-  created_at: ago(hours),
+  created_at: typeof hours === "string" ? hours : ago(hours),
   ticket_deliveries: outcome === null ? [] : sent(outcome),
   email_bounced_at: outcome === "bounced" ? ago(20) : null,
   missing_answers: [],
 });
+// Figma F2.1's dates: Today 09:12 / 08:40, Yesterday ×2, 1 Dec ×2, 30 Nov, 29 Nov.
 export const GUESTS = [
-  guest(1, "Anjali Menon", "anjali.m@example.com", "College of Engineering Trivandrum", "attendee", "General", "MOA-Q7DVD-888N9", "delivered", 2, true),
-  guest(2, "Arun Nair", "rahul.n@example.com", null, "attendee", "App Track", "MOA-3FUA8-6QURN", "read", 3),
-  guest(3, "Fathima Rasheed", "fathima.r@example.com", "MES College of Engineering", "attendee", "General", "MOA-VD3PZ-2UREV", "delivered", 26),
-  guest(4, "Arjun Pillai", "arjun.p@example.com", null, "speaker", "Business Track", "MOA-J7NAF-62RC2", "read", 28, true),
-  guest(5, "Sneha Thomas", "sneha.t@example.com", "TKM College of Engineering", "attendee", "General", "MOA-5PYVA-MVRSE", "delivered", 120),
-  guest(6, "Varun Prasad", "varun.p@example.com", "Sree Chitra Thirunal College", "staff", "General", "MOA-R3Q8H-WCTCN", "read", 124, true),
-  guest(7, "Meera Krishnan", "meera.k@example.com", null, "attendee", "App Track", "MOA-UGU8T-QYB5B", "bounced", 150),
-  guest(8, "Joel Mathew", "joel.m@example.com", "LBS Institute of Technology", "attendee", "General", "MOA-P9H5P-26N8R", "delivered", 170),
+  guest(1, "Anjali Menon", "anjali.m@example.com", "College of Engineering Trivandrum", "attendee", "General", "MOA-Q7DVD-888N9", "delivered", "2026-12-14T09:12:00+05:30", true),
+  guest(2, "Arun Nair", "rahul.n@example.com", null, "attendee", "App Track", "MOA-3FUA8-6QURN", "read", "2026-12-14T08:40:00+05:30"),
+  guest(3, "Fathima Rasheed", "fathima.r@example.com", "MES College of Engineering", "attendee", "General", "MOA-VD3PZ-2UREV", "delivered", "2026-12-13T07:00:00+05:30"),
+  guest(4, "Arjun Pillai", "arjun.p@example.com", null, "speaker", "Business Track", "MOA-J7NAF-62RC2", "read", "2026-12-13T05:00:00+05:30", true),
+  guest(5, "Sneha Thomas", "sneha.t@example.com", "TKM College of Engineering", "attendee", "General", "MOA-5PYVA-MVRSE", "delivered", "2026-12-01T16:00:00+05:30"),
+  guest(6, "Varun Prasad", "varun.p@example.com", "Sree Chitra Thirunal College", "staff", "General", "MOA-R3Q8H-WCTCN", "read", "2026-12-01T12:00:00+05:30", true),
+  guest(7, "Meera Krishnan", "meera.k@example.com", null, "attendee", "App Track", "MOA-UGU8T-QYB5B", "bounced", "2026-11-30T11:00:00+05:30"),
+  guest(8, "Joel Mathew", "joel.m@example.com", "LBS Institute of Technology", "attendee", "General", "MOA-P9H5P-26N8R", "delivered", "2026-11-29T15:00:00+05:30"),
 ];
 export const deliverySummary = (n: number, missing = 3) => ({ kind: "ticket", registrations: n, revoked: 0, providers: [], channels: [{ channel: "email", sent: n - missing, failed: missing ? 1 : 0, skipped: 0, pending: 0, unsent: missing ? missing - 1 : 0 }] });
 export const guestProfile = {

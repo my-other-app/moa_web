@@ -175,28 +175,52 @@ export const OFFLINE_DESK_CARD: OutcomeCardModel = {
  * BATCH14 door test mode: the same card a real scan gives, marked as a test,
  * saying whether the guest would have been let in. Nobody was admitted.
  */
-export const outcomeCard = (res: ScanResult, door: string): OutcomeCardModel => {
-  const card = realOutcomeCard(res, door);
+export const outcomeCard = (res: ScanResult, door: string, viewer: { organiser?: boolean } = {}): OutcomeCardModel => {
+  const card = realOutcomeCard(res, door, Boolean(viewer.organiser));
   if (!res.test_mode) return card;
-  const would = res.test ? (res.test.would_admit ? "Would be let in" : res.test.door_open ? "Would not be let in" : "Would not be let in: the door is shut") : "Test scan";
-  return { ...card, tone: res.test?.would_admit ? "admit" : card.tone === "admit" ? "caution" : card.tone, tag: `Test · ${would}`, note: [card.note, "Test mode: nobody was checked in."].filter(Boolean).join(" ") };
+  // Owner, 11 Dec: someone already in is refused at the door; in test mode the card says so.
+  const would =
+    res.outcome === "ALREADY_CHECKED_IN"
+      ? "Would be refused: already in"
+      : res.test
+        ? res.test.would_admit
+          ? res.again
+            ? "Would be let in again"
+            : "Would be let in"
+          : res.test.door_open
+            ? "Would not be let in"
+            : "Would not be let in: the door is shut"
+        : "Test scan";
+  const tone = res.outcome === "ALREADY_CHECKED_IN" ? card.tone : res.test?.would_admit ? "admit" : card.tone === "admit" ? "caution" : card.tone;
+  return { ...card, tone, tag: `Test · ${would}`, note: [card.note, "Test mode: nobody was checked in."].filter(Boolean).join(" ") };
 };
 
-const realOutcomeCard = (res: ScanResult, door: string): OutcomeCardModel => {
+const realOutcomeCard = (res: ScanResult, door: string, organiser: boolean): OutcomeCardModel => {
   const a = res.attendee;
   const who = a ? a.name : "This guest";
   const sub = a ? [a.ticket_id, (ROLE_LABEL[a.role] ?? a.role).toUpperCase(), door.toUpperCase()].filter(Boolean).join(" · ") : undefined;
   switch (res.outcome) {
     case "CHECKED_IN":
+      if (res.again)
+        return {
+          tone: "admit",
+          tag: "Let in again",
+          title: `${who} — let in again.`,
+          sub,
+          note: res.reentries ? `Recorded: ${res.reentries === 1 ? "their first re-entry" : `re-entry ${res.reentries}`}.` : "Recorded as a re-entry.",
+        };
       return { tone: "admit", tag: res.replayed ? "Already recorded" : "Welcome in", title: `${who} — welcome in.`, sub };
     case "ALREADY_CHECKED_IN":
+      // Owner, 11 Dec: a guest already in is not admitted again at the door; only an organiser can let them in again.
       return {
-        tone: "caution",
+        tone: organiser ? "caution" : "refuse",
         tag: "Already in",
         title: `${who} already checked in.`,
         sub,
         attribution: res.checked_in_by && res.checked_in_at ? `${res.checked_in_by.name} at ${res.checked_in_by.door}, ${ago(res.checked_in_at)}.` : undefined,
-        note: "A second scan is normal — nothing went wrong. Wave them through.",
+        note: organiser
+          ? "Let them in again only if they left and came back. Each re-entry is recorded."
+          : "Don't let them through on this ticket. If they left and came back, ask an organiser — only they can let someone in again.",
       };
     case "WRONG_EVENT":
       return {

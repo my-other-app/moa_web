@@ -4,7 +4,7 @@ import * as React from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@moa/api";
 
-import { captureContact, checkInByHand, fetchGateContext, fetchGateQuestGuest, handOverQuestReward, registerWalkup, saveGateAnswers, scanBatch, scanTicket, searchGuests, undoCheckIn, fetchGateStoreOrders, gateHandOver, fetchGateCatalog } from "./api";
+import { captureContact, checkInByHand, letInAgain, fetchGateContext, fetchGateQuestGuest, handOverQuestReward, registerWalkup, saveGateAnswers, scanBatch, scanTicket, searchGuests, undoCheckIn, fetchGateStoreOrders, gateHandOver, fetchGateCatalog } from "./api";
 import { askedAgainAt, isDue, scanQueue, supportsQueue, type QueuedScan } from "./lib/queue";
 import { looksLikeAdmissionNumber, looksLikeTicketCode } from "./lib/ticket-code";
 import type { ReplayedScan } from "./lib/replay";
@@ -223,6 +223,14 @@ export function useCheckInByHand(key: string | null, eventId: number) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ registrationId, door }: { registrationId: string; door: string | null }) => checkInByHand(key, eventId, registrationId, door),
+    onSuccess: () => qc.invalidateQueries({ queryKey: gateKey(eventId) }),
+  });
+}
+
+export function useLetInAgain(key: string | null, eventId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ registrationId, door }: { registrationId: string; door: string | null }) => letInAgain(key, eventId, registrationId, door),
     onSuccess: () => qc.invalidateQueries({ queryKey: gateKey(eventId) }),
   });
 }

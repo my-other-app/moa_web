@@ -10,7 +10,7 @@ import { formatDateTime } from "@moa/app-kit";
 
 import { gateHeaders, sendCardToPrinter } from "../api";
 import { outcomeCard, type OutcomeCardModel } from "../lib/outcome-copy";
-import { useCheckInByHand, useGuestSearch } from "../queries";
+import { useCheckInByHand, useLetInAgain, useGuestSearch } from "../queries";
 import { ROLE_LABEL, SEARCH_MIN, missingOf, type DoorPurpose, type GateContext } from "../schemas";
 import { DeskGuest } from "./desk-rewards";
 import { DOOR_LABEL, DoorSpinner } from "./door-kit";
@@ -30,6 +30,9 @@ export function FindPanel({ gateKey, ctx, door, purpose = null }: { gateKey: str
   }, [q]);
   const results = useGuestSearch(gateKey, ctx.event.id, settled);
   const byHand = useCheckInByHand(gateKey, ctx.event.id);
+  const again = useLetInAgain(gateKey, ctx.event.id);
+  // Owner, 11 Dec: only an organiser (full gate access) can let someone already in through again.
+  const organiser = ctx.permissions.full;
   const [card, setCard] = React.useState<OutcomeCardModel | null>(null);
   const [printing, setPrinting] = React.useState<string | null>(null);
   // With a print station online, "Print" asks where: the station (the default) or this screen.
@@ -44,10 +47,21 @@ export function FindPanel({ gateKey, ctx, door, purpose = null }: { gateKey: str
   const admit = async (id: string) => {
     try {
       const res = await byHand.mutateAsync({ registrationId: id, door });
-      setCard(outcomeCard(res, door));
+      setCard(outcomeCard(res, door, { organiser }));
       void results.refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : purpose === "station" ? "Could not record the visit" : "Could not check them in");
+    }
+  };
+  const letIn = async (id: string) => {
+    try {
+      const res = await again.mutateAsync({ registrationId: id, door });
+      // A server without re-entries answers "already in": say so rather than pretend.
+      if (res.outcome === "ALREADY_CHECKED_IN" && !res.again && !res.test_mode) toast.error("Letting someone in again isn't switched on yet. Try again after the next update.");
+      setCard(outcomeCard(res, door, { organiser }));
+      void results.refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not let them in again");
     }
   };
   if (purpose === "swag_desk" && deskGuest)
@@ -128,6 +142,11 @@ export function FindPanel({ gateKey, ctx, door, purpose = null }: { gateKey: str
                     <CheckIcon aria-hidden="true" className="size-3.5" />
                     In · {formatDateTime(r.checked_in_at)}
                   </span>
+                  {organiser ? (
+                    <Button type="button" size="lg" variant="secondary" disabled={again.isPending} onClick={() => void letIn(r.id)}>
+                      Let in again
+                    </Button>
+                  ) : null}
                   {mayPrint(r.badge_printed_at) ? (
                     <Button type="button" size="lg" variant="secondary" aria-label={`Print card for ${r.name}`} onClick={() => (stationOnline ? setChoosing({ id: r.id, name: r.name }) : printHere(r.id))}>
                       <PrinterIcon /> Print

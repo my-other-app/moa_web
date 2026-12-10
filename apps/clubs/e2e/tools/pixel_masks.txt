@@ -17,3 +17,5 @@ F5.4-door-report both 535,236,582,252 990,510,1034,528
 F5.4-door-report both 920,434,1016,452
 # Owner rule (11 Dec), Figma slip: F8.2 says "40 days to go" for Sat 9 Jan on a 14 Dec clock (F26.1 says "2 days to go" on 7 Jan); we show the true count.
 F8.2-tickets-paid both 690,132,790,154
+# O10 (owner, 8 Dec, approved difference): the list holds confirmed guests only, so no "Confirmed 141" chip (the chips after Everyone sit one chip to the left) and Arjun reads "Read", not Figma's "Waiting review".
+F2.1-guests-coming-in both 512,336,1040,376 1136,676,1250,714

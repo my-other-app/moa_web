@@ -103,12 +103,12 @@ describe("the outcome card", () => {
     expect(onDismiss).toHaveBeenCalledOnce();
   });
 
-  it("reads an admission, a repeat and an unverified offline scan in admit, caution and caution", () => {
+  it("reads an admission, a repeat (refused for a volunteer, owner 11 Dec) and an unverified offline scan in admit, refuse and caution", () => {
     const { unmount } = render(<OutcomeCard card={outcomeCard(result({}), "Gate A")} onDismiss={() => {}} />);
     expect(screen.getByRole("status")).toHaveAttribute("data-tone", "admit");
     unmount();
     const again = render(<OutcomeCard card={outcomeCard(result({ outcome: "ALREADY_CHECKED_IN", checked_in_at: new Date().toISOString(), checked_in_by: { name: "Vani", door: "Gate B" } }), "Gate A")} onDismiss={() => {}} />);
-    expect(screen.getByRole("status")).toHaveAttribute("data-tone", "caution");
+    expect(screen.getByRole("status")).toHaveAttribute("data-tone", "refuse");
     expect(screen.getByText("Already scanned by")).toBeInTheDocument();
     again.unmount();
     render(<OutcomeCard card={UNVERIFIED_CARD} onDismiss={() => {}} />);

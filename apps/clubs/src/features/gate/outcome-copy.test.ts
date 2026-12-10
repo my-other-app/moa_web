@@ -24,11 +24,27 @@ describe("the outcome card", () => {
     expect(c.sub).toBe("MOA-1 · SPEAKER · GATE A");
   });
 
-  it("says who scanned them already, and that nothing went wrong", () => {
+  it("refuses a guest already in at a volunteer's door and sends them to an organiser (owner, 11 Dec)", () => {
     const c = outcomeCard({ ...base, outcome: "ALREADY_CHECKED_IN", checked_in_at: new Date(Date.now() - 5 * 60_000).toISOString(), checked_in_by: { name: "Vani", door: "Gate B" } }, "Gate A");
-    expect(c.tone).toBe("caution");
+    expect(c.tone).toBe("refuse");
+    expect(c.tag).toBe("Already in");
     expect(c.attribution).toBe("Vani at Gate B, 5 minutes ago.");
-    expect(c.note).toContain("Wave them through");
+    expect(c.note).toContain("only they can let someone in again");
+  });
+
+  it("tells an organiser each re-entry is recorded, and names a let-in-again", () => {
+    const already = outcomeCard({ ...base, outcome: "ALREADY_CHECKED_IN" }, "Gate A", { organiser: true });
+    expect(already.tone).toBe("caution");
+    expect(already.note).toContain("Each re-entry is recorded");
+    const again = outcomeCard({ ...base, again: true, reentries: 2 }, "Gate A", { organiser: true });
+    expect(again.tag).toBe("Let in again");
+    expect(again.note).toBe("Recorded: re-entry 2.");
+  });
+
+  it("in test mode says a guest already in would be refused", () => {
+    const c = outcomeCard({ ...base, outcome: "ALREADY_CHECKED_IN", test_mode: true, test: { would_admit: false, door_open: true } }, "Gate A");
+    expect(c.tag).toBe("Test · Would be refused: already in");
+    expect(c.tone).toBe("refuse");
   });
 
   it("names the other event, the revocation, the fee and the shut door", () => {

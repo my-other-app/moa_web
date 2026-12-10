@@ -25,7 +25,18 @@
   - a free event with several types draws no Waitlist panel (Figma F8.1); it stays in Setup › Features.
   - Mask: F8.2 "40 days to go" (Figma slip, see pixel_masks.txt).
 
+- **F2.1:** O10's mask now covers the chip row after Everyone and Arjun's status cell ("Waiting review" in Figma); edges pass (1.36 / 1.24, 0 edges). Guest dates pinned to Figma's (Today 09:12 … 29 Nov). Copy still differs in the counts (below).
+
+- **Door re-entry (owner decision relayed 11 Dec: organiser override only).** Gate console (scan and Find):
+  - a volunteer who scans a guest already in gets a red "Already in" card that says not to admit and to fetch an organiser;
+  - an organiser (`permissions.full`) gets an amber card with **Let {name} in again**, and Find shows **Let in again** beside "In · time". It posts `POST /gate/.../check-in/{id}` `{door, again: true}` (plus `test_mode` in test mode). The answer is a CHECKED_IN with `again` (and `reentries` when sent), shown as "Let in again · Recorded: re-entry N".
+  - A server without batch 21 answers "already in"; the console then says the feature isn't on yet rather than pretending.
+  - In test mode, an already-in scan reads "Test · Would be refused: already in".
+  - `again` / `reentries` are optional in the scan schema. The dashboard's admissions log already tints `again` rows ("Already in — let in again", Figma F5.2). Tests are in outcome-copy.test.ts and gate.test.tsx.
+  - **Contract assumed** (batch 21 has no doc yet): the `again: true` body on the hand check-in route, and `again`/`reentries` on the result. If batch 21 picks another route, change `letInAgain` in features/gate/api.ts.
+
 **Owner questions (new)**
+- F2.1 counts: Figma says "182 registered · 141 confirmed · 41 waiting", "141 of 141 sent their ticket", "Everyone 182" and a pager "of 389 guests" (389 is a slip). Under O10 the list holds confirmed guests only, and our fixture has 182 confirmed (F1.2's "182 registered"), so we show "223 registered · 182 confirmed · 41 waiting" and "179 of 182". *Recommend:* make the sample event 141 confirmed + 41 waiting everywhere (F1.2 then reads 182 registered including the 41), show "Everyone 141" as O10 implies, and mask Everyone's count and the 389 pager as slips.
 - F8.2: Figma's CLUBMEMBER row is 125px tall because of an empty 87×100 spacer in it; the other rows are 53. *Recommend:* treat it as a Figma slip, keep every row 53 and mask that row.
 - F8.1: Figma's main card stops at y 836 (it hugs the content) while every other frame runs it to the bottom. *Recommend:* a Figma slip; keep the card full height and mask the strip below 836.
 

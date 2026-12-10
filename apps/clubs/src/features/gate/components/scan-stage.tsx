@@ -10,7 +10,7 @@ import { PrintChoice } from "@/features/printing";
 import { gateHeaders, isGateTestMode, sendCardToPrinter } from "../api";
 import { afterHandover, OFFLINE_ADMISSION_NUMBER_CARD, OFFLINE_DESK_CARD, OFFLINE_NOT_A_TICKET_CARD, STATION_SAVED_CARD, UNVERIFIED_CARD, needsHandCheckIn, offlineRepeatCard, outcomeCard, stationOfflineRepeatCard, type OutcomeCardModel } from "../lib/outcome-copy";
 import { cameraProblem, startScanner, type Scanner } from "../lib/scanner";
-import { useCheckInByHand, useScanMutation, type Enqueue } from "../queries";
+import { useCheckInByHand, useLetInAgain, useScanMutation, type Enqueue } from "../queries";
 import { missingOf, newRef, type DoorPurpose, type GateContext, type ScanBody, type ScanResult } from "../schemas";
 import { CaptureSheet } from "./capture-sheet";
 import { MissingAnswersStrip } from "./missing-answers-sheet";
@@ -48,6 +48,9 @@ export function ScanStage({ gateKey, ctx, door, online, enqueue, purpose = null 
   const scan = useScanMutation(gateKey, ctx.event.id, enqueue, purpose);
   const copy = STAGE_COPY[purpose ?? "entrance"];
   const byHand = useCheckInByHand(gateKey, ctx.event.id);
+  const again = useLetInAgain(gateKey, ctx.event.id);
+  // Owner, 11 Dec: only an organiser (full gate access) can let someone already in through again.
+  const organiser = ctx.permissions.full;
   const [card, setCard] = React.useState<{ model: OutcomeCardModel; response: ScanResult | null; captureAsk: boolean; n?: number } | null>(null);
   const [printing, setPrinting] = React.useState<string | null>(null);
   const printCard = React.useCallback(
@@ -71,7 +74,7 @@ export function ScanStage({ gateKey, ctx, door, online, enqueue, purpose = null 
       clearTimeout(dismissTimer.current);
       const ask = r.capture.ask && !!r.attendee;
       answers.current += 1;
-      setCard({ model: outcomeCard(r, door), response: r, captureAsk: ask, n: answers.current });
+      setCard({ model: outcomeCard(r, door, { organiser }), response: r, captureAsk: ask, n: answers.current });
       // A first admission prints the card when the event says so: at the print
       // station when one is online (this door's, else any), else on this screen.
       if (r.outcome === "CHECKED_IN" && r.badge.auto && r.attendee) {
@@ -89,7 +92,7 @@ export function ScanStage({ gateKey, ctx, door, online, enqueue, purpose = null 
       // So does a station's visit: the next visitor is already in the queue. A swag desk's rewards stay.
       if (r.outcome === "STATION_VISIT") dismissTimer.current = setTimeout(() => setCard(null), 5000);
     },
-    [door, printCard, stationOnline, gateKey, ctx.event.id]
+    [door, organiser, printCard, stationOnline, gateKey, ctx.event.id]
   );
 
   const submit = React.useCallback(
@@ -126,6 +129,17 @@ export function ScanStage({ gateKey, ctx, door, online, enqueue, purpose = null 
       show(await byHand.mutateAsync({ registrationId, door }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not check them in");
+    }
+  };
+
+  const letIn = async (registrationId: string) => {
+    try {
+      const r = await again.mutateAsync({ registrationId, door });
+      // A server without re-entries answers "already in": say so rather than pretend.
+      if (r.outcome === "ALREADY_CHECKED_IN" && !r.again && !r.test_mode) toast.error("Letting someone in again isn't switched on yet. Try again after the next update.");
+      show(r);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not let them in again");
     }
   };
 
@@ -169,6 +183,13 @@ export function ScanStage({ gateKey, ctx, door, online, enqueue, purpose = null 
       <div className={card ? "lg:order-2" : "hidden lg:order-2 lg:block"}>
         {card ? (
           <OutcomeCard card={card.model} onDismiss={() => setCard(null)}>
+            {organiser && !purpose && card.response?.outcome === "ALREADY_CHECKED_IN" && card.response.attendee ? (
+              <div className="border-line-soft flex flex-col gap-2 border-t px-4 py-3">
+                <Button type="button" size="lg" className="w-full" disabled={again.isPending} onClick={() => void letIn(card.response!.attendee!.id)}>
+                  {again.isPending ? "Letting them in…" : `Let ${card.response.attendee.name} in again`}
+                </Button>
+              </div>
+            ) : null}
             {needsHandCheckIn(card.response) ? (
               <div className="border-line-soft flex flex-col gap-2 border-t px-4 py-3">
                 <Button type="button" size="lg" className="w-full" disabled={byHand.isPending} onClick={() => void admitByHand(card.response!.attendee!.id)}>
