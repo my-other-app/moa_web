@@ -138,3 +138,13 @@ Branch `feat/admin-redesign`. New admin is built beside the old one under `/v2` 
 - N1 not started: Figma's reader has no side panel (assignee / status / priority / topic / tags / timers / linked records), no Attach files, no Ask an owner; composer is Reply / Internal note + "Insert a saved reply" + "Sends from support@ · marks 'Waiting on them'" + Send reply; list has Any channel + Any topic side by side, selected row yellow. Needs an owner call on where the case controls go (Q-N1-panel) before a pass is possible; fixture also needs GET /support/topics and /admin/support/saved-replies.
 - M4 not started: fixture missing (/admin/payouts?owing=true…, ?limit=1, /summary) and the frame is the Record a payout dialog open (needs a frame `open` step in capture.mjs). Light ref only.
 - Harness: `PX_PROBE_FONT=1` with `PX_PROBE` prints computed font size/weight/tracking/opsz. The /dc-preview seed no longer pre-fills ["admin","admins"] on the admins screen (S1 reads its gateway fixture).
+
+## 10 Dec, pixel lane 6 (admin)
+- Q-text-14 settled, not a token issue: the admin Figma's 14px styles are App/Body (DM Sans Regular 400, opsz 14, 0 tracking, 20px) and App/Body Medium (500, same) — identical to clubs. The "1.7% narrower" was weight: every Details value (C1, P1, …) is App/Body Medium in Figma and was `dc-body` (400) in `Facts`. Now `dc-body-medium`. C1 L 1.95 → 1.65 / D 1.76 → 1.47; P1 L 1.54 / D 1.38.
+- S1 done: fixture sends Figma's counts as optional server fields `total` (10) and `by_role` (2/4/1/1/2); the eyebrow says "10 admins · showing 6" only when the server's total is larger than what it sent (no filter/search). L 1.52 / D 1.40, no edge off. Reset two-factor… stays on the admin's name.
+- Refs exported (get_screenshot at maxDimension 1440 = Figma 1x, byte-identical to the older M4 light ref): M4 dark, MS1, M2, B1, K1, NT1, NT2, N2 (light + dark).
+
+### Resume here
+- Done (pixel L+D + working): H1, CL1, C1, S1. Pixel pass, data waits on backend: P1, E1, E2.
+- Next: N1 (Details panel collapsed), M4 (frame `open` step), MS1, M2, B1, then SCREENS order.
+- Assumed, owner to confirm: none yet this lane.

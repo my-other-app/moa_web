@@ -165,12 +165,14 @@ export function Admins() {
   const d = list.data;
   const manage = d?.can_manage === true;
   const roleFilter = params.param("role");
-  const counts = d ? roleCounts(d.items) : null;
+  const counts = d ? { ...roleCounts(d.items), ...(d.by_role ?? {}) } as Record<AdminRoleV2 | "none", number> : null;
   const data = localPage(d?.items, (a: AdminAccount) => (!roleFilter || a.role === roleFilter) && matchesSearch(params.search, a.full_name, a.email), params.offset, params.pageSize);
   const name = (a: AdminAccount) => a.full_name || a.email || `#${a.id}`;
   const forbidden = list.error instanceof ApiError && list.error.status === 403;
 
   const shown = data?.items.length ?? 0;
+  // The whole list unless the server sent only some (its `total` is then larger than what came).
+  const all = d && !roleFilter && !params.search.trim() && d.total != null && d.total > d.items.length ? d.total : data?.total ?? 0;
   return (
     <ListScreen<AdminAccount>
       title="Admins & roles"
@@ -209,7 +211,7 @@ export function Admins() {
           </div>
         ) : null
       }
-      eyebrow={data ? `${num(data.total)} ${data.total === 1 ? "admin" : "admins"}${shown < data.total ? ` · showing ${num(shown)}` : ""}` : ""}
+      eyebrow={data ? `${num(all)} ${all === 1 ? "admin" : "admins"}${shown < all ? ` · showing ${num(shown)}` : ""}` : ""}
       meta={d ? <span className="dc-small text-dc-text">{d.without_two_factor ? `${num(d.without_two_factor)} without two-factor` : "Two-factor required for everyone"}</span> : undefined}
       grid={GRID}
       head={["Admin", "Role", "Two-factor", "Last active", "Since", ""]}

@@ -157,7 +157,7 @@ export function Facts({ eyebrow = "Details", rows, action, onAction, after }: { 
         {shown.map(([k, v], i) => (
           <div key={i} className="flex min-h-[41px] items-center gap-3 border-t border-dc-line px-5 py-2.5">
             <dt className="dc-body shrink-0 text-dc-text">{k}</dt>
-            <dd className="dc-body min-w-0 flex-1 text-right break-words text-dc-ink">{v}</dd>
+            <dd className="dc-body-medium min-w-0 flex-1 text-right break-words text-dc-ink">{v}</dd>
           </div>
         ))}
       </dl>

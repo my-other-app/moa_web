@@ -41,6 +41,9 @@ export const adminListSchema = z.object({
   owners: z.number().catch(0),
   without_two_factor: z.number().catch(0),
   can_manage: z.boolean().catch(false),
+  /** A server that sends only some accounts says how many there are in all, and per role. */
+  total: z.number().nullish().catch(null),
+  by_role: z.record(z.string(), z.number()).nullish().catch(null),
 });
 export type AdminList = z.infer<typeof adminListSchema>;
 
