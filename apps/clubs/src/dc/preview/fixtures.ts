@@ -288,8 +288,9 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
   },
   "event-paid": {
     id: 205,
-    detail: detailOf(205, "published", { name: "Flutter Forward Kochi", slug: "flutter-forward-kochi", location_name: "Infopark Kochi", event_datetime: at(40 * 24 * H), has_fee: true, reg_fee: 199, max_participants: null }),
-    summary: summaryOf(205, "published", { registered: 214, starts_at: at(40 * 24 * H), ends_at: at(40 * 24 * H + 6 * H) }),
+    // Figma F8.2/F26.1: Sat 9 Jan, 10:00–16:00 (F8.2's "40 days to go" from 14 Dec is a Figma slip; F26.1 says "2 days to go" on 7 Jan).
+    detail: detailOf(205, "published", { name: "Flutter Forward Kochi", slug: "flutter-forward-kochi", location_name: "Infopark Kochi", event_datetime: "2027-01-09T10:00:00+05:30", has_fee: true, reg_fee: 199, max_participants: null }),
+    summary: summaryOf(205, "published", { registered: 214, starts_at: "2027-01-09T10:00:00+05:30", ends_at: "2027-01-09T16:00:00+05:30" }),
   },
   "event-live": {
     id: 203,
@@ -365,8 +366,8 @@ const freeTypes = [
   tt(13, "Business Track", "AI agents for teams · Room B", 0, 60, 60, { is_hidden: true, link: "https://myotherapp.in/events/gemini-hack?ticket_key=k13" }),
 ];
 const paidTypes = [
-  tt(21, "Early bird", null, 199, 50, 50, { sales_end: at(-2 * 24 * H) }),
-  tt(22, "Student", "College ID at the door", 299, 120, 84, { sales_end: at(35 * 24 * H) }),
+  tt(21, "Early bird", null, 199, 50, 50, { sales_end: "2026-12-14T00:00:00+05:30" }),
+  tt(22, "Student", "College ID at the door", 299, 120, 84, { sales_end: "2027-01-04T23:59:00+05:30" }),
   tt(23, "Professional", "Includes lunch and swag", 799, 80, 80, { waiting: 14 }),
 ];
 const types = (list: ReturnType<typeof tt>[], cap: number | null = null) => ({ types: list, follows_event: list.length === 1, event_capacity: cap, event_available: null, max_types: null });
@@ -399,7 +400,7 @@ export const TICKETS: Record<number, { types: object; sales: object; codes: obje
     types: types(paidTypes),
     sales: sales(paidTypes),
     codes: [code(1, "FLUTTER20", "percent", 20, 31, 50), code(2, "CLUBMEMBER", "amount", 100, 12, null, { event_id: null, event_name: null }), code(3, "EARLY10", "percent", 10, 40, 40, { status: "used_up" })],
-    waitlist: { settings: { enabled: true, offer_hours: 12, allowed: true }, counts: { waiting: 22, offered: 1, claimed: 1 }, entries: WAITING, total: 24 },
+    waitlist: { settings: { enabled: true, offer_hours: 12, allowed: true }, counts: { waiting: 14, offered: 1, claimed: 1 }, entries: WAITING, total: 16 },
   },
 };
 

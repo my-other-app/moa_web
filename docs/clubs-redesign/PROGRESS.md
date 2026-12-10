@@ -18,10 +18,21 @@
   - **DcSwitch knob** is Figma's 20px at 4px from the edge (was 18 at 3); F5.1 moved 1.05 → 1.01.
   - WhatsApp on a message: the switch is drawn off and says "coming" when pressed (G79, backend). So F4.2 "working" is partial; working count 34 → 33.
 
+- **Tickets F8.1 4.49 → 1.39 / 6.04 → 1.54, F8.2 3.17 → 1.59 / 3.63 → 1.54** (both now held only by owner questions below):
+  - table heads: a 2px line under the panel header (header bottom + head top, as Figma), sunken fill, muted labels; codes table rebuilt as Figma's grid (code · off 80 · used 80 right · status 90 right, 12 apart, 20 in) with no row menu: the code opens its dialog, which now has **Delete** (`onDelete`), and on/off was already there;
+  - Page Header action centred on the title block; Labeled Bar label 18 + 4 + an 8px bar; panel bodies 20 all round, 14 between;
+  - "Ended 14 Dec" / "on sale until 4 Jan" without a weekday; event 205 pinned to Sat 9 Jan 10:00–16:00 (F26.1's clock is now 7 Jan, "2 days to go"); waitlist 14 waiting (was 22, the types table said 14);
+  - a free event with several types draws no Waitlist panel (Figma F8.1); it stays in Setup › Features.
+  - Mask: F8.2 "40 days to go" (Figma slip, see pixel_masks.txt).
+
+**Owner questions (new)**
+- F8.2: Figma's CLUBMEMBER row is 125px tall because of an empty 87×100 spacer in it; the other rows are 53. *Recommend:* treat it as a Figma slip, keep every row 53 and mask that row.
+- F8.1: Figma's main card stops at y 836 (it hugs the content) while every other frame runs it to the bottom. *Recommend:* a Figma slip; keep the card full height and mask the strip below 836.
+
 **Backend asks (batch, optional in code):** WhatsApp as a message channel (G79); check-in row `again`; `by_door[].lost_tickets`; `by_door[].scanners [{id, name, admits}]`; `timing.door_opened_at`.
 
 **Next (in order)**
-1. F4.3 (5.06), F4.5 (5.58), F4.7 (14.26), then tickets F8.1–F8.6.
+1. Tickets F8.3 (3.4), F8.4 (3.16), F8.5 (3.03), F8.6 (5.37); then F4.5 (5.58). F4.3/F4.7 need product calls first (see below).
 2. Near-passes: F2.1, F2.3 (40 edges), F2.5, F1.4, F1.5, F9.2, F9.3, D1.
 3. Frames at 3–7, then F26.2, F29.2, F32.3, F33.3, F35.2, F30.1, F36.5.
 4. Build the 114 unbuilt screens; F2.6 missing-answers state + ask button.

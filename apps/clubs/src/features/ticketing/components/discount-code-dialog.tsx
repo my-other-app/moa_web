@@ -57,6 +57,7 @@ export function DiscountCodeDialog({
   onOpenChange,
   code,
   eventId = null,
+  onDelete,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -64,6 +65,8 @@ export function DiscountCodeDialog({
   code: DiscountCode | null;
   /** On an event's page: the code is that event's. */
   eventId?: number | null;
+  /** When given, an existing code can be deleted from here (the redesign's codes have no row menu). */
+  onDelete?: () => void;
 }) {
   const editing = code !== null;
   const [form, setForm] = React.useState<CodeFormInput>(() => startFrom(code, eventId));
@@ -236,6 +239,11 @@ export function DiscountCodeDialog({
           </label>
 
           <DialogFooter>
+            {editing && onDelete ? (
+              <button type="button" className="btn btn-secondary mr-auto text-destructive" onClick={onDelete}>
+                Delete
+              </button>
+            ) : null}
             <button type="button" className="btn btn-secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </button>

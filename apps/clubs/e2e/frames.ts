@@ -124,7 +124,7 @@ export const MEASURE: DcFrame[] = [
   { name: "F23.4-something-broke-on-our-side", preview: "state-error", width: 1440, height: 963, light: "285:61310", dark: "285:63296", now: FIGMA_BEFORE },
   { name: "F23.5-no-access", preview: "state-no-access", width: 1440, height: 963, light: "285:61866", dark: "285:63323", now: FIGMA_BEFORE },
   { name: "F25.1-event-on-the-day", preview: "event-live", width: 1440, height: 1000, light: "287:62445", dark: "287:63024", now: FIGMA_DAY },
-  { name: "F26.1-waitlist", preview: "waitlist", width: 1440, height: 963, light: "288:63080", dark: "288:65482", now: FIGMA_BEFORE },
+  { name: "F26.1-waitlist", preview: "waitlist", width: 1440, height: 963, light: "288:63080", dark: "288:65482", now: new Date("2027-01-07T10:00:00+05:30") /* Figma: "2 days to go" to Sat 9 Jan */ },
   { name: "F26.2-refund-or-move-a-guest", preview: "refund", width: 1440, height: 963, light: "288:63748", dark: "288:65578", now: FIGMA_BEFORE },
   { name: "F26.3-refund-on-its-way", preview: "refunded", width: 1440, height: 963, light: "288:64365", dark: "288:65678", now: FIGMA_BEFORE },
   { name: "F27.1-pick-what-this-event-uses", preview: "features", width: 1440, height: 1215, light: "291:53025", dark: "291:54904", now: FIGMA_BEFORE },

@@ -153,11 +153,14 @@ function statusOf(r: Row, now: number): { tone: TagTone; word: string; dot: bool
   return { tone: "good", word: "On sale", dot: true };
 }
 
+const dayMonth = (v: string | number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(v));
+
 function subOf(r: Row, now: number): string {
   const parts = [r.description];
   if (r.end) {
     const t = new Date(r.end).getTime();
-    parts.push(t < now ? `Ended ${dayLabel(new Date(r.end).toISOString())}` : `on sale until ${dayLabel(new Date(r.end).toISOString())}`);
+    // Figma F8.2: "Ended 14 Dec", "on sale until 4 Jan" (no weekday).
+    parts.push(t < now ? `Ended ${dayMonth(r.end)}` : `on sale until ${dayMonth(r.end)}`);
   }
   return parts.filter(Boolean).join(" · ");
 }
@@ -220,7 +223,7 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
             {several ? <TotalPlaces rows={rows} /> : <WaitlistCard paid={paid} typeName={waitType} />}
             <WhoGets />
           </div>
-          {several ? <WaitlistCard paid={paid} typeName={waitType} /> : null}
+          {/* Figma F8.1 draws no waitlist for a free event with several types; it is switched on in Setup › Features. */}
           <div className="flex flex-col gap-0.5 rounded-dc-lg border border-dc-info-line bg-dc-link-soft px-4 py-3.5">
             <p className="dc-small-medium text-dc-ink">Discount codes and payouts aren&apos;t shown</p>
             <p className="dc-caption text-dc-text">They appear as soon as a ticket has a price. Free events don&apos;t need them.</p>
@@ -241,7 +244,8 @@ function TicketsBody({ stage, detail, summary, now, edit }: { stage: StageKey; d
 
 function TitleRow({ title, sub, action }: { title: string; sub: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    // Figma Page Header: the action is centred on the 50px title block.
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="dc-title-l text-dc-ink">{title}</h2>
         <p className="dc-small text-dc-text">{sub}</p>
@@ -291,16 +295,16 @@ function AddType({ onAdded, accent }: { onAdded: (index: number) => void; accent
 
 /* ── The table ────────────────────────────────────────────────────────── */
 
-const TH = "dc-caption px-3 py-2 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
+const TH = "dc-caption px-3 py-2 text-left font-normal uppercase tracking-[0.02em] text-dc-muted first:pl-5 last:pr-5";
 /** The ticket-types table: cells 12 apart (right padding only), 20 at the sides. */
-const TT = "dc-caption py-2 pr-3 text-left font-normal uppercase tracking-[0.02em] text-dc-text first:pl-5 last:pr-5";
+const TT = "dc-caption py-2 pr-3 text-left font-normal uppercase tracking-[0.02em] text-dc-muted first:pl-5 last:pr-5";
 
 function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several: boolean; paid: boolean; now: number; onEdit: (i: number) => void }) {
   return (
     <DcPanel>
       <DcPanelHeader eyebrow="Ticket types" meta={paid ? "Prices include GST" : "People pick one when they register"} />
       <table className="w-full border-collapse max-md:block">
-        <thead className="border-b border-dc-line bg-dc-subtle max-md:hidden">
+        <thead className="border-y border-dc-line bg-dc-sunken max-md:hidden">
           <tr>
             {/* Figma F8.2 columns: name 518 · price 80 · places 120 · status 150 · menu 40, 12 apart, 20 at the sides. */}
             <th className={TT}>Ticket</th>
@@ -327,13 +331,14 @@ function TypesTable({ rows, several, paid, now, onEdit }: { rows: Row[]; several
                 <td className="dc-small-medium py-3 pr-3 text-right text-dc-ink max-md:row-start-1 max-md:col-start-2 max-md:p-0">{priceText(r.price)}</td>
                 <td className="py-3 pr-3 max-md:col-span-2 max-md:p-0">
                   {/* Figma Labeled Bar: 200 wide, running on under the status tag. */}
-                  <span className="dc-small text-dc-ink tabular-nums">
+                  <span className="dc-small block text-dc-ink tabular-nums">
                     {n(r.sold)}
                     {r.capacity !== null ? ` / ${n(r.capacity)}` : ""}
                   </span>
                   {r.capacity !== null ? (
-                    <span className="mt-1.5 block md:w-[120px]">
-                      <DcDataBar share={st.word === "Ended" ? 1 : share} tone={st.word === "Ended" ? "muted" : share >= 1 ? "warn" : "data"} thin className="md:w-[200px]" />
+                    // Figma Labeled Bar: label 18, 4 apart, an 8px bar.
+                    <span className="mt-1 block md:w-[120px]">
+                      <DcDataBar share={st.word === "Ended" ? 1 : share} tone={st.word === "Ended" ? "muted" : share >= 1 ? "warn" : "data"} className="md:w-[200px]" />
                     </span>
                   ) : null}
                 </td>
@@ -621,7 +626,8 @@ function TotalPlaces({ rows }: { rows: Row[] }) {
   return (
     <DcPanel>
       <DcPanelHeader eyebrow="Total places" meta="Optional" />
-      <div className="flex flex-col gap-3 px-5 py-4">
+      {/* Figma panel body: 20 all round, 14 between. */}
+      <div className="flex flex-col gap-3.5 p-5">
         {open || total !== null ? (
           <DcField label="Across every ticket type" htmlFor="f-max_participants" hint="Sign-up stops at this number, even with places left on a type. Blank: no total.">
             <input id="f-max_participants" type="number" min="0" inputMode="numeric" className={cn(dcInput, "max-w-[200px]")} value={value === undefined || value === null ? "" : String(value)} onChange={(e) => form.setValue("max_participants", e.target.value as never, dirty)} />
@@ -645,7 +651,7 @@ function WhoGets() {
   return (
     <DcPanel>
       <DcPanelHeader eyebrow="Who gets a ticket" meta="From Features" />
-      <div className="flex items-center gap-3 px-5 py-4">
+      <div className="flex items-center gap-2.5 p-5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="dc-small-medium text-dc-ink">{review ? "You review registrations first" : "Everyone who signs up"}</p>
           <p className="dc-caption text-dc-text">{review ? "People get their ticket after you confirm them in Review queue." : "People get their ticket the moment they register."}</p>
@@ -666,6 +672,7 @@ function CodesPanel() {
   const codes = useDiscountCodes({ eventId });
   const gate = useFeatureGate("coupons", { eventId });
   const [editing, setEditing] = React.useState<DiscountCode | null>(null);
+  const [deleting, setDeleting] = React.useState<DiscountCode | null>(null);
   const [open, setOpen] = React.useState(false);
   const [opened, setOpened] = React.useState(0);
   if (codes.data === null || !can.edit_events) return null;
@@ -691,93 +698,72 @@ function CodesPanel() {
       ) : list.length === 0 ? (
         <p className="dc-small px-5 py-5 text-dc-text">No codes yet. Make one for early birds, members or a partner: people type it when they register and the price drops for them.</p>
       ) : (
-        <table className="w-full border-collapse">
-          <thead className="border-b border-dc-line bg-dc-subtle max-sm:hidden">
-            <tr>
-              <th className={TH}>Code</th>
-              <th className={cn(TH, "w-20")}>Off</th>
-              <th className={cn(TH, "w-20 text-right")}>Used</th>
-              <th className={cn(TH, "w-[150px]")}>
-                <span className="sr-only">Status</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-dc-line">
+        // Figma F8.2: a 33px head, then 53px rows: code · off 80 · used 80 (right) · status 90 (right), 12 apart, 20 in.
+        <div role="table" aria-label="Discount codes">
+          <div role="row" className="dc-caption grid h-[34px] grid-cols-[minmax(0,1fr)_80px_80px_90px] items-center gap-3 border-y border-dc-line bg-dc-sunken px-5 uppercase text-dc-muted max-sm:hidden">
+            <span role="columnheader">Code</span>
+            <span role="columnheader">Off</span>
+            <span role="columnheader" className="text-right">Used</span>
+            <span role="columnheader" className="sr-only">Status</span>
+          </div>
+          <div className="divide-y divide-dc-line">
             {list.map((c) => (
               <CodeRow key={c.id} c={c} onEdit={() => start(c)} />
             ))}
-          </tbody>
-        </table>
+          </div>
+        </div>
       )}
-      <DiscountCodeDialog key={opened} open={open} onOpenChange={setOpen} code={editing} eventId={eventId} />
+      <DeleteCode code={deleting} onClose={() => setDeleting(null)} />
+      <DiscountCodeDialog key={opened} open={open} onOpenChange={setOpen} code={editing} eventId={eventId} onDelete={editing ? () => (setOpen(false), setDeleting(editing)) : undefined} />
     </DcPanel>
   );
 }
 
+/** One code (F8.2): the code opens it to change, turn off or delete; no row menu, as Figma draws none. */
 function CodeRow({ c, onEdit }: { c: DiscountCode; onEdit: () => void }) {
-  const toggle = useToggleDiscountCode();
-  const remove = useDeleteDiscountCode();
-  const [confirm, setConfirm] = React.useState(false);
   return (
-    <tr className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-1 max-sm:px-4 max-sm:py-3">
-      <td className="px-3 py-3 pl-5 max-sm:p-0">
-        <span className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onEdit} className="dc-mono-medium text-dc-ink hover:underline">
-            {c.code}
-          </button>
-          {!c.event_id ? (
-            <DcTag tone="neutral" dot={false} size="sm">
-              Club-wide
-            </DcTag>
-          ) : null}
-        </span>
-      </td>
-      <td className="dc-small px-3 py-3 text-dc-ink max-sm:p-0 max-sm:text-dc-text">{codeValueText(c).replace(" off", "")}</td>
-      <td className="dc-small px-3 py-3 text-right text-dc-text max-sm:p-0 max-sm:text-left">
+    <div role="row" className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_80px_80px_90px] items-center gap-3 px-5 py-3 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-1 max-sm:px-4">
+      <span role="cell" className="flex min-w-0 flex-wrap items-center gap-3">
+        <button type="button" onClick={onEdit} className="dc-mono-medium text-dc-ink hover:underline">
+          {c.code}
+        </button>
+        {!c.event_id ? (
+          <DcTag tone="neutral" dot={false}>
+            Club-wide
+          </DcTag>
+        ) : null}
+      </span>
+      <span role="cell" className="dc-small text-dc-ink max-sm:hidden">{codeValueText(c).replace(" off", "")}</span>
+      <span role="cell" className="dc-small text-right text-dc-text max-sm:hidden">
         {n(c.uses)}
         {c.max_uses ? ` / ${n(c.max_uses)}` : ""}
-      </td>
-      <td className="px-3 py-3 pr-5 max-sm:row-start-1 max-sm:col-start-2 max-sm:p-0">
-        <span className="flex items-center justify-end gap-1">
-          <DcTag tone={CODE_TONE[c.status]} dot={c.status === "active"} size="sm">
-            {CODE_STATUS_LABEL[c.status]}
-          </DcTag>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" aria-label={`More for ${c.code}`} className="inline-grid size-7 place-items-center rounded-dc-img text-dc-muted hover:bg-dc-sunken hover:text-dc-ink">
-                <MoreHorizontalIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="dc w-48 rounded-dc-lg border border-dc-line bg-dc-bg p-1">
-              <DropdownMenuItem className={ITEM} onClick={onEdit}>
-                <PencilIcon className="size-4" strokeWidth={1.75} /> Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem className={ITEM} disabled={toggle.isPending} onClick={() => toggle.mutate({ id: c.id, active: !c.is_active })}>
-                {c.is_active ? <EyeOffIcon className="size-4" strokeWidth={1.75} /> : <EyeIcon className="size-4" strokeWidth={1.75} />} {c.is_active ? "Turn off" : "Turn on"}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-dc-line" />
-              <DropdownMenuItem className={cn(ITEM, "text-dc-live focus:text-dc-live [&_svg]:text-dc-live")} onClick={() => setConfirm(true)}>
-                <Trash2Icon className="size-4" strokeWidth={1.75} /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </span>
-        <AlertDialog open={confirm} onOpenChange={setConfirm}>
-          <AlertDialogContent className="dc rounded-dc-modal border-dc-line bg-dc-bg">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="dc-title-m text-dc-ink">Delete {c.code}?</AlertDialogTitle>
-              <AlertDialogDescription className="dc-body text-dc-text">Nobody can use it after this. Tickets already bought with it keep their price.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="dc-body-medium h-9 rounded-dc-img border-dc-line bg-dc-bg text-dc-ink">Keep it</AlertDialogCancel>
-              <AlertDialogAction className="dc-body-medium h-9 rounded-dc-img bg-dc-live text-white hover:opacity-90" onClick={() => remove.mutate({ id: c.id, code: c.code })}>
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </td>
-    </tr>
+      </span>
+      <span role="cell" className="flex justify-end">
+        <DcTag tone={CODE_TONE[c.status]} dot={c.status === "active"}>
+          {CODE_STATUS_LABEL[c.status]}
+        </DcTag>
+      </span>
+    </div>
+  );
+}
+
+function DeleteCode({ code, onClose }: { code: DiscountCode | null; onClose: () => void }) {
+  const remove = useDeleteDiscountCode();
+  return (
+    <AlertDialog open={code !== null} onOpenChange={(o) => !o && onClose()}>
+      <AlertDialogContent className="dc rounded-dc-modal border-dc-line bg-dc-bg">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="dc-title-m text-dc-ink">Delete {code?.code}?</AlertDialogTitle>
+          <AlertDialogDescription className="dc-body text-dc-text">Nobody can use it after this. Tickets already bought with it keep their price.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel className="dc-body-medium h-9 rounded-dc-img border-dc-line bg-dc-bg text-dc-ink">Keep it</AlertDialogCancel>
+          <AlertDialogAction className="dc-body-medium h-9 rounded-dc-img bg-dc-live text-white hover:opacity-90" onClick={() => code && remove.mutate({ id: code.id, code: code.code })}>
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -971,7 +957,7 @@ function FinalNumbers({ rows, summary }: { rows: Row[]; summary: EventSummary | 
         <DcPanel>
           <DcPanelHeader eyebrow="Taken → came" meta={rows.length === 1 ? "1 ticket type" : `${rows.length} ticket types`} />
           <table className="w-full border-collapse">
-            <thead className="border-b border-dc-line bg-dc-subtle">
+            <thead className="border-y border-dc-line bg-dc-sunken">
               <tr>
                 <th className={TH}>Ticket</th>
                 <th className={cn(TH, "w-20 text-right")}>Taken</th>

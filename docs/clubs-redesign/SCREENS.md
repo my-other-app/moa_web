@@ -58,8 +58,8 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F7.4 | Links — New link | 232:20207 / 232:22533 | 1440x963 | `/v2/events/[id]/promotion/links` | links-new | yes | — | no | no | — | — | no | no |
 | F7.5 | Links — On the day | 232:20879 / 232:22635 | 1440x1025 | `—` | — | no | — | no | no | — | — | no | no |
 | F7.6 | Links — Who each link brought | 232:21519 / 232:22739 | 1440x963 | `—` | — | no | — | no | no | — | — | no | no |
-| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | no (4.51, 26 edges) | no (6.08, 25 edges) | yes | — | no | no |
-| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | no (3.25, 25 edges) | no (3.7, 31 edges) | yes | — | no | no |
+| F8.1 | Tickets — Free event | 234:22445 / 253:41079 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-free | yes | yes | no (1.39, 4 edges: Figma's main card stops at 836 — owner Q; the "Hidden · own link" tag 2px short) | no (1.54, 3 edges; same) | yes | — | no | no |
+| F8.2 | Tickets — Paid event | 234:23139 / 253:41181 | 1440x969 | `/v2/events/[id]/setup/tickets` | tickets-paid | yes | yes | no (1.59, 13 edges: Figma's CLUBMEMBER row is 125 tall from a 100px spacer — owner Q; "40 days to go" masked as a slip) | no (1.54, 18 edges; same) | yes | — | no | no |
 | F8.3 | Tickets — Edit ticket type | 236:23004 / 253:41306 | 1440x1029 | `/v2/events/[id]/setup/tickets` | tickets-edit | yes | yes | no (3.54, 28 edges) | no (3.8, 28 edges) | yes | — | no | no |
 | F8.4 | Tickets — On the day | 236:23679 / 253:41543 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-live | yes | partial | no (3.23, 10 edges) | no (3.94, 10 edges) | yes | yes (door sales per type) | no | no |
 | F8.5 | Tickets — Final numbers | 236:24348 / 253:41647 | 1440x963 | `/v2/events/[id]/setup/tickets` | tickets-closed | yes | yes | no (3.21, 20 edges) | no (3.28, 22 edges) | yes | — | no | no |
