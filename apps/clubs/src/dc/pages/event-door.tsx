@@ -151,7 +151,7 @@ function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; tea
       <Title
         title="Door"
         subtitle={`${state} · ${n(entrances)} ${entrances === 1 ? "door" : "doors"} · ${n(approved)} of ${n(team.volunteers.length)} volunteers confirmed`}
-        action={<DcButton href={`/gate/${eventId}`} size="sm" icon={ScanLineIcon}>Test the scanner</DcButton>}
+        action={<DcButton href={`/gate/${eventId}?test=1`} icon={ScanLineIcon}>Test the scanner</DcButton>}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <DoorsPanel eventId={eventId} team={team} edit={edit} />
@@ -289,6 +289,7 @@ function Behaviour({ eventId, settings: st, edit, window }: { eventId: number; s
   const update = useUpdateGateSettings(eventId);
   const set = (body: Partial<GateSettings>) => update.mutate(body, { onError: (e) => toast.error(e instanceof Error ? e.message : "It wasn’t saved") });
   const busy = !edit || update.isPending;
+  const [times, setTimes] = React.useState(false);
   const modes: { value: GateSettings["door_mode"]; title: string; body: string }[] = [
     { value: "auto", title: "Opens and shuts itself", body: `${window} (${st.close_after_minutes ? `${st.close_after_minutes} min after the end` : "at the end"})` },
     { value: "open", title: "Always open", body: "anyone with a ticket, any time" },
@@ -296,21 +297,20 @@ function Behaviour({ eventId, settings: st, edit, window }: { eventId: number; s
   ];
   return (
     <DcPanel className="overflow-hidden">
-      <DcPanelHeader eyebrow="How the door behaves" />
+      <DcPanelHeader eyebrow="How the door behaves" action={edit && st.door_mode === "auto" ? (times ? "Done" : "Change times") : undefined} onAction={() => setTimes(!times)} />
       <div className="flex flex-col gap-3.5 p-5">
         {modes.map((m) => (
-          <DcChoiceCard key={m.value} on={st.door_mode === m.value} title={m.title} body={m.body} onClick={() => !busy && st.door_mode !== m.value && set({ door_mode: m.value })} />
+          // Figma F5.1's cards are 56px (58 chosen): 10px padding, not the default 12.
+          <DcChoiceCard key={m.value} className="py-2.5" on={st.door_mode === m.value} title={m.title} body={m.body} onClick={() => !busy && st.door_mode !== m.value && set({ door_mode: m.value })} />
         ))}
-        {st.door_mode === "auto" ? (
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <span className="dc-small text-dc-ink">Opens before the start</span>
+        {st.door_mode === "auto" && times ? (
+          // O13 (owner, 8 Dec): one setting, "opens __ min before · shuts __ min after", default 30/30. Figma draws no control, so it opens from "Change times".
+          <div className="dc-small flex flex-wrap items-center gap-2 text-dc-ink">
+            <span>Opens</span>
             <DcSelect label="Opens before the start" value={st.open_before_minutes ?? OPEN_BEFORE_DEFAULT} options={OPEN_BEFORE} onChange={(v) => !busy && set({ open_before_minutes: Number(v) })} />
-          </div>
-        ) : null}
-        {st.door_mode === "auto" ? (
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <span className="dc-small text-dc-ink">Shuts after the end</span>
+            <span>before · shuts</span>
             <DcSelect label="Shuts after the end" value={st.close_after_minutes} options={CLOSE_AFTER} onChange={(v) => !busy && set({ close_after_minutes: Number(v) })} />
+            <span>after</span>
           </div>
         ) : null}
         <SwitchRow label="A desk registration is admitted at once" on={st.spot_registration_checks_in} disabled={busy} onChange={(v) => set({ spot_registration_checks_in: v })} />
