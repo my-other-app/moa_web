@@ -822,7 +822,9 @@ export const journeyTemplates = (startIso: string, phase: "before" | "live" | "a
     phase === "live"
       ? { INVITE: jm("INVITE", "SENT", 389, 386, 3, 30), PRE_EVENT: jm("PRE_EVENT", "SENT", 389, 387, 2, 15), REMINDER: jm("REMINDER", "SENDING", 177, 112, 0, 0.1), POST_EVENT: null }
       : { INVITE: jm("INVITE", "SENT", 312, 310, 2, 300), PRE_EVENT: jm("PRE_EVENT", "SENT", 312, 311, 1, 280), REMINDER: jm("REMINDER", "SENT", 96, 96, 0, 266), POST_EVENT: null };
-  return { ...base, journey: base.journey.map((j) => ({ ...j, lastMessage: last[j.stage] ?? null })) };
+  // F4.4: after the event the club has a "Recording and slides" draft to the people who came.
+  const custom = phase === "after" ? [...base.custom, tpl("t-rec", "CUSTOM", "Links to YouTube and the slide deck", false, "CHECKED_IN")] : base.custom;
+  return { ...base, custom, journey: base.journey.map((j) => ({ ...j, lastMessage: last[j.stage] ?? null })) };
 };
 const journeyBase = (startIso: string) => ({
   journey: [
@@ -852,6 +854,18 @@ export const sentMessages = {
   summary: { messages: 9, sends: 1120, guests: 333, deliveredPct: 98, readPct: 61, failed: 3 },
   // F4.1 "This month" (BATCH17 `thisMonth`, Figma's numbers).
   thisMonth: { messages: 9, sends: 1120, guests: 333, deliveredPct: 98, readPct: 61, failed: 3, month: "2026-12", startsAt: "2026-11-30T18:30:00Z", endsAt: "2026-12-31T18:30:00Z" },
+};
+/** F4.4 (BATCH17 GET /messages/after): Figma's thank-you on 21 Dec 16:57 to 289, one draft, 24 replies, +57, 2 unsubscribed. */
+export const afterEvent = {
+  thankYou: { messageId: "m-ty", sentAt: IST(12, 21, 16, 57), recipients: 289 },
+  checkedIn: 289,
+  drafts: [{ templateId: "t-rec", name: "Recording and slides", subject: "Links to YouTube and the slide deck", enabled: false, triggerMode: "MANUAL", dueAt: null, updatedAt: IST(12, 21, 18, 0) }],
+  draftsTotal: 1,
+  replies: 24,
+  recommend: { score: 57, wouldRecommendPct: 67, passivesPct: 23, detractorsPct: 10, answers: 24 },
+  unsubscribed: 2,
+  unsubscribedSince: IST(12, 21, 16, 57),
+  unsubscribedBy: { whatsapp: 2, emailComplaints: 0 },
 };
 /** Automatic emails (F10): the review emails and their send-again state. */
 export const reviewEmails = (eventId: number) =>

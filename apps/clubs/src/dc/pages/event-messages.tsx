@@ -27,14 +27,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 import { useAccess } from "@/features/access";
 import { useSendAnnouncement, usePushAudience } from "@/features/announcements";
-import { newClientRef, emailTemplateFieldsSchema, useAudienceCount, useEmailContext, useMessages, useSaveTemplate, useSendMessage, useTemplates, type JourneyStage, type Message } from "@/features/emails";
+import { newClientRef, emailTemplateFieldsSchema, useAfterEvent, useAudienceCount, useEmailContext, useMessages, useSaveTemplate, useSendMessage, useTemplates, type JourneyStage, type Message } from "@/features/emails";
+import { useCertificateSummary } from "@/features/certificates";
 import type { EventDetail } from "@/features/events";
 import { UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate } from "@/features/live";
 
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { useDcPage } from "../shell/dc-shell";
-import { dcInput, DcSwitch, DcButton, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient, useMedia } from "@moa/dc";
+import { dcInput, DcSwitch, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag, DcErrorState, DcSkeletonPage, useIsClient, useMedia, type TagTone } from "@moa/dc";
+import Link from "next/link";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
@@ -71,6 +73,11 @@ export function DcEventMessages({ eventId, compose }: { eventId: number; compose
 }
 
 function Body({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose: boolean }) {
+  if (stage === "closed") return <AfterEvent head={head} detail={d} />;
+  return <Sent head={head} detail={d} stage={stage} now={now} initialCompose={initialCompose} />;
+}
+
+function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose: boolean }) {
   const eventId = d.id;
   const { can } = useAccess();
   const [composing, setComposing] = React.useState(initialCompose);
@@ -292,10 +299,132 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
   );
 }
 
+// ─── After the event (F4.4) ─────────────────────────────────────────────
+
+type AfterRow = { key: string; when: string; title: string; caption: string; tag: [string, TagTone]; action?: React.ReactNode; sent: boolean };
+
+/**
+ * F4.4 (owner, 10 Dec: build it as Figma draws it): one "After-event journey" panel —
+ * the thank-you as sent, the event's unsent custom emails as drafts, the certificate
+ * email waiting on certificates, and a suggested note to the no-shows — then four
+ * figures. Data: BATCH17 `GET /messages/after` (null from a server without it), the
+ * journey templates, the certificate summary and the event summary.
+ */
+function AfterEvent({ head, detail: d }: { head: React.ReactNode; detail: EventDetail }) {
+  const eventId = d.id;
+  const { can } = useAccess();
+  const canSend = Boolean(can.edit_events);
+  const after = useAfterEvent(eventId);
+  const templates = useTemplates(eventId);
+  const certs = useCertificateSummary(eventId);
+  const { summary } = useDcEvent(eventId);
+  const [composeTo, setComposeTo] = React.useState<Who | null>(null);
+  const wide = useMedia("(min-width: 1280px)");
+  const a = after.data ?? null;
+  const came = a?.checkedIn ?? summary.data?.checked_in ?? 0;
+  const noShows = Math.max(0, (summary.data?.registered ?? 0) - (summary.data?.checked_in ?? 0));
+  const byId = new Map((templates.data?.custom ?? []).map((t) => [t.id, t] as const));
+  const post = templates.data?.journey.find((j) => j.stage === "POST_EVENT");
+  const toWho = (who: string | undefined) => (who === "CHECKED_IN" ? `${n(came)} who came` : who === "NOT_CHECKED_IN" ? `${n(noShows)} no-shows` : who === "ALL" ? `${n(summary.data?.registered ?? 0)} registered` : JOURNEY_TO[who ?? "ALL"] ?? "everyone registered");
+  const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t);
+  const btn = "dc-small-medium inline-flex h-8 items-center rounded-dc-img border border-dc-line bg-dc-bg px-3 text-dc-ink hover:border-dc-line-hover focus-visible:outline-2 focus-visible:outline-dc-link";
+
+  const rows: AfterRow[] = [];
+  if (a?.thankYou) {
+    const t = new Date(a.thankYou.sentAt);
+    rows.push({ key: "thanks", when: `${dayFmt.format(t)} · ${hm.format(t)}`, title: post?.template.subject ?? "Thank you", caption: `to ${n(a.thankYou.recipients)} who came · ${n(a.replies)} ${a.replies === 1 ? "reply" : "replies"} so far`, tag: ["Sent", "good"], sent: true });
+  } else if (post) {
+    rows.push({ key: "thanks", when: post.dueAt ? `${dayFmt.format(new Date(post.dueAt))} · ${hm.format(new Date(post.dueAt))}` : "After", title: post.template.subject, caption: `to ${toWho(post.template.audience.who)}`, tag: post.template.enabled ? ["Scheduled", "info"] : ["Off", "neutral"], sent: false });
+  }
+  for (const dr of a?.drafts ?? []) {
+    const t = byId.get(dr.templateId);
+    const sub = dr.subject && dr.subject !== dr.name ? ` · ${lower(dr.subject)}` : "";
+    rows.push({
+      key: dr.templateId, when: "Draft", title: dr.name, caption: `to ${toWho(t?.audience.who ?? "CHECKED_IN")}${sub}`, tag: ["Ready to send", "warn"], sent: false,
+      action: canSend ? <Link className={btn} href={`${V2}/events/${eventId}/messages/automatic/${dr.templateId}`}>Review</Link> : undefined,
+    });
+  }
+  const issued = certs.data?.issued ?? 0;
+  const canGet = Math.max(0, (certs.data?.attended ?? 0) - issued);
+  if (certs.data && issued === 0 && canGet > 0) {
+    rows.push({
+      key: "cert", when: "Waiting", title: "Your certificate", caption: `to ${n(canGet)} who came · goes out when certificates are issued`, tag: ["Needs certificates", "neutral"], sent: false,
+      action: canSend ? <Link className={btn} href={`${V2}/events/${eventId}/closeout/certificates`}>Issue first</Link> : undefined,
+    });
+  }
+  if (noShows > 0 && !(a?.drafts ?? []).some((dr) => byId.get(dr.templateId)?.audience.who === "NOT_CHECKED_IN")) {
+    rows.push({
+      key: "missed", when: "Suggested", title: "Sorry we missed you", caption: `to ${n(noShows)} no-shows · recording + the next event`, tag: ["Suggested", "info"], sent: false,
+      action: canSend ? <button type="button" className={btn} onClick={() => setComposeTo("NOT_CHECKED_IN")}>Write it</button> : undefined,
+    });
+  }
+  const sentRows = rows.filter((r) => r.sent).length;
+  const pctOf = (v: number, of: number) => (of > 0 ? Math.round((v / of) * 100) : 0);
+
+  const compose = composeTo ? <Compose eventId={eventId} live={false} after initialWho={composeTo} onClose={() => setComposeTo(null)} /> : null;
+  return (
+    <div className={cn("grid gap-5", composeTo && wide && "-mt-5 -mr-7 -mb-8 grid-cols-[minmax(0,1fr)_440px] gap-0")}>
+      <div className={cn("flex min-w-0 flex-col gap-5", composeTo && wide && "pt-5 pr-7 pb-8")}>
+        {head}
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="dc-title-l text-dc-ink">After the event</h2>
+          <p className="dc-small text-dc-text">What guests hear from you once it’s over{rows.length ? ` · ${n(sentRows)} sent, ${n(rows.length - sentRows)} to go` : ""}</p>
+        </div>
+        <DcPanel>
+          <DcPanelHeader eyebrow="After-event journey" meta={rows.length ? `${n(sentRows)} of ${n(rows.length)} sent` : undefined} />
+          {after.isError ? (
+            <DcErrorState onRetry={() => after.refetch()} />
+          ) : after.isPending || templates.isPending ? (
+            <div className="m-4 h-24 animate-pulse rounded-dc bg-dc-sunken" />
+          ) : rows.length ? (
+            <ul className="divide-y divide-dc-line">
+              {rows.map((r) => (
+                <li key={r.key} className="grid items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:min-h-[61px] sm:grid-cols-[120px_minmax(0,1fr)_auto_120px]">
+                  <span className="dc-mono text-[12px] text-dc-text">{r.when}</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="dc-small-medium truncate leading-[18px] text-dc-ink">{r.title}</span>
+                    <span className="dc-caption mt-0.5 truncate text-dc-text">{r.caption}</span>
+                  </span>
+                  <span className="justify-self-start sm:justify-self-end">
+                    <DcTag tone={r.tag[1]}>{r.tag[0]}</DcTag>
+                  </span>
+                  <span className="justify-self-start sm:justify-self-end">{r.action}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dc-small px-5 py-6 text-dc-text">No after-event email is set up. Switch on the thank-you under Journey, or write one to the people who came.</p>
+          )}
+        </DcPanel>
+        {a ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <DcKpiCard label="Feedback replies" value={n(a.replies)} caption={`${pctOf(a.replies, came)}% of ${n(came)}${a.replies < came / 2 ? " · send a nudge?" : ""}`} />
+            <DcKpiCard label="Recommend score" value={a.recommend ? `${a.recommend.score > 0 ? "+" : ""}${a.recommend.score}` : "—"} caption={a.recommend ? `${a.recommend.wouldRecommendPct}% would recommend` : "no answers yet"} />
+            <DcKpiCard label="Certificates sent" value={n(issued)} caption={issued ? `of ${n(certs.data?.attended ?? 0)} who came` : `${n(canGet)} can get one`} />
+            <DcKpiCard label="Unsubscribed" value={n(a.unsubscribed)} caption={a.thankYou ? "after the thank-you" : a.unsubscribedSince ? `since ${dayFmt.format(new Date(a.unsubscribedSince))}` : "since the event"} />
+          </div>
+        ) : null}
+      </div>
+      {composeTo ? (
+        wide ? (
+          <aside className="border-l border-dc-line px-[25px] pt-5 pb-8">{compose}</aside>
+        ) : (
+          <Sheet open onOpenChange={(o) => !o && setComposeTo(null)}>
+            <SheetContent side="right" className="dc w-full overflow-y-auto border-dc-line bg-dc-bg p-0 text-dc-ink sm:max-w-[440px]">
+              <SheetTitle className="sr-only">New message</SheetTitle>
+              {compose}
+            </SheetContent>
+          </Sheet>
+        )
+      ) : null}
+    </div>
+  );
+}
+
 // ─── New message (F4.2) ─────────────────────────────────────────────────
 
-function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; onClose: () => void }) {
-  const [who, setWho] = React.useState<Who>("ALL");
+function Compose({ eventId, live, after, initialWho = "ALL", onClose }: { eventId: number; live: boolean; after?: boolean; initialWho?: Who; onClose: () => void }) {
+  const [who, setWho] = React.useState<Who>(initialWho);
   const [email, setEmail] = React.useState(true);
   const [push, setPush] = React.useState(false);
   const [subject, setSubject] = React.useState("");
@@ -307,7 +436,7 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
   const ctx = useEmailContext({ kind: "event", eventId });
   const all = useAudienceCount(eventId, { who: "ALL", roles: [] });
   const inside = useAudienceCount(eventId, { who: "CHECKED_IN", roles: [] }, live);
-  const outside = useAudienceCount(eventId, { who: "NOT_CHECKED_IN", roles: [] }, live);
+  const outside = useAudienceCount(eventId, { who: "NOT_CHECKED_IN", roles: [] }, live || Boolean(after));
   const confirmed = useAudienceCount(eventId, { who: "CONFIRMED", roles: [] });
   const waiting = useAudienceCount(eventId, { who: "WAITING_FOR_REVIEW", roles: [] });
   const reach = usePushAudience(eventId);
@@ -368,7 +497,7 @@ function Compose({ eventId, live, onClose }: { eventId: number; live: boolean; o
         <AudienceCard who={who} setWho={setWho} value="CONFIRMED" title="Confirmed" note="have a ticket" count={confirmed.data?.recipients ?? null} />
         <AudienceCard who={who} setWho={setWho} value="WAITING_FOR_REVIEW" title="Waiting for review" note="not decided yet" count={waiting.data?.recipients ?? null} />
         {live ? <AudienceCard who={who} setWho={setWho} value="CHECKED_IN" title="Inside" note="checked in at the door" count={inside.data?.recipients ?? null} /> : null}
-        <AudienceCard who={who} setWho={setWho} value="NOT_CHECKED_IN" title="Not in yet" note={live ? "have a ticket, not checked in" : "available on the event day"} count={outside.data?.recipients ?? null} disabled={!live} />
+        <AudienceCard who={who} setWho={setWho} value="NOT_CHECKED_IN" title={after ? "Did not come" : "Not in yet"} note={live ? "have a ticket, not checked in" : after ? "had a ticket, never checked in" : "available on the event day"} count={outside.data?.recipients ?? null} disabled={!live && !after} />
       </div>
       <p className="dc-eyebrow pt-1 text-dc-muted">Channels</p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

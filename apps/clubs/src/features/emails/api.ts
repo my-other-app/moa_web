@@ -2,6 +2,7 @@ import { api } from "@moa/app-kit";
 import { ApiError } from "@moa/api";
 
 import {
+  afterEventSchema,
   audienceCountSchema,
   emailContextSchema,
   emailTemplateSchema,
@@ -146,6 +147,16 @@ export async function uploadEmailImage(scope: EmailScope, file: File) {
 }
 
 const messagesBase = (eventId: number) => `/api/v1/events/${eventId}/messages`;
+
+/** BATCH17 (F4.4): the after-event journey; null from a server without the route (404). */
+export async function fetchAfterEvent(eventId: number) {
+  try {
+    return afterEventSchema.parse(await api.get<unknown>(`${messagesBase(eventId)}/after`));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
 
 export async function fetchMessages(eventId: number, page: number, pageSize: number, order: "asc" | "desc" = "desc") {
   const raw = await api.get<unknown>(messagesBase(eventId), { query: { page, page_size: pageSize, order: order === "asc" ? "asc" : undefined } });

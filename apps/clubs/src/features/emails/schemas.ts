@@ -410,6 +410,25 @@ export const messagePageSchema = z.object({
     .transform((v) => v ?? null),
 });
 
+/** BATCH17 `GET /events/{id}/messages/after` (F4.4): the after-event journey's sends, drafts and how guests answered. */
+export const afterEventSchema = z.object({
+  thankYou: z.object({ messageId: z.string(), sentAt: z.string(), recipients: z.number() }).nullish().transform((v) => v ?? null),
+  checkedIn: z.number().default(0),
+  drafts: z
+    .array(z.object({ templateId: z.string(), name: z.string(), subject: z.string().nullish(), enabled: z.boolean().nullish(), triggerMode: z.string().nullish(), dueAt: z.string().nullish(), updatedAt: z.string().nullish() }))
+    .default([]),
+  draftsTotal: z.number().default(0),
+  replies: z.number().default(0),
+  recommend: z
+    .object({ score: z.number(), wouldRecommendPct: z.number(), passivesPct: z.number().nullish(), detractorsPct: z.number().nullish(), answers: z.number() })
+    .nullish()
+    .transform((v) => v ?? null),
+  unsubscribed: z.number().default(0),
+  unsubscribedSince: z.string().nullish().transform((v) => v ?? null),
+  unsubscribedBy: z.object({ whatsapp: z.number(), emailComplaints: z.number() }).nullish(),
+});
+export type AfterEvent = z.infer<typeof afterEventSchema>;
+
 export const messageDeliverySchema = z.object({
   registrationId: z.string(),
   name: z.string(),

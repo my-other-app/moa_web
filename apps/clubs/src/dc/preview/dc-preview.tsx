@@ -63,10 +63,10 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
-import { emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
+import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
 import { pushAudienceSchema } from "@/features/announcements";
 import { updatesPageSchema, quizSchema, roundSummarySchema, hostStateSchema, qaBoardSchema, pollSchema, feedbackSchema, winnerSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
@@ -599,6 +599,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...ek, "list"], templatesSchema.parse(journeyTemplates(String((o.detail as { event_datetime?: string }).event_datetime ?? new Date().toISOString()), o.id === 203 ? "live" : o.id === 101 ? "after" : "before")), forever);
       qc.setQueryData([...qk.events.detail(o.id), "messages", "list", 1, 20], messagePageSchema.parse(o.id === 201 ? { items: [], total: 0, page: 1, pageSize: 20 } : sentMessages), forever);
       qc.setQueryData([...ek, "context"], emailContextSchema.parse(emailContext), forever);
+      if (o.id === 101) qc.setQueryData([...qk.events.detail(o.id), "messages", "after"], afterEventSchema.parse(afterEvent), forever);
       qc.setQueryData([...ek, "review"], reviewEmailsSchema.parse(reviewEmails(o.id)), forever);
       for (const [st, c] of [["REQUEST_RECEIVED", 12], ["REQUEST_APPROVED", 141], ["REQUEST_APPROVED_PAY", 6], ["REQUEST_DECLINED", 9]] as const) qc.setQueryData([...ek, "review", "count", st], { eligible: c, withoutEmail: 0 }, forever);
       for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177], ["CONFIRMED", 141], ["WAITING_FOR_REVIEW", 41]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);

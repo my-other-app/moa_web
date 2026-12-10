@@ -30,5 +30,5 @@ export {
 export { sendMessage } from "./api";
 // The redesign (/v2) draws its own Messages page over the same hooks.
 export { newClientRef, type MessageBody } from "./api";
-export { useAudienceCount, useEmailContext, useMessages, useMessage, useSaveTemplate, useSendMessage, useTemplates, emailsKey, useReviewEmails, useReviewResendCount, useResendReviewEmail, reviewEmailsKey } from "./queries";
-export { emailTemplateFieldsSchema, messagePageSchema, templatesSchema, emailContextSchema, audienceCountSchema, reviewEmailsSchema, REVIEW_RESEND_WHO, type JourneyStage, type ReviewEmail } from "./schemas";
+export { useAfterEvent, useAudienceCount, useEmailContext, useMessages, useMessage, useSaveTemplate, useSendMessage, useTemplates, emailsKey, useReviewEmails, useReviewResendCount, useResendReviewEmail, reviewEmailsKey } from "./queries";
+export { afterEventSchema, type AfterEvent, emailTemplateFieldsSchema, messagePageSchema, templatesSchema, emailContextSchema, audienceCountSchema, reviewEmailsSchema, REVIEW_RESEND_WHO, type JourneyStage, type ReviewEmail } from "./schemas";

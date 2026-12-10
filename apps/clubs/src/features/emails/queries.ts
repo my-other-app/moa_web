@@ -10,6 +10,7 @@ import { toastError } from "@/features/plan/errors";
 
 import {
   countAudience,
+  fetchAfterEvent,
   createTemplate,
   deleteTemplate,
   duplicateTemplate,
@@ -219,6 +220,11 @@ export function useAudienceCount(eventId: number, audience: EmailAudience, enabl
     placeholderData: keepPreviousData,
     staleTime: 10_000,
   });
+}
+
+/** F4.4: GET /events/{id}/messages/after (BATCH17); null from a server without it. */
+export function useAfterEvent(eventId: number, enabled = true) {
+  return useQuery({ queryKey: [...messagesKey(eventId), "after"], queryFn: () => fetchAfterEvent(eventId), enabled });
 }
 
 export function useMessages(eventId: number, page: number, pageSize = 20, order: "asc" | "desc" = "desc") {
