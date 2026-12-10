@@ -29,8 +29,9 @@ import { useWaitlist, useWaitlistSettings } from "@/features/ticketing";
 import { DcEventFormHost, useDcEventForm } from "../event/event-form-host";
 import { DcEventHeader, stageOf, useDcEvent } from "../event/event-frame";
 import { V2 } from "../shell/nav";
+import { TRANSFER_STATUS, useSaveTransferSettings, useTransfers } from "@/features/ticket-transfer";
 import { useDcPage } from "../shell/dc-shell";
-import { DcSwitch, DcButton, DcPanel, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { DcSwitch, DcButton, DcPanel, DcSelect, DcTag, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 export function DcEventSetupFeatures({ eventId }: { eventId: number }) {
   const { detail, summary } = useDcEvent(eventId);
@@ -72,6 +73,7 @@ function Body() {
         <WaitlistRow />
         <PaidRow />
         <FlagRow name="allow_self_cancel" title="Guests can give a ticket back" body="A link in their emails cancels a free ticket before the event starts, so the place frees up" adds="Frees places for the waiting list" />
+        <TransferRow />
         <FlagRow name="high_demand_label" title="“High demand” tag" body="Shown on the event page when places go fast — never a number" adds="On the public page only" />
         {values.has_fee ? (
           <FlagRow name="external_payments_allowed" title="Registrations paid elsewhere" body="Your own system can send people who paid outside MyOtherApp, through the API" adds="For clubs with API access" />
@@ -93,6 +95,55 @@ function Body() {
         <Always title="Feedback" body="Ratings and comments from people who came" href={`${base}/closeout`} />
       </Group>
     </div>
+  );
+}
+
+const CUTOFFS = [0, 6, 12, 24, 48, 72].map((v) => ({ value: v, label: v ? `${v} h before` : "Until the start" }));
+
+/**
+ * Ticket transfer (BATCH14 item 1, waits on deploy; no Figma frame). A guest
+ * may hand their ticket on once, up to the cutoff; hidden on a server without
+ * it. The latest moves are listed under the row.
+ */
+function TransferRow() {
+  const { eventId } = useDcEventForm();
+  const q = useTransfers(eventId);
+  const save = useSaveTransferSettings(eventId);
+  const t = q.data;
+  if (!t) return null;
+  const s = t.settings;
+  const moved = t.items.filter((x) => x.status === "accepted").length;
+  return (
+    <Row
+      title="Guests can pass a ticket on"
+      body="Once, to someone else's email, until the cutoff. The old ticket stops working at the door"
+      adds={moved ? `${moved} moved so far` : "No money moves"}
+      control={
+        <span className="flex items-center gap-3">
+          {s.enabled ? <DcSelect label="Transfers close" value={s.cutoff_hours} options={CUTOFFS} onChange={(v) => save.mutate({ enabled: true, cutoff_hours: Number(v) })} /> : null}
+          <DcSwitch label="Guests can pass a ticket on" on={s.enabled} disabled={save.isPending} onChange={(v) => save.mutate({ enabled: v, cutoff_hours: s.cutoff_hours })} />
+        </span>
+      }
+      note={
+        t.items.length ? (
+          <ul className="flex flex-col gap-1">
+            {t.items.slice(0, 5).map((x) => {
+              const st = TRANSFER_STATUS[x.status] ?? { label: x.status, tone: "neutral" as const };
+              return (
+                <li key={x.id} className="dc-caption flex items-center gap-2 text-dc-text">
+                  <span className="min-w-0 flex-1 truncate">
+                    {x.from.name ?? x.from.email ?? "A guest"} → {x.to.name ?? x.to.email ?? "someone"}
+                  </span>
+                  <DcTag tone={st.tone} size="sm">
+                    {st.label}
+                  </DcTag>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null
+      }
+    />
   );
 }
 

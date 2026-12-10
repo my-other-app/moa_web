@@ -647,6 +647,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "summary"], certificateSummarySchema.parse(co.certs), forever);
       // BATCH9/10 certificate-after-feedback has no Figma frame: off in previews, as on a server without it.
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "settings"], null, forever);
+      qc.setQueryData(["ticket-transfers", o.id], null, forever); // BATCH14 transfers: no Figma frame yet
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "issue-preview", { audience: "checked_in", roles: [] }], issuePreviewSchema.parse(co.issuePreview), forever);
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "list", { eventId: o.id, page: 1, pageSize: 25 }], certificatePageSchema.parse(co.certList), forever);
       qc.setQueryData([...qk.events.detail(o.id), "deliveries", "channels"], deliveryChannelsStateSchema.parse(co.channels), forever);
