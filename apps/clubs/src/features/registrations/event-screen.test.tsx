@@ -40,7 +40,7 @@ vi.mock("@moa/app-kit", async (importOriginal) => {
             by_audience: { all: { people: 24, reachable: 10 }, attendees: { people: 3, reachable: 2 }, non_attendees: { people: 21, reachable: 8 } },
           };
         if (path.includes("/events/ratings/"))
-          return { items: [{ id: "r1", rating: 4, review: "The judging was fair and fast.", user: { full_name: "Asha Menon" }, created_at: "2099-06-10T10:00:00Z" }], total: null };
+          return { items: [{ id: "r1", rating: 4, review: "The judging was fair and fast.", user: null, name: "Asha M.", name_shown: true, created_at: "2099-06-10T10:00:00Z" }], total: null };
         throw new Error(`unstubbed GET ${path}`);
       }),
       post: vi.fn(),
@@ -147,7 +147,8 @@ describe("overview", () => {
   it("reads what attendees said", async () => {
     render(<EventWorkspace eventId={37} />);
     expect(await screen.findByText("The judging was fair and fast.")).toBeInTheDocument();
-    expect(screen.getByText("Asha Menon")).toBeInTheDocument();
+    // Anonymous to clubs (BATCH8 item 5): only the name the guest chose to share.
+    expect(screen.getByText("Asha M.")).toBeInTheDocument();
     // No average on the event, so the loaded reviews' is shown rather than 0.0.
     expect(screen.getByText("4.0")).toBeInTheDocument();
   });
