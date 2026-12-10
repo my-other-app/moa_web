@@ -333,7 +333,17 @@
    "width": 1440,
    "height": 1024,
    "light": "713:12057",
-   "dark": "713:13173"
+   "dark": "713:13173",
+   "fill": [
+    {
+     "label": "Email",
+     "text": "nikhil.v@example.com"
+    },
+    {
+     "label": "Password",
+     "text": "horse-ten!"
+    }
+   ]
   },
   {
    "name": "A0.2-code",
@@ -341,7 +351,22 @@
    "width": 1440,
    "height": 1024,
    "light": "713:12092",
-   "dark": "713:13187"
+   "dark": "713:13187",
+   "fill": [
+    {
+     "label": "Digit 1",
+     "text": "4"
+    },
+    {
+     "label": "Digit 2",
+     "text": "8"
+    },
+    {
+     "label": "Digit 3",
+     "text": "1"
+    }
+   ],
+   "focus": "input[aria-label=\"Digit 4\"]"
   },
   {
    "name": "A0.3-setup-2fa",

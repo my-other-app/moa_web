@@ -33,7 +33,7 @@ import { PAGE_SCREENS, type PageScreen } from "./screens";
 
 function stubFlow(mode: "app" | "backup"): ReturnType<typeof useSignIn> {
   const none = async () => undefined;
-  return { step: "code", mode, setMode: () => undefined, second: { via: "password" }, who: fx.previewUser.email, problem: null, busy: false, withPassword: none, withGoogle: none, back: () => undefined };
+  return { step: "code", mode, setMode: () => undefined, second: { via: "password" }, who: "nikhil.v@example.com", problem: null, busy: false, withPassword: none, withGoogle: none, back: () => undefined };
 }
 
 function useSeed(screen: string) {
@@ -78,7 +78,7 @@ function Screen({ screen }: { screen: string }) {
   if (screen in PAGE_SCREENS) return <AdminShell user={fx.previewUser}>{PAGE_ELEMENTS[screen as PageScreen]()}</AdminShell>;
   switch (screen) {
     case "a0-1":
-      return <SignIn />;
+      return <SignIn googleStandIn />;
     case "a0-2":
       return <CodeStep flow={stubFlow("app")} email={fx.previewUser.email} password="" />;
     case "a0-2-backup":

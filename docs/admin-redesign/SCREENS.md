@@ -6,8 +6,8 @@ One row per Figma screen (64 + MO1). "built": the v2 screen exists under `/v2` (
 
 | Screen | Figma | built | working | pixel light | pixel dark | scale | waits on backend | done |
 |---|---|---|---|---|---|---|---|---|
-| A0.1 Sign in | 713:12057 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: trust_device (batch 2); gateway re-roots the cookie path (tested) | no |
-| A0.2 Two-factor code | 713:12092 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: trust_device (box now drawn; older server ignores it) | no |
+| A0.1 Sign in | 713:12057 | yes | yes | pass (10 Dec, email + password typed: mean 0.12, no edge off; the preview draws Figma's 'Continue with Google' App Button where the live page draws Google's own GSI button) | pass (10 Dec: mean 0.11, no edge off) | code + unit tests + pixel | waits on deploy: trust_device (batch 2); gateway re-roots the cookie path (tested) | in code (pixel L+D pass; waits on deploy: trust_device) |
+| A0.2 Two-factor code | 713:12092 | yes | yes | pass (10 Dec, 3 digits typed, box 4 focused: mean 0.12; tool flags the code boxes' corner runs (antialiasing 1px), box edges identical) | pass (10 Dec: mean 0.11, same note) | code + unit tests + pixel | waits on deploy: trust_device (box now drawn; older server ignores it) | in code (pixel L+D pass; waits on deploy: trust_device) |
 | A0.3 Set up two-factor | 713:12119 | yes | yes | not checked yet | not checked yet | code | waits on deploy: 10 backup codes (batch 2; copy already says 10) | no |
 | A0.4 Accept invite | 713:12153 | yes | yes | not checked yet | not checked yet | code + unit tests | waits on deploy: invited_by_name, full_name, 12-char rule (batch 2) | no |
 | A0.5 Can't sign in | 713:12183 | yes | yes (forgot link + reset page; Lost both copy) | not checked yet | not checked yet | code + unit tests | waits on deploy: /admin/password/forgot, /reset/check, /reset; owner-side reset on old Admins page | no |

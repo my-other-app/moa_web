@@ -9,7 +9,7 @@ import { cn } from "@moa/ui";
 
 export function AuthCard({ title, body, children, className }: { title: string; body?: React.ReactNode; children?: React.ReactNode; className?: string }) {
   return (
-    <main className="dc flex min-h-dvh flex-col items-center justify-center gap-5 bg-dc-sunken px-4 py-10 text-dc-ink">
+    <main className="dc flex min-h-dvh flex-col items-center justify-center gap-5 !bg-dc-sunken px-4 py-10 text-dc-ink">
       <div className="flex items-center gap-2.5">
         <span aria-hidden="true" className="dc-caption grid size-6 place-items-center rounded-dc-lg border-[1.5px] border-dc-bg bg-dc-accent-soft text-dc-ink">
           M

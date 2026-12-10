@@ -14,7 +14,7 @@ import { CodeStep } from "./code-step";
 import { GoogleButton, useGoogleShown } from "./google-button";
 import { useSignIn } from "./use-sign-in";
 
-export function SignIn() {
+export function SignIn({ googleStandIn = false }: { /** The pixel preview: Figma's App Button where Google's own (GSI) button goes. */ googleStandIn?: boolean } = {}) {
   const router = useRouter();
   const search = useSearchParams();
   const forbidden = search.get("error") === "forbidden";
@@ -35,7 +35,12 @@ export function SignIn() {
   return (
     <AuthCard title="Sign in" body="Use your work Google account or your admin email.">
       {forbidden ? <AuthNotice tone="warn">That account isn’t a platform admin. Sign in with an admin account.</AuthNotice> : null}
-      {googleShown && !googleFailed ? (
+      {googleStandIn ? (
+        <>
+          <DcButton className="w-full">Continue with Google</DcButton>
+          <p className="dc-caption w-full text-center text-dc-muted">or</p>
+        </>
+      ) : googleShown && !googleFailed ? (
         <>
           <GoogleButton busy={flow.busy} onCredential={(c) => void flow.withGoogle(c)} onFailed={() => setGoogleFailed(true)} />
           <p className="dc-caption w-full text-center text-dc-muted">or</p>

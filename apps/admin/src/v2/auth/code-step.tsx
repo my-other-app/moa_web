@@ -23,13 +23,19 @@ export function backupCodeOk(v: string): boolean {
 export function CodeStep({ flow, email, password }: { flow: ReturnType<typeof useSignIn>; email: string; password: string }) {
   const [code, setCode] = React.useState("");
   const [trust, setTrust] = React.useState(false);
+  const [short, setShort] = React.useState(false);
   const backup = flow.mode === "backup";
   const value = backup ? code.trim().replace(/\s+/g, "") : code;
   const ready = backup ? backupCodeOk(code) : code.length === CODE_LENGTH;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!ready || flow.busy) return;
+    if (flow.busy) return;
+    // Figma draws Verify enabled: an unfinished code is said, not greyed out.
+    if (!ready) {
+      setShort(true);
+      return;
+    }
     if (flow.second.via === "google") void flow.withGoogle(flow.second.credential, value, trust);
     else void flow.withPassword(email.trim(), password, value, trust);
   }
@@ -51,8 +57,8 @@ export function CodeStep({ flow, email, password }: { flow: ReturnType<typeof us
             Trust this computer for 30 days
           </label>
         ) : null}
-        {flow.problem ? <AuthNotice tone={flow.problem.tone}>{flow.problem.text}</AuthNotice> : null}
-        <DcButton type="submit" tone="accent" className="w-full" disabled={!ready || flow.busy}>
+        {flow.problem ? <AuthNotice tone={flow.problem.tone}>{flow.problem.text}</AuthNotice> : short && !ready ? <AuthNotice tone="bad">{backup ? "That isn’t a whole backup code yet." : "Type all 6 digits."}</AuthNotice> : null}
+        <DcButton type="submit" tone="accent" className="w-full" disabled={flow.busy}>
           {flow.busy ? "Checking…" : "Verify"}
         </DcButton>
       </form>
@@ -64,7 +70,6 @@ export function CodeStep({ flow, email, password }: { flow: ReturnType<typeof us
       >
         {backup ? "Use the code from your app instead" : "No phone? Use a backup code instead"}
       </AuthLink>
-      <AuthLink onClick={flow.back}>Back to sign in</AuthLink>
     </AuthCard>
   );
 }
