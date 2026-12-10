@@ -55,6 +55,7 @@ const RUNNING_WHEN: Record<string, string> = { INVITE: "as confirmed", REQUEST_R
 export function DcEventMessages({ eventId, compose }: { eventId: number; compose?: boolean }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
+  const { can } = useAccess();
   const [now] = React.useState(() => Date.now());
   const d = detail.data;
   useDcPage({
@@ -65,7 +66,7 @@ export function DcEventMessages({ eventId, compose }: { eventId: number; compose
   if (!d || !client) return <DcSkeletonPage />;
   const stage = stageOf(d, summary.data);
   return (
-    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} />} detail={d} stage={stage} now={now} initialCompose={Boolean(compose)} />
+    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={Boolean(can.edit_events) && stage !== "live" && stage !== "closed"} />} detail={d} stage={stage} now={now} initialCompose={Boolean(compose)} />
   );
 }
 
@@ -105,6 +106,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
 
   // F4.1: with the server's totals, "9 sent · 1,120 sends to 333 guests · 98% delivered"; before it, this page's.
   const sum = messages.data?.summary ?? null;
+  const mon = messages.data?.month ?? null;
   const subtitle = sum && sum.messages
     ? `${n(sum.messages)} sent · ${n(sum.sends)} sends to ${n(sum.guests)} guests · ${sum.deliveredPct}% delivered${coming.length ? ` · ${coming.length} coming up` : ""}`
     : items.length
@@ -146,12 +148,13 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
         </DcPanel>
         {!composing ? (
           <DcPanel className="max-lg:hidden">
-            <DcPanelHeader eyebrow="This event" />
+            {/* F4.1 (owner, 10 Dec): the club's month, exactly as Figma; the numbers come with backend batch 17 ("—" before it). */}
+            <DcPanelHeader eyebrow="This month" />
             <dl className="flex flex-col gap-3 px-5 pt-[19px] pb-5">
-              <Kv label="Sends" value={n(sum?.sends ?? sends)} />
-              <Kv label="Delivered" value={`${sum?.deliveredPct ?? pct(sent, sends)}%`} />
-              {sum?.readPct != null ? <Kv label="Read (app + WhatsApp)" value={`${sum.readPct}%`} /> : <Kv label="Skipped (no email)" value={n(items.reduce((a, m) => a + m.skippedCount, 0))} />}
-              <Kv label="Did not arrive" value={n(sum?.failed ?? failed)} bad={(sum?.failed ?? failed) > 0} href={(sum?.failed ?? failed) ? `${V2}/events/${eventId}/messages/log` : undefined} />
+              <Kv label="Sends" value={mon ? n(mon.sends) : "—"} />
+              <Kv label="Delivered" value={mon?.deliveredPct != null ? `${mon.deliveredPct}%` : "—"} />
+              <Kv label="Read (app + WhatsApp)" value={mon?.readPct != null ? `${mon.readPct}%` : "—"} />
+              <Kv label="Did not arrive" value={mon ? n(mon.failed) : "—"} bad={(mon?.failed ?? 0) > 0} href={mon?.failed ? `${V2}/events/${eventId}/messages/log` : undefined} />
             </dl>
           </DcPanel>
         ) : null}
@@ -165,7 +168,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
           <p className="dc-small px-5 py-6 text-dc-text">Messages you send, and journey emails as they go, are listed here with how many arrived.</p>
         ) : (
           <table className="w-full table-fixed border-collapse">
-            <thead className="bg-dc-sunken max-md:hidden">
+            <thead className="border-b border-dc-line bg-dc-sunken max-md:hidden">
               <tr className="dc-eyebrow text-left text-dc-muted">
                 <th className="py-2.5 pr-3 pl-5 font-normal">Message</th>
                 <th className={cn("w-[182px] py-2.5 pr-3 font-normal", composing ? "hidden" : "max-xl:hidden")}>To</th>
@@ -230,7 +233,7 @@ function JourneyRow({ eventId, j, canEdit }: { eventId: number; j: JourneyStage;
     <li className="grid items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:min-h-[61px] sm:grid-cols-[150px_minmax(0,1fr)_auto]">
       <span className="dc-mono text-[12px] text-dc-text">{j.dueAt ? at(j.dueAt) : (JOURNEY_WHEN[j.stage] ?? "—")}</span>
       <span className="flex min-w-0 flex-col">
-        <span className="dc-body truncate leading-[18px] text-dc-ink">{j.template.subject || j.label}</span>
+        <span className="dc-small-medium truncate leading-[18px] text-dc-ink">{j.template.subject || j.label}</span>
         <span className="dc-caption mt-0.5 truncate text-dc-text">to {who}</span>
       </span>
       <span className="justify-self-start sm:justify-self-end">
@@ -244,9 +247,10 @@ function JourneyRow({ eventId, j, canEdit }: { eventId: number; j: JourneyStage;
             const fields = emailTemplateFieldsSchema.parse({ ...j.template, enabled: true });
             save.mutate({ templateId: j.template.id, fields }, { onSuccess: () => toast.success(`${j.label} is on`) });
           }}
-          className="dc-small-medium inline-flex h-7 items-center gap-1.5 rounded-full border border-dc-line bg-dc-sunken px-3 text-dc-text hover:text-dc-ink"
+          className="rounded-dc-full focus-visible:outline-2 focus-visible:outline-dc-link disabled:opacity-60"
         >
-          <span className="size-1.5 rounded-full bg-dc-muted" /> Off — turn on
+          {/* Figma F4.1: the neutral tag, which turns the email on. */}
+          <DcTag tone="neutral" className="cursor-pointer hover:text-dc-ink">Off — turn on</DcTag>
         </button>
       ) : (
         <DcTag tone="neutral">Off</DcTag>
@@ -270,19 +274,20 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
   return (
     <tr>
       <td className="h-[60px] py-3 pr-3 pl-5">
-        <p className="dc-body truncate leading-[18px] text-dc-ink">{m.subject || "(no subject)"}</p>
+        <p className="dc-small-medium truncate leading-[18px] text-dc-ink">{m.subject || "(no subject)"}</p>
         <p className="dc-caption mt-0.5 truncate text-dc-text">{how}</p>
       </td>
-      <td className={cn("dc-small py-3 pr-3 text-dc-ink", composing ? "hidden" : "max-xl:hidden")}>{WHO_LABEL[m.audience] ?? "Picked guests"}</td>
-      <td className="py-3 pr-3 max-sm:hidden">
+      <td className={cn("dc-small py-3 pr-3 text-dc-text", composing ? "hidden" : "max-xl:hidden")}>{WHO_LABEL[m.audience] ?? "Picked guests"}</td>
+      <td className="pt-4 pr-3 align-top max-sm:hidden">
         <p className="dc-mono truncate text-[12px] text-dc-text">
           {m.status === "SENDING" ? `sending · ${n(m.sentCount)} of ${n(m.recipients)}` : `${n(m.sentCount)} of ${n(m.recipients)} · ${p}% delivered${bounced ? ` · ${n(bounced)} bounced` : ""}`}
         </p>
-        <div className="mt-1.5 h-1 rounded-full bg-dc-sunken">
-          <div className="h-1 rounded-full bg-dc-chart" style={{ width: `${p}%` }} />
+        <div className="mt-[3px] h-1 rounded-full bg-dc-sunken">
+          {/* Figma F4.1: the bar is how many it went to (182 of 182 fills it); the text carries the delivered %. */}
+          <div className="h-1 rounded-full bg-dc-chart" style={{ width: `${pct(m.sentCount, m.recipients)}%` }} />
         </div>
       </td>
-      <td className={cn("dc-mono py-3 pr-5 text-[12px] text-dc-text", composing ? "hidden" : "max-lg:hidden")}>{running ?? (today ? `Today ${hm.format(created)}` : dayFmt.format(created))}</td>
+      <td className={cn("dc-mono pt-[13px] pr-5 pb-3 text-[12px] text-dc-text", composing ? "hidden" : "max-lg:hidden")}>{running ?? (today ? `Today ${hm.format(created)}` : dayFmt.format(created))}</td>
     </tr>
   );
 }

@@ -22,7 +22,7 @@
  */
 
 import * as React from "react";
-import { AwardIcon, CheckIcon, DownloadIcon, MoreHorizontalIcon, SearchIcon, SendIcon, UserPlusIcon, UsersIcon, XIcon, PanelRightCloseIcon } from "lucide-react";
+import { ArrowLeftIcon, AwardIcon, CheckIcon, ChevronRightIcon, DownloadIcon, MoreHorizontalIcon, SearchIcon, SendIcon, UserPlusIcon, UsersIcon, XIcon, PanelRightCloseIcon } from "lucide-react";
 import { useListParams } from "@moa/app-kit";
 import {
   Dialog,
@@ -82,6 +82,7 @@ const n = (v: number) => v.toLocaleString("en-IN");
 const ROLE: Record<RegistrationRole, string> = { attendee: "Attendee", speaker: "Speaker", staff: "Staff" };
 const ROLE_OPTIONS = [{ value: "", label: "All roles" }, ...REGISTRATION_ROLES.map((r) => ({ value: r, label: r === "staff" ? "Staff" : `${ROLE[r]}s` }))] as const;
 const SORT_OPTIONS = GUEST_SORTS.map((s) => ({ value: s.value as string, label: s.label }));
+const PAGER_BTN = "grid size-9 place-items-center rounded-dc-img border border-dc-line bg-dc-bg text-dc-muted transition-colors hover:text-dc-ink aria-disabled:cursor-default aria-disabled:hover:text-dc-muted focus-visible:outline-2 focus-visible:outline-dc-link";
 const PAGE_SIZES = [25, 50, 100].map((v) => ({ value: v, label: `${v} per page` }));
 const nameOf = (r: Registration) => r.full_name || r.name || r.user?.full_name || "Unknown";
 const initials = (name: string) =>
@@ -395,7 +396,7 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
                   />
                 ) : null}
                 <table className={cn("w-full table-fixed border-collapse", panel && "xl:w-[776px] xl:max-w-none")}>
-                  <thead className="bg-dc-sunken max-md:hidden">
+                  <thead className="border-b border-dc-line bg-dc-sunken max-md:hidden">
                     <tr className="dc-eyebrow text-left text-dc-muted">
                       <th className="w-[46px] py-2.5 pl-4">
                         <Check on={allOnPage} some={!allOnPage && pageIds.some((id) => selected.has(id))} label="Pick everyone on this page" onChange={(v) => setSelected(v ? new Set(pageIds) : new Set())} />
@@ -462,12 +463,13 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
                       {n(params.offset + 1)}–{n(Math.min(params.offset + params.pageSize, total))} of {n(total)} guests
                     </span>
                     <DcSelect label="Per page" value={params.pageSize} options={PAGE_SIZES} onChange={(v) => params.setPageSize(v)} className="w-[150px] max-sm:hidden" />
-                    <DcButton size="sm" aria-label="Previous page" disabled={params.page <= 1} onClick={() => params.setPage(params.page - 1)}>
-                      ←
-                    </DcButton>
-                    <DcButton size="sm" aria-label="Next page" disabled={params.page >= pages} onClick={() => params.setPage(params.page + 1)}>
-                      →
-                    </DcButton>
+                    {/* Figma F2.6: two 36px outlined squares, a left arrow and a right chevron in the muted grey; the end of the list does not fade them. */}
+                    <button type="button" className={PAGER_BTN} aria-label="Previous page" aria-disabled={params.page <= 1} onClick={() => params.page > 1 && params.setPage(params.page - 1)}>
+                      <ArrowLeftIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                    <button type="button" className={PAGER_BTN} aria-label="Next page" aria-disabled={params.page >= pages} onClick={() => params.page < pages && params.setPage(params.page + 1)}>
+                      <ChevronRightIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
                     <span className="dc-mono text-[12px] text-dc-muted">
                       {params.page} / {pages}
                     </span>
@@ -632,11 +634,12 @@ function GuestRow({
     </span>
   );
   return (
-    <tr onClick={onOpen} className={cn(arrived && "dc-arrived", "cursor-pointer align-middle transition-colors max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-3", picked ? "bg-dc-accent-soft" : open ? "bg-dc-subtle" : "hover:bg-dc-subtle")}>
+    <tr onClick={onOpen} className={cn(arrived && "dc-arrived", "cursor-pointer align-middle transition-colors max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-3", picked ? "bg-dc-accent-soft" : open ? "bg-dc-sunken" : "hover:bg-dc-subtle")}>
       <td className="py-3 pl-4 max-md:p-0">
         <Check on={picked} label={`Pick ${name}`} onChange={onPick} />
       </td>
-      <td className={cn("min-w-0 py-3 pr-3 max-md:flex-1 max-md:p-0", panel && "xl:py-[11.57px]")}>
+      {/* F2.6: rows sit on Figma's 60.14px pitch: 59 + the line, the open one 60 (its lines land within 1px of Figma's 554…975). */}
+      <td className={cn("min-w-0 py-3 pr-3 max-md:flex-1 max-md:p-0", panel && (open ? "xl:py-[12px]" : "xl:py-[11.57px]"))}>
         <span className="flex min-w-0 items-center gap-2.5">
           <DcAvatar text={initials(name)} />
           <span className="flex min-w-0 flex-col gap-0.5">

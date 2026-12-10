@@ -847,6 +847,8 @@ export const sentMessages = {
   ],
   total: 9, page: 1, pageSize: 20,
   summary: { messages: 9, sends: 1120, guests: 333, deliveredPct: 98, readPct: 61, failed: 3 },
+  // F4.1 "This month" (Figma's numbers until backend batch 17 sends the club's month).
+  month: { sends: 1120, deliveredPct: 98, readPct: 61, failed: 3 },
 };
 /** Automatic emails (F10): the review emails and their send-again state. */
 export const reviewEmails = (eventId: number) =>

@@ -34,7 +34,7 @@ export const DcCheckbox = React.forwardRef<HTMLInputElement, Omit<React.InputHTM
       ref={inner}
       type="checkbox"
       className={cn(
-        "dc-checkbox block size-[18px] shrink-0 cursor-pointer appearance-none rounded-dc-xs border-[1.5px] border-dc-field-line bg-dc-bg bg-center bg-no-repeat outline-none transition-colors checked:border-dc-ink checked:bg-dc-accent indeterminate:border-dc-ink indeterminate:bg-dc-accent focus-visible:shadow-[0_0_0_3px_var(--dc-focus-halo)] disabled:cursor-not-allowed disabled:opacity-55",
+        "dc-checkbox block size-[18px] shrink-0 cursor-pointer appearance-none rounded-dc-xs border-0 bg-dc-bg bg-center bg-no-repeat outline-none transition-colors checked:bg-dc-accent indeterminate:bg-dc-accent disabled:cursor-not-allowed disabled:opacity-55",
         className
       )}
       {...rest}

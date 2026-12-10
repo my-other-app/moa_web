@@ -402,6 +402,12 @@ export const messagePageSchema = z.object({
     .nullish()
     .catch(null)
     .transform((v) => v ?? null),
+  /** Backend batch 17 (owner, 10 Dec): the club's sends this calendar month, for F4.1's "This month" panel; null from a server without it. */
+  month: z
+    .object({ sends: z.number(), deliveredPct: z.number().nullable(), readPct: z.number().nullable(), failed: z.number() })
+    .nullish()
+    .catch(null)
+    .transform((v) => v ?? null),
 });
 
 export const messageDeliverySchema = z.object({

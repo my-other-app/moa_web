@@ -8,7 +8,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDownIcon } from "lucide-react";
 import { cn, Popover, PopoverContent, PopoverTrigger } from "@moa/ui";
 
 import { useClubEvents, type ClubEvent } from "@/features/events";
@@ -30,9 +29,9 @@ export function DcEventJump({ label, eventId }: { label: string; eventId: string
   const [open, setOpen] = React.useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="dc-body flex min-w-0 items-center gap-1 rounded-dc-img text-dc-text hover:text-dc-ink focus-visible:outline-2 focus-visible:outline-dc-link">
+      {/* Figma F30.2 draws the crumb as plain text, open or shut: no chevron. */}
+      <PopoverTrigger className="dc-body flex min-w-0 items-center rounded-dc-img text-dc-text hover:text-dc-ink focus-visible:outline-2 focus-visible:outline-dc-link" aria-label={`${label}: switch event`}>
         <span className="truncate">{label}</span>
-        <ChevronDownIcon className="size-3.5 shrink-0 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={10} className="dc w-[min(360px,calc(100vw-24px))] rounded-dc-xl border border-dc-line bg-dc-bg p-0 text-dc-ink shadow-lg">
         {open ? <List eventId={Number(eventId)} onPick={() => setOpen(false)} /> : null}
