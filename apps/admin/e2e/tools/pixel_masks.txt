@@ -8,3 +8,5 @@ P1-person-light 1030,1052,1440,1179 Erase-DPDP (batch 11 FE note, owner's DPDP r
 P1-person-light 296,1140,1440,1179 Erase-DPDP: the page's bottom edge, 61px lower with the extra row
 P1-person-dark 1030,1052,1440,1179 Erase-DPDP (batch 11 FE note, owner's DPDP request 10 Dec): the new Owner actions row and the Delete row it pushes down only
 P1-person-dark 296,1140,1440,1179 Erase-DPDP: the page's bottom edge, 61px lower with the extra row
+RS1-home-1280-light 350,418,628,436 Assumed 11 Dec (RS1 vs RS2): Figma's RS1 draws the full Disputes line 12px past its 266px cell; RS2 draws the same cell with the short line. We show the short line whenever the full one doesn't fit; the line's text only
+RS1-home-1280-dark 350,418,628,436 Assumed 11 Dec (RS1 vs RS2): Figma's RS1 draws the full Disputes line 12px past its 266px cell; RS2 draws the same cell with the short line. We show the short line whenever the full one doesn't fit; the line's text only

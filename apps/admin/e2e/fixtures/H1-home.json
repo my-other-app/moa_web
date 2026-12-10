@@ -126,7 +126,7 @@
   }
  },
  "GET /api/v1/admin/needs-you": {
-  "total": 34,
+  "total": 26,
   "generated_at": "2026-12-07T09:28:00+05:30",
   "queues": [
    {

@@ -103,6 +103,10 @@ export interface QueueLine {
   key: string;
   title: string;
   detail: string | null;
+  /** RS2 (1024): the shorter line Figma draws when the full one doesn't fit. */
+  narrow?: string;
+  /** RS3 (390): the phone's short line. */
+  phone?: string;
   tag: { tone: Tone; text: string };
   href: string;
   action: string;
@@ -146,23 +150,23 @@ export function queueLines(queues: readonly NeedsQueue[], now = new Date()): Que
     const base = { key, href: t.href, action: t.action };
     if (key === "disputes") {
       const due = minsFrom(q.due_at, now);
-      out.push({ ...base, title: "Disputes", detail: `${n(q.count)} open${q.due_at && due != null ? ` · the first must be answered by ${shortDay(new Date(q.due_at))}` : ""}`, tag: due == null ? { tone: "bad", text: `${n(q.count)} open` } : due < 0 ? { tone: "bad", text: `Overdue ${span(-due)}` } : { tone: "bad", text: `Due in ${span(due)}` } });
+      out.push({ ...base, title: "Disputes", detail: `${n(q.count)} open${q.due_at && due != null ? ` · the first must be answered by ${shortDay(new Date(q.due_at))}` : ""}`, ...(q.due_at && due != null ? { narrow: `${n(q.count)} open · answer by ${shortDay(new Date(q.due_at))}`, phone: `Answer by ${shortDay(new Date(q.due_at))}` } : {}), tag: due == null ? { tone: "bad", text: `${n(q.count)} open` } : due < 0 ? { tone: "bad", text: `Overdue ${span(-due)}` } : { tone: "bad", text: `Due in ${span(due)}` } });
     } else if (key === "refunds_failed") {
       out.push({ ...base, title: "Failed refunds", detail: `${n(q.count)} didn’t go through`, tag: { tone: "bad", text: `${n(q.count)} failed` } });
     } else if (key === "support") {
-      out.push({ ...base, title: "Support cases", detail: `${n(q.count)} open${q.late ? ` · ${n(q.late)} past their reply time` : ""}`, tag: q.late ? { tone: "bad", text: `${n(q.late)} late` } : { tone: "neutral", text: `${n(q.count)} open` } });
+      out.push({ ...base, title: "Support cases", detail: `${n(q.count)} open${q.late ? ` · ${n(q.late)} past their reply time` : ""}`, phone: `${n(q.count)} open${q.late ? ` · ${n(q.late)} late` : ""}`, tag: q.late ? { tone: "bad", text: `${n(q.late)} late` } : { tone: "neutral", text: `${n(q.count)} open` } });
     } else if (key === "club_applications") {
       const old = minsFrom(q.oldest_at, now);
-      out.push({ ...base, title: "Club applications", detail: `${n(q.count)} waiting${old != null ? ` · oldest sent ${span(-old)} ago` : ""}`, tag: old != null ? { tone: "warn", text: `Oldest ${span(-old)}` } : { tone: "warn", text: `${n(q.count)} waiting` } });
+      out.push({ ...base, title: "Club applications", detail: `${n(q.count)} waiting${old != null ? ` · oldest sent ${span(-old)} ago` : ""}`, phone: `${n(q.count)} waiting`, tag: old != null ? { tone: "warn", text: `Oldest ${span(-old)}` } : { tone: "warn", text: `${n(q.count)} waiting` } });
     } else if (key === "flagged_content") {
       const r = extra(q, "top_reason") as { label?: string; count?: number } | undefined;
-      out.push({ ...base, title: "Flagged content", detail: `${n(q.count)} report${q.count === 1 ? "" : "s"}${r?.label && r.count ? ` · ${n(r.count)} for ${r.label}` : ""}`, tag: { tone: "warn", text: `${n(q.count)} new` } });
+      out.push({ ...base, title: "Flagged content", detail: `${n(q.count)} report${q.count === 1 ? "" : "s"}${r?.label && r.count ? ` · ${n(r.count)} for ${r.label}` : ""}`, phone: `${n(q.count)} report${q.count === 1 ? "" : "s"}`, tag: { tone: "warn", text: `${n(q.count)} new` } });
     } else if (key === "mail_unanswered" || key === "whatsapp_unanswered") {
       if (out.some((l) => l.key === "inbox")) continue;
       const m = by.get("mail_unanswered")?.count ?? 0;
       const w = by.get("whatsapp_unanswered")?.count ?? 0;
       const parts = [m ? `${n(m)} unread email${m === 1 ? "" : "s"}` : null, w ? `${n(w)} WhatsApp chat${w === 1 ? "" : "s"} waiting` : null].filter(Boolean);
-      out.push({ ...base, key: "inbox", href: m ? QUEUE_TARGET.mail_unanswered!.href : QUEUE_TARGET.whatsapp_unanswered!.href, title: "Mail and WhatsApp", detail: parts.join(" · "), tag: { tone: "info", text: `${n(m + w)} unread` } });
+      out.push({ ...base, key: "inbox", href: m ? QUEUE_TARGET.mail_unanswered!.href : QUEUE_TARGET.whatsapp_unanswered!.href, title: "Mail and WhatsApp", detail: parts.join(" · "), phone: `${n(m + w)} unread`, tag: { tone: "info", text: `${n(m + w)} unread` } });
     } else if (key === "jobs_stuck") {
       const name = extra(q, "job_name");
       const old = minsFrom(q.oldest_at, now);

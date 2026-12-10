@@ -601,7 +601,8 @@
    "width": 1280,
    "height": 1024,
    "light": "727:22839",
-   "dark": "728:24405"
+   "dark": "728:24405",
+   "fixture": "H1-home"
   },
   {
    "name": "RS2-home-1024",
@@ -609,7 +610,8 @@
    "width": 1024,
    "height": 1024,
    "light": "727:22909",
-   "dark": "728:24475"
+   "dark": "728:24475",
+   "fixture": "H1-home"
   },
   {
    "name": "RS3-home-390",
@@ -617,7 +619,8 @@
    "width": 390,
    "height": 844,
    "light": "727:23169",
-   "dark": "728:24566"
+   "dark": "728:24566",
+   "fixture": "H1-home"
   },
   {
    "name": "RS4-phone-menu",
@@ -625,7 +628,8 @@
    "width": 390,
    "height": 844,
    "light": "727:23251",
-   "dark": "728:24613"
+   "dark": "728:24613",
+   "fixture": "H1-home"
   }
  ]
 }

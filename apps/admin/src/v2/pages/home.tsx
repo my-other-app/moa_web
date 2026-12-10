@@ -69,13 +69,41 @@ export function shownQueues(queues: readonly NeedsQueue[], canOpen: (href: strin
 
 const HEALTH_TONE: Record<HealthState, TagTone> = { ok: "good", warn: "warn", down: "bad", off: "neutral" };
 
+/**
+ * The row's second line: Figma's full line; RS2's shorter one when the full
+ * one doesn't fit its cell (measured, not by breakpoint: RS1 and RS2 draw the
+ * same 266px cell); the phone's own short line below sm (RS3).
+ */
+function DetailLine({ line }: { line: QueueLine }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const [tight, setTight] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !line.narrow) return;
+    const check = () => setTight(el.scrollWidth > el.clientWidth + 0.5);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [line.narrow, line.detail]);
+  return (
+    <span className="dc-caption relative min-w-0 text-dc-muted">
+      <span ref={ref} className={cn("block truncate", line.phone && "max-sm:invisible", tight && "invisible")} aria-hidden={tight || undefined}>
+        {line.detail}
+      </span>
+      {tight ? <span className={cn("absolute inset-0 truncate", line.phone && "max-sm:hidden")}>{line.narrow}</span> : null}
+      {line.phone ? <span className="absolute inset-0 truncate sm:hidden">{line.phone}</span> : null}
+    </span>
+  );
+}
+
 /** Figma "Row / Waiting": title + one line, the urgency tag, one secondary action (61 tall). */
 function QueueRow({ line }: { line: QueueLine }) {
   return (
     <li className="flex items-center gap-3 border-t border-dc-line px-5 py-3 first:border-t-0">
       <Link href={line.href} className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="dc-small-medium truncate text-dc-ink">{line.title}</span>
-        {line.detail ? <span className="dc-caption truncate text-dc-muted">{line.detail}</span> : null}
+        {line.detail ? <DetailLine line={line} /> : null}
       </Link>
       <DcTag tone={line.tag.tone}>{line.tag.text}</DcTag>
       <DcButton size="sm" tone="secondary" href={line.href} className="hidden sm:inline-flex">
@@ -228,7 +256,7 @@ export function Home() {
         <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
           <Waiting canOpen={canOpen} />
         </div>
-        <div className="flex w-full flex-col gap-4 lg:w-[360px] lg:shrink-0">
+        <div className="flex w-full flex-col gap-4 lg:w-[300px] lg:shrink-0 xl:w-[360px]">
           <HealthPanel now={now} />
           {seesMoney ? <MoneyPanel now={now} /> : null}
         </div>
