@@ -84,6 +84,12 @@ const short = (name: string | null | undefined) => {
   const [first, last] = (name ?? "").trim().split(/\s+/);
   return first ? (last ? `${first} ${last[0]}.` : first) : "Someone";
 };
+/** F5.1: "Invited 2 days ago" when the server says when; else "Invited". */
+const invitedText = (iso: string | null | undefined) => {
+  if (!iso) return "Invited";
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  return days <= 0 ? "Invited today" : days === 1 ? "Invited yesterday" : `Invited ${days} days ago`;
+};
 const initials = (name: string | null | undefined) =>
   (name ?? "?")
     .trim()
@@ -154,7 +160,7 @@ function DoorSetup({ eventId, s, team }: { eventId: number; s: EventSummary; tea
         subtitle={`${state} · ${n(entrances)} ${entrances === 1 ? "door" : "doors"} · ${n(approved)} of ${n(team.volunteers.length)} volunteers confirmed${s.test_scans?.count ? ` · ${n(s.test_scans.count)} test ${s.test_scans.count === 1 ? "scan" : "scans"}, nobody let in` : ""}`}
         action={<DcButton href={`/gate/${eventId}?test=1`} size="sm" className="h-9" icon={ScanLineIcon}>Test the scanner</DcButton>}
       />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <DoorsPanel eventId={eventId} team={team} edit={edit} />
         <Behaviour eventId={eventId} settings={st} edit={edit} window={`${time(opens)} → ${time(shuts)}`} />
       </div>
@@ -183,7 +189,7 @@ function DoorsPanel({ eventId, team, edit }: { eventId: number; team: Team; edit
             const who = x.purpose ? "admits nobody" : x.volunteers.length ? x.volunteers.map((v) => short(v.name)).join(", ") : "nobody yet";
             const link = x.link ? (x.link.expired ? { tone: "bad" as const, word: "Link expired" } : { tone: "info" as const, word: "Gate link ready" }) : { tone: "warn" as const, word: "No link" };
             return (
-              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-x-3 gap-y-2 px-5 py-3.5 md:min-h-[61px] md:grid-cols-[minmax(0,1fr)_130px_62px_150px_32px] md:gap-x-3.5 md:py-[12px]">
+              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-x-3 gap-y-2 px-5 py-3.5 md:min-h-[61px] md:grid-cols-[minmax(0,1fr)_130px_62px_150px_32px] md:gap-x-3.5 md:py-[12px] md:first:min-h-[62px]">
                 <span className="dc-small-medium min-w-0 truncate text-dc-ink">{x.name}</span>
                 <span className="max-md:col-start-1 max-md:row-start-2 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-2">
                   <DcTag tone="neutral" dot={false}>
@@ -339,15 +345,15 @@ function Volunteers({ eventId, team }: { eventId: number; team: Team }) {
       {team.volunteers.length ? (
         <ul className="divide-y divide-dc-line">
           {team.volunteers.map((v) => {
-            const duties = [v.can_check_in && "Check-in", v.can_walkup && "walk-ups", v.can_merch && "swag"].filter(Boolean).join(" · ") || "No duties yet";
+            const duties = [v.can_check_in && "Check-in", v.can_walkup && "walk-ups", v.can_merch && "swag"].filter(Boolean).join(" · ").replace(/^./, (c) => c.toUpperCase()) || "No duties yet";
             return (
-              <li key={v.id} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-3 md:grid-cols-[32px_160px_150px_minmax(0,1fr)_170px] md:gap-x-3.5 md:py-2.5">
+              <li key={v.id} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-3 md:grid-cols-[32px_160px_150px_minmax(0,1fr)_170px] md:gap-x-3.5 md:py-2.5 md:first:pt-[11px]">
                 <DcAvatar text={initials(v.name ?? v.email)} size={32} />
                 <span className="dc-small min-w-0 truncate text-dc-ink">{v.name ? short(v.name) : v.email}</span>
                 <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-2">{v.door_id ? (doorName.get(v.door_id) ?? "A removed door") : "Any door"}</span>
                 <span className="dc-small text-dc-text max-md:col-start-2 max-md:row-start-3">{duties}</span>
                 <span className="max-md:col-start-3 max-md:row-start-1">
-                  <DcTag tone={v.confirmed_at || v.is_approved ? "good" : "warn"}>{v.confirmed_at || v.is_approved ? "Confirmed" : "Invited"}</DcTag>
+                  <DcTag tone={v.confirmed_at || v.is_approved ? "good" : "warn"}>{v.confirmed_at || v.is_approved ? "Confirmed" : invitedText(v.invited_at)}</DcTag>
                 </span>
               </li>
             );

@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 9 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 34 · Pixel light yes: 12 · Pixel dark yes: 12 · Scale (FE) yes: 38 · rows waiting on backend/deploy: 30.
+**Done in code 10 / 252 · Live 0 / 252.** Built yes: 138 · Working yes: 34 · Pixel light yes: 13 · Pixel dark yes: 13 · Scale (FE) yes: 38 · rows waiting on backend/deploy: 30.
 
 ## Screens
 
@@ -31,20 +31,20 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 | F2.3 | Guest list — Check-in live | 220:8515 / 221:10404 | 1440x1078 | `/v2/events/[id]/guests` | guests-live | yes | yes | no (2.96, 41 edges) | no (2.72, 42 edges) | yes | yes (walk-up filter, door-mode phones) | no | no |
 | F2.4 | Guest list — No matches at the desk | 220:9188 / 221:10599 | 1440x963 | `/v2/events/[id]/guests` | guests-nomatch?q=joel+mathew | yes | yes | yes (0.96) | yes (0.92) | yes | waits on deploy (Walk-ups count/filter, BATCH6 E4) | yes | no |
 | F2.5 | Guest list — No-shows, bulk selected | 213:3850 / 221:10680 | 1440x1130 | `/v2/events/[id]/guests` | guests-bulk?f=out | yes | yes | no (3.58, 25 edges) | no (2.81, 35 edges) | yes | yes (delivered/bounced split) | no | no |
-| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (3.4, 23 edges before 10 Dec session 7; owner 10 Dec: the list behind the panel exactly as Figma, open row’s different columns too — built: head Ticket · Check-in 20px left, open row ticket + delivery, other rows institution · role · ticket under the panel’s edge; fixtures 389/388/1 and 33 given back. Re-measure) | no (3.38; same) | yes | — | no | no |
+| F2.6 | Guest list — Guest panel | 216:4488 / 221:10885 | 1440x1086 | `/v2/events/[id]/guests` | guests-panel | yes | partial | no (2.6, 8 edges; list as Figma per owner 10 Dec, rows 60.14; left: checkbox border 1.5px renders 1px, pager style, row-1 bg) | no (2.59, 8 edges; same) | yes | — | no | no |
 | F3.1 | Review queue — Waiting | 222:10184 / 223:14042 | 1440x963 | `/v2/events/[id]/guests/review` | review | yes | yes | yes | yes | yes | waits on deploy (O22 hold + O23 answer search, BATCH4 3a/3b) | yes | no |
 | F3.2 | Review queue — One by one | 222:10949 / 223:14175 | 1440x963 | `/v2/events/[id]/guests/review` | review-one | yes | yes | yes (1.01; O27/O29 built: preview menu 182/41 and “12 of 41” carried apart from the data) | yes (1.42; same) | yes | waits on deploy (G71 note + source, BATCH6 E2/E3; O22, BATCH4) | yes | no |
 | F3.3 | Review queue — Decided, ready to notify | 223:10723 / 223:14258 | 1440x963 | `/v2/events/[id]/guests/review` | review-decided | yes | yes | yes (1.41; O27 built) | yes (1.24; same) | yes | waits on deploy (`decided`, `unsent_by_outcome`, BATCH6 E1; O22, BATCH4) | yes | no |
 | F3.4 | Review queue — Closed on the day | 223:11203 / 223:14388 | 1440x963 | `/v2/events/[id]/guests/review` | review-closed | yes | yes (the F3.1 page with registration closed: no actions) | yes (1.42, 0 edges; O27 built; DcChip gap 7px puts each chip within 1px) | yes (1.36, 0 edges; same) | yes | — | yes | no |
 | F3.5 | Review queue — Final outcomes | 223:11600 / 223:14471 | 1440x963 | `/v2/events/[id]/guests/review` | review-done | yes | — | no (6.65, 25 edges) | no (8.46, 26 edges) | — | — | no | no |
-| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (5.25, 31 edges) | no (5.94, 32 edges) | yes | waits on backend deploy | no | no |
-| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (6.93, 53 edges) | no (6.99, 54 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
+| F4.1 | Messages — Sent & coming up | 224:12817 / 252:39723 | 1440x1032 | `/v2/events/[id]/messages` | messages | yes | yes | no (3.21, 6 edges; Figma data + journey/when copy built; left: “This month” eyebrow (owner question), page `summary`/message `stage` (backend)) | no (3.33, 7 edges; same) | yes | waits on backend deploy | no | no |
+| F4.2 | Messages — Compose | 224:13500 / 252:39847 | 1440x1032 | `/v2/events/[id]/messages` | messages-compose | yes | yes | no (5.82, 29 edges; shares F4.1 data) | no (6.14, 30 edges) | yes | waits on deploy (O19 audiences, batch 3) | no | no |
 | F4.3 | Messages — Send an update | 225:13322 / 252:40140 | 1440x967 | `/v2/events/[id]/messages` | messages-live | yes | yes | no (4.99, 57 edges) | no (5.52, 57 edges) | yes | waits on backend deploy | no | no |
 | F4.4 | Messages — After the event | 225:13978 / 252:40303 | 1440x963 | `/v2/events/[id]/messages` | messages-after | yes | yes | no (4.87, 53 edges) | no (5.47, 56 edges) | yes | waits on backend deploy | no | no |
 | F4.5 | Messages — Delivery problems | 225:14626 / 252:40370 | 1440x963 | `/v2/events/[id]/messages/log` | log | yes | yes | no (5.2, 46 edges) | no (6.36, 52 edges) | yes | waits on backend deploy | no | no |
 | F4.6 | Messages — Draft from an AI assistant | 252:38135 / 252:40002 | 1440x1258 | `—` | — | no | — | no | no | — | — | no | no |
 | F4.7 | Messages — Send an update, by channel | 252:38537 / 252:40222 | 1440x963 | `/v2/events/[id]/messages` | messages-live | yes | — | no | no | — | waits on backend deploy | no | no |
-| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | no (2.74, 38 edges before the masks; O13 “Change times” and Kiran V.’s “KV” avatar masked as owner-approved (10 Dec). Left: invited_at “Invited 2 days ago” (deploy), Neha S. “NB” in Figma vs “NS” (owner question), off-switch fill) | no (2.52, 38 edges; same) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at; BATCH14 test_scans) | no | no |
+| F5.1 | Door — Set-up | 227:15418 / 228:16784 | 1440x985 | `/v2/events/[id]/day` | door | yes | yes | yes (1.05, 0 edges; masks: O13 “Change times” and Kiran V.’s “KV” avatar, owner 10 Dec; invited_at shown when sent, asked of backend) | yes (1.0, 0 edges; same) | yes | waits on deploy (O14 open_before_minutes, batch 3; invited_at; BATCH14 test_scans) | yes | no |
 | F5.2 | Door — Doors open | 227:16143 / 228:16907 | 1440x1034 | `/v2/events/[id]/day` | door-live | yes | yes | no (2.24, 15 edges) | no (2.27, 13 edges) | yes | waits on backend deploy | no | no |
 | F5.3 | Door — Door mode on a phone | 228:16005 / 228:17012 | 1440x1000 | `—` | — | no | — | no | no | — | — | no | no |
 | F5.4 | Door — Report | 228:16130 / 228:17082 | 1440x963 | `/v2/events/[id]/day` | door-report | yes | yes | no (4.4, 50 edges) | no (4.51, 50 edges) | yes | waits on backend deploy | no | no |
@@ -491,3 +491,5 @@ Decided by the owner (8 Dec): O1 follow Figma (a grey "Live", "Selling" labels) 
 - **Owner answers (10 Dec):** O13 placement — “Change times” in the door panel header, masked as approved. F5.1 Kiran V. “KV”, Figma’s “SS” masked as a slip. F2.6 — the list behind the panel exactly as Figma, the open row’s columns too (built).
 - **F2.5/F2.6 fixtures:** 389 of 389 sent · 388 delivered · 1 bounced; 33 gave their ticket back.
 - **F5.2/F5.4:** title buttons 36px like F5.1.
+- **Measured (session 7):** F5.1 passes light 1.05 / dark 1.0, 0 edges → done in code 10. F2.6 3.4→2.6 (8 edges). F4.1 5.25→3.21 L, 5.94→3.33 D. F4.2 6.93→5.82 L. DcSwitch now Figma’s 44×26 with the field-line grey off state (no passing frame moved). First measurement of 56 more frames is in PROGRESS.md.
+- **BATCH15 (to do):** optional “Decide by” on the event form for approval events (`decide_by`, `clear_fields=decide_by`).

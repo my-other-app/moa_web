@@ -591,7 +591,7 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.registrations(o.id), "counts"], { walk_ups: o.id === 203 ? 4 : o.id === 101 ? 6 : 0 }, forever);
       // F2.5/F2.6: Figma's "33 gave their ticket back".
       qc.setQueryData([...qk.events.registrations(o.id), "given-back"], o.id === 101 ? Array.from({ length: 33 }, (_, k) => k + 1).map((i) => givenBackSchema.parse({ registration_id: `b${i}`, full_name: ["Nikhil R", "Devika S", "Hari K"][i - 1] ?? `Guest ${i}`, email: `guest${i}@example.com`, reason: i === 1 ? "Exam moved to that day" : "", cancelled_at: ago(300 + i), cancelled_by: "attendee" })) : [], forever);
-      qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all, o.id === 203 ? 0 : 3)), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "deliveries", "summary", "ticket"], deliverySummarySchema.parse(deliverySummary(t0.all, o.id === 203 || o.id === 101 ? 0 : 3)), forever);
       qc.setQueryData([...qk.events.registrations(o.id), "profile", "g1"], guestProfileSchema.parse(guestProfile), forever);
       qc.setQueryData(["event-payments", o.id], o.id === 205 ? eventPaymentsSchema.parse(payments205) : eventPaymentsSchema.parse({ items: [], totals: { payments: 0, captured: 0, refunded: 0 } }), forever);
       // Messages (F4).

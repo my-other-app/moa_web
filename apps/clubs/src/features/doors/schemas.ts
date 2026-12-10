@@ -58,6 +58,8 @@ export const teamVolunteerSchema = z.object({
   is_approved: z.boolean(),
   /** When the volunteer confirmed themself (backend batch 2, not deployed yet). */
   confirmed_at: z.string().nullish(),
+  /** When they were invited (asked of the backend for F5.1 "Invited 2 days ago"); absent on a server without it. */
+  invited_at: z.string().nullish(),
   scope: z.enum(["event", "club"]),
   can_check_in: z.boolean(),
   can_walkup: z.boolean(),

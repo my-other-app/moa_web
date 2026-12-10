@@ -90,7 +90,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   const timed: JourneyStage[] = startMs === null ? [] : (templates.data?.custom ?? []).flatMap((t) => {
     const m = t.trigger.minutes ?? 0;
     if (t.trigger.mode === "BEFORE_START") return [{ stage: t.stage, label: t.name, description: "", template: t, dueAt: new Date(startMs - m * 60_000).toISOString(), lastMessage: null }];
-    if (t.trigger.mode === "AFTER_END") return [{ stage: t.stage, label: t.name, description: "", template: t, dueAt: new Date(startMs + ((d.duration ?? 0) + m) * 60_000).toISOString(), lastMessage: null }];
+    if (t.trigger.mode === "AFTER_END") return [{ stage: t.stage, label: t.name, description: "", template: t, dueAt: new Date(startMs + (d.duration ?? 0) * 3_600_000 + m * 60_000).toISOString(), lastMessage: null }];
     return [];
   });
   const coming = [...journey, ...timed]
@@ -106,9 +106,9 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   // F4.1: with the server's totals, "9 sent · 1,120 sends to 333 guests · 98% delivered"; before it, this page's.
   const sum = messages.data?.summary ?? null;
   const subtitle = sum && sum.messages
-    ? `${n(sum.messages)} sent · ${n(sum.sends)} sends to ${n(sum.guests)} guests · ${sum.deliveredPct}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
+    ? `${n(sum.messages)} sent · ${n(sum.sends)} sends to ${n(sum.guests)} guests · ${sum.deliveredPct}% delivered${coming.length ? ` · ${coming.length} coming up` : ""}`
     : items.length
-    ? `${n(items.length)} sent · ${n(sends)} sends · ${heard ? pct(delivered, sent) : pct(sent, sends)}% delivered${coming.filter((j) => j.template.enabled).length ? ` · ${coming.filter((j) => j.template.enabled).length} coming up` : ""}`
+    ? `${n(items.length)} sent · ${n(sends)} sends · ${heard ? pct(delivered, sent) : pct(sent, sends)}% delivered${coming.length ? ` · ${coming.length} coming up` : ""}`
     : "Nothing sent yet";
 
   const side = composing && wide;
@@ -131,7 +131,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
 
       <div className={cn("grid items-start gap-4", !composing && "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <DcPanel>
-          <DcPanelHeader eyebrow={after ? "After-event journey" : "Coming up — journey emails"} meta={`${coming.filter((j) => j.template.enabled).length} scheduled`} action="Journey →" href={`${V2}/events/${eventId}/messages/automatic`} />
+          <DcPanelHeader eyebrow={after ? "After-event journey" : "Coming up — journey emails"} meta={`${coming.length} scheduled`} action="Journey →" href={`${V2}/events/${eventId}/messages/automatic`} />
           {templates.isPending ? (
             <div className="m-4 h-24 animate-pulse rounded-dc bg-dc-sunken" />
           ) : coming.length ? (
@@ -211,7 +211,7 @@ function Body({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
 }
 
 function Kv({ label, value, bad, href }: { label: string; value: string; bad?: boolean; href?: string }) {
-  const v = <span className={cn("dc-mono text-[13px] font-medium", bad ? "text-dc-bad-ink" : "text-dc-ink")}>{value}</span>;
+  const v = <span className={cn("dc-mono text-[13px] font-medium", bad ? "text-dc-warn-ink" : "text-dc-ink")}>{value}</span>;
   return (
     <div className="flex h-5 items-center justify-between gap-3">
       <dt className="dc-small text-dc-text">{label}</dt>
@@ -269,7 +269,7 @@ function SentRow({ m, j, now, composing }: { m: Message; j?: JourneyStage; now: 
   const running = m.kind === "TEMPLATE" && stage ? RUNNING_WHEN[stage] : undefined;
   return (
     <tr>
-      <td className="h-[61px] py-3 pr-3 pl-5">
+      <td className="h-[60px] py-3 pr-3 pl-5">
         <p className="dc-body truncate leading-[18px] text-dc-ink">{m.subject || "(no subject)"}</p>
         <p className="dc-caption mt-0.5 truncate text-dc-text">{how}</p>
       </td>

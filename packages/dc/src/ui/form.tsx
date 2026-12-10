@@ -132,8 +132,9 @@ export function DcSwitch({ on, onChange, label, disabled, className }: { on: boo
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={cn(
-        "dc-switch relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-info disabled:opacity-50",
-        on ? "border-dc-accent-line bg-dc-accent" : "border-dc-line-hover bg-dc-line",
+        "dc-switch relative inline-flex h-[26px] w-11 shrink-0 items-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-info disabled:opacity-50",
+        // Figma Switch: 44×26; off is the field-line grey (#878e99 / #565d65) with a white knob.
+        on ? "border-dc-accent-line bg-dc-accent" : "border-dc-field-line bg-dc-field-line",
         className
       )}
     >

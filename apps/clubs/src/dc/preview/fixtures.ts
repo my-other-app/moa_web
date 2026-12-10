@@ -892,6 +892,7 @@ export const tally = (sent: number, delivered: number, awaiting: number, bounced
 const vol = (id: number, name: string, door: string | null, approved: boolean, duties: [boolean, boolean, boolean], checkIns: number) => ({
   id, email: `${name.split(" ")[0]!.toLowerCase()}@example.com`, name, user_id: approved ? 900 + id : null, is_approved: approved, scope: "event",
   can_check_in: duties[0], can_walkup: duties[1], can_merch: duties[2], door_id: door, check_ins: checkIns, avatar: null,
+  invited_at: approved ? null : new Date(Date.now() - 2 * 86_400_000 - 3_600_000).toISOString(),
 });
 const door = (id: string, name: string, kind: string, vols: { id: number; name: string }[], link: boolean, checkIns: number, purpose?: string) => ({
   id, event_id: 202, name, kind, sort_order: 0, active: true, volunteers: vols, check_ins: checkIns, created_at: ago(200),

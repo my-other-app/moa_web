@@ -636,7 +636,7 @@ function GuestRow({
       <td className="py-3 pl-4 max-md:p-0">
         <Check on={picked} label={`Pick ${name}`} onChange={onPick} />
       </td>
-      <td className="min-w-0 py-3 pr-3 max-md:flex-1 max-md:p-0">
+      <td className={cn("min-w-0 py-3 pr-3 max-md:flex-1 max-md:p-0", panel && "xl:py-[11.57px]")}>
         <span className="flex min-w-0 items-center gap-2.5">
           <DcAvatar text={initials(name)} />
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -660,7 +660,7 @@ function GuestRow({
       )}
       <td className={cn("py-3 pr-3 max-md:hidden", panel && "hidden")}>{tagCell}</td>
       <td className={cn("py-3 pr-3 max-md:p-0", panel && "hidden")}>{day || after ? checkIn : <span className="dc-mono flex h-6 items-start pt-0.5 text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
-      <td className="py-3 pr-3 text-right max-md:p-0" onClick={(e) => e.stopPropagation()}>
+      <td className={cn("py-3 pr-3 text-right max-md:p-0", panel && "xl:py-[11.57px]")} onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" aria-label={`More for ${name}`} className="grid size-9 place-items-center rounded-dc-img text-dc-ink hover:bg-dc-sunken">

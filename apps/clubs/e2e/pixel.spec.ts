@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
 
-import { CLOSEOUT, DOOR, GUESTS, MESSAGES, OVERVIEW, REVIEW, SCREENS, TICKETS, type DcFrame } from "./frames";
+import { CLOSEOUT, DOOR, GUESTS, MEASURE, MESSAGES, OVERVIEW, REVIEW, SCREENS, TICKETS, type DcFrame } from "./frames";
 import { openFrame } from "./shoot";
 
 /**
@@ -10,7 +10,7 @@ import { openFrame } from "./shoot";
  */
 const out = process.env.PX_OUT;
 const only = process.env.PX_ONLY ? new RegExp(process.env.PX_ONLY) : null;
-const all: DcFrame[] = [...SCREENS, ...OVERVIEW, ...GUESTS, ...TICKETS, ...DOOR, ...CLOSEOUT, ...MESSAGES, ...REVIEW].filter((f) => /^F\d/.test(f.name) && (!only || only.test(f.name)));
+const all: DcFrame[] = [...SCREENS, ...OVERVIEW, ...GUESTS, ...TICKETS, ...DOOR, ...CLOSEOUT, ...MESSAGES, ...REVIEW, ...MEASURE].filter((f) => /^[A-Z]\d/.test(f.name) && (!only || only.test(f.name)));
 
 test.describe("pixel captures", () => {
   test.skip(!out, "set PX_OUT to capture");
