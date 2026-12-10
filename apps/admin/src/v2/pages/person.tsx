@@ -23,7 +23,8 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { api, useSession } from "@moa/app-kit";
 import { DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcTag } from "@moa/dc";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@moa/ui";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, toast } from "@moa/ui";
+import { ApiError } from "@moa/api";
 
 import { fetchPayments } from "@/features/payments/api";
 import { fetchCases } from "@/features/support";
@@ -56,6 +57,40 @@ export function personName(u: Pick<AdminUserDetail, "full_name" | "username">): 
 
 /** Why the export is asked for: the request's reference (3–300 characters, the server's bounds). */
 export const validExportReason = (v: string): boolean => v.trim().length >= 3 && v.trim().length <= 300;
+
+/** Batch 11 erase answer, read leniently. */
+export interface EraseResult {
+  user_id?: number;
+  guests?: number[] | null;
+  changed?: Record<string, number> | null;
+  already?: boolean | null;
+}
+
+/** What the toast says after an erase: "Already anonymised", or the rows changed (exported for tests). */
+export function eraseSummary(r: EraseResult | null | undefined): string {
+  if (!r || r.already) return "Already anonymised: nothing was left to change.";
+  const rows = Object.values(r.changed ?? {}).reduce((a, n) => a + (Number(n) || 0), 0);
+  const guests = r.guests?.length ?? 0;
+  return `Erased: ${rows.toLocaleString("en-IN")} ${rows === 1 ? "row" : "rows"} anonymised${guests ? `, ${guests} guest ${guests === 1 ? "record" : "records"} too` : ""}.`;
+}
+
+/** The server's refusals in words (exported for tests). */
+export function eraseRefusal(e: unknown): string {
+  if (e instanceof ApiError) {
+    if (e.errorCode === "ADMIN_MUST_BE_REMOVED_FIRST") return "This person is an admin. Remove them in Admins & roles first.";
+    if (e.errorCode === "CLUB_ACCOUNT") return "This is a club’s own account. Delete the club instead.";
+    if (e.status === 403) return "Only owners can erase a person.";
+    if (e.status === 404 && e.routeMissing) return "This server can’t erase yet: it arrives with a newer version of the API.";
+    if (e.status === 404) return "This person no longer exists.";
+    if (e.status === 429) return "Too many erasures this hour. Try again later.";
+  }
+  return e instanceof Error && e.message ? e.message : "Couldn’t erase. Try again.";
+}
+
+/** Erase (DPDP) is offered for app users only: not admins, club accounts or yourself (exported for tests). */
+export function mayErase(u: Pick<AdminUserDetail, "id" | "user_type" | "admin_role">, meId: number | null | undefined): boolean {
+  return u.user_type !== "club" && u.user_type !== "admin" && !u.admin_role && u.id !== meId;
+}
 
 function userTypeLabel(t: string): string {
   const known: Record<string, string> = { user: "App user", app_user: "App user", club: "Club account", admin: "Admin", guest: "Guest" };
@@ -338,8 +373,10 @@ function OwnerActions({ user }: { user: AdminUserDetail }) {
   const router = useRouter();
   const remove = useDeleteUser();
   const role = useAdminRole();
-  const [open, setOpen] = React.useState<"signin" | "password" | "export" | "delete" | null>(null);
+  const [open, setOpen] = React.useState<"signin" | "password" | "export" | "erase" | "delete" | null>(null);
+  const { data: me } = useSession();
   const name = personName(user);
+  const erasable = mayErase(user, (me as { id?: number } | null | undefined)?.id);
   const first = name.split(" ")[0] ?? name;
   const isClub = user.user_type === "club";
   const rows: { key: typeof open; title: string; line: string; button: string; cap: Parameters<typeof LimitedButton>[0]["cap"]; danger?: boolean }[] = [
@@ -347,6 +384,8 @@ function OwnerActions({ user }: { user: AdminUserDetail }) {
     { key: "password", title: "Set a new password", line: "One-time password to share", button: "Set password", cap: "reset_credentials" },
     // Owner, 9 Dec: "their", not Figma's sample "his".
     { key: "export", title: "Export their data", line: "Everything we hold", button: "Export", cap: "export_data" },
+    // Batch 11: a DPDP erasure request (owners only; not admins, club accounts or yourself).
+    ...(erasable ? [{ key: "erase" as const, title: "Erase (DPDP)", line: "Anonymise them everywhere", button: "Erase…", cap: "destroy" as const, danger: true }] : []),
     { key: "delete", title: "Delete this person", line: "Can’t be undone", button: "Delete…", cap: "destroy", danger: true },
   ];
   return (
@@ -387,6 +426,28 @@ function OwnerActions({ user }: { user: AdminUserDetail }) {
           if (!validExportReason(reason)) throw new Error("Write the reason in 3 to 300 characters.");
           // The browser downloads the server's file itself (streamed; nothing held in this tab).
           window.location.assign(personExportUrl(user.id, reason));
+        }}
+      />
+      <AdminConfirm
+        open={open === "erase"}
+        onOpenChange={(v) => setOpen(v ? "erase" : null)}
+        spec={{
+          title: `Erase ${name} for good?`,
+          body: "For a DPDP erasure request. Their account is deleted and every record about them is anonymised: clubs, exports and check-ins show “Deleted user”, payments stay for accounting without a name. This can’t be undone. The erase and your reason go in the activity log.",
+          confirmLabel: "Erase",
+          danger: true,
+          reason: { label: "Why (the request’s reference)", placeholder: "DPDP request by email, 8 Dec", min: 3 },
+          typed: { label: `Type ${name} to confirm`, value: name },
+        }}
+        onConfirm={async ({ reason }) => {
+          if (!validExportReason(reason)) throw new Error("Write the reason in 3 to 300 characters.");
+          try {
+            const res = await api.post<EraseResult>(`/api/v1/admin/users/${user.id}/erase`, { reason: reason.trim() });
+            toast.success(eraseSummary(res));
+          } catch (e) {
+            throw new Error(eraseRefusal(e));
+          }
+          router.push("/v2/people");
         }}
       />
       <AdminConfirm

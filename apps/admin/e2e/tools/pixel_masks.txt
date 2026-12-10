@@ -4,3 +4,7 @@ C1-club-light 1150,222,1338,241 Q-pronoun (owner 9 Dec): banner "send to them" f
 C1-club-dark 1150,222,1338,241 Q-pronoun (owner 9 Dec): banner "send to them" for Figma's sample "her"; the word and the shifted rest of the line only
 B1-badge-light 1140,193,1390,293 O8 (owner 8 Dec): the 4th tile is Trials ending this week, Figma draws Collected today; the tile's inside only (its border is compared)
 B1-badge-dark 1140,193,1390,293 O8 (owner 8 Dec): as light
+P1-person-light 1030,1052,1440,1179 Erase-DPDP (batch 11 FE note, owner's DPDP request 10 Dec): the new Owner actions row and the Delete row it pushes down only
+P1-person-light 296,1140,1440,1179 Erase-DPDP: the page's bottom edge, 61px lower with the extra row
+P1-person-dark 1030,1052,1440,1179 Erase-DPDP (batch 11 FE note, owner's DPDP request 10 Dec): the new Owner actions row and the Delete row it pushes down only
+P1-person-dark 296,1140,1440,1179 Erase-DPDP: the page's bottom edge, 61px lower with the extra row
