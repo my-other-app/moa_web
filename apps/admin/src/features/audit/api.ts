@@ -52,9 +52,12 @@ export async function fetchSentNotifications(query: {
   days?: number | undefined;
   /** Backend batch 4 E: big sends (≥ 1,000 phones) only, or none of them. */
   big?: boolean | undefined;
+  /** Proposed (batch 23): words in the club's name or the message; sends with open reports only. */
+  q?: string | undefined;
+  reported?: boolean | undefined;
 }) {
   const raw = await api.get<unknown>("/api/v1/admin/notifications", {
-    query: { offset: query.offset, limit: query.limit, club_id: query.clubId, days: query.days, big: query.big },
+    query: { offset: query.offset, limit: query.limit, club_id: query.clubId, days: query.days, big: query.big, q: query.q, reported: query.reported },
   });
   return sentNotificationPageSchema.parse(raw);
 }

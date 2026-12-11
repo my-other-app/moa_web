@@ -1,45 +1,47 @@
 "use client";
 
 /**
- * CA1 Club announcements (715:18094) on GET /admin/notifications: every push
- * a club sent to its followers' phones, one row per send, newest first,
- * server-paged; Last 7 / 30 / 90 days (the server's `days`) and one club
- * (`club_id`, picked by a server search of clubs); per send: club, title and
- * message, event, sent to, read (and the read share). A club's row opens its
- * page, where Pause pushes lives (O6).
+ * CA1 Club announcements (715:18094), as Figma draws it, on GET
+ * /admin/notifications: every push a club sent to its followers, newest
+ * first, server-paged. Chips: the range's sends ("Last 7 days 86"),
+ * Reported (sends with open reports) and Big sends (1,000+), each with its
+ * count; search club or message; Any club (the clubs on screen); the range
+ * (7 / 30 / 90 days). KPIs: Sent (by N clubs), People reached (change on
+ * the period before), Opened (median per send), Clubs at their limit (N
+ * sends a day). Table When / Club / Message / Reach, then Open (the event
+ * the push was about, else the club) or a red "Reported N×" that opens
+ * Flagged content; a note under it for the newest reported send.
  *
- * Batch 4 E (waits on deploy, D32): each row's `club_id` (links to the club),
- * `opened_pct`, `reported` (open reports on the club or its posts, now, with
- * "Open in Flagged content"), `at_limit` (used its plan's announcements this
- * month) and a Big sends view (`big=true`, ≥ 1,000 phones). KPIs from those
- * are over the rows on this page. An older server sends none of them: "—";
- * the Big sends view then says it can't filter yet.
+ * Batch 4 E (waits on deploy, D32): club_id, opened_pct, reported,
+ * at_limit, big. Proposed (batch 23, optional): `q`, `reported=true`, and
+ * the response's `summary` (clubs, reached, reached_change_pct,
+ * opened_median_pct, clubs_at_limit, limit_per_day). Without them the KPIs
+ * count the rows on this page and say so; the Reported chip filters the
+ * page.
  */
 
 import * as React from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { useListParams } from "@moa/app-kit";
-import { useDebouncedValue } from "@moa/ui/hooks";
-import { DcButton, DcKpiCard, DcPanel, DcSearchField, DcTag } from "@moa/dc";
+import { DcButton, DcChip, DcKpiCard, DcSearchField, DcSelect, DcTag } from "@moa/dc";
 
 import { useSentNotifications, type SentNotification } from "@/features/audit";
+import { fetchSentNotifications } from "@/features/audit/api";
 import { REPORTS_HREF, announcementKpis, bigIgnored } from "./announcements-data";
-import { fetchClubs } from "@/features/clubs/api";
 import { useAdminCrumbs } from "../shell/admin-shell";
 import { KpiRow } from "../ui/detail";
-import { ViewChips, countEyebrow, dayLabel, num } from "../ui/list-screen";
-import { AdminPageHeader } from "../ui/page-header";
-import { SectionError, SectionLoading } from "../ui/section";
-import { ListEmpty, ListHead, ListPager, ListRow } from "../ui/table";
+import { ListExport } from "../ui/export";
+import { ListScreen, matchesSearch, num } from "../ui/list-screen";
+import { ListRow } from "../ui/table";
 
 const RANGES = [
-  { id: "7", label: "Last 7 days" },
-  { id: "30", label: "Last 30 days" },
-  { id: "90", label: "Last 90 days" },
+  { value: "7", label: "Last 7 days", sent: "Sent this week" },
+  { value: "30", label: "Last 30 days", sent: "Sent in 30 days" },
+  { value: "90", label: "Last 90 days", sent: "Sent in 90 days" },
 ] as const;
-type Range = (typeof RANGES)[number]["id"];
-const GRID = "grid-cols-[minmax(0,1.2fr)_minmax(0,2.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]";
+type Range = (typeof RANGES)[number]["value"];
+// Figma: When 110 / Club 180 / Message 492 / Reach 90 / 100, 12 apart.
+const GRID = "grid-cols-[110px_180px_minmax(0,1fr)_90px_100px] gap-3";
 const PAGE = 25;
 
 /** "42%" of those it was sent to, or "—" with nobody to read it (exported for tests). */
@@ -47,155 +49,154 @@ export function readShare(n: Pick<SentNotification, "sent_count" | "read_count">
   return n.sent_count > 0 ? `${Math.round((n.read_count / n.sent_count) * 100)}%` : "—";
 }
 
-function ClubFilter({ clubId, clubName, onPick }: { clubId: number | undefined; clubName: string | undefined; onPick: (c: { id: number; name: string } | null) => void }) {
-  const [text, setText] = React.useState("");
-  const q = useDebouncedValue(text.trim(), 300);
-  const found = useQuery({ queryKey: ["admin-v2", "clubs", "pick", q], queryFn: () => fetchClubs({ search: q, offset: 0, limit: 6 }), enabled: q.length >= 2, staleTime: 30_000 });
-  if (clubId) {
-    return (
-      <div className="flex items-center gap-2">
-        <DcTag tone="info" dot={false}>
-          {clubName || `Club #${clubId}`}
-        </DcTag>
-        <DcButton size="sm" tone="ghost" onClick={() => onPick(null)}>
-          Any club
-        </DcButton>
-      </div>
-    );
-  }
-  return (
-    <div className="relative min-w-60 flex-1">
-      <DcSearchField value={text} onChange={setText} placeholder="One club…" label="Find a club" />
-      {q.length >= 2 ? (
-        <ul className="absolute z-10 mt-1 flex w-full flex-col rounded-dc-img border border-dc-line bg-dc-bg shadow-sm">
-          {found.isError ? (
-            <li className="dc-small px-3 py-2 text-dc-bad-ink">Search didn’t load. Try again.</li>
-          ) : !found.data ? (
-            <li className="dc-small px-3 py-2 text-dc-muted">Looking…</li>
-          ) : found.data.items.length === 0 ? (
-            <li className="dc-small px-3 py-2 text-dc-muted">No club matches.</li>
-          ) : (
-            found.data.items.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setText("");
-                    onPick({ id: c.id, name: c.name });
-                  }}
-                  className="dc-small w-full border-t border-dc-line px-3 py-2 text-left text-dc-ink first:border-t-0 hover:bg-dc-subtle"
-                >
-                  {c.name}
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-      ) : null}
-    </div>
-  );
+/** "Today 10:12", "Yesterday 19:05", "Thu 3 Dec 18:00", "3 Nov" (India time; exported for tests). */
+export function whenLabel(iso: string | null | undefined, now: Date): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const day = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const time = d.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(d))) / 86_400_000);
+  if (days === 0) return `Today ${time}`;
+  if (days === 1) return `Yesterday ${time}`;
+  return `${d.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }).replace("Sept", "Sep")} ${time}`;
+}
+
+const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${num(n)} times`);
+const possessive = (name: string) => (/s$/i.test(name) ? `${name}’` : `${name}’s`);
+
+/** "Tide Robotics’ 08:40 push was reported twice as spam. …" (exported for tests). */
+export function reportedNote(n: Pick<SentNotification, "club_name" | "reported" | "created_at">, now: Date): string {
+  const at = whenLabel(n.created_at, now).replace(/^(Today|Yesterday) /, "");
+  return `${possessive(n.club_name ?? "A club")} ${at} push was reported ${times(n.reported ?? 1)} as spam. Review it in Flagged content, where you can warn the club or pause their pushes.`;
+}
+
+function useCount(q: Parameters<typeof useSentNotifications>[0]) {
+  const r = useSentNotifications(q);
+  return r.data?.total ?? null;
 }
 
 export function Announcements() {
   const params = useListParams({ pageSize: PAGE });
   const raw = params.param("days");
-  const range: Range = RANGES.some((r) => r.id === raw) ? (raw as Range) : "7";
+  const range: Range = RANGES.some((r) => r.value === raw) ? (raw as Range) : "7";
+  const R = RANGES.find((r) => r.value === range)!;
   const clubId = Number(params.param("club")) || undefined;
-  const [picked, setPicked] = React.useState<string | undefined>(undefined);
-  const big = params.param("big") === "1";
-  const page = useSentNotifications({ offset: params.offset, limit: params.pageSize, clubId, days: Number(range), big: big || undefined });
+  const view = params.param("show") === "reported" ? "reported" : params.param("big") === "1" ? "big" : "all";
+  const q = params.search.trim() || undefined;
+  const base = { days: Number(range), clubId, q };
+  const page = useSentNotifications({ ...base, offset: params.offset, limit: params.pageSize, big: view === "big" || undefined, reported: view === "reported" || undefined });
+  const allCount = useCount({ ...base, offset: 0, limit: 1 });
+  const bigCount = useCount({ ...base, offset: 0, limit: 1, big: true });
+  const reportedCount = useCount({ ...base, offset: 0, limit: 1, reported: true });
   useAdminCrumbs([{ label: "Outreach" }, { label: "Club announcements" }]);
-  const ignored = big && page.data ? bigIgnored(page.data.items) : false;
-  const rows = ignored ? [] : (page.data?.items ?? []);
+  const now = new Date();
+  const ignored = view === "big" && page.data ? bigIgnored(page.data.items) : false;
+  // An older server ignores q and reported: filter the page here too.
+  const rows = ignored ? [] : (page.data?.items ?? []).filter((n) => (view !== "reported" || (n.reported ?? 0) > 0) && (!q || matchesSearch(q, n.club_name, n.title, n.description)));
   const k = announcementKpis(rows);
-  const clubName = picked ?? rows[0]?.club_name ?? undefined;
+  const sum = page.data?.summary ?? null;
   const total = page.data?.total ?? null;
+  const reachedPage = rows.reduce((a, r) => a + r.sent_count, 0);
+  const clubsPage = new Set(rows.map((r) => r.club_id ?? r.club_name)).size;
+  const reported = rows.find((r) => (r.reported ?? 0) > 0);
+  const clubs = [...new Map(rows.filter((r) => r.club_id != null).map((r) => [r.club_id!, r.club_name ?? `Club #${r.club_id}`])).entries()];
+  if (clubId && !clubs.some(([id]) => id === clubId)) clubs.unshift([clubId, `Club #${clubId}`]);
+  const shown = { ...page, data: page.data ? { ...page.data, items: rows, total: view === "reported" && reportedCount == null ? rows.length : total } : page.data };
 
   return (
-    <div className="flex flex-col gap-5">
-      <AdminPageHeader title="Club announcements" subtitle="Every push clubs sent to their followers’ phones. They can’t be recalled; a club that overdoes it can be paused from its page." />
-      <KpiRow>
-        <DcKpiCard label="Announcements" value={total != null ? num(total) : "—"} caption={RANGES.find((r) => r.id === range)!.label.toLowerCase()} />
-        <DcKpiCard label="Opened" value={k.openedPct != null ? `${k.openedPct}%` : "—"} caption={k.openedPct != null ? "of phones, this page" : "not on this server yet"} />
-        <DcKpiCard label="Reported" value={k.reportedClubs != null ? num(k.reportedClubs) : "—"} caption={k.reportedClubs != null ? "clubs with open reports, this page" : "not on this server yet"} />
-        <DcKpiCard label="Clubs at their limit" value={k.atLimit != null ? num(k.atLimit) : "—"} caption={k.atLimit != null ? "this month, this page" : "not on this server yet"} />
-      </KpiRow>
-      <div className="flex flex-wrap items-center gap-3">
-        <ViewChips views={RANGES.map((r) => ({ id: r.id, label: r.label }))} value={range} onPick={(v) => params.setParam("days", v === "7" ? undefined : v)} />
-        <ViewChips views={[{ id: "all", label: "All sends" }, { id: "big", label: "Big sends" }]} value={big ? "big" : "all"} onPick={(v) => params.setParam("big", v === "big" ? "1" : undefined)} />
-        <ClubFilter
-          clubId={clubId}
-          clubName={clubName}
-          onPick={(c) => {
-            setPicked(c?.name);
-            params.setParam("club", c ? String(c.id) : undefined);
-          }}
+    <ListScreen<SentNotification>
+      title="Club announcements"
+      subtitle="Pushes clubs sent to their followers · read-only history, so you can spot spam or mistakes"
+      actions={
+        <ListExport<SentNotification>
+          tone="ghost"
+          filename="club-announcements"
+          columns={[
+            { header: "When", value: (n) => n.created_at ?? "" },
+            { header: "Club", value: (n) => n.club_name ?? "" },
+            { header: "Title", value: (n) => n.title ?? "" },
+            { header: "Message", value: (n) => n.description ?? "" },
+            { header: "Sent to", value: (n) => String(n.sent_count) },
+            { header: "Read", value: (n) => String(n.read_count) },
+            { header: "Open reports", value: (n) => String(n.reported ?? "") },
+          ]}
+          fetchPage={(offset, limit) => fetchSentNotifications({ ...base, offset, limit, big: view === "big" || undefined, reported: view === "reported" || undefined }).then((p) => ({ items: p.items, total: p.total }))}
+          disabled={total === 0}
         />
-      </div>
-      <DcPanel>
-        <div className="px-5 pt-4 pb-2">
-          <p className="dc-eyebrow text-dc-muted">{countEyebrow(total ?? undefined, "announcement", "announcements")}</p>
+      }
+      views={
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Announcements">
+          <DcChip on={view === "all"} label={R.label} count={allCount != null ? num(allCount) : undefined} onClick={() => (params.setParam("show", undefined), params.setParam("big", undefined))} />
+          <DcChip on={view === "reported"} label="Reported" count={reportedCount != null ? num(reportedCount) : undefined} onClick={() => (params.setParam("big", undefined), params.setParam("show", "reported"))} />
+          <DcChip on={view === "big"} label="Big sends (1,000+)" count={bigCount != null ? num(bigCount) : undefined} onClick={() => (params.setParam("show", undefined), params.setParam("big", "1"))} />
         </div>
-        <ListHead grid={GRID}>
-          <span>Club</span>
-          <span>Announcement</span>
-          <span>Event</span>
-          <span>Sent to</span>
-          <span>Read</span>
-          <span>When</span>
-        </ListHead>
-        {page.isError ? (
-          <SectionError what="Announcements" error={page.error} onRetry={() => void page.refetch()} retrying={page.isFetching} />
-        ) : !page.data ? (
-          <SectionLoading rows={5} />
-        ) : rows.length === 0 ? (
-          <ListEmpty>{ignored ? "This server can’t pick out big sends yet (it arrives with the next server update)." : big ? "No send reached 1,000 phones in this time." : clubId ? "This club sent nothing in this time." : "No club sent an announcement in this time."}</ListEmpty>
-        ) : (
-          rows.map((n, i) => (
-            <ListRow key={`${n.created_at ?? ""}-${i}`} grid={GRID}>
-              <span className="min-w-0">
-                {n.club_id ?? clubId ? (
-                  <Link href={`/v2/clubs/${n.club_id ?? clubId}`} className="dc-small-medium block truncate text-dc-ink hover:underline">
-                    {n.club_name ?? clubName ?? "—"}
-                  </Link>
-                ) : (
-                  <span className="dc-small-medium block truncate text-dc-ink">{n.club_name ?? "—"}</span>
-                )}
-                <span className="flex flex-wrap gap-1">
-                  {n.big ? <DcTag tone="info" dot={false}>Big</DcTag> : null}
-                  {n.at_limit ? <DcTag tone="warn" dot={false}>At limit</DcTag> : null}
-                  {n.reported ? (
-                    <Link href={REPORTS_HREF} className="dc-caption text-dc-bad-ink hover:underline">
-                      {n.reported} open report{n.reported === 1 ? "" : "s"} →
-                    </Link>
-                  ) : null}
-                </span>
-              </span>
-              <span className="min-w-0">
-                <span className="dc-small-medium block truncate text-dc-ink">{n.title || "Untitled"}</span>
-                <span className="dc-caption block truncate text-dc-muted">{n.description}</span>
-              </span>
-              {n.event_id ? (
-                <Link href={`/v2/events/${n.event_id}`} className="dc-small truncate hover:underline">
-                  {n.event_name ?? `Event #${n.event_id}`}
+      }
+      filters={
+        <>
+          <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Search club or message…" label="Search announcements" className="min-w-60 flex-1" />
+          <DcSelect label="Club" value={clubId ? String(clubId) : ""} options={[{ value: "", label: "Any club" }, ...clubs.map(([id, name]) => ({ value: String(id), label: name }))]} onChange={(v) => params.setParam("club", v || undefined)} />
+          <DcSelect label="Range" value={range} options={RANGES.map((r) => ({ value: r.value, label: r.label }))} onChange={(v) => params.setParam("days", v === "7" ? undefined : v)} />
+        </>
+      }
+      above={
+        <KpiRow>
+          <DcKpiCard label={R.sent} value={total != null ? num(total) : "—"} caption={sum?.clubs != null ? `by ${num(sum.clubs)} clubs` : rows.length ? `by ${num(clubsPage)} clubs on this page` : undefined} />
+          <DcKpiCard label="People reached" value={num(sum?.reached ?? (rows.length ? reachedPage : null))} caption={sum?.reached_change_pct != null ? `${sum.reached_change_pct >= 0 ? "+" : "−"}${Math.abs(sum.reached_change_pct)}% on last ${range === "7" ? "week" : "period"}` : sum ? undefined : "this page"} />
+          <DcKpiCard label="Opened" value={sum?.opened_median_pct != null ? `${sum.opened_median_pct}%` : k.openedPct != null ? `${k.openedPct}%` : "—"} caption={sum?.opened_median_pct != null ? "median per send" : k.openedPct != null ? "of phones, this page" : "not on this server yet"} />
+          <DcKpiCard label="Clubs at their limit" value={num(sum?.clubs_at_limit ?? k.atLimit)} caption={sum?.limit_per_day != null ? `${num(sum.limit_per_day)} sends a day` : k.atLimit != null ? "this page" : "not on this server yet"} />
+        </KpiRow>
+      }
+      eyebrow={total != null ? `${num(shown.data?.total ?? total)} ${(shown.data?.total ?? total) === 1 ? "announcement" : "announcements"}` : "Announcements"}
+      meta="Newest first"
+      grid={GRID}
+      head={["When", "Club", "Message", <span key="r" className="block text-right">Reach</span>, ""]}
+      query={shown}
+      what="Announcements"
+      empty={ignored ? "This server can’t pick out big sends yet (it arrives with the next server update)." : view === "big" ? "No send reached 1,000 phones in this time." : view === "reported" ? "No send has open reports." : q ? "No announcement matches." : clubId ? "This club sent nothing in this time." : "No club sent an announcement in this time."}
+      offset={params.offset}
+      page={params.page}
+      pageSize={params.pageSize}
+      onPage={params.setPage}
+      renderRow={(n) => {
+        const club = n.club_id ?? clubId;
+        return (
+          <ListRow key={`${n.created_at ?? ""}-${n.club_id ?? n.club_name}`} grid={GRID} className="py-3">
+            <span className="text-dc-text">{whenLabel(n.created_at, now)}</span>
+            {club ? (
+              <Link href={`/v2/clubs/${club}`} className="truncate hover:underline">
+                {n.club_name ?? "—"}
+              </Link>
+            ) : (
+              <span className="truncate">{n.club_name ?? "—"}</span>
+            )}
+            <span className="truncate" title={[n.title, n.description].filter(Boolean).join(" — ")}>
+              {n.description || n.title || "—"}
+            </span>
+            <span className="text-right">{num(n.sent_count)}</span>
+            <span className="flex">
+              {(n.reported ?? 0) > 0 ? (
+                <Link href={REPORTS_HREF} className="rounded-dc-full focus-visible:outline-2 focus-visible:outline-dc-link">
+                  <DcTag tone="bad">{`Reported ${n.reported}×`}</DcTag>
                 </Link>
               ) : (
-                <span className="dc-caption text-dc-muted">—</span>
+                <DcButton size="sm" tone="ghost" href={n.event_id ? `/v2/events/${n.event_id}` : club ? `/v2/clubs/${club}` : REPORTS_HREF}>
+                  Open
+                </DcButton>
               )}
-              <span className="dc-mono">{num(n.sent_count)}</span>
-              <span className="dc-mono">
-                {num(n.read_count)} <span className="dc-caption text-dc-muted">· {n.opened_pct != null ? `${n.opened_pct}%` : readShare(n)}</span>
-              </span>
-              <span>{dayLabel(n.created_at ?? null)}</span>
-            </ListRow>
-          ))
-        )}
-        {page.data && rows.length > 0 ? (
-          <footer className="border-t border-dc-line px-5 py-3">
-            <ListPager offset={params.offset} shown={rows.length} total={total} hasPrev={params.page > 1} hasNext={total != null ? params.offset + rows.length < total : rows.length >= PAGE} onPrev={() => params.setPage(params.page - 1)} onNext={() => params.setPage(params.page + 1)} busy={page.isPlaceholderData} />
-          </footer>
-        ) : null}
-      </DcPanel>
-    </div>
+            </span>
+          </ListRow>
+        );
+      }}
+    >
+      {reported ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-dc-xl bg-dc-warn-bg px-5 py-3.5">
+          <p className="dc-small min-w-0 flex-1 text-dc-ink">{reportedNote(reported, now)}</p>
+          <DcButton size="sm" href={REPORTS_HREF}>
+            Open in Flagged content
+          </DcButton>
+        </div>
+      ) : null}
+    </ListScreen>
   );
 }

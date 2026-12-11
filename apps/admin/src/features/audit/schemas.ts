@@ -56,7 +56,17 @@ export const sentNotificationSchema = z.object({
   at_limit: z.boolean().nullish().catch(null),
 });
 
-export const sentNotificationPageSchema = paginatedSchema(sentNotificationSchema);
+/** Proposed (batch 23, optional; CA1's KPIs over the whole range, not the page). */
+export const sentSummarySchema = z.object({
+  clubs: z.coerce.number().nullish().catch(null),
+  reached: z.coerce.number().nullish().catch(null),
+  reached_change_pct: z.coerce.number().nullish().catch(null),
+  opened_median_pct: z.coerce.number().nullish().catch(null),
+  clubs_at_limit: z.coerce.number().nullish().catch(null),
+  limit_per_day: z.coerce.number().nullish().catch(null),
+});
+
+export const sentNotificationPageSchema = paginatedSchema(sentNotificationSchema).extend({ summary: sentSummarySchema.nullish().catch(null) });
 
 export type AuditEntry = z.infer<typeof auditEntrySchema>;
 export type SentNotification = z.infer<typeof sentNotificationSchema>;

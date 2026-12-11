@@ -346,3 +346,15 @@ describe("O2 / WT1 delivery words", () => {
     expect(languageName("ml")).toBe("Malayalam");
   });
 });
+
+describe("CA1 announcements words", () => {
+  it("says when, and words the reported note", async () => {
+    const { whenLabel, reportedNote } = await import("./announcements");
+    const now = new Date("2026-12-07T09:30:00+05:30");
+    expect(whenLabel("2026-12-07T08:40:00+05:30", now)).toBe("Today 08:40");
+    expect(whenLabel("2026-12-06T19:05:00+05:30", now)).toBe("Yesterday 19:05");
+    expect(whenLabel("2026-12-03T18:00:00+05:30", now)).toBe("3 Dec 18:00");
+    expect(reportedNote({ club_name: "Tide Robotics", reported: 2, created_at: "2026-12-07T08:40:00+05:30" }, now)).toBe("Tide Robotics’ 08:40 push was reported twice as spam. Review it in Flagged content, where you can warn the club or pause their pushes.");
+    expect(reportedNote({ club_name: "Byteforge Club", reported: 1, created_at: "2026-12-07T08:40:00+05:30" }, now)).toMatch(/^Byteforge Club’s 08:40 push was reported once/);
+  });
+});

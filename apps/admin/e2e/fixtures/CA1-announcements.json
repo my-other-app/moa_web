@@ -1,0 +1,161 @@
+{
+ "_doc": "CA1 (715:18094): Figma's 4 sends of 86 in 7 days (a short page, as BA1); 2 reported, 9 big; summary carries Figma's KPIs.",
+ "GET /api/v1/admin/notifications?offset=0&limit=25&days=7": {
+  "items": [
+   {
+    "title": "Flutter Forward Kochi",
+    "description": "Doors open 9:30 for Flutter Forward Kochi on Sunday. Bring your ticket QR.",
+    "event_id": 901,
+    "club_id": 11,
+    "club_name": "Kochi Devs Collective",
+    "sent_count": 3940,
+    "read_count": 1063,
+    "created_at": "2026-12-07T10:12:00+05:30",
+    "opened_pct": 27,
+    "big": true,
+    "reported": null,
+    "at_limit": false
+   },
+   {
+    "title": "",
+    "description": "WIN A FREE LAPTOP!!! Tap now to claim before midnight",
+    "event_id": null,
+    "club_id": 31,
+    "club_name": "Tide Robotics",
+    "sent_count": 1212,
+    "read_count": 327,
+    "created_at": "2026-12-07T08:40:00+05:30",
+    "opened_pct": 27,
+    "big": true,
+    "reported": 2,
+    "at_limit": false
+   },
+   {
+    "title": "",
+    "description": "Build with AI Day is full — join the waitlist if you missed it.",
+    "event_id": 501,
+    "club_id": 21,
+    "club_name": "GDG Cloud Trivandrum",
+    "sent_count": 5608,
+    "read_count": 1514,
+    "created_at": "2026-12-06T19:05:00+05:30",
+    "opened_pct": 27,
+    "big": true,
+    "reported": null,
+    "at_limit": false
+   },
+   {
+    "title": "",
+    "description": "Pitch Night #5 call for teams is open till Friday.",
+    "event_id": null,
+    "club_id": 41,
+    "club_name": "Byteforge Club",
+    "sent_count": 644,
+    "read_count": 173,
+    "created_at": "2026-12-06T11:30:00+05:30",
+    "opened_pct": 27,
+    "big": false,
+    "reported": null,
+    "at_limit": false
+   }
+  ],
+  "total": 86,
+  "offset": 0,
+  "limit": 25,
+  "summary": {
+   "clubs": 31,
+   "reached": 41280,
+   "reached_change_pct": 8,
+   "opened_median_pct": 27,
+   "clubs_at_limit": 1,
+   "limit_per_day": 3
+  }
+ },
+ "GET /api/v1/admin/notifications?offset=0&limit=1&days=7": {
+  "items": [
+   {
+    "title": "Flutter Forward Kochi",
+    "description": "Doors open 9:30 for Flutter Forward Kochi on Sunday. Bring your ticket QR.",
+    "event_id": 901,
+    "club_id": 11,
+    "club_name": "Kochi Devs Collective",
+    "sent_count": 3940,
+    "read_count": 1063,
+    "created_at": "2026-12-07T10:12:00+05:30",
+    "opened_pct": 27,
+    "big": true,
+    "reported": null,
+    "at_limit": false
+   }
+  ],
+  "total": 86,
+  "offset": 0,
+  "limit": 1,
+  "summary": {
+   "clubs": 31,
+   "reached": 41280,
+   "reached_change_pct": 8,
+   "opened_median_pct": 27,
+   "clubs_at_limit": 1,
+   "limit_per_day": 3
+  }
+ },
+ "GET /api/v1/admin/notifications?offset=0&limit=1&days=7&big=true": {
+  "items": [
+   {
+    "title": "Flutter Forward Kochi",
+    "description": "Doors open 9:30 for Flutter Forward Kochi on Sunday. Bring your ticket QR.",
+    "event_id": 901,
+    "club_id": 11,
+    "club_name": "Kochi Devs Collective",
+    "sent_count": 3940,
+    "read_count": 1063,
+    "created_at": "2026-12-07T10:12:00+05:30",
+    "opened_pct": 27,
+    "big": true,
+    "reported": null,
+    "at_limit": false
+   }
+  ],
+  "total": 9,
+  "offset": 0,
+  "limit": 1,
+  "summary": {
+   "clubs": 31,
+   "reached": 41280,
+   "reached_change_pct": 8,
+   "opened_median_pct": 27,
+   "clubs_at_limit": 1,
+   "limit_per_day": 3
+  }
+ },
+ "GET /api/v1/admin/notifications?offset=0&limit=1&days=7&reported=true": {
+  "items": [
+   {
+    "title": "",
+    "description": "WIN A FREE LAPTOP!!! Tap now to claim before midnight",
+    "event_id": null,
+    "club_id": 31,
+    "club_name": "Tide Robotics",
+    "sent_count": 1212,
+    "read_count": 327,
+    "created_at": "2026-12-07T08:40:00+05:30",
+    "opened_pct": 27,
+    "big": true,
+    "reported": 2,
+    "at_limit": false
+   }
+  ],
+  "total": 2,
+  "offset": 0,
+  "limit": 1,
+  "summary": {
+   "clubs": 31,
+   "reached": 41280,
+   "reached_change_pct": 8,
+   "opened_median_pct": 27,
+   "clubs_at_limit": 1,
+   "limit_per_day": 3
+  }
+ }
+}
