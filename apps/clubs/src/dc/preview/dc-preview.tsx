@@ -219,7 +219,7 @@ const PATHS: Record<string, string> = {
   "feedback-results": "/v2/events/101/closeout/feedback",
   certificates: "/v2/events/202/closeout/certificates",
   "certificates-issue": "/v2/events/101/closeout/certificates",
-  "certificates-issued": "/v2/events/205/closeout/certificates",
+  "certificates-issued": "/v2/events/101/closeout/certificates",
   results: "/v2/events/202/closeout/results",
   "results-placed": "/v2/events/101/closeout/results",
   "results-shown": "/v2/events/205/closeout/results",
@@ -247,7 +247,7 @@ const PATHS: Record<string, string> = {
 };
 
 /** Screens whose Figma frame shows the O21 "Ended" header, and the event each draws. */
-const ENDED: Record<string, number> = { "tickets-closed": 101, "certificates-issue": 101, "certificates-issued": 205, "feedback-results": 101, money: 205, "guest-data": 101 };
+const ENDED: Record<string, number> = { "tickets-closed": 101, "certificates-issue": 101, "certificates-issued": 101, "feedback-results": 101, money: 205, "guest-data": 101 };
 
 const SCREENS: Record<string, () => React.ReactNode> = {
   home: () => <DcHome />,
@@ -369,7 +369,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "feedback-results": () => <DcEventFeedback eventId={101} />,
   certificates: () => <DcEventCertificates eventId={202} />,
   "certificates-issue": () => <DcEventCertificates eventId={101} />,
-  "certificates-issued": () => <DcEventCertificates eventId={205} />,
+  "certificates-issued": () => <DcEventCertificates eventId={101} />,
   results: () => <DcEventResults eventId={202} />,
   "results-placed": () => <DcEventResults eventId={101} />,
   "results-shown": () => <DcEventResults eventId={205} />,
@@ -667,10 +667,13 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData(["store", o.id, "items"], sw.store.map((x) => storeItemSchema.parse(x)), forever);
       qc.setQueryData(["store", o.id, "summary"], storeSummarySchema.parse(sw.summary), forever);
       // Closeout (F9, F21, F20).
-      const co = closeout(o.id, o.id === 203 ? "live" : o.id === 205 ? "done" : o.id === 101 ? "after" : "plan");
+      // F9.4 draws the Gemini Hackathon with its certificates issued.
+      const co = closeout(o.id, o.id === 203 ? "live" : o.id === 205 || (screen === "certificates-issued" && o.id === 101) ? "done" : o.id === 101 ? "after" : "plan");
       // F1.4 (the closed overview) draws its own closeout state: a free event, the report made but not sent, guest data not chosen yet, 24 replies with themes.
       if (screen === "event-closed" && o.id === 101) Object.assign(co, f14Closeout(co));
       // F9.2 (25 minutes before the end): Figma's swag reads "a T-shirt".
+      // F9.4: issued the evening the Gemini Hackathon ended (Sun 20 Dec).
+      if (screen === "certificates-issued" && o.id === 101) co.certList.items = co.certList.items.map((c) => ({ ...c, issued_at: "2026-12-20T18:40:00+05:30" }));
       if (screen === "closeout-live" && o.id === 203) co.figures.merch = co.figures.merch.map((m) => ({ ...m, name: "T-shirt" }));
       const ck = [...qk.events.detail(o.id), "closeout"];
       qc.setQueryData([...ck, "settings"], closeoutSettingsSchema.parse(co.settings), forever);

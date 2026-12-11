@@ -54,7 +54,8 @@ export async function issueCertificates(eventId: number, body: IssueBody) {
 
 export interface CertificateQuery {
   eventId: number;
-  status?: "issued" | "revoked";
+  /** "failed": the ones that didn't arrive (backend ask, s12; refused by a server without it). */
+  status?: "issued" | "revoked" | "failed";
   search?: string;
   /** "field:direction": ticket (the default), name, number or issued. */
   sort?: string;

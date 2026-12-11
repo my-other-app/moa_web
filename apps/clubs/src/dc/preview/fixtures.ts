@@ -1217,17 +1217,17 @@ export function closeout(eventId: number, phase: "plan" | "live" | "after" | "do
   };
   const certs = { issued: done ? 287 : 0, revoked: done ? 1 : 0, attended: phase === "plan" ? 0 : 288, registrations: 389, outdated: 0, other_design: 0, design_version: 2, channels: [{ channel: "email", sent: done ? 287 : 0, failed: done ? 6 : 0, skipped: 0, pending: 0, unsent: 0 }, { channel: "whatsapp", sent: done ? 250 : 0, failed: done ? 3 : 0, skipped: 0, pending: 0, unsent: 0 }] };
   const issuePreview = { eligible: 288, already_issued: done ? 288 : 0, to_issue: done ? 0 : 288, outdated: 0 };
-  const dl = (channel: string, outcome: string | null, status = "sent") => ({ channel, status, outcome, attempts: 1, sent_at: ends.toISOString() });
-  const people: [string, string, ReturnType<typeof dl>[], ("issued" | "revoked")?][] = [
-    ["Meera T.", "attendee", [dl("email", "delivered"), dl("whatsapp", "read")]],
-    ["Arjun N.", "attendee", [dl("email", "delivered"), dl("whatsapp", "delivered")]],
-    ["Fathima R.", "student", [dl("email", "bounced")]],
-    ["Kiran V.", "attendee", [dl("email", "delivered"), dl("whatsapp", "read")]],
-    ["Neha S.", "speaker", [dl("email", "delivered"), dl("whatsapp", null, "failed")]],
-    ["Rahul P.", "attendee", [], "revoked"],
-    ["Divya K.", "student", [dl("email", "delivered"), dl("whatsapp", "delivered")]],
+  const dl = (channel: string, outcome: string | null, status = "sent", reason: string | null = null) => ({ channel, status, outcome, reason, attempts: 1, sent_at: ends.toISOString() });
+  const people: [string, string, string, ReturnType<typeof dl>[], ("issued" | "revoked")?][] = [
+    ["Meera T.", "attendee", "General", [dl("email", "delivered"), dl("whatsapp", "read")]],
+    ["Arjun N.", "attendee", "General", [dl("email", "delivered"), dl("whatsapp", "delivered")]],
+    ["Fathima R.", "student", "App Track", [dl("email", "bounced")]],
+    ["Kiran V.", "attendee", "General", [dl("email", "delivered"), dl("whatsapp", "read")]],
+    ["Neha S.", "speaker", "Business Track", [dl("email", "delivered"), dl("whatsapp", null, "failed", "WhatsApp says this number cannot receive messages")]],
+    ["Rahul P.", "attendee", "General", [], "revoked"],
+    ["Divya K.", "student", "App Track", [dl("email", "delivered"), dl("whatsapp", "delivered")]],
   ];
-  const certList = { items: people.map(([name, role, deliveries, status = "issued"], i) => ({ registration_id: `c${i}`, ticket_id: `t${i}`, number: `GH-${String(i + 1).padStart(4, "0")}`, name, email: null, role, status, issued_at: ends.toISOString(), revoked_at: status === "revoked" ? ends.toISOString() : null, design_version: 2, deliveries })), total: 288, page: 1, page_size: 25 };
+  const certList = { items: people.map(([name, role, ticket_type, deliveries, status = "issued"], i) => ({ registration_id: `c${i}`, ticket_id: `t${i}`, number: `GH-${String(i + 1).padStart(4, "0")}`, name, email: null, role, ticket_type, status, issued_at: ends.toISOString(), revoked_at: status === "revoked" ? ends.toISOString() : null, design_version: 2, deliveries })), total: 288, page: 1, page_size: 25 };
   const channels = { ticket: "both", reminder: "both", certificate: "both", whatsapp_available: true, whatsapp_note: null };
   const results = { event_id: eventId, has_competition: true, tracks: [], winners: done || phase === "after" ? [1, 2, 3].map((p) => ({ registration_id: `w${p}`, ticket_id: null, full_name: ["Meera T.", "Arjun N.", "Fathima R."][p - 1], email: null, position: p, team_id: p, team_name: ["Prompt Pirates", "Lambda Lions", "Team Kappa"][p - 1], track_id: null, track_name: null })) : [] };
   const quotes: [number, string, string][] = [[5, "Best-run hackathon in Trivandrum this year — judging felt fair and fast.", "Anjali S."], [5, "The booth quest got me talking to people I’d never have met.", "Varun M."], [3, "Room B needs more power sockets.", "Kiran V."]];

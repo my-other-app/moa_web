@@ -296,13 +296,15 @@ function Issued({ eventId }: { eventId: number }) {
   const preview = useIssuePreview(eventId, { audience: "checked_in", roles: [] });
   const send = useSendDocuments(eventId, "certificate");
   const [ask, setAsk] = React.useState<null | "failed" | "unsent">(null);
-  const [status, setStatus] = React.useState<"" | "revoked">("");
+  const [status, setStatus] = React.useState<"" | "revoked" | "failed">("");
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(1);
   const list = useCertificates({ eventId, status: status || undefined, search: search.trim() || undefined, page, pageSize: PAGE });
   const failed = s.channels.reduce((t, c) => t + c.failed, 0);
+  const bounced = s.channels.find((c) => c.channel === "email")?.failed ?? 0;
+  const noWhatsapp = s.channels.find((c) => c.channel === "whatsapp")?.failed ?? 0;
+  const issuedOn = list.data?.items.find((r) => r.issued_at)?.issued_at;
   const unsent = s.channels.find((c) => c.channel === "email")?.unsent ?? 0;
-  const arrived = s.channels.find((c) => c.channel === "email")?.sent ?? 0;
   const more = (preview.data?.to_issue ?? 0) + (preview.data?.outdated ?? 0);
   const rows = list.data?.items ?? [];
   const total = list.data?.total ?? 0;
@@ -310,7 +312,7 @@ function Issued({ eventId }: { eventId: number }) {
     <>
       <CloseoutTitle
         title="Certificates"
-        subtitle={`${n(s.issued)} issued · ${n(arrived)} sent · design v${s.design_version}${s.revoked ? ` · ${n(s.revoked)} revoked` : ""}`}
+        subtitle={`${n(s.issued + s.revoked)} issued${issuedOn ? ` on ${fmt(issuedOn, "Asia/Kolkata", { day: "numeric", month: "short" })}` : ""} · ${n(Math.max(0, s.issued - failed))} arrived · design v${s.design_version}`}
         actions={
           <DcButton href={bundleUrl(eventId, "certificate")} tone="secondary">
             All PDFs (ZIP)
@@ -320,10 +322,11 @@ function Issued({ eventId }: { eventId: number }) {
       {failed ? (
         <Note
           tone="warn"
+          roomy
           title={`${n(failed)} didn’t arrive`}
-          body="Bounced emails and numbers not on WhatsApp. Fix the address in the guest’s panel, then resend — the Delivery log lists each one."
+          body={`${didntArrive(bounced, noWhatsapp)} Fix the address in the guest’s panel, then resend.`}
           action={
-            <DcButton tone="accent" onClick={() => setAsk("failed")}>
+            <DcButton tone="accent" size="sm" onClick={() => setAsk("failed")}>
               Resend {n(failed)}
             </DcButton>
           }
@@ -348,32 +351,33 @@ function Issued({ eventId }: { eventId: number }) {
         />
       ) : null}
       <DcPanel className="overflow-hidden">
-        <DcPanelHeader eyebrow="Issued" meta={n(s.issued)} />
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <DcPanelHeader eyebrow="Issued" meta={n(s.issued + s.revoked)} />
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div className="flex flex-wrap gap-2">
-            <Chip on={status === ""} label="All" count={s.issued + s.revoked} onClick={() => (setStatus(""), setPage(1))} />
-            <Chip on={status === "revoked"} label="Revoked" count={s.revoked} onClick={() => (setStatus("revoked"), setPage(1))} />
+            <DcChip on={status === ""} label="All" count={n(s.issued + s.revoked)} onClick={() => (setStatus(""), setPage(1))} />
+            <DcChip on={status === "failed"} label="Didn’t arrive" count={n(failed)} onClick={() => (setStatus("failed"), setPage(1))} />
+            <DcChip on={status === "revoked"} label="Revoked" count={n(s.revoked)} onClick={() => (setStatus("revoked"), setPage(1))} />
           </div>
           <DcSearchField value={search} onChange={(v) => (setSearch(v), setPage(1))} placeholder="Name, email or number" label="Search certificates" className="w-full sm:w-[280px]" />
         </div>
         <table className="w-full table-fixed border-collapse">
-          <thead className="bg-dc-sunken max-md:hidden">
-            <tr className="dc-eyebrow text-left text-dc-muted">
-              <th className="py-3 pr-3 pl-5 font-normal">Name</th>
-              <th className="w-[120px] py-3 pr-3 font-normal">Number</th>
-              <th className="w-[160px] py-3 pr-3 font-normal max-lg:hidden">Sent by</th>
-              <th className="w-[200px] py-3 pr-3 font-normal">Status</th>
-              <th className="w-14 py-3" aria-label="Actions" />
+          <thead className="border-y border-dc-line bg-dc-sunken max-md:hidden">
+            <tr className="dc-caption text-left text-dc-muted uppercase">
+              <th className="py-2 pr-3 pl-5 font-normal">Name</th>
+              <th className="w-[122px] py-2 pr-3 font-normal">Number</th>
+              <th className="w-[162px] py-2 pr-3 font-normal max-lg:hidden">Sent by</th>
+              <th className="w-[162px] py-2 pr-3 font-normal">Status</th>
+              <th className="w-[60px] py-2 pr-5" aria-label="Actions" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-dc-line border-t border-dc-line">
+          <tbody className="divide-y divide-dc-line">
             {rows.map((r) => (
               <Row key={r.registration_id} eventId={eventId} r={r} />
             ))}
             {!rows.length ? (
               <tr>
                 <td colSpan={5} className="dc-small px-5 py-6 text-dc-muted">
-                  {list.isPending ? "Loading…" : search ? "Nobody matches that." : "None here."}
+                  {list.isPending ? "Loading…" : list.isError && status === "failed" ? "This server can’t list them yet — the Delivery log lists each one." : search ? "Nobody matches that." : "None here."}
                 </td>
               </tr>
             ) : null}
@@ -411,9 +415,16 @@ function Issued({ eventId }: { eventId: number }) {
 
 const CHANNEL_NAME: Record<string, string> = { email: "Email", whatsapp: "WhatsApp" };
 
+/** F9.4's banner line: "6 emails bounced and 3 numbers aren’t on WhatsApp." */
+export function didntArrive(bounced: number, noWhatsapp: number) {
+  const parts = [bounced ? `${n(bounced)} ${plural(bounced, "email")} bounced` : "", noWhatsapp ? `${n(noWhatsapp)} ${noWhatsapp === 1 ? "number isn’t" : "numbers aren’t"} on WhatsApp` : ""].filter(Boolean);
+  return parts.length ? `${parts.join(" and ")}.` : "Some didn’t arrive.";
+}
+
 function rowState(r: CertificateRow): { label: string; tone: "good" | "warn" | "info" | "neutral" | "bad" } {
   if (r.status === "revoked") return { label: "Revoked", tone: "neutral" };
   const bad = r.deliveries.find(isProblem);
+  if (bad && bad.channel === "whatsapp" && /cannot receive|not on whatsapp/i.test(bad.reason ?? bad.error ?? "")) return { label: "Not on WhatsApp", tone: "warn" };
   if (bad) return { label: `${CHANNEL_NAME[bad.channel] ?? bad.channel} ${verdictOf(bad).label.toLowerCase()}`, tone: "warn" };
   if (r.deliveries.some((d) => d.outcome === "delivered" || d.outcome === "read")) return { label: "Arrived", tone: "good" };
   if (r.deliveries.length) return { label: verdictOf(r.deliveries[0]!).label, tone: "info" };
@@ -422,12 +433,15 @@ function rowState(r: CertificateRow): { label: string; tone: "good" | "warn" | "
 
 function Row({ eventId, r }: { eventId: number; r: CertificateRow }) {
   const st = rowState(r);
-  const by = [...new Set(r.deliveries.map((d) => CHANNEL_NAME[d.channel] ?? d.channel))].join(" · ") || "—";
+  // F9.4: the channels it went out on (a send refused before it left, e.g. not on WhatsApp, isn't one).
+  const by = [...new Set(r.deliveries.filter((d) => d.status !== "failed" && d.status !== "skipped").map((d) => CHANNEL_NAME[d.channel] ?? d.channel))].join(" · ") || "—";
   return (
     <tr className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-5 max-md:py-3">
       <td className="min-w-0 py-3 pr-3 pl-5 max-md:p-0">
-        <span className="dc-small-medium block truncate text-dc-ink">{r.name}</span>
-        <span className="dc-caption block truncate text-dc-muted capitalize">{r.role}{r.issued_at ? <span className="normal-case"> · {dayLabel(r.issued_at)}</span> : null}</span>
+        <span className="flex flex-col gap-0.5">
+          <span className="dc-small-medium block truncate text-dc-ink">{r.name}</span>
+          <span className={cn("dc-caption block truncate text-dc-muted", !r.ticket_type && "capitalize")}>{r.ticket_type || r.role}</span>
+        </span>
       </td>
       <td className="dc-mono py-3 pr-3 text-[12px] text-dc-text max-md:col-start-1 max-md:p-0">{r.number}</td>
       <td className="dc-small py-3 pr-3 text-dc-text max-lg:hidden">{by}</td>
@@ -436,7 +450,7 @@ function Row({ eventId, r }: { eventId: number; r: CertificateRow }) {
           {st.label}
         </DcTag>
       </td>
-      <td className="py-3 pr-3 text-right max-md:col-start-2 max-md:row-span-3 max-md:row-start-1 max-md:self-center max-md:p-0">
+      <td className="py-3 pr-5 text-right max-md:col-start-2 max-md:row-span-3 max-md:row-start-1 max-md:self-center max-md:p-0">
         <RowActions eventId={eventId} r={r} />
       </td>
     </tr>
@@ -452,8 +466,8 @@ function RowActions({ eventId, r }: { eventId: number; r: CertificateRow }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={`More for ${r.name}`} className="grid size-8 place-items-center rounded-dc-img text-dc-text hover:bg-dc-sunken hover:text-dc-ink">
-            <MoreHorizontalIcon className="size-4" />
+          <button type="button" aria-label={`More for ${r.name}`} className="ml-auto grid size-9 place-items-center rounded-dc-img text-dc-ink hover:bg-dc-sunken">
+            <MoreHorizontalIcon className="size-[18px]" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[200px]">
@@ -490,11 +504,3 @@ function RowActions({ eventId, r }: { eventId: number; r: CertificateRow }) {
   );
 }
 
-function Chip({ on, label, count, onClick }: { on: boolean; label: string; count: number; onClick: () => void }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn("dc-small-medium inline-flex h-8 items-center gap-1.5 rounded-full border px-3 transition-colors", on ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover")}>
-      {label}
-      <span className={cn("dc-mono text-[11px]", on ? "opacity-70" : "text-dc-muted")}>{n(count)}</span>
-    </button>
-  );
-}

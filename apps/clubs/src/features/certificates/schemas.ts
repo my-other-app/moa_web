@@ -36,6 +36,8 @@ export const certificateRowSchema = z.object({
   name: z.string(),
   email: z.string().nullish(),
   role: z.string(),
+  /** The guest's ticket type (F9.4; backend ask s12, optional). */
+  ticket_type: z.string().nullish(),
   status: z.enum(["issued", "revoked"]),
   issued_at: z.string().nullish(),
   revoked_at: z.string().nullish(),
