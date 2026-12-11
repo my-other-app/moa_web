@@ -219,6 +219,7 @@ A state **passes** when all four hold:
 
 Text-width drift of **up to 2px along a long line** is allowed: DM Sans advances in Chrome differ from Figma's by about 0.3%, so a 300px line can end 1–2px off while its box is exact. Nothing else is loosened.
 Check: `e2e/tools/pixel_compare.py --edges` lists ref box edges (straight runs ≥ 48px) with no capture edge within ±1px; a pass needs mean ≤ 2.0 and no unmatched edge. Tile offsets of 2px that sit only on text are drift, not failures.
+Short pills, tags and small buttons (owner, 11 Dec; ported from the admin lane): `--pills` (`PX_PILLS=1` in `pixel_all.sh`) re-checks flagged edges only when every one is at most 120px long and the mean already passes. Each edge must step within 1px of the reference at 25/50/75% along it, and for a top/bottom pair the pill's two sides must sit within 1px on its middle row. Any longer flagged edge fails as before; the 48px run rule is unchanged.
 
 ## 6. Text-width calibration (owner, 8 Dec; measured 9 Dec)
 
