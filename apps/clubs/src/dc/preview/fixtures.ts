@@ -350,7 +350,7 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
       status: "cancelled", cancelled: true, reason: "venue unavailable", cancelled_at: at(-13 * 24 * H), cancelled_by: "Rahul P.", can_cancel: false, blocked_reason: null,
       registrations: 120, paid_online: 64, refund_total: 12736, paid_at_door: 0, paid_at_door_total: 0,
       refunds: { total: 64, succeeded: 58, pending: 4, failed: 2, refunded_amount: 11542 }, failures: [],
-      notice: { email_message_id: "m1", push_sent: 96, whatsapp_sent: 0, whatsapp_skipped: 0 },
+      notice: { email_message_id: "m1", email_sent: 120, email_bounced: 2, push_sent: 96, whatsapp_sent: 0, whatsapp_skipped: 0 },
     },
   },
 };

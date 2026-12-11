@@ -41,6 +41,9 @@ export const cancelStateSchema = z.object({
     .object({
       email_message_id: z.string().nullable().catch(null),
       push_sent: z.number().nullable().catch(null),
+      /** Backend ask (F1.5 "120 of 120 sent · 2 bounced"): the notice email's sends and bounces. Absent: "Sent to every guest". */
+      email_sent: z.number().nullish().catch(null),
+      email_bounced: z.number().nullish().catch(null),
       whatsapp_sent: count,
       whatsapp_skipped: count,
     })

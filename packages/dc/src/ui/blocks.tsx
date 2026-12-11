@@ -95,13 +95,15 @@ export function DcCheckRow({ title, body, state, tag, action, href }: { title: s
 export function DcTaskRow({ title, body, state, tag, tone, action }: { title: React.ReactNode; body: React.ReactNode; state?: CheckState; tag?: React.ReactNode; tone?: TagTone; action?: React.ReactNode }) {
   const t = state ? CHECK[state] : null;
   return (
-    <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-dc-line px-5 py-3.5">
-      <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1">
-        <span className="dc-body-medium text-dc-ink">{title}</span>
-        <span className="dc-small text-dc-text">{body}</span>
+    // Figma Task: one row from sm up (the text takes what the tag and action slots leave, and wraps); a phone stacks them.
+    <li className="flex items-center gap-x-3.5 gap-y-2 border-t border-dc-line px-5 py-3.5 max-sm:flex-wrap">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-[220px]">
+        {/* Figma: the title runs on past a squeezed text column; the detail wraps inside it, mid-word if it must. */}
+        <span className="dc-body-medium whitespace-nowrap text-dc-ink">{title}</span>
+        <span className="dc-small text-dc-text [overflow-wrap:anywhere]">{body}</span>
       </div>
       {/* Figma Task (410:95190): the tag sits in a 24-tall slot, so the 28-tall tag hangs 2px below the row centre. */}
-      <span className={cn("flex shrink-0 justify-end sm:h-6 sm:items-start", action ? "sm:w-[110px]" : null)}>
+      <span className="flex shrink-0 justify-end sm:h-6 sm:w-[110px] sm:items-start">
         <DcTag tone={tone ?? t?.tone ?? "neutral"}>{tag ?? t?.word}</DcTag>
       </span>
       {action ? <span className="flex shrink-0 justify-end sm:w-[130px]">{action}</span> : null}

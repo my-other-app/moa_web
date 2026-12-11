@@ -506,12 +506,12 @@ function CancelledBody({ d, base }: { d: EventDetail; base: string }) {
           <ul>
             <DcTaskRow
               title="Cancellation email"
-              body={told?.email_message_id ? "Sent to every guest" : "Not sent"}
-              tag={told?.email_message_id ? "Done" : "Check"}
-              tone={told?.email_message_id ? "good" : "warn"}
+              body={!told?.email_message_id ? "Not sent" : told.email_sent != null ? `${n(told.email_sent)} of ${n(guests)} sent${told.email_bounced ? ` · ${n(told.email_bounced)} bounced` : ""}` : "Sent to every guest"}
+              tag={!told?.email_message_id ? "Check" : told.email_bounced ? `${n(told.email_bounced)} bounced` : "Done"}
+              tone={!told?.email_message_id ? "warn" : told.email_bounced ? "warn" : "good"}
               action={
                 <DcButton size="sm" href={`${base}/messages/log`}>
-                  Delivery log
+                  {told?.email_bounced ? "Fix" : "Delivery log"}
                 </DcButton>
               }
             />

@@ -48,3 +48,5 @@ F2.3-guests-live both 446,556,476,586 768,288,792,306 316,312,350,370
 # (F2.3 shows no counts, F2.1 only the queue's 41); we count the queue only when something waits and Closeout not at all.
 F2.5-guests-bulk both 318,350,350,370 318,482,350,504
 F2.6-guests-panel both 318,350,350,370 318,482,350,504
+# Standing rule (owner, 11 Dec), F1.5 Figma slip: the refund bars don't follow their numbers (58 of 64 drawn full, 4 and 2 drawn at 10% and 5%); we draw each to its share.
+F1.5-overview-cancelled both 418,528,1000,542 418,574,1000,588 418,620,1000,634
