@@ -1373,3 +1373,39 @@ export const FIGMA_FIGURES: Record<string, PreviewFigures> = {
   "event-published": { week: 23, today: 25, pace: 210 },
   "event-test": { week: 23, today: 25, pace: 210 },
 };
+
+/* ── F1.4: the closed overview's own closeout state ───────────────────── */
+
+/** F1.4: one test scan the night before (21:02), left out of the figures. */
+export const F14_SUMMARY = { test_scans: { count: 1, first_at: new Date(dayStart - 11 * H - 28 * 60_000).toISOString(), at: new Date(dayStart - 11 * H - 28 * 60_000).toISOString() } };
+
+/**
+ * F1.4 (Figma 215:4208): a free event with nothing logged, the report made but not sent and no
+ * note yet (backend ask `note`), guest data not chosen (backend ask `chosen`), and 24 survey
+ * replies whose written answers group as Schedule, Coordination, Queues (batch 13 themes).
+ */
+export function f14Closeout(co: ReturnType<typeof closeout>) {
+  const ends = co.settings.ends_at;
+  const free = { ...co.finance.figures, regs: 389, paying: 0, gross: 0, tickets: 0, merch: 0, online: 0, online_count: 0, outstanding: 0, outstanding_count: 0, expenses: 0, expense_count: 0, net: 0 };
+  const said: [string, string][] = [
+    ["Schedule", "Plan the schedule so it doesn’t get delayed — to start as well as to end."],
+    ["Coordination", "Games in the main hall weren’t announced in the second hall — we missed them."],
+    ["Queues", "Queue management can be improved."],
+  ];
+  const r = co.feedbackSent.results;
+  return {
+    finance: { ...co.finance, figures: free, income_by_category: [] },
+    reports: [{ id: "r1", filename: "report.pdf", figures: {}, generated_at: ends, generated_by_name: "Rahul P.", delivered_to: [], note: null }],
+    retention: { ...co.retention, chosen: false },
+    feedbackSent: {
+      ...co.feedbackSent,
+      results: {
+        ...r,
+        responses: 24,
+        nps: { ...r.nps, count: 24 },
+        quotes: said.map(([theme, text], i) => ({ response_id: `t${i}`, key: "words", text, name: null, name_shown: false, session: null, submitted_at: null, show_on_club_page: false, theme })),
+        themes: [{ key: "words", label: "Anything else?", themes: [{ label: "Praise", count: 9 }, { label: "Schedule", count: 6 }, { label: "Coordination", count: 4 }, { label: "Queues", count: 3 }, { label: "Other", count: 2 }] }],
+      },
+    },
+  };
+}

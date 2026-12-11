@@ -453,8 +453,14 @@ export const resultsSchema = z.object({
         session: z.object({ id: z.coerce.string(), title: z.string() }).nullish().catch(null),
         submitted_at: z.string().nullish(),
         show_on_club_page: z.boolean().catch(false),
+        /** Batch 13 (F1.4): the answer's theme from the keyword grouper ("Schedule", "Queues", …). */
+        theme: z.string().nullish().catch(null),
       })
     )
+    .catch([]),
+  /** Batch 13 (F1.4): each text question's answers by theme, the most common first. [] before it. */
+  themes: z
+    .array(z.object({ key: z.string(), label: z.string().catch(""), themes: z.array(z.object({ label: z.string(), count: z.number().catch(0) })).catch([]) }))
     .catch([]),
 });
 export type SurveyResults = z.infer<typeof resultsSchema>;

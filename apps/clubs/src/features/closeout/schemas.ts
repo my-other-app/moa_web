@@ -45,7 +45,11 @@ export const figuresSchema = z
   .passthrough();
 export type Figures = z.infer<typeof figuresSchema>;
 
-export const reportSchema = z.object({ id: z.string(), filename: z.string(), figures: z.record(z.unknown()), generated_at: z.string(), generated_by_name: z.string().nullable(), delivered_to: z.array(z.string()) });
+export const reportSchema = z.object({ id: z.string(), filename: z.string(), figures: z.record(z.unknown()), generated_at: z.string(), generated_by_name: z.string().nullable(), delivered_to: z.array(z.string()),
+  /** Backend ask (F1.4): the club's note for sponsors and co-hosts; null while none is written. Absent on servers without it. */
+  note: z.string().nullish(),
+});
+export type Report = z.infer<typeof reportSchema>;
 
 export const RETENTION_STATES = ["pending", "report_sent", "deleted", "failed"] as const;
 export const retentionStatusSchema = z.object({
@@ -65,6 +69,8 @@ export const retentionStatusSchema = z.object({
   contacts_kept: z.number(),
   ended: z.boolean(),
   ends_at: z.string(),
+  /** Backend ask (F1.4): false until the club picks keep or scrub; absent on servers without it. */
+  chosen: z.boolean().nullish(),
 });
 export type RetentionStatus = z.infer<typeof retentionStatusSchema>;
 

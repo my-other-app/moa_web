@@ -18,16 +18,18 @@ import { useDeleteEvent } from "@/features/event-form";
 import { publicUrl, type EventDetail } from "@/features/events";
 import { usePreviewFigures } from "@/dc/preview/figures";
 import { useAgenda } from "@/features/agenda";
-import { useFeedback, useQaWaiting } from "@/features/live";
+import { useFeedback, useQaWaiting, type SurveyResults } from "@/features/live";
+import type { Report, RetentionStatus } from "@/features/closeout";
+import { useTeam } from "@/features/doors";
 import { useEventAnalytics } from "@/features/registrations";
 import { useTicketTypes } from "@/features/ticketing";
 import { useVolunteers } from "@/features/volunteers";
 
-import { DcEventHeader, DcNoticeBand, DcStageStrip, clock, dayLabel, daysTo, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
+import { DcEventHeader, DcNoticeBand, DcStageStrip, clock, dayLabel, daysTo, fmt, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
-import { useCloseoutSteps, type CloseoutState } from "./event-closeout";
-import { DcAxis, DcBarRow, DcBars, DcTaskRow, type CheckState, type TagTone, DcAllClear, DcButton, DcKpiCard, DcPanel, DcPanelHeader, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
+import { useCloseoutSteps, type CloseoutState, type CloseoutStep } from "./event-closeout";
+import { DcAxis, DcBarRow, DcBars, DcTaskRow, type CheckState, type TagTone, DcAllClear, DcButton, DcKpiCard, DcTag, DcPanel, DcPanelHeader, DcErrorState, DcSkeletonPage, useIsClient } from "@moa/dc";
 
 const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString("en-IN"));
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
@@ -353,30 +355,89 @@ const CLOSEOUT_TAG: Record<CloseoutState, { tone: TagTone; word: string }> = {
   scheduled: { tone: "neutral", word: "Scheduled" },
   attention: { tone: "bad", word: "Needs a look" },
 };
-/** F1.4's rows are one line each: the two closeout details that run long get the overview's shorter wording. */
-function shortDetail(step: { key: string; state: CloseoutState; detail: string }, runAt: string | null | undefined): string {
-  if (step.key === "report" && step.state === "todo") return "None yet — the numbers and a note for sponsors";
-  if (step.key === "data" && step.state === "scheduled" && runAt) return `Scrubbed ${dayLabel(runAt)} unless you keep it`;
-  return step.detail;
+type OverviewRow = { key: string; title: string; detail: string; tag: { tone: TagTone; word: string }; action?: CloseoutStep["action"] };
+type RowCtx = {
+  tz: string; came: number; noShows: number; reviews: number; hasFee: boolean; base: string;
+  s: EventSummary; survey: SurveyResults | null; c: { issued: number; attended: number } | undefined;
+  fin: { gross: number; expenses: number; outstanding_count: number } | undefined; latest: Report | undefined; r: RetentionStatus | undefined;
+};
+const DAY_MS = 86_400_000;
+/**
+ * F1.4: the overview's own one-line wording for each closeout step (Figma's copy). The closeout
+ * page keeps its longer details; states Figma draws here and the closeout page has no word for
+ * (a report made but not sent, guest data never chosen, a free event's money) are read here.
+ */
+export function overviewRows(steps: CloseoutStep[], x: RowCtx): OverviewRow[] {
+  const plural = (k: number, one: string, many = `${one}s`) => (k === 1 ? one : many);
+  return CLOSEOUT_ROWS.flatMap(({ key, title }): OverviewRow[] => {
+    const st = steps.find((y) => y.key === key);
+    const row = (detail: string, state: CloseoutState, action = st?.action): OverviewRow => ({ key, title, detail, tag: CLOSEOUT_TAG[state], action });
+    if (key === "money" && !st && x.fin && x.fin.gross === 0 && x.fin.expenses === 0 && x.fin.outstanding_count === 0)
+      return [row(`${x.hasFee ? "Nothing came in" : "Free event"} — log what you spent (venue, food, swag)`, "todo", { label: "Log expenses", href: `${x.base}/closeout/money` })];
+    if (!st) return [];
+    if (key === "attendance" && st.state === "done" && x.s.registered) {
+      const t = x.s.test_scans;
+      const test = t?.count ? ` · ${t.count === 1 ? "test scan" : `${n(t.count)} test scans`}${t.at ? ` at ${clock(t.at, x.tz)}` : ""} left out` : "";
+      return [row(`${n(x.came)} came · ${n(x.noShows)} no-shows${test}`, "done")];
+    }
+    if (key === "feedback" && st.state === "done" && x.survey) {
+      const nps = x.survey.nps && x.survey.nps.count > 0 ? ` · recommend ${signed(x.survey.nps.score)}` : "";
+      return [row(`${n(x.survey.responses)} survey ${plural(x.survey.responses, "reply", "replies")} · ${n(x.reviews)} ${plural(x.reviews, "review")}${nps}`, "done")];
+    }
+    if (key === "certificates" && x.c && x.c.issued === 0 && x.c.attended > 0)
+      return [row(`${n(x.c.attended)} ${plural(x.c.attended, "guest")} who came can get one · none issued yet`, "todo")];
+    if (key === "report") {
+      if (x.latest && !x.latest.delivered_to.length)
+        return [{ key, title, detail: `Draft ready — ${x.latest.note === null ? "add a note for" : "send it to"} sponsors and co-hosts`, tag: { tone: "warn", word: "In progress" }, action: { label: "Open report", href: `${x.base}/closeout?view=report` } }];
+      if (st.state === "todo") return [row("None yet — the numbers and a note for sponsors", "todo")];
+    }
+    if (key === "data" && x.r) {
+      if (x.r.chosen === false && x.r.state === "pending") {
+        const days = Math.max(1, Math.round((new Date(x.r.run_at).getTime() - new Date(x.r.ends_at).getTime()) / DAY_MS));
+        return [row(`Keep the guest list, or scrub it ${n(days)} ${plural(days, "day")} after the event`, "todo", { label: "Choose", href: `${x.base}/closeout/guest-data` })];
+      }
+      if (st.state === "scheduled") return [row(`Scrubbed ${dayLabel(x.r.run_at)} unless you keep it`, "scheduled")];
+    }
+    return [row(st.detail, st.state)];
+  });
+}
+/**
+ * F1.4 "What to change next time": the three most common themes in the written answers (batch 13),
+ * each with its newest quote; Praise and Other say nothing to change. Without themes, the newest answers.
+ */
+export function whatToChange(survey: SurveyResults | null): { theme: string | null; text: string }[] {
+  if (!survey) return [];
+  const skip = new Set(["Praise", "Other"]);
+  const counts = new Map<string, number>();
+  for (const q of survey.themes) for (const t of q.themes) if (!skip.has(t.label)) counts.set(t.label, (counts.get(t.label) ?? 0) + t.count);
+  const themed = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .flatMap(([theme]) => {
+      const q = survey.quotes.find((x) => x.theme === theme);
+      return q ? [{ theme, text: q.text }] : [];
+    })
+    .slice(0, 3);
+  return themed.length ? themed : survey.texts.slice(0, 3).map((text) => ({ theme: null, text }));
 }
 const signed = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)}`;
 
 function ClosedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base: string; now: number }) {
-  const { steps: all, r: retention } = useCloseoutSteps(d.id, true, new Date(s.ends_at).getTime() <= now);
+  const { steps: all, r: retention, c: certs, fin, latest } = useCloseoutSteps(d.id, true, new Date(s.ends_at).getTime() <= now);
   const survey = useFeedback(d.id).data?.results ?? null;
+  const team = useTeam(d.id).data;
   const tz = s.timezone || "Asia/Kolkata";
   const came = s.checked_in;
   const noShows = Math.max(0, s.registered - came);
   const reviews = d.total_rating ?? 0;
   const views = d.page_views ?? 0;
   const applied = s.requests?.enabled ? s.requests.total : null;
-  const rows = CLOSEOUT_ROWS.flatMap((row) => {
-    const st = all.find((x) => x.key === row.key);
-    return st ? [{ ...row, step: st }] : [];
-  });
-  const done = rows.filter((x) => x.step.state === "done").length;
+  const rows = overviewRows(all, { tz, came, noShows, reviews, hasFee: Boolean(d.has_fee), base, s, survey, c: certs, fin, latest, r: retention });
+  const done = rows.filter((x) => x.tag.word === "Done").length;
   const nps = survey?.nps && survey.nps.count > 0 ? survey.nps : null;
-  const said = (survey?.texts ?? []).slice(0, 3);
+  const said = whatToChange(survey);
+  // F1.4: "Ended 20 Dec, 18:20" from when the event really ended; the door's line from its settings.
+  const ended = s.ended_at ?? s.ends_at;
+  const door = team?.settings.door_mode === "auto" ? `the door shut itself at ${clock(new Date(new Date(s.ends_at).getTime() + team.settings.close_after_minutes * 60_000).toISOString(), tz)}` : "the door is shut";
   const funnel = [
     { label: "Opened the page", value: views, caption: "everyone who looked" },
     ...(applied !== null ? [{ label: "Applied", value: applied, caption: `${pct(applied, views)}% of page views` }] : []),
@@ -389,7 +450,7 @@ function ClosedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base
       <DcStageStrip
         tone="neutral"
         tag="Closed"
-        text={`Ended ${dayLabel(s.ends_at, tz)}, ${clock(s.ends_at, tz)} · settings locked · the door is shut`}
+        text={`Ended ${fmt(ended, tz, { day: "numeric", month: "short" })}, ${clock(ended, tz)} · settings locked · ${door}`}
         right={rows.length ? `${done} of ${rows.length} closeout steps done` : undefined}
       />
       {/* F1.4: the checklist 642 wide, the funnel 340. */}
@@ -397,22 +458,22 @@ function ClosedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base
         <DcPanel>
           <DcPanelHeader eyebrow="Close out the event" meta={rows.length ? `${done} of ${rows.length} done` : undefined} />
           <ul>
-            {rows.map(({ key, title, step }) => (
+            {rows.map(({ key, title, detail, tag, action }) => (
               <DcTaskRow
                 key={key}
                 title={title}
-                body={shortDetail(step, retention?.run_at)}
-                tag={CLOSEOUT_TAG[step.state].word}
-                tone={CLOSEOUT_TAG[step.state].tone}
+                body={detail}
+                tag={tag.word}
+                tone={tag.tone}
                 action={
-                  step.action ? (
-                    step.action.href ? (
-                      <DcButton size="sm" href={step.action.href}>
-                        {step.action.label}
+                  action ? (
+                    action.href ? (
+                      <DcButton size="sm" href={action.href}>
+                        {action.label}
                       </DcButton>
                     ) : (
-                      <DcButton size="sm" onClick={step.action.onClick} disabled={step.action.busy}>
-                        {step.action.label}
+                      <DcButton size="sm" onClick={action.onClick} disabled={action.busy}>
+                        {action.label}
                       </DcButton>
                     )
                   ) : undefined
@@ -445,9 +506,14 @@ function ClosedBody({ d, s, base, now }: { d: EventDetail; s: EventSummary; base
           <DcPanelHeader eyebrow="What to change next time" meta={`from ${n(survey!.responses)} ${survey!.responses === 1 ? "reply" : "replies"}`} action="All feedback →" href={`${base}/closeout/feedback`} />
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-5 md:grid-cols-[repeat(3,minmax(0,1fr))]">
             {said.map((t, i) => (
-              <p key={i} className="dc-small rounded-dc-lg bg-dc-sunken p-4 text-dc-ink">
-                “{t}”
-              </p>
+              <div key={i} className="flex flex-col items-start gap-2 self-start rounded-dc-lg bg-dc-sunken px-4 py-3.5">
+                {t.theme ? (
+                  <DcTag tone="warn" dot={false}>
+                    {t.theme}
+                  </DcTag>
+                ) : null}
+                <p className="dc-small text-dc-ink">“{t.text}”</p>
+              </div>
             ))}
           </div>
         </DcPanel>

@@ -6,7 +6,7 @@ export { roomUrl, roomAddress } from "./room";
 export { useUpdateMutations, useUpdateReach } from "./queries";
 export { UPDATE_KINDS, UPDATE_CHANNELS, updateReachSchema, type UpdateChannel, type UpdatesPage, type UpdateReach } from "./schemas";
 export { useQuiz, useRounds, useRoundHost, useQuestions, useQaWaiting, usePolls, useFeedback, useUpdates, useScreen, liveKey } from "./queries";
-export { quizSchema, hostStateSchema, qaBoardSchema, pollSchema, feedbackSchema, updateSchema, updatesPageSchema, screenSchema, type Quiz, type Poll, type Feedback, type LiveUpdate, type Screen } from "./schemas";
+export { quizSchema, hostStateSchema, qaBoardSchema, pollSchema, feedbackSchema, updateSchema, updatesPageSchema, screenSchema, type Quiz, type Poll, type Feedback, type LiveUpdate, type Screen, type SurveyResults } from "./schemas";
 export { ColorField } from "./components/look-panel";
 export { contrast, TEXT_MIN } from "./theme";
 export { useQAMutations, usePollMutations, useWinners } from "./queries";
