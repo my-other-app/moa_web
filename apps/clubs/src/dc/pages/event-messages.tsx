@@ -78,7 +78,7 @@ export function DcEventMessages({ eventId, compose, update }: { eventId: number;
 }
 
 function Body({ head, detail: d, stage, now, initialCompose, update }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft; update?: string }) {
-  if (stage === "closed") return <AfterEvent head={head} detail={d} />;
+  if (stage === "closed") return <AfterEvent head={head} detail={d} initialCompose={Boolean(initialCompose)} />;
   return <Sent head={head} detail={d} stage={stage} now={now} initialCompose={initialCompose} update={update} />;
 }
 
@@ -326,7 +326,7 @@ type AfterRow = { key: string; when: string; title: string; caption: string; tag
  * figures. Data: BATCH17 `GET /messages/after` (null from a server without it), the
  * journey templates, the certificate summary and the event summary.
  */
-function AfterEvent({ head, detail: d }: { head: React.ReactNode; detail: EventDetail }) {
+function AfterEvent({ head, detail: d, initialCompose }: { head: React.ReactNode; detail: EventDetail; initialCompose?: boolean }) {
   const eventId = d.id;
   const { can } = useAccess();
   const canSend = Boolean(can.edit_events);
@@ -334,7 +334,7 @@ function AfterEvent({ head, detail: d }: { head: React.ReactNode; detail: EventD
   const templates = useTemplates(eventId);
   const certs = useCertificateSummary(eventId);
   const { summary } = useDcEvent(eventId);
-  const [composeTo, setComposeTo] = React.useState<Who | null>(null);
+  const [composeTo, setComposeTo] = React.useState<Who | null>(initialCompose ? "ALL" : null);
   const wide = useMedia("(min-width: 1280px)");
   const a = after.data ?? null;
   const came = a?.checkedIn ?? summary.data?.checked_in ?? 0;
