@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { staleTimes } from "@moa/app-kit";
-import { fetchAvatars } from "./api";
+import { fetchAvatarCatalogue, fetchAvatars } from "./api";
 
 export function useAvatars() {
   return useQuery({
@@ -11,4 +11,8 @@ export function useAvatars() {
     queryFn: fetchAvatars,
     staleTime: staleTimes.reference,
   });
+}
+
+export function useAvatarCatalogue() {
+  return useQuery({ queryKey: ["avatars", "catalogue"], queryFn: fetchAvatarCatalogue, staleTime: 60_000 });
 }

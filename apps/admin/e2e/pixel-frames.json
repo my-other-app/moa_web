@@ -486,7 +486,8 @@
    "width": 1440,
    "height": 1024,
    "light": "715:17676",
-   "dark": "715:19172"
+   "dark": "715:19172",
+   "query": "?size=12"
   },
   {
    "name": "BL1-badges",

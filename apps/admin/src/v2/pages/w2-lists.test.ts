@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { countEyebrow, localPage, matchesSearch, rupees } from "../ui/list-screen";
 import { confirmReady } from "../ui/confirm";
-import { avatarNameProblem } from "./avatars";
+import { avatarNameProblem, moveAvatar, shareOfProfiles } from "./avatars";
 import { actionLabel } from "./activity";
 import { inBadgeView } from "./badges";
 import { moveTopic, slugFromPath, topicProblem } from "./topics";
@@ -130,5 +130,16 @@ describe("T1 topics", () => {
     expect(slugFromPath("/topics/ai-ml")).toBe("ai-ml");
     expect(slugFromPath("Topics/AI-ML")).toBe("ai-ml");
     expect(slugFromPath("design")).toBe("design");
+  });
+});
+
+describe("AV1 avatars", () => {
+  it("says the share of profiles and moves a card", () => {
+    expect(shareOfProfiles(18420, 30200)).toBe("61% of profiles");
+    expect(shareOfProfiles(null, 30200)).toBeNull();
+    expect(shareOfProfiles(5, 0)).toBeNull();
+    expect(moveAvatar([1, 2, 3, 4], 4, 0)).toEqual([4, 1, 2, 3]);
+    expect(moveAvatar([1, 2, 3], 1, 9)).toEqual([2, 3, 1]);
+    expect(moveAvatar([1, 2], 7, 0)).toEqual([1, 2]);
   });
 });

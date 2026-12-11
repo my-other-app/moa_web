@@ -1,0 +1,249 @@
+{
+ "_doc": "AV1 (715:17676): Figma's 12 of 24 shown, 3 hidden; 18,420 using of 30,200 profiles (61%).",
+ "GET /api/v1/user/avatar/list?include_hidden=true": {
+  "items": [
+   {
+    "id": 1,
+    "name": "Teal fox",
+    "image": null,
+    "users_count": 2904,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 0,
+    "hidden": false
+   },
+   {
+    "id": 2,
+    "name": "Lime owl",
+    "image": null,
+    "users_count": 2511,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 1,
+    "hidden": false
+   },
+   {
+    "id": 3,
+    "name": "Coral cat",
+    "image": null,
+    "users_count": 2160,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 2,
+    "hidden": false
+   },
+   {
+    "id": 4,
+    "name": "Sky whale",
+    "image": null,
+    "users_count": 1842,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 3,
+    "hidden": false
+   },
+   {
+    "id": 5,
+    "name": "Sand tortoise",
+    "image": null,
+    "users_count": 1630,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 4,
+    "hidden": false
+   },
+   {
+    "id": 6,
+    "name": "Plum panda",
+    "image": null,
+    "users_count": 1402,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 5,
+    "hidden": false
+   },
+   {
+    "id": 7,
+    "name": "Mint gecko",
+    "image": null,
+    "users_count": 1215,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 6,
+    "hidden": false
+   },
+   {
+    "id": 8,
+    "name": "Amber lion",
+    "image": null,
+    "users_count": 1090,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 7,
+    "hidden": false
+   },
+   {
+    "id": 9,
+    "name": "Ink raven",
+    "image": null,
+    "users_count": 944,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 8,
+    "hidden": false
+   },
+   {
+    "id": 10,
+    "name": "Rose koala",
+    "image": null,
+    "users_count": 821,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 9,
+    "hidden": false
+   },
+   {
+    "id": 11,
+    "name": "Olive frog",
+    "image": null,
+    "users_count": 702,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 10,
+    "hidden": false
+   },
+   {
+    "id": 12,
+    "name": "Slate bear",
+    "image": null,
+    "users_count": 655,
+    "created_at": "2025-01-03T10:00:00+05:30",
+    "sort_order": 11,
+    "hidden": false
+   },
+   {
+    "id": 13,
+    "name": "Ruby crab",
+    "image": null,
+    "users_count": 60,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 12,
+    "hidden": false
+   },
+   {
+    "id": 14,
+    "name": "Jade turtle",
+    "image": null,
+    "users_count": 55,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 13,
+    "hidden": false
+   },
+   {
+    "id": 15,
+    "name": "Pearl seal",
+    "image": null,
+    "users_count": 50,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 14,
+    "hidden": false
+   },
+   {
+    "id": 16,
+    "name": "Ochre bee",
+    "image": null,
+    "users_count": 48,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 15,
+    "hidden": false
+   },
+   {
+    "id": 17,
+    "name": "Navy shark",
+    "image": null,
+    "users_count": 45,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 16,
+    "hidden": false
+   },
+   {
+    "id": 18,
+    "name": "Gold yak",
+    "image": null,
+    "users_count": 42,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 17,
+    "hidden": false
+   },
+   {
+    "id": 19,
+    "name": "Teal moth",
+    "image": null,
+    "users_count": 40,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 18,
+    "hidden": false
+   },
+   {
+    "id": 20,
+    "name": "Peach duck",
+    "image": null,
+    "users_count": 38,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 19,
+    "hidden": false
+   },
+   {
+    "id": 21,
+    "name": "Cyan otter",
+    "image": null,
+    "users_count": 35,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 20,
+    "hidden": false
+   },
+   {
+    "id": 22,
+    "name": "Moss deer",
+    "image": null,
+    "users_count": 32,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 21,
+    "hidden": false
+   },
+   {
+    "id": 23,
+    "name": "Iris swan",
+    "image": null,
+    "users_count": 30,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 22,
+    "hidden": false
+   },
+   {
+    "id": 24,
+    "name": "Rust hare",
+    "image": null,
+    "users_count": 29,
+    "created_at": "2025-06-10T10:00:00+05:30",
+    "sort_order": 23,
+    "hidden": false
+   },
+   {
+    "id": 25,
+    "name": "Grey mole",
+    "image": null,
+    "users_count": 20,
+    "created_at": "2024-11-01T10:00:00+05:30",
+    "hidden": true
+   },
+   {
+    "id": 26,
+    "name": "Brown rat",
+    "image": null,
+    "users_count": 12,
+    "created_at": "2024-11-01T10:00:00+05:30",
+    "hidden": true
+   },
+   {
+    "id": 27,
+    "name": "Tan ant",
+    "image": null,
+    "users_count": 8,
+    "created_at": "2024-11-01T10:00:00+05:30",
+    "hidden": true
+   }
+  ],
+  "people_using": 18420,
+  "profiles_total": 30200
+ }
+}

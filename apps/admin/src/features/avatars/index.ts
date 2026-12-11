@@ -1,3 +1,3 @@
-export { useAvatars } from "./queries";
+export { useAvatarCatalogue, useAvatars } from "./queries";
 export { AvatarGrid } from "./components/avatar-grid";
-export { avatarSchema, type AppAvatar } from "./schemas";
+export { avatarSchema, type AppAvatar, type AvatarCatalogue } from "./schemas";
