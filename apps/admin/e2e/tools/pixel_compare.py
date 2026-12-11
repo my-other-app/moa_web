@@ -1,6 +1,6 @@
 """Compare a built capture with its Figma reference (QUALITY_BAR_PIXEL).
 
-Usage: python3 -I pixel_compare.py REF.png CAP.png [--mask x0,y0,x1,y1 ...] [--crop x0,y0,x1,y1] [--run N] [--pills] [--json]
+Usage: ~/.pyenv/versions/3.11.11/bin/python3 -I pixel_compare.py REF.png CAP.png [--mask x0,y0,x1,y1 ...] [--crop x0,y0,x1,y1] [--run N] [--pills] [--json]
 
 Both images are taken at 1x and the same size (the capture is cropped to the reference, or
 padded with its own bottom-row page colour when it is shorter). Reports:

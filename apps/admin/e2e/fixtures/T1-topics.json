@@ -1,0 +1,496 @@
+{
+ "GET /api/v1/interests/list": [
+  {
+   "id": 1,
+   "name": "Development",
+   "slug": "development",
+   "icon": "💻",
+   "icon_type": "emoji",
+   "sort_order": 0,
+   "interests": [
+    {
+     "id": 101,
+     "name": "Web",
+     "slug": "web",
+     "category_id": 1,
+     "sort_order": 0
+    },
+    {
+     "id": 102,
+     "name": "Mobile",
+     "slug": "mobile",
+     "category_id": 1,
+     "sort_order": 1
+    },
+    {
+     "id": 103,
+     "name": "Flutter",
+     "slug": "flutter",
+     "category_id": 1,
+     "sort_order": 2
+    },
+    {
+     "id": 104,
+     "name": "Open source",
+     "slug": "open-source",
+     "category_id": 1,
+     "sort_order": 3
+    },
+    {
+     "id": 105,
+     "name": "Cloud",
+     "slug": "cloud",
+     "category_id": 1,
+     "sort_order": 4
+    },
+    {
+     "id": 106,
+     "name": "DevOps",
+     "slug": "devops",
+     "category_id": 1,
+     "sort_order": 5
+    },
+    {
+     "id": 107,
+     "name": "Security",
+     "slug": "security",
+     "category_id": 1,
+     "sort_order": 6
+    },
+    {
+     "id": 108,
+     "name": "Databases",
+     "slug": "databases",
+     "category_id": 1,
+     "sort_order": 7
+    },
+    {
+     "id": 109,
+     "name": "Games",
+     "slug": "games",
+     "category_id": 1,
+     "sort_order": 8
+    },
+    {
+     "id": 110,
+     "name": "APIs",
+     "slug": "apis",
+     "category_id": 1,
+     "sort_order": 9
+    },
+    {
+     "id": 111,
+     "name": "Testing",
+     "slug": "testing",
+     "category_id": 1,
+     "sort_order": 10
+    },
+    {
+     "id": 112,
+     "name": "Linux",
+     "slug": "linux",
+     "category_id": 1,
+     "sort_order": 11
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "AI & ML",
+   "slug": "ai-ml",
+   "icon": "🤖",
+   "icon_type": "emoji",
+   "sort_order": 1,
+   "interests": [
+    {
+     "id": 113,
+     "name": "GenAI",
+     "slug": "genai",
+     "category_id": 2,
+     "sort_order": 0
+    },
+    {
+     "id": 114,
+     "name": "Data science",
+     "slug": "data-science",
+     "category_id": 2,
+     "sort_order": 1
+    },
+    {
+     "id": 115,
+     "name": "MLOps",
+     "slug": "mlops",
+     "category_id": 2,
+     "sort_order": 2
+    },
+    {
+     "id": 116,
+     "name": "Computer vision",
+     "slug": "computer-vision",
+     "category_id": 2,
+     "sort_order": 3
+    },
+    {
+     "id": 117,
+     "name": "NLP",
+     "slug": "nlp",
+     "category_id": 2,
+     "sort_order": 4
+    },
+    {
+     "id": 118,
+     "name": "Robotics AI",
+     "slug": "robotics-ai",
+     "category_id": 2,
+     "sort_order": 5
+    },
+    {
+     "id": 119,
+     "name": "Ethics",
+     "slug": "ethics",
+     "category_id": 2,
+     "sort_order": 6
+    },
+    {
+     "id": 120,
+     "name": "Agents",
+     "slug": "agents",
+     "category_id": 2,
+     "sort_order": 7
+    },
+    {
+     "id": 121,
+     "name": "Kaggle",
+     "slug": "kaggle",
+     "category_id": 2,
+     "sort_order": 8
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Design",
+   "slug": "design",
+   "icon": "🎨",
+   "icon_type": "emoji",
+   "sort_order": 2,
+   "interests": [
+    {
+     "id": 122,
+     "name": "UI/UX",
+     "slug": "ui/ux",
+     "category_id": 3,
+     "sort_order": 0
+    },
+    {
+     "id": 123,
+     "name": "3D",
+     "slug": "3d",
+     "category_id": 3,
+     "sort_order": 1
+    },
+    {
+     "id": 124,
+     "name": "Motion",
+     "slug": "motion",
+     "category_id": 3,
+     "sort_order": 2
+    },
+    {
+     "id": 125,
+     "name": "Illustration & art",
+     "slug": "illustration-&-art",
+     "category_id": 3,
+     "sort_order": 3
+    },
+    {
+     "id": 126,
+     "name": "Typography",
+     "slug": "typography",
+     "category_id": 3,
+     "sort_order": 4
+    },
+    {
+     "id": 127,
+     "name": "Photography",
+     "slug": "photography",
+     "category_id": 3,
+     "sort_order": 5
+    },
+    {
+     "id": 128,
+     "name": "Branding",
+     "slug": "branding",
+     "category_id": 3,
+     "sort_order": 6
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Startups",
+   "slug": "startups",
+   "icon": "🚀",
+   "icon_type": "emoji",
+   "sort_order": 3,
+   "interests": [
+    {
+     "id": 129,
+     "name": "Pitching",
+     "slug": "pitching",
+     "category_id": 4,
+     "sort_order": 0
+    },
+    {
+     "id": 130,
+     "name": "Funding",
+     "slug": "funding",
+     "category_id": 4,
+     "sort_order": 1
+    },
+    {
+     "id": 131,
+     "name": "Product",
+     "slug": "product",
+     "category_id": 4,
+     "sort_order": 2
+    },
+    {
+     "id": 132,
+     "name": "Marketing",
+     "slug": "marketing",
+     "category_id": 4,
+     "sort_order": 3
+    },
+    {
+     "id": 133,
+     "name": "Growth",
+     "slug": "growth",
+     "category_id": 4,
+     "sort_order": 4
+    },
+    {
+     "id": 134,
+     "name": "Founders",
+     "slug": "founders",
+     "category_id": 4,
+     "sort_order": 5
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Deep Tech",
+   "slug": "deep-tech",
+   "icon": "⚙️",
+   "icon_type": "emoji",
+   "sort_order": 4,
+   "interests": [
+    {
+     "id": 135,
+     "name": "Robotics",
+     "slug": "robotics",
+     "category_id": 5,
+     "sort_order": 0
+    },
+    {
+     "id": 136,
+     "name": "Embedded",
+     "slug": "embedded",
+     "category_id": 5,
+     "sort_order": 1
+    },
+    {
+     "id": 137,
+     "name": "IoT",
+     "slug": "iot",
+     "category_id": 5,
+     "sort_order": 2
+    },
+    {
+     "id": 138,
+     "name": "Semiconductors",
+     "slug": "semiconductors",
+     "category_id": 5,
+     "sort_order": 3
+    },
+    {
+     "id": 139,
+     "name": "Space",
+     "slug": "space",
+     "category_id": 5,
+     "sort_order": 4
+    },
+    {
+     "id": 140,
+     "name": "Quantum",
+     "slug": "quantum",
+     "category_id": 5,
+     "sort_order": 5
+    },
+    {
+     "id": 141,
+     "name": "Drones",
+     "slug": "drones",
+     "category_id": 5,
+     "sort_order": 6
+    },
+    {
+     "id": 142,
+     "name": "Energy",
+     "slug": "energy",
+     "category_id": 5,
+     "sort_order": 7
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Cultural",
+   "slug": "cultural",
+   "icon": "🎭",
+   "icon_type": "emoji",
+   "sort_order": 5,
+   "interests": [
+    {
+     "id": 143,
+     "name": "Music",
+     "slug": "music",
+     "category_id": 6,
+     "sort_order": 0
+    },
+    {
+     "id": 144,
+     "name": "Theatre",
+     "slug": "theatre",
+     "category_id": 6,
+     "sort_order": 1
+    },
+    {
+     "id": 145,
+     "name": "Quiz",
+     "slug": "quiz",
+     "category_id": 6,
+     "sort_order": 2
+    },
+    {
+     "id": 146,
+     "name": "Stand-up comedy",
+     "slug": "stand-up-comedy",
+     "category_id": 6,
+     "sort_order": 3
+    },
+    {
+     "id": 147,
+     "name": "Dance",
+     "slug": "dance",
+     "category_id": 6,
+     "sort_order": 4
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Sports",
+   "slug": "sports",
+   "icon": "⚽",
+   "icon_type": "emoji",
+   "sort_order": 6,
+   "interests": [
+    {
+     "id": 148,
+     "name": "Football",
+     "slug": "football",
+     "category_id": 7,
+     "sort_order": 0
+    },
+    {
+     "id": 149,
+     "name": "Cricket",
+     "slug": "cricket",
+     "category_id": 7,
+     "sort_order": 1
+    },
+    {
+     "id": 150,
+     "name": "Running",
+     "slug": "running",
+     "category_id": 7,
+     "sort_order": 2
+    },
+    {
+     "id": 151,
+     "name": "Chess",
+     "slug": "chess",
+     "category_id": 7,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Social impact",
+   "slug": "social-impact",
+   "icon": "🌱",
+   "icon_type": "emoji",
+   "sort_order": 7,
+   "interests": [
+    {
+     "id": 152,
+     "name": "Volunteering",
+     "slug": "volunteering",
+     "category_id": 8,
+     "sort_order": 0
+    },
+    {
+     "id": 153,
+     "name": "Climate",
+     "slug": "climate",
+     "category_id": 8,
+     "sort_order": 1
+    },
+    {
+     "id": 154,
+     "name": "Education",
+     "slug": "education",
+     "category_id": 8,
+     "sort_order": 2
+    }
+   ]
+  }
+ ],
+ "GET /api/v1/interests/admin/topic-followers": [
+  {
+   "topic_id": 1,
+   "followers": 18420
+  },
+  {
+   "topic_id": 2,
+   "followers": 15110
+  },
+  {
+   "topic_id": 3,
+   "followers": 8760
+  },
+  {
+   "topic_id": 4,
+   "followers": 6940
+  },
+  {
+   "topic_id": 5,
+   "followers": 5380
+  },
+  {
+   "topic_id": 6,
+   "followers": 4210
+  },
+  {
+   "topic_id": 7,
+   "followers": 3120
+  },
+  {
+   "topic_id": 8,
+   "followers": 2480
+  }
+ ]
+}

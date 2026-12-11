@@ -5,7 +5,7 @@ import { confirmReady } from "../ui/confirm";
 import { avatarNameProblem } from "./avatars";
 import { actionLabel } from "./activity";
 import { inBadgeView } from "./badges";
-import { topicProblem } from "./topics";
+import { moveTopic, slugFromPath, topicProblem } from "./topics";
 import { paymentQuery, paymentViewOf } from "./payments";
 import { clubQuery, clubSortOf, clubViewOf } from "./clubs";
 import { eventDay, eventQuery, eventStage } from "./events";
@@ -115,5 +115,20 @@ describe("S7 backups", () => {
     expect(checksWords({ all_clear: true, checks: base }).text).toBe("All clear");
     expect(checksWords({ all_clear: false, checks: { ...base, email_confirmed: false } }).text).toBe("Email not confirmed");
     expect(checksWords({ all_clear: false, checks: { ...base, similar_name: false } }).text).toBe("1 to look at");
+  });
+});
+
+describe("T1 topics", () => {
+  const t = (id: number) => ({ id, name: `T${id}`, interests: [] });
+  it("moves a topic to a new place and sends the whole order", () => {
+    const { next, body } = moveTopic([t(1), t(2), t(3)] as never, 2, 0);
+    expect(next.map((x) => x.id)).toEqual([3, 1, 2]);
+    expect(body).toEqual({ topics: [3, 1, 2] });
+    expect(moveTopic([t(1), t(2)] as never, 0, 9).body.topics).toEqual([2, 1]);
+  });
+  it("reads the web address field as a slug", () => {
+    expect(slugFromPath("/topics/ai-ml")).toBe("ai-ml");
+    expect(slugFromPath("Topics/AI-ML")).toBe("ai-ml");
+    expect(slugFromPath("design")).toBe("design");
   });
 });

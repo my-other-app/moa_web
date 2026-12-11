@@ -192,7 +192,7 @@ export function Speaker({ speakerId }: { speakerId: number }) {
               {s.people_reached != null ? <DcKpiCard label="Rating" value={s.rating != null ? s.rating.toFixed(1) : "—"} caption={s.ratings_count ? `from ${num(s.ratings_count)} ratings` : "no ratings yet"} /> : null}
             </KpiRow>
             <TwoColumns
-              wideSide
+              sideWidth={380}
               main={
                 <>
                   <Talks s={s} />

@@ -444,7 +444,13 @@
    "width": 1440,
    "height": 1024,
    "light": "706:8831",
-   "dark": "713:13274"
+   "dark": "713:13274",
+   "query": "?size=6",
+   "click": [
+    {
+     "name": "Edit AI & ML"
+    }
+   ]
   },
   {
    "name": "B1-badge",
