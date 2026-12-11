@@ -1,0 +1,204 @@
+{
+ "_doc": "SP1 (706:9947): Figma's first pair of 3; 1,284 speakers = 1,260 active + 12 hidden + 12 merged; 946 not claimed.",
+ "GET /api/v1/admin/speakers/duplicates?status=open": [
+  {
+   "id": 1,
+   "reason": "Same name, same city, 1 shared club",
+   "status": "open",
+   "a": {
+    "id": 1,
+    "name": "Diya Menon",
+    "headline": "Data scientist",
+    "city": "Kochi",
+    "photo": null,
+    "links": {
+     "linkedin": "https://www.linkedin.com/in/diya-menon-example"
+    },
+    "topics": [],
+    "status": "active",
+    "claimed": true,
+    "claimed_email": "diya.m@example.com",
+    "talks_count": 4,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kayal Labs"
+     },
+     {
+      "id": 101,
+      "name": "GDG Cloud Trivandrum"
+     }
+    ],
+    "talks": [
+     {
+      "event_id": 501,
+      "event_name": "Talk",
+      "date": "2026-11-12T16:00:00+05:30",
+      "club": null
+     }
+    ]
+   },
+   "b": {
+    "id": 7,
+    "name": "Diya M.",
+    "headline": "ML engineer",
+    "city": "Kochi",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "status": "active",
+    "claimed": false,
+    "claimed_email": null,
+    "talks_count": 1,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kayal Labs"
+     }
+    ],
+    "talks": [
+     {
+      "event_id": 507,
+      "event_name": "Talk",
+      "date": "2026-10-18T16:00:00+05:30",
+      "club": null
+     }
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "reason": "same_link_other_name",
+   "status": "open",
+   "a": {
+    "id": 12,
+    "name": "Rahul Nair",
+    "headline": "Founder",
+    "city": "Kochi",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "status": "active",
+    "claimed": false,
+    "claimed_email": null,
+    "talks_count": 3,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kochi Devs Collective"
+     }
+    ],
+    "talks": [
+     {
+      "event_id": 512,
+      "event_name": "Talk",
+      "date": "2026-09-02T16:00:00+05:30",
+      "club": null
+     }
+    ]
+   },
+   "b": {
+    "id": 13,
+    "name": "R. Nair",
+    "headline": "Founder",
+    "city": "Kochi",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "status": "active",
+    "claimed": false,
+    "claimed_email": null,
+    "talks_count": 1,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Kayal Labs"
+     }
+    ],
+    "talks": [
+     {
+      "event_id": 513,
+      "event_name": "Talk",
+      "date": "2026-08-02T16:00:00+05:30",
+      "club": null
+     }
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "reason": "same_name_other_club",
+   "status": "open",
+   "a": {
+    "id": 14,
+    "name": "Anjali S.",
+    "headline": "Designer",
+    "city": "Kollam",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "status": "active",
+    "claimed": false,
+    "claimed_email": null,
+    "talks_count": 2,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Nila Design Circle"
+     }
+    ],
+    "talks": [
+     {
+      "event_id": 514,
+      "event_name": "Talk",
+      "date": "2026-07-02T16:00:00+05:30",
+      "club": null
+     }
+    ]
+   },
+   "b": {
+    "id": 15,
+    "name": "Anjali S",
+    "headline": "Designer",
+    "city": "Kollam",
+    "photo": null,
+    "links": {},
+    "topics": [],
+    "status": "active",
+    "claimed": false,
+    "claimed_email": null,
+    "talks_count": 1,
+    "clubs": [
+     {
+      "id": 100,
+      "name": "Tide Robotics"
+     }
+    ],
+    "talks": [
+     {
+      "event_id": 515,
+      "event_name": "Talk",
+      "date": "2026-06-02T16:00:00+05:30",
+      "club": null
+     }
+    ]
+   }
+  }
+ ],
+ "GET /api/v1/admin/speakers?status=active&sort=talks&page=1&page_size=1": {
+  "items": [],
+  "total": 1260
+ },
+ "GET /api/v1/admin/speakers?status=active&claimed=false&sort=talks&page=1&page_size=1": {
+  "items": [],
+  "total": 946
+ },
+ "GET /api/v1/admin/speakers?status=hidden&sort=talks&page=1&page_size=1": {
+  "items": [],
+  "total": 12
+ },
+ "GET /api/v1/admin/speakers?status=merged&sort=talks&page=1&page_size=1": {
+  "items": [],
+  "total": 12
+ }
+}

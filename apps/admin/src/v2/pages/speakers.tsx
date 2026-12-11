@@ -80,7 +80,7 @@ export function cityOptions(server: string[] | null | undefined, rows: { city?: 
   return out;
 }
 
-function useCount(view: SpeakerView): number | null {
+export function useSpeakerCount(view: SpeakerView): number | null {
   const q = useSpeakers(speakerQuery(view, {}, 1, 1));
   return q.data?.total ?? null;
 }
@@ -95,7 +95,7 @@ export function Speakers() {
   const topics = useTopicTree();
   const dupes = useDuplicates("open");
   const canExport = useCanV2("export_data");
-  const counts: Record<SpeakerView, number | null> = { active: useCount("active"), unclaimed: useCount("unclaimed"), hidden: useCount("hidden"), merged: useCount("merged") };
+  const counts: Record<SpeakerView, number | null> = { active: useSpeakerCount("active"), unclaimed: useSpeakerCount("unclaimed"), hidden: useSpeakerCount("hidden"), merged: useSpeakerCount("merged") };
   const open = dupes.data?.length ?? null;
   const cities = cityOptions(list.data?.cities, list.data?.items ?? [], f.city);
   // "1,284 speakers": everyone with a profile (merged ones included, as Figma adds them up).

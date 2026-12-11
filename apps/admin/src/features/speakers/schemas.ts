@@ -150,6 +150,8 @@ export const duplicateSideSchema = z.object({
   talks_count: z.coerce.number().catch(0),
   clubs: z.array(clubRefSchema).catch([]),
   talks: z.array(z.object({ event_id: id, event_name: text, date: z.string().nullish(), club: clubRefSchema.nullish() })).catch([]),
+  /** Proposed (batch 23, optional; SP1's "Yes · diya.m@example.com"): the address that claimed it. */
+  claimed_email: z.string().nullish().catch(null),
 });
 export type DuplicateSide = z.infer<typeof duplicateSideSchema>;
 

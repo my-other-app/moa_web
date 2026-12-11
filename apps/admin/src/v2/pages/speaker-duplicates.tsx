@@ -6,20 +6,27 @@
  * profiles side by side, Different people (dismiss) / Skip / Keep right /
  * Keep left (merge, confirmed; undone from the profile for 30 days).
  *
+ * Figma's header: "1,284 speakers · 3 possible duplicates", Export, and the
+ * chips All speakers / Duplicates / Hidden / Not claimed with counts (the
+ * other three open Speakers in that view). Proposed (optional):
+ * `claimed_email` per side ("Yes · diya.m@example.com").
+ *
  * Waits on backend: the queue comes whole (no paging); fine while it is a
  * review queue of a few pairs, not a list that grows with users.
  */
 
 import * as React from "react";
-import { DcAvatar, DcButton, DcPanel, DcTag } from "@moa/dc";
+import { DcAvatar, DcButton, DcChip, DcPanel, DcTag } from "@moa/dc";
 
-import { useDuplicates } from "@/features/speakers";
+import { speakersExportUrl, useDuplicates } from "@/features/speakers";
 import { reasonLabel, type DuplicateSide } from "@/features/speakers/schemas";
 import { useDismissDuplicate, useMergeSpeakers } from "@/features/speakers/queries";
 import { AdminConfirm } from "../ui/confirm";
 import { dayLabel, num } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
-import { LimitedButton } from "../ui/role-limit";
+import { LimitedButton, useCanV2 } from "../ui/role-limit";
+import { useAdminCrumbs } from "../shell/admin-shell";
+import { useSpeakerCount } from "./speakers";
 import { SectionError, SectionLoading } from "../ui/section";
 import { initialsOf } from "../ui/table";
 
@@ -53,7 +60,7 @@ function Side({ s }: { s: DuplicateSide }) {
         <Fact label="Talks" value={num(s.talks_count)} />
         <Fact label="Clubs" value={s.clubs.map((c) => c.name).join(", ") || "—"} />
         <Fact label="Links" value={link ? link.replace(/^https?:\/\/(www\.)?/, "") : "—"} />
-        <Fact label="Claimed" value={s.claimed ? "Yes" : "No"} />
+        <Fact label="Claimed" value={s.claimed ? (s.claimed_email ? `Yes · ${s.claimed_email}` : "Yes") : "No"} />
         <Fact label="Last talk" value={dayLabel(last)} />
       </dl>
     </div>
@@ -69,10 +76,27 @@ export function SpeakerDuplicates() {
   const pairs = q.data ?? [];
   const i = pairs.length ? at % pairs.length : 0;
   const p = pairs[i];
+  const canExport = useCanV2("export_data");
+  const active = useSpeakerCount("active");
+  const hidden = useSpeakerCount("hidden");
+  const merged = useSpeakerCount("merged");
+  const unclaimed = useSpeakerCount("unclaimed");
+  const all = active != null && hidden != null && merged != null ? active + hidden + merged : null;
+  useAdminCrumbs([{ label: "Speakers", href: "/v2/speakers" }, { label: "Duplicates" }]);
 
   return (
     <div className="flex flex-col gap-6">
-      <AdminPageHeader title="Speakers" subtitle={q.data ? `${num(pairs.length)} possible duplicate${pairs.length === 1 ? "" : "s"}` : "Possible duplicates"} actions={<DcButton size="sm" href="/v2/speakers">All speakers</DcButton>} />
+      <AdminPageHeader
+        title="Speakers"
+        subtitle={[all != null ? `${num(all)} speakers` : null, q.data ? `${num(pairs.length)} possible duplicate${pairs.length === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ") || "Possible duplicates"}
+        actions={canExport ? <DcButton href={speakersExportUrl({ status: "active", sort: "talks" })}>Export</DcButton> : null}
+      />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Speakers views">
+        <DcChip on={false} label="All speakers" count={all != null ? num(all) : undefined} href="/v2/speakers" />
+        <DcChip on label="Duplicates" count={q.data ? num(pairs.length) : undefined} />
+        <DcChip on={false} label="Hidden" count={hidden != null ? num(hidden) : undefined} href="/v2/speakers?view=hidden" />
+        <DcChip on={false} label="Not claimed" count={unclaimed != null ? num(unclaimed) : undefined} href="/v2/speakers?view=unclaimed" />
+      </div>
       {q.isError ? (
         <DcPanel>
           <SectionError what="Duplicates" error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />
