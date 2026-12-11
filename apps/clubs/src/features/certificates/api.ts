@@ -10,6 +10,7 @@ import {
   certificateStateSchema,
   issuePreviewSchema,
   issueResponseSchema,
+  samplePreviewSchema,
   type CertificateAudience,
 } from "./schemas";
 
@@ -23,6 +24,12 @@ export interface IssueBody {
 export async function fetchCertificateSummary(eventId: number) {
   const raw = await api.get<unknown>(`${base(eventId)}/summary`);
   return certificateSummarySchema.parse(raw);
+}
+
+/** Batch 12 (F9.3): GET sample-preview — the chosen design for a sample guest; 404 on a server without it. */
+export async function fetchSamplePreview(eventId: number) {
+  const raw = await api.get<unknown>(`${base(eventId)}/sample-preview`);
+  return samplePreviewSchema.parse(raw);
 }
 
 export async function fetchIssuePreview(eventId: number, body: IssueBody) {

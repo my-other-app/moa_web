@@ -8,6 +8,7 @@ vi.mock("@moa/app-kit", async (importOriginal) => {
     calls.push({ method, path, body, options });
     if (path.endsWith("/summary"))
       return { issued: 2, revoked: 0, attended: 2, registrations: 3, outdated: 0, design_version: 1, channels: [{ channel: "email", sent: 1, failed: 0, skipped: 0, pending: 0, unsent: 1 }] };
+    if (path.endsWith("/sample-preview")) return { image_url: "https://b/x.png", made_at: "2026-12-17T05:30:00Z", design_version: 2, serial: "GH-0001", sample_name: "Aisha Rahman", guests: 288, guests_basis: "checked_in", estimate: { minutes: 2, per_minute: 150, text: "Takes about 2 minutes" }, cached: true };
     if (path.endsWith("/issue-preview")) return { eligible: 2, already_issued: 0, to_issue: 2, outdated: 0 };
     if (path.endsWith("/issue")) return { issued: 2, refreshed: 0, already_issued: 0 };
     if (path.endsWith("/apply-design")) return { updated: 5, designs: { attendee: "certificate/07-swiss-minimal", speaker: "custom" } };
@@ -26,7 +27,7 @@ vi.mock("@moa/app-kit", async (importOriginal) => {
   };
 });
 
-const { applyDesignToIssued, certificatePdfUrl, fetchCertificateSummary, fetchCertificates, fetchIssuePreview, issueCertificates, setCertificateRevoked } =
+const { applyDesignToIssued, certificatePdfUrl, fetchCertificateSummary, fetchCertificates, fetchIssuePreview, fetchSamplePreview, issueCertificates, setCertificateRevoked } =
   await import("./api");
 
 beforeEach(() => {
@@ -34,6 +35,11 @@ beforeEach(() => {
 });
 
 describe("the certificate endpoints", () => {
+  it("reads the design drawn for a sample guest (F9.3, batch 12)", async () => {
+    const r = await fetchSamplePreview(42);
+    expect(calls[0]).toMatchObject({ method: "GET", path: "/api/v1/events/42/certificates/sample-preview" });
+    expect(r).toMatchObject({ serial: "GH-0001", design_version: 2, estimate: { text: "Takes about 2 minutes" } });
+  });
   it("applies the current design to the certificates already issued, confirmed", async () => {
     const r = await applyDesignToIssued(42);
     expect(calls[0]).toMatchObject({ method: "POST", path: "/api/v1/events/42/certificates/apply-design", body: { confirm: true } });

@@ -15,6 +15,7 @@ import {
   saveCertificateSettings,
   fetchCertificates,
   fetchIssuePreview,
+  fetchSamplePreview,
   issueCertificates,
   setCertificateRevoked,
   type CertificateQuery,
@@ -37,6 +38,17 @@ export function useIssuePreview(eventId: number, body: IssueBody) {
     queryFn: () => fetchIssuePreview(eventId, body),
     enabled: body.audience !== "roles" || body.roles.length > 0,
     staleTime: 10_000,
+  });
+}
+
+/** F9.3: the design drawn for a sample guest (null on a server without batch 12). */
+export function useSamplePreview(eventId: number, enabled = true) {
+  return useQuery({
+    queryKey: [...root(eventId), "sample-preview"],
+    queryFn: () => nullIfRouteMissing(() => fetchSamplePreview(eventId)),
+    enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
   });
 }
 

@@ -85,7 +85,7 @@ import { DcEventMoney } from "../pages/event-money";
 import { DcEventGuestData } from "../pages/event-guest-data";
 import { DcEventNew } from "../pages/event-new";
 import { DcErrorState, DcNoAccess } from "@moa/dc";
-import { certificatePageSchema, issuePreviewSchema } from "@/features/certificates/schemas";
+import { certificatePageSchema, issuePreviewSchema, samplePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
 import { closeoutSettingsSchema, figuresSchema, reportSchema, retentionStatusSchema } from "@/features/closeout";
@@ -677,6 +677,8 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "settings"], null, forever);
       qc.setQueryData(["ticket-transfers", o.id], null, forever); // BATCH14 transfers: no Figma frame yet
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "issue-preview", { audience: "checked_in", roles: [] }], issuePreviewSchema.parse(co.issuePreview), forever);
+      // F9.3 (batch 12 sample-preview): the design for a sample guest — Figma's own drawing stands in for the render.
+      qc.setQueryData([...qk.events.detail(o.id), "certificates", "sample-preview"], samplePreviewSchema.parse({ image_url: "/dc-preview/certificate-sample.png", made_at: "2026-12-17T11:00:00+05:30", design_version: 2, serial: "GH-0001", sample_name: "Meera T.", guests: 288, guests_basis: "checked_in", estimate: { minutes: 2, per_minute: 150, text: "Takes about 2 minutes" } }), forever);
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "list", { eventId: o.id, page: 1, pageSize: 25 }], certificatePageSchema.parse(co.certList), forever);
       qc.setQueryData([...qk.events.detail(o.id), "deliveries", "channels"], deliveryChannelsStateSchema.parse(co.channels), forever);
       // Results (F20): tracks and places from the hackathon; 101 placed, 205 placed and shown.

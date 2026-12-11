@@ -21,12 +21,13 @@ import { cn, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeade
 
 import { useCloseoutSettings } from "@/features/closeout";
 import { CERTIFICATE_AUDIENCES, useCertificateSummary, type CertificateAudience, type CertificateRow } from "@/features/certificates";
-import { useCertificateSettings, useCertificates, useIssueCertificates, useIssuePreview, useRevokeCertificate, useSaveCertificateSettings } from "@/features/certificates/queries";
+import { useCertificateSettings, useCertificates, useIssueCertificates, useIssuePreview, useRevokeCertificate, useSamplePreview, useSaveCertificateSettings } from "@/features/certificates/queries";
+import type { SamplePreview } from "@/features/certificates/schemas";
 import { certificatePdfUrl } from "@/features/certificates/api";
 import { bundleUrl, isProblem, useDefaultChannel, useDeliveryChannels, useSaveDeliveryChannels, useSendOneDocument, verdictOf, type ChannelMode } from "@/features/deliveries";
 import { useSendDocuments } from "@/features/deliveries/queries";
 
-import { dayLabel } from "../event/event-frame";
+import { dayLabel, fmt } from "../event/event-frame";
 import { V2 } from "../shell/nav";
 import { DcChip, DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage, DcSwitch } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
@@ -61,13 +62,18 @@ function Body({ eventId, now }: { eventId: number; now: number }) {
 
 /* ── Design ───────────────────────────────────────────────────────────── */
 
-function DesignPanel({ eventId, version }: { eventId: number; version: number }) {
+function DesignPanel({ eventId, version, sample }: { eventId: number; version: number; sample?: SamplePreview | null }) {
   const href = `${V2}/events/${eventId}/setup/designs`;
+  // F9.3 (batch 12): the chosen design drawn for a sample guest, with when that picture was made.
+  const made = sample ? fmt(sample.made_at, "Asia/Kolkata", { day: "numeric", month: "short" }) : "";
   return (
     <DcPanel className="overflow-hidden">
-      <DcPanelHeader eyebrow="Design" meta={version ? `v${version}` : "Not made yet"} action={version ? "Edit design" : undefined} href={version ? href : undefined} />
+      <DcPanelHeader eyebrow="Design" meta={version ? `v${version}${made ? ` · made ${made}` : ""}` : "Not made yet"} action={version ? "Edit design" : undefined} href={version ? href : undefined} />
       <div className="bg-dc-sunken p-5">
-        {version ? (
+        {version && sample ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived bucket link
+          <img src={sample.image_url} alt={`Your certificate for a sample guest, ${sample.sample_name}${sample.serial ? `, ${sample.serial}` : ""}`} className="mx-auto block h-auto w-full max-w-[440px] rounded-dc-lg" />
+        ) : version ? (
           <div className="mx-auto flex max-w-[440px] flex-col items-center gap-2 rounded-dc-lg border border-dc-ink bg-dc-bg px-6 py-6 text-center">
             <span className="dc-eyebrow text-dc-muted">Certificate of participation</span>
             <span className="dc-title-l text-dc-ink">Guest’s name</span>
@@ -116,7 +122,8 @@ function Audience({ value, onChange, roles, onRoles }: { value: CertificateAudie
 function ChosenRule({ value, roles, onChange }: { value: CertificateAudience; roles: string[]; onChange: () => void }) {
   const a = CERTIFICATE_AUDIENCES.find((x) => x.value === value) ?? CERTIFICATE_AUDIENCES[0]!;
   const picked = value === "roles" && roles.length ? ROLES.filter((r) => roles.includes(r.value)).map((r) => r.label).join(", ") : null;
-  return <DcChoiceCard on title={a.label} body={picked ?? a.note} onClick={onChange} />;
+  // F9.3: Figma's chosen card is 64 tall (12 inside its 2px line).
+  return <DcChoiceCard on title={a.label} body={picked ?? a.note} onClick={onChange} className="py-3" />;
 }
 
 function useChannel(eventId: number) {
@@ -200,11 +207,13 @@ function Issue({ eventId, design }: { eventId: number; design: number }) {
   const preview = useIssuePreview(eventId, { audience, roles });
   const p = preview.data;
   const ch = useChannel(eventId);
+  const sample = useSamplePreview(eventId, design > 0).data ?? null;
+  const takes = sample?.estimate?.text ? ` ${sample.estimate.text.replace(/\.?$/, ".")}` : "";
   return (
     <>
       <CloseoutTitle title="Certificates" subtitle={p ? `${n(p.eligible)} ${plural(p.eligible, "person", "people")} earned one · nothing issued yet` : "Nothing issued yet"} />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_440px]">
-        <DesignPanel eventId={eventId} version={design} />
+        <DesignPanel eventId={eventId} version={design} sample={sample} />
         <DcPanel className="overflow-hidden">
           {/* O17 (owner, 8 Dec): the chosen rule as Figma draws it, plus a "Change" link that opens the three rules. */}
           <DcPanelHeader eyebrow="Issue" action={picking ? "Done" : "Change"} onAction={() => setPicking(!picking)} />
@@ -233,7 +242,7 @@ function Issue({ eventId, design }: { eventId: number; design: number }) {
               ))}
             </div>
             <IssueButton eventId={eventId} body={{ audience, roles }} count={p?.to_issue ?? 0} channel={ch.mode} disabled={!design} />
-            <p className="dc-caption text-dc-muted">{design ? "Each one goes out as it’s made." : "Make the design first."}</p>
+            <p className="dc-caption text-dc-muted">{design ? `Each one goes out as it’s made.${takes}` : "Make the design first."}</p>
           </div>
         </DcPanel>
       </div>

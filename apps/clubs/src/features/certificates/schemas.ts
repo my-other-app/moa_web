@@ -56,3 +56,16 @@ export const certificateStateSchema = z.object({
   number: z.string(),
   revoked_at: z.string().nullish(),
 });
+
+/** Batch 12 (F9.3): the event's certificate design drawn for a sample guest, and how long issuing takes. */
+export const samplePreviewSchema = z.object({
+  image_url: z.string(),
+  made_at: z.string(),
+  design_version: z.number(),
+  serial: z.string().catch(""),
+  sample_name: z.string().catch(""),
+  guests: z.number().catch(0),
+  guests_basis: z.string().catch(""),
+  estimate: z.object({ minutes: z.number().catch(0), per_minute: z.number().catch(0), text: z.string().catch("") }).nullish().catch(null),
+});
+export type SamplePreview = z.infer<typeof samplePreviewSchema>;
