@@ -157,6 +157,8 @@
   --text-on-secondary-muted: #d1d5db;
   /* The 'plan next' hero: near-black in light, a raised grey in dark (sampled from D1 · Dark). */
   --dc-hero: #111827;
+  /* Small print on the hero (F4.3's phone 'MYOTHERAPP · NOW'). */
+  --dc-hero-muted: #9ca3af;
   --chart-data: #0f8a73;
   --chart-data-muted: #c3e4d9;
   --vf-good: #16a34a;
@@ -205,6 +207,7 @@
   --text-on-secondary-muted: #a4aba6;
   /* The 'plan next' hero: near-black in light, a raised grey in dark (sampled from D1 · Dark). */
   --dc-hero: #242a28;
+  --dc-hero-muted: #8a918d;
   --chart-data: #4fcdb0;
   --chart-data-muted: #245a4b;
   --vf-good: #5fcf90;

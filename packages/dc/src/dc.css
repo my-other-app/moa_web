@@ -43,6 +43,7 @@
   --color-dc-on-dark: var(--text-on-secondary);
   --color-dc-on-dark-muted: var(--text-on-secondary-muted);
   --color-dc-hero: var(--dc-hero);
+  --color-dc-hero-muted: var(--dc-hero-muted);
   --color-dc-chart: var(--chart-data);
   --color-dc-chart-muted: var(--chart-data-muted);
   --color-dc-good: var(--vf-good);

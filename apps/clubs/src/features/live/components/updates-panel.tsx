@@ -5,6 +5,7 @@ import {
   CalendarClockIcon,
   DoorOpenIcon,
   MegaphoneIcon,
+  UtensilsIcon,
   RadioIcon,
 } from "lucide-react";
 import { EVENT_TIMEZONE, formatTime, relativeTime } from "@moa/app-kit";
@@ -31,11 +32,13 @@ import { AUDIENCE_LABEL, UPDATE_KINDS, type LiveUpdate } from "../schemas";
 const ICON: Record<LiveUpdate["kind"], React.ReactNode> = {
   schedule: <CalendarClockIcon className="size-4" />,
   room: <DoorOpenIcon className="size-4" />,
+  food: <UtensilsIcon className="size-4" />,
   general: <MegaphoneIcon className="size-4" />,
 };
 const KIND_LABEL: Record<LiveUpdate["kind"], string> = {
   schedule: "Schedule change",
   room: "Room change",
+  food: "Food & breaks",
   general: "General",
 };
 

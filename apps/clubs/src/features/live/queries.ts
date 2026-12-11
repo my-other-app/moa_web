@@ -45,6 +45,7 @@ import {
   patchRound,
   patchRoundQuestion,
   pushUpdate,
+  type UpdateBody,
   putScreenControl,
   setScreenFooterImage,
   putSurvey,
@@ -315,15 +316,15 @@ export function useFeedbackMutations(eventId: number) {
 
 // --- updates ----------------------------------------------------------------------
 
-export function useUpdates(eventId: number) {
-  return useQuery({ queryKey: [...liveKey(eventId), "updates"], queryFn: () => fetchUpdates(eventId), staleTime: 5_000 });
+export function useUpdates(eventId: number, enabled = true) {
+  return useQuery({ queryKey: [...liveKey(eventId), "updates"], queryFn: () => fetchUpdates(eventId), staleTime: 5_000, enabled });
 }
 
 export function useUpdateMutations(eventId: number) {
   const qc = useQueryClient();
   const refresh = useRefresh(eventId, "updates");
   const push = useMutation({
-    mutationFn: (body: { kind: LiveUpdate["kind"]; text: string; audience: LiveUpdate["audience"] }) => pushUpdate(eventId, body),
+    mutationFn: (body: UpdateBody) => pushUpdate(eventId, body),
     onSuccess: (u) => (toast.success(`Pushed to ${u.recipients} ${u.recipients === 1 ? "phone" : "phones"}`), refresh()),
   });
   const shift = useMutation({

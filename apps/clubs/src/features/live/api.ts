@@ -31,6 +31,7 @@ import {
   winnerSchema,
   type HostAction,
   type LiveUpdate,
+  type UpdateChannel,
   type ModerateAction,
   type PollKind,
   type PollSettings,
@@ -320,8 +321,12 @@ export async function fetchUpdates(eventId: number) {
   return updatesPageSchema.parse(await get(`${base(eventId)}/updates`));
 }
 
-export async function pushUpdate(eventId: number, body: { kind: LiveUpdate["kind"]; text: string; audience: LiveUpdate["audience"] }) {
-  return updateSchema.parse(await post(`${base(eventId)}/updates`, body));
+export type UpdateBody = { kind: LiveUpdate["kind"]; text: string; audience: LiveUpdate["audience"]; channels?: UpdateChannel[] };
+
+/** An update by app push alone is the body a server without channels knows; WhatsApp/email go as `channels` (backend ask, G79). */
+export async function pushUpdate(eventId: number, { channels, ...body }: UpdateBody) {
+  const onlyPush = !channels || (channels.length === 1 && channels[0] === "push");
+  return updateSchema.parse(await post(`${base(eventId)}/updates`, onlyPush ? body : { ...body, channels }));
 }
 
 export async function shiftSchedule(eventId: number, item_id: string, minutes: number) {

@@ -486,26 +486,49 @@ export const KIND_LABEL: Record<SurveyQuestion["kind"], string> = { rating: "Rat
 
 // --- updates ----------------------------------------------------------------------
 
+const optCount = z.number().nullish().catch(null);
+/** Who an update reaches by each channel (F4.3/F4.7, backend ask; absent from a server without WhatsApp/email updates). */
+const channelReachSchema = z.object({ push: optCount, whatsapp: optCount, email: optCount });
+
+export const UPDATE_CHANNELS = ["push", "whatsapp", "email"] as const;
+export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
+
 export const updateSchema = z.object({
   id: z.string(),
-  kind: z.enum(["schedule", "room", "general"]),
+  // "food" (Food & breaks) is a backend ask (G83).
+  kind: z.enum(["schedule", "room", "food", "general"]),
   text: z.string(),
-  audience: z.enum(["checked_in", "registered"]),
+  // "not_checked_in" (Not in yet) is a backend ask.
+  audience: z.enum(["checked_in", "not_checked_in", "registered"]),
   recipients: z.number(),
   pushed: z.number(),
   sent_at: z.string(),
+  /** Backend asks (G82, G79): read %, bounces, and the channels it went by. Absent → not shown. */
+  read_pct: z.number().nullish().catch(null),
+  bounced: z.number().nullish().catch(null),
+  channels: z.array(z.enum(UPDATE_CHANNELS)).nullish().catch(null),
 });
 export type LiveUpdate = z.infer<typeof updateSchema>;
 
-export const updatesPageSchema = z.object({ audience: z.object({ registered: z.number(), checked_in: z.number() }), items: z.array(updateSchema) });
+export const updatesPageSchema = z.object({
+  audience: z.object({ registered: z.number(), checked_in: z.number(), not_checked_in: optCount }),
+  items: z.array(updateSchema),
+  /** The daily push limit per event (backend ask): "7 of 10 pushes left today". */
+  pushes_left_today: optCount,
+  pushes_limit: optCount,
+  /** Per audience, how many each channel reaches (backend ask): "Reaches 212 · 198 by app · 14 by WhatsApp". */
+  reach: z.object({ checked_in: channelReachSchema.nullish(), not_checked_in: channelReachSchema.nullish(), registered: channelReachSchema.nullish() }).nullish().catch(null),
+});
+export type UpdatesPage = z.infer<typeof updatesPageSchema>;
 
 export const UPDATE_KINDS = [
   { value: "schedule", label: "Schedule change", placeholder: "e.g. Demos start at 9:40 — ten minutes late" },
   { value: "room", label: "Room change", placeholder: "e.g. Demos move to Lab 3B — same time" },
+  { value: "food", label: "Food & breaks", placeholder: "e.g. Lunch is served in the atrium until 14:00" },
   { value: "general", label: "General", placeholder: "e.g. Wi-Fi: CS-HackNight · password edge2026" },
 ] as const;
 
-export const AUDIENCE_LABEL = { checked_in: "Checked-in attendees", registered: "Everyone registered" } as const;
+export const AUDIENCE_LABEL = { checked_in: "Checked-in attendees", not_checked_in: "Not in yet", registered: "Everyone registered" } as const;
 
 export const shiftOutSchema = z.object({ update: updateSchema, items: z.array(z.object({ id: z.string(), title: z.string(), starts_at: z.string(), ends_at: z.string().nullish() })) });
 

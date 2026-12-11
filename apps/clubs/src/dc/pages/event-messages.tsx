@@ -30,7 +30,7 @@ import { useSendAnnouncement, usePushAudience } from "@/features/announcements";
 import { newClientRef, emailTemplateFieldsSchema, useCreateTemplate, useAfterEvent, useAudienceCount, useEmailContext, useMessages, useSaveTemplate, useSendMessage, useTemplates, type JourneyStage, type Message } from "@/features/emails";
 import { useCertificateSummary } from "@/features/certificates";
 import type { EventDetail } from "@/features/events";
-import { UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate } from "@/features/live";
+import { UPDATE_CHANNELS, UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate, type UpdateChannel } from "@/features/live";
 
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
@@ -55,7 +55,8 @@ const JOURNEY_WHEN: Record<string, string> = { INVITE: "with the ticket", REQUES
 /** Journey emails that go one by one as people arrive at a step: the When column says so (Figma F4.1). */
 const RUNNING_WHEN: Record<string, string> = { INVITE: "as confirmed", REQUEST_RECEIVED: "as they register" };
 
-export function DcEventMessages({ eventId, compose }: { eventId: number; compose?: boolean | ComposeDraft }) {
+/** `update`: a half-written day update to open with (the preview shows Figma F4.3's). */
+export function DcEventMessages({ eventId, compose, update }: { eventId: number; compose?: boolean | ComposeDraft; update?: string }) {
   const { detail, summary } = useDcEvent(eventId);
   const client = useIsClient();
   const { can } = useAccess();
@@ -72,16 +73,16 @@ export function DcEventMessages({ eventId, compose }: { eventId: number; compose
   if (!d || !client) return <DcSkeletonPage />;
   const stage = stageOf(d, summary.data);
   return (
-    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={Boolean(can.edit_events) && stage !== "live" && stage !== "closed"} />} detail={d} stage={stage} now={now} initialCompose={compose} />
+    <Body head={<DcEventHeader detail={d} summary={summary.data} stage={stage} now={now} quiet={Boolean(can.edit_events) && stage !== "live" && stage !== "closed"} />} detail={d} stage={stage} now={now} initialCompose={compose} update={update} />
   );
 }
 
-function Body({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft }) {
+function Body({ head, detail: d, stage, now, initialCompose, update }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft; update?: string }) {
   if (stage === "closed") return <AfterEvent head={head} detail={d} />;
-  return <Sent head={head} detail={d} stage={stage} now={now} initialCompose={initialCompose} />;
+  return <Sent head={head} detail={d} stage={stage} now={now} initialCompose={initialCompose} update={update} />;
 }
 
-function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft }) {
+function Sent({ head, detail: d, stage, now, initialCompose, update }: { head: React.ReactNode; detail: EventDetail; stage: StageKey; now: number; initialCompose?: boolean | ComposeDraft; update?: string }) {
   const eventId = d.id;
   const { can } = useAccess();
   const [composing, setComposing] = React.useState(Boolean(initialCompose));
@@ -115,6 +116,11 @@ function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
   ]);
   const canSend = Boolean(can.edit_events);
   const wide = useMedia("(min-width: 1280px)");
+  const upd = useUpdates(eventId, live);
+  const left = upd.data?.pushes_left_today ?? null;
+  const limit = upd.data?.pushes_limit ?? null;
+  // F4.3: on the day the page is the update composer and what went out today; a full message still opens from ?compose.
+  const dayOnly = live && !composing;
 
   // F4.1: with the server's totals, "9 sent · 1,120 sends to 333 guests · 98% delivered"; before it, this page's.
   const sum = messages.data?.summary ?? null;
@@ -133,16 +139,18 @@ function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="dc-title-l text-dc-ink">{after ? "After the event" : "Messages"}</h2>
-          <p className="dc-small text-dc-text">{after ? `What guests hear from you once it’s over · ${subtitle}` : live ? `On the day, short updates go to phones first · ${subtitle}` : subtitle}</p>
+          <p className="dc-small text-dc-text">{after ? `What guests hear from you once it’s over · ${subtitle}` : live ? `On the day, short updates go to phones first${left !== null && limit !== null ? ` · ${n(left)} of ${n(limit)} pushes left today` : ""}` : subtitle}</p>
         </div>
-        {canSend ? (
+        {canSend && !dayOnly ? (
           <DcButton tone={live || composing ? "secondary" : "accent"} size="sm" className="h-9" icon={SendIcon} onClick={() => setComposing(true)}>
             New message
           </DcButton>
         ) : null}
       </div>
-      {live ? <SendUpdate eventId={eventId} canSend={canSend} /> : null}
+      {live ? <SendUpdate eventId={eventId} canSend={canSend} messages={items} now={now} pushesLeft={left} initialText={update} /> : null}
 
+      {dayOnly ? null : (
+      <>
       <div className={cn("grid items-start gap-4", !composing && "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <DcPanel>
           <DcPanelHeader eyebrow={after ? "After-event journey" : "Coming up — journey emails"} meta={`${coming.length} scheduled`} action="Journey →" href={`${V2}/events/${eventId}/messages/automatic`} />
@@ -196,6 +204,8 @@ function Sent({ head, detail: d, stage, now, initialCompose }: { head: React.Rea
           </table>
         )}
       </DcPanel>
+      </>
+      )}
     </div>
   );
 
@@ -614,52 +624,118 @@ function AudienceCard({ who, setWho, value, title, note, count, disabled }: { wh
 
 // ─── Send an update (F4.3 / F4.7) ───────────────────────────────────────
 
-function SendUpdate({ eventId, canSend }: { eventId: number; canSend: boolean }) {
+const AUDIENCE_SHORT: Record<string, string> = { checked_in: "in the house", not_checked_in: "not in yet", registered: "everyone", CHECKED_IN: "in the house", NOT_CHECKED_IN: "not in yet", ALL: "everyone", CONFIRMED: "confirmed" };
+/** Figma F4.3 sizes each chip to its label rounded up to whole pixels; the browser's unrounded text lands 1px short a chip. */
+const CHIP_W: Record<LiveUpdate["kind"], number> = { schedule: 132, room: 110, food: 115, general: 74 };
+const CHANNEL_LABEL: Record<UpdateChannel, string> = { push: "App push", whatsapp: "WhatsApp", email: "Email" };
+
+/** One line of "Sent today": a live update or a message that went out today (F4.3). */
+type TodayRow = { id: string; at: string; title: string; meta: string; bounced: number };
+
+export function todayRows(updates: LiveUpdate[], messages: Message[], now: number): TodayRow[] {
+  const day = new Date(now).toDateString();
+  const kindLabel = (k: LiveUpdate["kind"]) => UPDATE_KINDS.find((x) => x.value === k)?.label ?? "Update";
+  const rows: TodayRow[] = [
+    ...updates.map((u) => ({
+      id: `u-${u.id}`,
+      at: u.sent_at,
+      title: u.text,
+      meta: [`${kindLabel(u.kind)}`, `${AUDIENCE_SHORT[u.audience] ?? u.audience} ${n(u.recipients)}`, u.read_pct != null ? `read ${Math.round(u.read_pct)}%` : null].filter(Boolean).join(" · "),
+      bounced: u.bounced ?? 0,
+    })),
+    ...messages.map((m) => ({
+      id: `m-${m.id}`,
+      at: m.createdAt,
+      title: m.subject ?? (m.body.split("\n")[0] || "Message"),
+      meta: [m.kind === "TEMPLATE" ? "Journey email" : "Message", `${AUDIENCE_SHORT[m.audience] ?? m.audience.toLowerCase().replace(/_/g, " ")} ${n(m.recipients)}`, m.bouncedCount ? `${n(m.bouncedCount)} bounced` : null].filter(Boolean).join(" · "),
+      bounced: m.bouncedCount ?? 0,
+    })),
+  ];
+  return rows.filter((r) => new Date(r.at).toDateString() === day).sort((x, y) => new Date(y.at).getTime() - new Date(x.at).getTime());
+}
+
+/**
+ * F4.3: a short update to phones first. Food & breaks, Not in yet, WhatsApp/email,
+ * read % and the daily push limit are backend asks (G79/G82/G83): read when the
+ * server sends them; the controls show regardless and the server refuses what it can't do.
+ */
+function SendUpdate({ eventId, canSend, messages, now, pushesLeft, initialText }: { eventId: number; canSend: boolean; messages: Message[]; now: number; pushesLeft: number | null; initialText?: string }) {
   const updates = useUpdates(eventId);
   const { push } = useUpdateMutations(eventId);
   const [kind, setKind] = React.useState<LiveUpdate["kind"]>("schedule");
-  const [text, setText] = React.useState("");
+  const [text, setText] = React.useState(initialText ?? "");
   const [audience, setAudience] = React.useState<LiveUpdate["audience"]>("checked_in");
+  const [channels, setChannels] = React.useState<Record<UpdateChannel, boolean>>({ push: true, whatsapp: true, email: false });
   const a = updates.data?.audience;
   const meta = UPDATE_KINDS.find((k) => k.value === kind)!;
-  const reach = audience === "checked_in" ? (a?.checked_in ?? 0) : (a?.registered ?? 0);
-  const today = (updates.data?.items ?? []).slice(0, 6);
+  const counts: Record<LiveUpdate["audience"], number | null> = {
+    checked_in: a?.checked_in ?? null,
+    // Not in yet: the server's count, else everyone less those inside.
+    not_checked_in: a ? (a.not_checked_in ?? a.registered - a.checked_in) : null,
+    registered: a?.registered ?? null,
+  };
+  const reach = counts[audience];
+  const by = updates.data?.reach?.[audience] ?? null;
+  const on = UPDATE_CHANNELS.filter((c) => channels[c]);
+  const parts = by ? on.flatMap((c) => (by[c] != null ? [`${n(by[c]!)} by ${c === "push" ? "app" : CHANNEL_LABEL[c]}`] : [])) : on.length === 1 && on[0] === "push" ? ["by app push"] : [];
+  const today = todayRows(updates.data?.items ?? [], messages, now);
+  const out = pushesLeft === 0 && channels.push;
   return (
     <div className="flex flex-col gap-5">
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <DcPanel>
           <DcPanelHeader eyebrow="Send an update" />
-          <div className="flex flex-col gap-4 px-5 py-4">
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-3.5 p-5">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Kind of update">
               {UPDATE_KINDS.map((k) => (
                 <button
                   key={k.value}
                   type="button"
                   aria-pressed={kind === k.value}
                   onClick={() => setKind(k.value)}
-                  className={cn("dc-small-medium inline-flex h-8 items-center rounded-full border px-3", kind === k.value ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-dc-line bg-dc-bg text-dc-ink hover:border-dc-line-hover")}
+                  style={{ minWidth: CHIP_W[k.value] }}
+                  className={cn("dc-small-medium inline-flex h-8 items-center justify-center rounded-full border px-3 text-dc-ink", kind === k.value ? "border-dc-ink bg-dc-accent" : "border-dc-line bg-dc-bg hover:border-dc-line-hover")}
                 >
                   {k.label}
                 </button>
               ))}
             </div>
-            <textarea value={text} maxLength={280} onChange={(e) => setText(e.target.value)} rows={3} placeholder={meta.placeholder} aria-label="Update" className={cn(dcInput, "rounded-dc px-3 py-2.5")} />
+            <textarea value={text} maxLength={280} onChange={(e) => setText(e.target.value)} placeholder={meta.placeholder} aria-label="Update" className={cn(dcInput, "h-[72px] resize-none rounded-dc py-2.5")} />
             <p className="dc-eyebrow text-dc-muted">Who gets it</p>
-            <div className="inline-flex self-start rounded-dc-lg bg-dc-sunken p-1">
-              {(["checked_in", "registered"] as const).map((v) => (
-                <button key={v} type="button" onClick={() => setAudience(v)} className={cn("dc-small-medium rounded-dc px-3 py-1.5", audience === v ? "border border-dc-accent-line bg-dc-accent text-dc-on-accent" : "text-dc-text hover:text-dc-ink")}>
-                  {v === "checked_in" ? "In the house" : "Everyone"} · {n(v === "checked_in" ? (a?.checked_in ?? 0) : (a?.registered ?? 0))}
+            <div className="inline-flex gap-0.5 self-start rounded-dc bg-dc-sunken p-1" role="radiogroup" aria-label="Who gets it">
+              {(["checked_in", "not_checked_in", "registered"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={audience === v}
+                  onClick={() => setAudience(v)}
+                  className={cn("dc-small-medium h-7 rounded-lg border px-3", audience === v ? "border-dc-accent-line bg-dc-accent text-dc-on-accent" : "border-transparent text-dc-text hover:text-dc-ink")}
+                >
+                  {v === "checked_in" ? "In the house" : v === "not_checked_in" ? "Not in yet" : "Everyone"}
+                  {counts[v] !== null ? ` · ${n(counts[v]!)}` : ""}
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-dc-line pt-4">
-              <span className="dc-small flex-1 text-dc-ink">Reaches {n(reach)} · by app push</span>
+            <div className="flex flex-wrap gap-4">
+              {UPDATE_CHANNELS.map((c) => (
+                <label key={c} className="dc-small inline-flex items-center gap-2 text-dc-ink">
+                  <DcSwitch on={channels[c]} onChange={(v) => setChannels((x) => ({ ...x, [c]: v }))} label={CHANNEL_LABEL[c]} />
+                  {CHANNEL_LABEL[c]}
+                </label>
+              ))}
+            </div>
+            <div className="flex min-h-[45px] flex-wrap items-center gap-2 border-t border-dc-line pt-3">
+              <span className="dc-small-medium min-w-0 flex-1 text-dc-ink">
+                {out ? "No pushes left today — send by WhatsApp or email, or tomorrow" : reach === null ? "Reaches …" : [`Reaches ${n(reach)}`, ...parts].join(" · ")}
+              </span>
               {canSend ? (
                 <DcButton
                   tone="accent"
+                  size="sm"
                   icon={SendIcon}
-                  disabled={!text.trim() || push.isPending}
-                  onClick={() => push.mutate({ kind, text: text.trim(), audience }, { onSuccess: () => setText("") })}
+                  disabled={!text.trim() || on.length === 0 || push.isPending}
+                  onClick={() => push.mutate({ kind, text: text.trim(), audience, channels: on }, { onSuccess: () => setText("") })}
                 >
                   Send now
                 </DcButton>
@@ -669,13 +745,13 @@ function SendUpdate({ eventId, canSend }: { eventId: number; canSend: boolean })
         </DcPanel>
         <DcPanel className="self-start">
           <DcPanelHeader eyebrow="On their phones" />
-          <div className="flex flex-col gap-3 px-5 py-4">
-            <div className="rounded-dc-lg bg-[#111827] px-4 py-3 text-white">
-              <p className="dc-mono text-[11px] tracking-[0.1em] text-white/60 uppercase">Myotherapp · now</p>
-              <p className="dc-body-medium text-dc-accent">{meta.label}</p>
-              <p className="dc-body break-words">{text.trim() || meta.placeholder.replace(/^e\.g\. /, "")}</p>
+          <div className="flex flex-col gap-3.5 p-5">
+            <div className="flex flex-col gap-1.5 rounded-[14px] bg-dc-hero px-3.5 py-3">
+              <p className="dc-eyebrow text-dc-hero-muted">Myotherapp · now</p>
+              <p className="dc-small-medium text-dc-accent">{meta.label}</p>
+              <p className="dc-small break-words text-dc-on-dark">{text.trim() || meta.placeholder.replace(/^e\.g\. /, "")}</p>
             </div>
-            <p className="dc-small text-dc-text">Also shows as a banner on the event page and the big screen ticker.</p>
+            <p className="dc-caption text-dc-muted">Also shows as a banner on the event page and the big screen ticker.</p>
           </div>
         </DcPanel>
       </div>
@@ -683,16 +759,14 @@ function SendUpdate({ eventId, canSend }: { eventId: number; canSend: boolean })
         <DcPanelHeader eyebrow="Sent today" meta={String(today.length)} />
         {today.length ? (
           <ul className="divide-y divide-dc-line">
-            {today.map((u) => (
-              <li key={u.id} className="grid items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[100px_minmax(0,1fr)_auto]">
-                <span className="dc-mono text-[12px] text-dc-text">{hm.format(new Date(u.sent_at))}</span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="dc-body truncate text-dc-ink">{u.text}</span>
-                  <span className="dc-small truncate text-dc-text">
-                    {UPDATE_KINDS.find((k) => k.value === u.kind)?.label} · {u.audience === "checked_in" ? "in the house" : "everyone"} {n(u.recipients)}
-                  </span>
+            {today.map((r) => (
+              <li key={r.id} className="grid min-h-[61px] items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:grid-cols-[120px_minmax(0,1fr)_auto]">
+                <span className="dc-mono text-[12px] leading-4 text-dc-text">{hm.format(new Date(r.at))}</span>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="dc-small-medium truncate text-dc-ink">{r.title}</span>
+                  <span className="dc-caption truncate text-dc-muted">{r.meta}</span>
                 </span>
-                <DcTag className="justify-self-start" tone={u.pushed ? "good" : "neutral"}>{u.pushed ? `Pushed to ${n(u.pushed)}` : "Banner only"}</DcTag>
+                <DcTag className="justify-self-start" tone={r.bounced ? "warn" : "good"}>{r.bounced ? `${n(r.bounced)} bounced` : "Delivered"}</DcTag>
               </li>
             ))}
           </ul>

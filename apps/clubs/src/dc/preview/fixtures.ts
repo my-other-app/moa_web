@@ -893,11 +893,20 @@ export const reviewEmails = (eventId: number) =>
   }));
 export const emailContext = { sampleValues: {}, brandPrimary: "#E8F56B", logoUrl: null, eventIconUrl: null, tokens: ["first_name", "event_name", "ticket_link", "event_date"].map((key) => ({ key, group: "Guest", label: key.replace(/_/g, " "), sample: key, note: null, stages: null })) };
 export const liveUpdates = {
-  audience: { registered: 389, checked_in: 212 },
+  // F4.3: 212 in the house, 177 not in yet; 7 of 10 pushes left today (backend asks: not_checked_in, pushes_*, reach, read_pct).
+  audience: { registered: 389, checked_in: 212, not_checked_in: 177 },
+  pushes_left_today: 7,
+  pushes_limit: 10,
+  reach: { checked_in: { push: 198, whatsapp: 14, email: 0 }, not_checked_in: { push: 120, whatsapp: 40, email: 17 }, registered: { push: 318, whatsapp: 54, email: 17 } },
   items: [
-    { id: "u1", kind: "room", text: "Gemma workshop moved to Hall B", audience: "checked_in", recipients: 186, pushed: 168, sent_at: ago(1.5) },
-    { id: "u2", kind: "general", text: "Doors are open — bring your ticket QR", audience: "registered", recipients: 389, pushed: 301, sent_at: ago(3) },
+    { id: "u1", kind: "room", text: "Gemma workshop moved to Hall B", audience: "checked_in", recipients: 186, pushed: 168, sent_at: IST(12, 20, 10, 40), read_pct: 71 },
+    { id: "u2", kind: "general", text: "Doors are open — bring your ticket QR", audience: "not_checked_in", recipients: 301, pushed: 280, sent_at: IST(12, 20, 9, 5), read_pct: 64 },
   ],
+};
+/** F4.3 "Sent today": the journey's last call went out at 07:00 on the day, 2 bounced. */
+export const sentMessagesDay = {
+  ...sentMessages,
+  items: [msg("m0", "Last call: doors open at 09:00", "TEMPLATE", "CONFIRMED", 158, 158, 0, 4, "t-rem", { deliveredCount: 156, bouncedCount: 2, stage: "REMINDER", createdAt: IST(12, 20, 7, 0) }), ...sentMessages.items],
 };
 
 /** Delivery log (F29): a few problems and good sends. */

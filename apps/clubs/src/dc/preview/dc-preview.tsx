@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -336,7 +336,7 @@ const SCREENS: Record<string, () => React.ReactNode> = {
       compose={{ who: "CONFIRMED", push: true, subject: "Workshop tracks: pick yours by Friday", body: "Hi {{first_name}},\n\nSeats in the two workshop tracks are filling up. Choose yours from your ticket page by Friday 6 pm — after that we assign the rest.\n\nSee you on Sunday!" }}
     />
   ),
-  "messages-live": () => <DcEventMessages eventId={203} />,
+  "messages-live": () => <DcEventMessages eventId={203} update="Lunch moves to 13:15 — the keynote is running 15 minutes late." />,
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,
   door: () => <DcEventDoor eventId={202} />,
@@ -606,7 +606,7 @@ export function DcPreview({ screen }: { screen: string }) {
       // Messages (F4).
       const ek = [...qk.events.detail(o.id), "emails"];
       qc.setQueryData([...ek, "list"], templatesSchema.parse(journeyTemplates(String((o.detail as { event_datetime?: string }).event_datetime ?? new Date().toISOString()), o.id === 203 ? "live" : o.id === 101 ? "after" : "before")), forever);
-      qc.setQueryData([...qk.events.detail(o.id), "messages", "list", 1, 20], messagePageSchema.parse(o.id === 201 ? { items: [], total: 0, page: 1, pageSize: 20 } : sentMessages), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "messages", "list", 1, 20], messagePageSchema.parse(o.id === 201 ? { items: [], total: 0, page: 1, pageSize: 20 } : o.id === 203 ? sentMessagesDay : sentMessages), forever);
       qc.setQueryData([...ek, "context"], emailContextSchema.parse(emailContext), forever);
       if (o.id === 101) qc.setQueryData([...qk.events.detail(o.id), "messages", "after"], afterEventSchema.parse(afterEvent), forever);
       qc.setQueryData([...ek, "review"], reviewEmailsSchema.parse(reviewEmails(o.id)), forever);
