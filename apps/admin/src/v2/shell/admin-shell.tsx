@@ -94,8 +94,11 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
       <AdminMeContext.Provider value={me}>
       <DcKpiCompact.Provider value={true}>
       <DcFrame
+        className="max-sm:bg-dc-sunken!"
         railWidth={68}
-        drawerClassName="top-3 bottom-3 left-2 h-auto w-[300px] rounded-dc-3xl border border-dc-line"
+        drawerClassName="top-3 bottom-3 left-2 h-auto w-[300px] rounded-dc-3xl border border-solid border-dc-line bg-dc-bg!"
+        drawerClose={false}
+        drawerScrimClassName="bg-[#111827]/50"
         sidebar={({ rail, onToggle, onNavigate }) => (
           <AdminSidebar groups={groups} counts={counts} needsTotal={needsTotal} account={account(rail ? "right" : "top")} rail={rail} onToggle={onToggle} onNavigate={onNavigate} />
         )}

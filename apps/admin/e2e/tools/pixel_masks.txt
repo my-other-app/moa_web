@@ -50,3 +50,7 @@ X1-person-support-dark 896,191,980,223 As light: Support's History tab left out 
 X1-person-support-dark 1093,1005,1152,1023 As light: Q-pronoun "their"
 X1-person-support-dark 1030,1052,1440,1236 As light: Erase-DPDP row and what it pushes down
 X1-person-support-dark 296,1170,1440,1236 As light: the page's bottom edge with the extra row
+RS3-home-390-light 0,716,390,844 Sample size: Figma's phone draws the first 5 of the waiting queues (H1 draws 7 from the same data); the fixture keeps H1's 7, so rows 6-7 and the panel's bottom edge below the fifth row are masked
+RS3-home-390-dark 0,716,390,844 Sample size: as light, rows 6-7 below Figma's fifth
+RS4-phone-menu-light 309,716,390,844 Sample size (as RS3): rows 6-7 of the waiting list show beside the drawer under the scrim; Figma's phone draws five
+RS4-phone-menu-dark 309,716,390,844 Sample size (as RS3): rows 6-7 beside the drawer

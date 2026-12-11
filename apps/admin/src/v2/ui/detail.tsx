@@ -70,7 +70,7 @@ export function DetailBanner({ tone, title, children, actions }: { tone: keyof t
 
 /** Figma tops the cards (S6); B1 draws them one height (`stretch`); AV1 draws three across (`cols`). */
 export function KpiRow({ children, stretch = false, cols = 4 }: { children: React.ReactNode; stretch?: boolean; cols?: 3 | 4 }) {
-  return <div className={cn("grid grid-cols-2 gap-3 sm:gap-4", cols === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4", stretch ? "items-stretch" : "items-start")}>{children}</div>;
+  return <div className={cn("grid grid-cols-2 gap-2 sm:gap-4", cols === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4", stretch ? "items-stretch" : "items-start")}>{children}</div>;
 }
 
 /** The tab in the URL, kept to the known ones (unknown → the first). */

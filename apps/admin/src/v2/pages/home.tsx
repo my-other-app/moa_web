@@ -87,7 +87,7 @@ function DetailLine({ line }: { line: QueueLine }) {
     return () => ro.disconnect();
   }, [line.narrow, line.detail]);
   return (
-    <span className="dc-caption relative min-w-0 text-dc-muted">
+    <span className="dc-caption relative min-w-0 text-dc-muted max-sm:text-dc-text">
       <span ref={ref} className={cn("block truncate", line.phone && "max-sm:invisible", tight && "invisible")} aria-hidden={tight || undefined}>
         {line.detail}
       </span>
@@ -100,7 +100,7 @@ function DetailLine({ line }: { line: QueueLine }) {
 /** Figma "Row / Waiting": title + one line, the urgency tag, one secondary action (61 tall). */
 function QueueRow({ line }: { line: QueueLine }) {
   return (
-    <li className="flex items-center gap-3 border-t border-dc-line px-5 py-3 first:border-t-0">
+    <li className="flex items-center gap-3 border-t border-dc-line px-5 py-3 first:border-t-0 max-sm:gap-2 max-sm:px-4 max-sm:first:border-t">
       <Link href={line.href} className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="dc-small-medium truncate text-dc-ink">{line.title}</span>
         {line.detail ? <DetailLine line={line} /> : null}
@@ -119,8 +119,10 @@ function Waiting({ canOpen }: { canOpen: (href: string) => boolean }) {
   const fromServer = needs.data;
   const lines = queueLines(shownQueues(fromServer ? fromServer.queues : fallbackQueues(counts), canOpen));
   return (
-    <DcPanel>
-      <DcPanelHeader eyebrow="Waiting on the team" meta={fromServer === null ? "from the inbox counts" : "Most urgent first"} />
+    <DcPanel className="max-sm:rounded-dc-modal">
+      <DcPanelHeader eyebrow="Waiting on the team" meta={fromServer === null ? "from the inbox counts" : "Most urgent first"} className="max-sm:hidden" />
+      {/* RS3: the phone's head is 38 tall, in the text colour, with no rule (the first row draws it). */}
+      <h2 className="dc-eyebrow px-4 py-3 text-dc-text sm:hidden">Waiting on the team</h2>
       {needs.isError ? (
         <SectionError what="What needs you" error={needs.error} onRetry={() => void needs.refetch()} retrying={needs.isFetching} />
       ) : needs.isPending ? (
@@ -220,7 +222,7 @@ const pct = (now: number, then: number | null | undefined) => (then ? `${now >= 
 
 export function Home() {
   const { data: user } = useSession();
-  const { groups } = useAdminNav();
+  const { groups, needsTotal } = useAdminNav();
   const overview = useAdminOverview(7, "followers");
   useAdminCrumbs([{ label: "Home" }]);
   const [now] = React.useState(() => new Date());
@@ -229,17 +231,29 @@ export function Home() {
   const canOpen = React.useCallback((href: string) => locate(href, groups).group != null, [groups]);
   const seesMoney = groups.some((g) => g.id === "money");
   const date = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(now).replace(",", "");
+  const phoneDate = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now).replace(",", "");
   const weekday = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" }).format(now);
   const doorsOpen = overview.data?.running.filter((r) => r.is_today).length ?? 0;
   const vsLastWeek = t ? pct(t.check_ins, t.check_ins_last_week) : null;
 
+  const hello = `${greeting(now)}${first ? `, ${first}` : ""}`;
   return (
-    <div className="flex flex-col gap-6">
-      <AdminPageHeader
-        title={`${greeting(now)}${first ? `, ${first}` : ""}`}
-        subtitle={`${date} · what needs you, and how the platform is doing`}
-        actions={canOpen("/v2/revenue") ? <DcButton tone="secondary" href="/v2/revenue">Platform in numbers</DcButton> : undefined}
-      />
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <div className="max-sm:hidden">
+        <AdminPageHeader
+          title={hello}
+          subtitle={`${date} · what needs you, and how the platform is doing`}
+          actions={canOpen("/v2/revenue") ? <DcButton tone="secondary" href="/v2/revenue">Platform in numbers</DcButton> : undefined}
+        />
+      </div>
+      {/* RS3: the phone's greeting (16/22) and one short line: the day and how much needs you. */}
+      <div className="flex flex-col gap-0.5 sm:hidden">
+        <h1 className="text-base leading-[22px] font-semibold text-dc-ink">{hello}</h1>
+        <p className="dc-caption text-dc-text">
+          {phoneDate}
+          {needsTotal > 0 ? ` · ${num(needsTotal)} ${needsTotal === 1 ? "thing needs" : "things need"} you` : ""}
+        </p>
+      </div>
       {overview.isError ? (
         <DcPanel>
           <SectionError what="Today’s figures" error={overview.error} onRetry={() => void overview.refetch()} retrying={overview.isFetching} />

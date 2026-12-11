@@ -668,7 +668,13 @@
    "height": 844,
    "light": "727:23251",
    "dark": "728:24613",
-   "fixture": "H1-home"
+   "fixture": "H1-home",
+   "click": [
+    {
+     "name": "Open menu"
+    }
+   ],
+   "wait": 600
   }
  ]
 }

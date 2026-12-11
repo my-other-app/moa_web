@@ -97,7 +97,9 @@ export function AdminSidebar({
     setSeenPath(pathname);
     setPicked(null);
   }
-  const open = picked ?? here.group;
+  // RS4: in the phone drawer, a page without sub-items (Home) leaves Needs you open (O7: phone = Home + Needs you).
+  const hereHasItems = (groups.find((g) => g.id === here.group)?.items.length ?? 0) > 0;
+  const open = picked ?? (onNavigate && !hereHasItems ? "needs" : here.group);
 
   if (rail) {
     return (
@@ -148,7 +150,7 @@ export function AdminSidebar({
             <span className="dc-eyebrow text-dc-muted">Admin</span>
           </span>
         </div>
-        {onToggle ? <DcIconButton icon={PanelLeftCloseIcon} label="Collapse menu" tone="plain" onClick={onToggle} /> : null}
+        {onToggle ? <DcIconButton icon={PanelLeftCloseIcon} label="Collapse menu" tone="plain" onClick={onToggle} /> : onNavigate ? <DcIconButton icon={PanelLeftCloseIcon} label="Close menu" tone="plain" onClick={onNavigate} /> : null}
       </div>
       <div className="h-2 shrink-0" aria-hidden="true" />
 

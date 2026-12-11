@@ -42,6 +42,9 @@ export function DcFrame({
   overlays,
   railWidth = 76,
   drawerClassName,
+  className,
+  drawerClose = true,
+  drawerScrimClassName,
   children,
 }: {
   sidebar: (slot: DcSidebarSlot) => React.ReactNode;
@@ -60,6 +63,12 @@ export function DcFrame({
   railWidth?: number;
   /** The phone drawer's own frame (admin RS4: a floating 300px card). */
   drawerClassName?: string;
+  /** The frame's own classes (admin RS3: the phone page on --dc-sunken). */
+  className?: string;
+  /** The drawer's own ✕ (default); off when the sidebar draws its own close (admin RS4). */
+  drawerClose?: boolean;
+  /** The drawer's scrim (admin RS4: Figma's ink at 50% in both themes). */
+  drawerScrimClassName?: string;
   children: React.ReactNode;
 }) {
   const pathname = useDcPath();
@@ -79,13 +88,13 @@ export function DcFrame({
     // Figma's model (clubs and admin): the page scrolls as a document; the
     // sidebar is a fixed-height card that stays put, and the content card
     // ends 16px under its content (admin H1: 941 tall in a 1024 frame).
-    <div className="dc flex min-h-dvh items-start gap-4 sm:p-4">
+    <div className={cn("dc flex min-h-dvh items-start gap-4 sm:p-4", className)}>
       <aside className="sticky top-4 hidden h-[calc(100dvh-32px)] shrink-0 overflow-y-auto rounded-dc-3xl border border-dc-line bg-dc-bg transition-[width] duration-200 lg:block" style={{ width: rail ? railWidth : 264 }}>
         {sidebar({ rail, onToggle: () => setRailPref(!rail) })}
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className={cn("dc w-[280px] border-none bg-dc-bg p-0", drawerClassName)}>
+        <SheetContent side="left" showClose={drawerClose} overlayClassName={drawerScrimClassName} className={cn("dc w-[280px] border-none bg-dc-bg p-0", drawerClassName)}>
           <SheetHeader className="sr-only">
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>
