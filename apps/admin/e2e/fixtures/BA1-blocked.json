@@ -1,0 +1,118 @@
+{
+ "_doc": "BA1 (726:21906): 3 of 312 blocked; 9 templates for the chip.",
+ "GET /api/v1/admin/mail/suppressions?offset=0&limit=50": {
+  "items": [
+   {
+    "email": "old.mail@example.com",
+    "reason": "bounce",
+    "provider_message": "550 mailbox does not exist",
+    "created_at": "2026-12-07T08:10:00+05:30"
+   },
+   {
+    "email": "r.krishnan@example.net",
+    "reason": "complaint",
+    "provider_message": "Complaint from the inbox provider",
+    "created_at": "2026-12-06T10:00:00+05:30"
+   },
+   {
+    "email": "events@example.org",
+    "reason": "bounce",
+    "provider_message": "Mailbox full, tried 3 times",
+    "created_at": "2026-12-02T10:00:00+05:30"
+   }
+  ],
+  "total": 312,
+  "offset": 0,
+  "limit": 50,
+  "counts": {
+   "bounce": 290,
+   "complaint": 22,
+   "last_30_days": 61
+  }
+ },
+ "GET /api/v1/admin/whatsapp/templates": {
+  "configured": true,
+  "templates": [
+   {
+    "name": "ticket_reminder_v3",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "PAUSED",
+    "quality": "LOW",
+    "body": "Your ticket for {{event}} is tomorrow at {{time}}."
+   },
+   {
+    "name": "otp_sign_in",
+    "category": "AUTHENTICATION",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "HIGH",
+    "body": "{{code}} is your sign-in code"
+   },
+   {
+    "name": "event_update_ml",
+    "category": "UTILITY",
+    "language": "ml",
+    "status": "PENDING",
+    "quality": null,
+    "body": "{{club}} changed the time of {{event}} to {{time}}."
+   },
+   {
+    "name": "certificate_ready",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "MEDIUM",
+    "body": "Your certificate for {{event}} is ready"
+   },
+   {
+    "name": "z_template_0",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "HIGH",
+    "body": "Hello"
+   },
+   {
+    "name": "z_template_1",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "HIGH",
+    "body": "Hello"
+   },
+   {
+    "name": "z_template_2",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "HIGH",
+    "body": "Hello"
+   },
+   {
+    "name": "z_template_3",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "HIGH",
+    "body": "Hello"
+   },
+   {
+    "name": "z_template_4",
+    "category": "UTILITY",
+    "language": "en",
+    "status": "APPROVED",
+    "quality": "HIGH",
+    "body": "Hello"
+   }
+  ],
+  "missing": [],
+  "expected": [
+   {
+    "name": "ticket_reminder_v3",
+    "purpose": "Reminders"
+   }
+  ],
+  "checked_at": "2026-12-07T09:20:00+05:30"
+ }
+}

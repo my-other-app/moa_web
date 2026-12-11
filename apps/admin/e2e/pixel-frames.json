@@ -559,7 +559,8 @@
    "width": 1440,
    "height": 1024,
    "light": "726:21906",
-   "dark": "728:24207"
+   "dark": "728:24207",
+   "query": "?view=blocked"
   },
   {
    "name": "WT1-wa-templates",
@@ -567,7 +568,8 @@
    "width": 1440,
    "height": 1024,
    "light": "726:22302",
-   "dark": "728:24254"
+   "dark": "728:24254",
+   "query": "?view=templates"
   },
   {
    "name": "L1-leads",

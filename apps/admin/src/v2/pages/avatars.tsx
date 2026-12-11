@@ -216,7 +216,7 @@ export function Avatars() {
                         </span>
                       ) : (
                         // No picture yet: initials, in Figma's two alternating stand-in tones.
-                        <span aria-hidden="true" className={cn("grid size-10 place-items-center rounded-full", i % 2 ? "dc-body-medium bg-dc-accent-soft text-dc-ink" : "dc-caption bg-[#e3f3ee] text-dc-link-text [.dark_&]:bg-[#163029]")}>
+                        <span aria-hidden="true" className={cn("grid size-10 place-items-center rounded-full", i % 2 ? "dc-body-medium bg-dc-accent-soft text-dc-ink" : "dc-caption bg-[#e3f3ee] text-dc-link [.dark_&]:bg-[#163029]")}>
                           {initialsOf(a.name)}
                         </span>
                       )}

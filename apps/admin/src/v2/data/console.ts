@@ -326,11 +326,14 @@ export const deliveryHealthSchema = z.object({
     .object({
       total: nn,
       items: z
-        .array(z.object({ id: z.union([z.string(), z.number()]), club: z.object({ id: n, name: z.string() }).passthrough().nullish(), url: z.string().nullish(), failing_since: z.string().nullish(), consecutive_failures: nn }).passthrough())
+        .array(z.object({ id: z.union([z.string(), z.number()]), club: z.object({ id: n, name: z.string() }).passthrough().nullish(), url: z.string().nullish(), failing_since: z.string().nullish(), consecutive_failures: nn, /* proposed (batch 23): "timed out", "401 not allowed" */ last_error: z.string().nullish().catch(null) }).passthrough())
         .catch([]),
     })
     .nullish()
     .catch(null),
+  /* Proposed (batch 23, optional; O2's KPI captions): club webhook endpoints in all, templates Meta rejected. */
+  endpoints_total: nn,
+  templates_rejected: nn,
 });
 export type DeliveryHealth = z.infer<typeof deliveryHealthSchema>;
 

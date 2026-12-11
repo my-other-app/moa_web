@@ -20,3 +20,5 @@ BL1-badges-light 330,391,1390,513 Figma's sample order (Early Bird above First T
 BL1-badges-light 296,636,1424,1024 Sample size: Figma draws 4 of its 18 badges; the rows below the fourth are masked
 BL1-badges-dark 330,391,1390,513 Figma's sample order (Early Bird above First Timer) contradicts its own 'Most given first'; the list sorts by given (assumed)
 BL1-badges-dark 296,636,1424,1024 Sample size: Figma draws 4 of its 18 badges; the rows below the fourth are masked
+WT1-wa-templates-light 296,576,1424,1024 Sample size: Figma draws 4 of its 9 templates (and the paused note under them); the rows below the fourth are masked
+WT1-wa-templates-dark 296,576,1424,1024 Sample size: Figma draws 4 of its 9 templates (and the paused note under them); the rows below the fourth are masked

@@ -332,3 +332,17 @@ describe("O1 push health", () => {
     expect(OPENS.map((o) => o.label)).toContain("What’s new page");
   });
 });
+
+describe("O2 / WT1 delivery words", () => {
+  it("quotes a template's opening words and puts problems first", async () => {
+    const { bodyExcerpt, problemsFirst, templateTitle, languageName } = await import("./delivery");
+    expect(bodyExcerpt("Your ticket for {{event}} is tomorrow at {{time}}.")).toBe("“Your ticket for {{event}} is tomorrow…”");
+    expect(bodyExcerpt("{{club}} changed the time of {{event}} to {{time}}.")).toBe("“{{club}} changed the time of {{event}}…”");
+    expect(bodyExcerpt("Your certificate for {{event}} is ready")).toBe("“Your certificate for {{event}} is ready”");
+    expect(bodyExcerpt("")).toBeNull();
+    const t = (name: string, status: string) => ({ name, status, expected: false });
+    expect(problemsFirst([t("a", "APPROVED"), t("b", "PENDING"), t("c", "PAUSED")] as never).map((x) => x.name)).toEqual(["c", "a", "b"]);
+    expect(templateTitle("ticket_confirmed")).toBe("Ticket confirmed");
+    expect(languageName("ml")).toBe("Malayalam");
+  });
+});
