@@ -258,7 +258,16 @@ export function useThreadToLead(threadId: number) {
 
 /* ── D35: a lead that is already an organisation ───────────────────────── */
 
-const leadOrgSchema = z.object({ id: z.coerce.number(), name: z.string(), type: z.string().nullish(), is_blocked: z.boolean().nullish().catch(null), via: z.string().nullish().catch(null) });
+const leadOrgSchema = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  type: z.string().nullish(),
+  is_blocked: z.boolean().nullish().catch(null),
+  via: z.string().nullish().catch(null),
+  /** Proposed (LD1, optional): "6 clubs · 4,812 followers". */
+  clubs_count: z.coerce.number().nullish().catch(null),
+  followers_count: z.coerce.number().nullish().catch(null),
+});
 export type LeadOrg = z.infer<typeof leadOrgSchema>;
 
 /**

@@ -1,0 +1,112 @@
+{
+ "GET /api/v1/admin/leads/1": {
+  "id": 1,
+  "name": "Model Engineering College",
+  "type": "college",
+  "stage": "new",
+  "city": "Kochi",
+  "owner": {
+   "id": 2,
+   "name": "Rahul P."
+  },
+  "value_inr": 40000,
+  "value_period": "year",
+  "next_follow_up": {
+   "id": 11,
+   "due_at": "2026-12-08T11:00:00+05:30",
+   "kind": "call",
+   "title": "Call the principal’s office about the campus-wide plan"
+  },
+  "overdue": false,
+  "contacts_count": 2,
+  "updated_at": "2026-12-03T16:00:00+05:30",
+  "website": null,
+  "source": "event_sponsor_desk",
+  "tags": [],
+  "contacts": [
+   {
+    "id": 1,
+    "name": "Dr. S. Varghese",
+    "role": "Principal’s office",
+    "email": "office@mec.example.org",
+    "phone": null,
+    "is_primary": true
+   },
+   {
+    "id": 2,
+    "name": "Anand P.",
+    "role": "Student coordinator",
+    "email": null,
+    "phone": "+91 98••• ••771",
+    "is_primary": false
+   }
+  ],
+  "timeline": [
+   {
+    "id": 3,
+    "kind": "call",
+    "body": "They want one plan for all 6 clubs, billed to the college. Asked for a quote with GST.",
+    "occurred_at": "2026-12-03T15:00:00+05:30",
+    "author_name": "Rahul P."
+   },
+   {
+    "id": 2,
+    "kind": "email",
+    "body": "Shared the college plan PDF",
+    "occurred_at": "2026-11-28T12:00:00+05:30",
+    "author_name": "Rahul P."
+   },
+   {
+    "id": 1,
+    "kind": "created",
+    "body": "From the DevFest Kochi sponsor desk",
+    "occurred_at": "2026-11-14T10:00:00+05:30",
+    "author_name": "Kavya P."
+   }
+  ],
+  "files": [
+   {
+    "id": 1,
+    "name": "MEC-college-plan-quote.pdf",
+    "size": 225280,
+    "url": "/api/v1/admin/leads/1/files/1",
+    "created_at": "2026-12-03T16:00:00+05:30",
+    "uploaded_by_name": "Rahul P."
+   }
+  ],
+  "follow_ups": [
+   {
+    "id": 11,
+    "kind": "call",
+    "title": "Call the principal’s office about the campus-wide plan",
+    "due_at": "2026-12-08T11:00:00+05:30",
+    "done": false,
+    "overdue": false,
+    "owner": {
+     "id": 2,
+     "name": "Rahul P."
+    }
+   }
+  ],
+  "linked": {
+   "organisations": [
+    {
+     "id": 12,
+     "name": "Model Engineering College",
+     "type": "college",
+     "via": "name",
+     "clubs_count": 6,
+     "followers_count": 4812
+    }
+   ]
+  },
+  "can_edit": true
+ },
+ "GET /api/v1/admin/leads/lost-reasons": [
+  {
+   "id": 1,
+   "key": "price",
+   "label": "Price"
+  }
+ ]
+}

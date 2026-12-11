@@ -26,3 +26,15 @@ T1-topics-light 740,452,796,488 Chip text-hug drift (N3 precedent, accepted): Dc
 T1-topics-dark 740,452,796,488 Chip text-hug drift (N3 precedent, accepted): DcFit rounds Figma's 49.x px tag text up, so the Startups row's first interest tag sits 2px left; that tag only
 TR1-team-reports-light 886,439,1000,461 Figma's sample contradicts itself: the first pipeline row reads 'Follow-up due' with L1's New column value (₹1,20,000); we show the stage, 'New'. The label only
 TR1-team-reports-dark 869,430,1390,812 Figma's dark frame draws the pipeline in four stages (New / Talking / Quote sent / Negotiating) where its light frame and L1 (light + dark) draw L1's columns (New / Talking / Proposal); we follow light + L1, so the rows differ and the lost-by-reason panel sits 39px higher. The right column below the pipeline header only
+LD1-lead-light 329,191,740,223 Figma's sample contradicts itself: the first stage chip reads 'Follow-up due' where L1 names that column New (the lead sits in New); we show L1's 'New', so the chips after it sit further left. The chip row only
+LD1-lead-light 1260,309,1371,329 As the chips: Details › Stage reads 'New' for Figma's 'Follow-up due'. The value only
+LD1-lead-light 940,263,975,283 Kept control (owner rule): Next follow-up's 'Add' (a second follow-up); Figma draws the header bare. The link only
+LD1-lead-light 940,643,975,663 Kept control (owner rule): Files' 'Add' (upload); Figma draws the header bare. The link only
+LD1-lead-light 1335,263,1371,283 Kept control (owner rule): Details' 'Edit' (the edit dialog: name, type, city, website, value, close date, tags); Figma draws no Edit anywhere. The link only
+LD1-lead-light 1032,627,1064,659 Initials: the app's rule (first + last word) draws 'DV' for Dr. S. Varghese; Figma's sample draws 'DS'. The avatar only
+LD1-lead-dark 329,191,740,223 As light: L1's 'New' for Figma's 'Follow-up due'; the chip row only
+LD1-lead-dark 1260,309,1371,329 As light: Details › Stage value
+LD1-lead-dark 940,263,975,283 As light: kept Next follow-up 'Add'
+LD1-lead-dark 940,643,975,663 As light: kept Files 'Add'
+LD1-lead-dark 1335,263,1371,283 As light: kept Details 'Edit'
+LD1-lead-dark 1032,627,1064,659 As light: initials 'DV' for Figma's 'DS'

@@ -62,3 +62,17 @@ describe("TR1 team reports", () => {
     expect(barShare(0, 10)).toBe(0);
   });
 });
+
+describe("LD1 lead page", () => {
+  it("words a follow-up's time and the timeline as Figma does", async () => {
+    const { whenWords, activityTitle, activityLine } = await import("./lead");
+    const now = new Date("2026-12-07T04:00:00Z");
+    expect(whenWords("2026-12-08T11:00:00+05:30")).toBe("Tue 8 Dec · 11:00");
+    expect(whenWords(null)).toBe("No date");
+    expect(activityTitle("call", "Rahul P.")).toBe("Call · Rahul P.");
+    expect(activityTitle("email", "Rahul P.")).toBe("Email sent · Rahul P.");
+    expect(activityTitle("created", "Kavya P.")).toBe("Lead created · Kavya P.");
+    expect(activityLine("call", "Quote with GST.", "2026-12-03T15:00:00+05:30", now)).toBe("“Quote with GST.” · 3 Dec");
+    expect(activityLine("email", "Shared the plan", "2026-11-28T12:00:00+05:30", now)).toBe("Shared the plan · 28 Nov");
+  });
+});

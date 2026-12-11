@@ -152,7 +152,7 @@ export function EditLeadDialog({ lead, open, onOpenChange }: { lead: LeadDetail;
   );
 }
 
-function ContactDialog({ leadId, contact, open, onOpenChange }: { leadId: number; contact: Contact | null; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ContactDialog({ leadId, contact, open, onOpenChange }: { leadId: number; contact: Contact | null; open: boolean; onOpenChange: (open: boolean) => void }) {
   const save = useSaveContact(leadId);
   const [c, setC] = React.useState<ContactInput>({ name: contact?.name ?? "", role: contact?.role ?? "", email: contact?.email ?? "", phone: contact?.phone ?? "", whatsapp: contact?.whatsapp ?? "", preferred_channel: contact?.preferred_channel ?? "" });
   const field = (k: keyof ContactInput, label: string, extra: React.ComponentProps<typeof Input> = {}) => (
