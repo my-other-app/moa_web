@@ -1,6 +1,68 @@
 # Club dashboard /v2 — progress
 
-## Resume here (session 10 end, 12 Dec — stopped by the owner)
+## Resume here (session 12 end, 11 Dec — stopped by the owner)
+
+**Counts:** done in code 23 / 252 · built 139 · working 35 · pixel light 38 · pixel dark 38. These are the session 10 full run plus five frames measured one at a time with `PX_EDGES=1 PX_PILLS=1`. **No full run of all frames was done this session: do it first.** Watch F21.x, E1/E2, V1, F33/F34 and F5.4 for regressions from: the sidebar switcher and Inbox count, the geminiDate fixture fix, and the roomy `Note`.
+
+**Passes this session:**
+
+| Frame | Light / dark | Commit |
+|---|---|---|
+| F1.4 | 0.79 / 0.76 | 46edc7e |
+| F9.2 | 1.62 / 1.52 | 1494b4c |
+| F9.3 | 0.81 / 0.76 | b0441ad |
+| F9.1 | 1.03 / 0.99 | cdcdb2b |
+| D1 | 0.9 / 0.8 | cdcdb2b |
+
+- D1 is a signed-off frame now. Its window is 1024 and its clock is Tue 22 Dec 19:00. Inbox count = WhatsApp + mail unread, through a new optional `counts` prop on the shared `packages/dc` sidebar (admin tsc is clean).
+- Commit a6a2569: batch 25 `title` is sent as its own field (≤80). A title-only update sends the title as the text. Rows read `title`.
+
+**Stash:** `s12 WIP F9.4 certificates issued` (`git stash list`). It has:
+- the Didn’t arrive chip, which sends `status=failed`;
+- the row meta reads `ticket_type`;
+- Figma's table, banner and small Resend button;
+- the preview moved to event 101 issued on 20 Dec.
+
+It measured 1.4 only when Figma's filter row slip is copied (125 tall, from a 100px spacer). Without that copy the table sits 68px higher than Figma. Still to do: masks for the pager (Figma has none on 288 rows) and for "279 arrived" (correct is 278 = 287 − 9). Then baselines.
+
+**Coordinator decisions (12 Dec):**
+- F4.7 opening from F4.3's "Reaches …" line is accepted.
+- F4.7 title: now sent as `title` (batch 25).
+- The five Figma-slip masks (F4.7, F4.5, F2.3, F2.5/F2.6, F1.5) are approved.
+- Payout has no minimum.
+
+**Batch 25 is on feat/scale-clubs-v2.** `attended_on`, `door_phones`, `email_sent` and `read_in_app` were already read as optional.
+
+**Referrals (BATCH24_REFERRALS.md) are NOT started.** The owner said to stop first. Next: check Figma for a club referrals screen. If there is none, add a minimal settings card where the promotion settings live, as an owner question.
+
+**Owner questions (session 12):**
+- F1.4 "3 of 6 done": a Figma slip, because only two rows are Done. Masked. *Recommend:* approve.
+- F9.2 "reopen for 7 days": no reopen window exists, so the page says "An owner can reopen it." Masked. *Recommend:* accept, unless a window is wanted.
+- F9.3 dark: the sample is the real render, the same in both themes. Masked. *Recommend:* approve.
+- D1: "Gemini Hackathon" is the title after "Series: ". *Recommend:* accept.
+- F9.1 "Certain roles" note: Figma says "Speakers, volunteers or attendees only.", but the role chip is "Staff". *Recommend:* rename the chip to Volunteers, or keep Staff and change the note.
+- F9.4 filter row: Figma's is 125 tall (a 100px spacer slip). *Recommend:* keep a normal 57px row and approve a shifted-table difference.
+- F9.4 has no pager in Figma for 288 rows, and shows 279 arrived where 278 is correct. *Recommend:* keep the pager and the correct number, and mask both.
+- F29.1–F29.3 need a backend batch before the layout (see asks). *Recommend:* build after that batch.
+- F1.4: the report's "In progress"/note and guest data's "Not started" depend on new optional fields.
+
+**Backend asks (new, all optional in code):**
+- closeout report `note`;
+- retention `chosen`;
+- certificates list `status=failed` and row `ticket_type`;
+- deliveries: an App/push channel filter, per-channel tallies, a problem reason class (typo vs not on WhatsApp) and SMS fallback (F29).
+
+**Next (in order):**
+1. Full run of all frames.
+2. Referrals card/screen.
+3. Pop the F9.4 stash and finish it.
+4. F9.7 (3.94).
+5. F3.5 (6.65).
+6. F29 after the backend.
+7. The 114 unbuilt screens (event day and setup first).
+8. F2.6 missing answers.
+
+## Earlier: Resume here (session 10 end, 12 Dec — stopped by the owner)
 
 **Counts (measured, full run of all 95 frames with refs, both themes, `PX_EDGES=1 PX_PILLS=1`):** done in code 22 / 252 · pixel light 33 · pixel dark 33 (built/working: +F4.7, F4.5 working now yes).
 - Tooling: `pixel_compare.py --pills` (ported from the admin lane; short pill/tag edges ≤120px re-checked at 3 points + sides; 48px rule unchanged) and `--crop`; `pixel_all.sh` uses `~/.pyenv/versions/3.11.11/bin/python3` (plain python3 here prints nothing) and `PX_PILLS=1`. New helpers in `apps/clubs/e2e/tools/`: `figdump.py NODE` (Figma tree, token read at run time) and `px_scan.py` (colour steps along a row/column).

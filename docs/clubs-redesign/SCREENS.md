@@ -9,7 +9,7 @@ Values: yes · no · partial · — (not applicable / not assessed yet). "Pixel"
 
 ## Progress
 
-**Done in code 22 / 252 · Live 0 / 252.** Built yes: 139 · Working yes: 34 · Pixel light yes: 33 · Pixel dark yes: 33 · Scale (FE) yes: 38 · rows waiting on backend/deploy: see column. (Pixel from the session 10 full run, 12 Dec, with `--pills`; built/working counted from session 9 plus F4.7. `yes*`/`no*` = box edges identical, one short edge run under the detector's 48px threshold.)
+**Done in code 23 / 252 · Live 0 / 252.** Built yes: 139 · Working yes: 35 · Pixel light yes: 38 · Pixel dark yes: 38 · Scale (FE) yes: 38 · rows waiting on backend/deploy: see column. (Session 12: the session 10 full run plus F1.4, F9.1, F9.2, F9.3, D1 measured one by one with `--pills`; no full re-run yet; built/working counted from session 9 plus F4.7 and D1. `yes*`/`no*` = box edges identical, one short edge run under the detector's 48px threshold.)
 
 ## Screens
 
