@@ -1,6 +1,34 @@
 # Club dashboard /v2 — progress
 
-## Resume here (session 9, 11–12 Dec)
+## Resume here (session 9 end, 12 Dec)
+
+**Counts (measured, full run of every frame 12 Dec):** done in code 19 / 252 (20 with F8.1's yes*) · built 138 · working 33 · pixel light 26 (27 with F8.1*) · pixel dark 26.
+- New passes: F8.2–F8.6 both themes, F8.1 dark (light: one tag edge run ends at 47px of the detector's 48, box edges identical), F2.1 both, F9.5 both.
+- **Regression:** F1.6 dark (0.99, 2 edges) — the "Check" button in the attention list is 1px narrower (left 963 vs 962; right 1027 both). Not caused by an intentional change I can find (no DcButton/DcTaskRow change); light passes. Look first next session.
+- **F4.3 rebuilt to Figma** (4.99 → 1.28 light, 5.52 → 1.73 dark). 2 edges left in both: the General chip's 46px straight top/bottom run; its box (799–873) is identical to Figma. Chips use Figma's widths (`CHIP_W`). On the live day the Messages page is the update composer + Sent today only (no New message button, no journey/sent lists — Figma F4.3; ?compose still opens the composer). Optional fields read: `pushes_left_today`/`pushes_limit`, `audience.not_checked_in`, `reach.{audience}.{push,whatsapp,email}`, item `read_pct`/`bounced`/`channels`; kind `food`; audience `not_checked_in`; body `channels` only when not push-only. New token `--dc-hero-muted`.
+- Door re-entry tests added (features/gate/reentry.test.tsx): organiser-only "Let in again", request body `{door, again: true}` (+ `test_mode`).
+- e2e screenshot baselines for tickets (F8.2/F8.3/F8.6) and messages-live need `--update-snapshots` (not run: the browser slot was released).
+- The scratchpad (club-lane: figexport/figdump/sbs helpers, Figma dumps) was wiped at the end of this session; recreate the helpers from QUALITY_BAR_PIXEL.md if needed.
+
+**Owner questions (session 9)**
+- F4.5 vs F29.1 both map to the delivery log but differ (F4.5: closed event, KPIs, Everything/Tickets/Messages/Problems chips, GUEST/WHAT/WHY IT FAILED/FIX table; F29.1: problems first, channel chips, warn banner, To/Message/Channel/When). *Recommend:* F4.5 after the event, F29.x before/on the day.
+- F4.3 vs F4.7: two designs for Send an update (F4.7: Who gets it as three cards with "Inside or not." notes, a Title + Message form, "How it reaches them" per-channel counts, "Send to 389"). *Recommend:* F4.3 inline on Messages (built), F4.7 as the full-page "Send an update" opened from it.
+- Live-day Messages drops New message per Figma F4.3. *Recommend:* keep an outlined New message button (costs pixel on F4.3) or accept ?compose/menu only.
+- Closed header line inconsistency (F19.4 Ended with the GDG line, F5.4 Closed with "ended"). *Recommend:* Ended → "ended HH:MM · N came", Closed → times · co-hosts.
+- F8.3 focus style (Figma 2px link edge vs our ink border + halo). *Recommend:* keep ours (one focus style everywhere).
+- Short-link domain for ticket links (fixture uses myo.app). *Recommend:* confirm the domain with the backend.
+- Paid events drop per-person limit and Total places (Figma). *Recommend:* accept; an overall cap that differs from the types' sum still shows.
+- "Ask the owner" is a mailto to the club email. *Recommend:* accept until in-app owner messaging exists.
+- "X filled first — half didn't come" note wording. *Recommend:* accept Figma's copy.
+
+**Backend asks added this session (all optional in code):** ticket type `short_link`, `sell_at_door` (G23); sales `by_type[].checked_in` / `walk_ins`; summary `ended_at`; updates `pushes_left_today`/`pushes_limit`, `audience.not_checked_in`, `reach`, item `read_pct`/`bounced`/`channels`, kind `food`, audience `not_checked_in`, POST body `channels`.
+
+**Next (in order)**
+1. F1.6 dark regression; F4.7 (needs a route/preview decision, above); F4.5 after the owner's call.
+2. Near-passes: F2.3 (40 edges), F2.5, F1.4, F1.5, F9.2, F9.3, D1.
+3. Frames at 3–7, then the worst; 114 unbuilt screens; F2.6 missing answers.
+
+## Earlier: Resume here (session 9 start, 11–12 Dec)
 
 **Counts (measured):** done in code 14 / 252 · built 138 · working 33 · pixel light 19 · pixel dark 19.
 
