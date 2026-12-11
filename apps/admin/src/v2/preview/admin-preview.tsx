@@ -40,9 +40,9 @@ function useSeed(screen: string) {
   const qc = useQueryClient();
   React.useState(() => {
     qc.setDefaultOptions({ queries: { staleTime: Infinity, retry: false, retryOnMount: false, refetchInterval: false, refetchOnWindowFocus: false } });
-    const role = screen === "x1" ? "support" : "owner";
-    // SEC1 draws Figma's address in its subtitle.
-    qc.setQueryData(qk.session, { ...fx.previewUser, admin_role: role, ...(screen === "sec1" ? { email: "nikhil.v@example.com" } : {}) });
+    const role = screen === "x1" || screen === "person-support" ? "support" : "owner";
+    // SEC1 draws Figma's address in its subtitle; X1's person page is seen by Neha S. (Support).
+    qc.setQueryData(qk.session, screen === "person-support" ? fx.supportUser : { ...fx.previewUser, admin_role: role, ...(screen === "sec1" ? { email: "nikhil.v@example.com" } : {}) });
     qc.setQueryData(OPS_ME_KEY, fx.opsMe(role));
     // S1 reads its pixel fixture (e2e/fixtures/S1-admins.json) through the gateway.
     if (screen !== "admins") qc.setQueryData(["admin", "admins"], fx.admins);
@@ -78,7 +78,7 @@ function RoleDemo() {
 }
 
 function Screen({ screen }: { screen: string }) {
-  if (screen in PAGE_SCREENS) return <AdminShell user={fx.previewUser}>{PAGE_ELEMENTS[screen as PageScreen]()}</AdminShell>;
+  if (screen in PAGE_SCREENS) return <AdminShell user={screen === "person-support" ? fx.supportUser : fx.previewUser}>{PAGE_ELEMENTS[screen as PageScreen]()}</AdminShell>;
   switch (screen) {
     case "a0-1":
       return <SignIn googleStandIn />;

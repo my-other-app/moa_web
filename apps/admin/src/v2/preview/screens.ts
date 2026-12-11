@@ -21,6 +21,8 @@ export const PAGE_SCREENS = {
   clubs: "/v2/clubs",
   club: "/v2/clubs/1",
   person: "/v2/people/48213",
+  /** X1: the person page as a Support admin (Neha S.). */
+  "person-support": "/v2/people/48213",
   people: "/v2/people",
   events: "/v2/events",
   event: "/v2/events/1",

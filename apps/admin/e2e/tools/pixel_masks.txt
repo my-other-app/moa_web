@@ -42,3 +42,11 @@ TS1-team-settings-light 1236,206,1298,226 Figma's sample contradicts itself: the
 TS1-team-settings-light 1185,322,1310,409 Figma's sample words its rows' usage two ways ('Used 46× this month' on the first, 'Used 21×' / 'Used 9×' below); every row reads 'Used N× this month'. Rows 2-3 usage words only
 TS1-team-settings-dark 1236,206,1298,226 As light: '3 replies' for Figma's '14 replies' over three rows
 TS1-team-settings-dark 1185,322,1310,409 As light: rows 2-3 read 'Used N× this month'
+X1-person-support-light 896,191,980,223 Owner decision (8 Dec, later; roles.ts): Support has no internal reads (the server drops see_internal in batch 3), so its History tab is left out where Figma draws it. The chip only
+X1-person-support-light 1093,1005,1152,1023 Q-pronoun (owner 9 Dec): "Export their data" for Figma's sample "his", as P1
+X1-person-support-light 1030,1052,1440,1236 Erase-DPDP (batch 11, as P1): the new Erase (DPDP) row (disabled for Support) and the Delete row and ask line it pushes 61px down
+X1-person-support-light 296,1170,1440,1236 Erase-DPDP: the page's bottom edge, 61px lower with the extra row
+X1-person-support-dark 896,191,980,223 As light: Support's History tab left out (no internal reads)
+X1-person-support-dark 1093,1005,1152,1023 As light: Q-pronoun "their"
+X1-person-support-dark 1030,1052,1440,1236 As light: Erase-DPDP row and what it pushes down
+X1-person-support-dark 296,1170,1440,1236 As light: the page's bottom edge with the extra row

@@ -390,7 +390,7 @@ function OwnerActions({ user }: { user: AdminUserDetail }) {
   ];
   return (
     <DcPanel>
-      <PanelHead eyebrow="Owner actions" meta="Logged with a reason" />
+      <PanelHead eyebrow="Owner actions" meta={role && role !== "owner" ? "Owners only" : "Logged with a reason"} />
       {rows.map((r) => (
         <RecordRow key={r.key} title={r.title} line={r.line}>
           <LimitedButton cap={r.cap} danger={r.danger} onClick={() => setOpen(r.key)}>
@@ -537,8 +537,11 @@ function SuspendAction({ user }: { user: AdminUserDetail }) {
 function MoreActions({ user, onHistory }: { user: AdminUserDetail; onHistory: () => void }) {
   return (
     <DropdownMenu>
+      {/* X1: greyed for a role without internal reads (its menu is the record's history and copies). */}
       <DropdownMenuTrigger asChild>
-        <DcButton tone="ghost" size="md">More actions</DcButton>
+        <LimitedButton cap="see_internal" tone="ghost" size="md">
+          More actions
+        </LimitedButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="dc rounded-dc-xl border border-dc-line bg-dc-bg p-1 text-dc-ink">
         <DropdownMenuItem onSelect={() => void navigator.clipboard?.writeText(`u_${user.id}`)}>Copy person ID</DropdownMenuItem>

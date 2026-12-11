@@ -13,8 +13,18 @@ export const previewUser: SessionUser = {
   admin_role: "owner",
 };
 
+/** X1 signs in as Support (Figma's Neha S.). */
+export const supportUser: SessionUser = { ...previewUser, id: 5, username: "neha", email: "neha@myotherapp.in", full_name: "Neha S.", admin_role: "support" };
+
+/** Owners every role sees on /admin/ops/me (batch 4 A): X1's "Ask an owner — Nikhil Varma or Rahul P.". */
+export const opsOwners = [
+  { id: 1, name: "Nikhil Varma" },
+  { id: 2, name: "Rahul P." },
+];
+
 export function opsMe(role: string) {
   return {
+    ...(role === "owner" ? {} : { owners: opsOwners }),
     // Every feature on, as the Figma frames draw the owner's full menu.
     features: [...OPS_FEATURES],
     role,
