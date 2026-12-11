@@ -114,13 +114,18 @@ export function DcEventHeader({ detail, summary, stage, now, quiet }: { detail: 
   const when = start ? `${stage === "cancelled" ? "Was " : ""}${isToday && stage !== "cancelled" ? "Today" : dayLabel(start, tz)}${stage !== "cancelled" ? ` · ${clock(start, tz)}${end ? `–${clock(end, tz)}` : ""}` : ""}` : "Date to be set";
   const place = detail.is_online ? "Online" : detail.location_name;
   const days = daysTo(start, now);
+  // F9.2: in the last hour of a live event the line counts down to the end.
+  const toEnd = end ? new Date(end).getTime() - now : null;
+  const closesIn = toEnd !== null && toEnd > 0 && toEnd <= 3_600_000 ? Math.ceil(toEnd / 60_000) : null;
   const tail =
     stage === "draft"
       ? "not published yet"
       : stage === "live"
-        ? summary?.door_open
-          ? "door open"
-          : "on now"
+        ? closesIn !== null
+          ? `doors close in ${closesIn} min`
+          : summary?.door_open
+            ? "door open"
+            : "on now"
         : stage === "published"
           ? detail.published_at && dayLabel(detail.published_at, tz) === dayLabel(new Date(now).toISOString(), tz)
             ? "published today"

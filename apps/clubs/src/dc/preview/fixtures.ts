@@ -1409,3 +1409,6 @@ export function f14Closeout(co: ReturnType<typeof closeout>) {
     },
   };
 }
+
+/** F9.2 (Figma 237:24935, 17:35 on the day): 288 in, the door on 4 devices. */
+export const F92_SUMMARY = { checked_in: 288, door_phones: 4 };

@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, GUESTS_DAY, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, f14Closeout, F14_SUMMARY, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, GUESTS_DAY, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, f14Closeout, F14_SUMMARY, F92_SUMMARY, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -553,7 +553,7 @@ export function DcPreview({ screen }: { screen: string }) {
     // Event overview, one event per stage.
     for (const o of Object.values(OVERVIEWS)) {
       qc.setQueryData(qk.events.detail(o.id), o.detail, forever);
-      qc.setQueryData([...qk.events.detail(o.id), "summary"], eventSummarySchema.parse(screen === "event-closed" && o.id === 101 ? { ...o.summary, ...F14_SUMMARY } : o.summary), forever);
+      qc.setQueryData([...qk.events.detail(o.id), "summary"], eventSummarySchema.parse(screen === "event-closed" && o.id === 101 ? { ...o.summary, ...F14_SUMMARY } : screen === "closeout-live" && o.id === 203 ? { ...o.summary, ...F92_SUMMARY } : o.summary), forever);
       qc.setQueryData([...qk.events.detail(o.id), "analytics"], eventAnalyticsSchema.parse(overviewAnalytics), forever);
       qc.setQueryData(offersKey(o.id), { item_ids: [] }, forever);
       qc.setQueryData([...TICKETING_KEY, "types", o.id], null, forever);
@@ -664,6 +664,8 @@ export function DcPreview({ screen }: { screen: string }) {
       const co = closeout(o.id, o.id === 203 ? "live" : o.id === 205 ? "done" : o.id === 101 ? "after" : "plan");
       // F1.4 (the closed overview) draws its own closeout state: a free event, the report made but not sent, guest data not chosen yet, 24 replies with themes.
       if (screen === "event-closed" && o.id === 101) Object.assign(co, f14Closeout(co));
+      // F9.2 (25 minutes before the end): Figma's swag reads "a T-shirt".
+      if (screen === "closeout-live" && o.id === 203) co.figures.merch = co.figures.merch.map((m) => ({ ...m, name: "T-shirt" }));
       const ck = [...qk.events.detail(o.id), "closeout"];
       qc.setQueryData([...ck, "settings"], closeoutSettingsSchema.parse(co.settings), forever);
       qc.setQueryData([...ck, "figures"], figuresSchema.parse(co.figures), forever);

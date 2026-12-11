@@ -28,7 +28,8 @@ import { useCompetition } from "@/features/competition";
 import type { EventDetail } from "@/features/events";
 import { statementUrl, useFinance } from "@/features/finance";
 import { openPdf } from "@/features/idcards";
-import { useFeedback, usePolls } from "@/features/live";
+import { useFeedback, usePollMutations, usePolls } from "@/features/live";
+import { useTemplates } from "@/features/emails";
 import { useResults } from "@/features/results";
 import { reviewerName, useEventReviews } from "@/features/reviews";
 
@@ -114,11 +115,20 @@ function ActionButton({ a }: { a: NonNullable<CloseoutStep["action"]> }) {
 function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary | undefined; endsAt: string }) {
   const update = useUpdateCloseoutSettings(eventId);
   const polls = usePolls(eventId);
+  const pollMut = usePollMutations(eventId);
   const feedback = useFeedback(eventId);
   const figures = useFigures(eventId);
+  const templates = useTemplates(eventId);
   const f = figures.data;
   const tz = s?.timezone;
-  const live = (polls.data ?? []).filter((p) => p.status === "live").length;
+  const open = (polls.data ?? []).filter((p) => p.status === "live");
+  const live = open.length;
+  const ending = pollMut.status.isPending;
+  const endLive = () => Promise.all(open.map((p) => pollMut.status.mutateAsync({ id: p.id, status: "closed" }))).catch(() => toast.error("Couldn’t close every poll. Try again from the live room."));
+  // F9.2: the post-event journey email, when it is on and still to go.
+  const thanks = templates.data?.journey.find((j) => j.stage === "POST_EVENT" && j.template.enabled && !j.lastMessage && j.dueAt);
+  const phones = s?.door_phones ?? null;
+  const came = s?.checked_in ?? 0;
   const merch = f?.merch.filter((m) => m.total > 0) ?? [];
   const fb = feedback.data;
   const steps: CloseoutStep[] = [
@@ -126,21 +136,21 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
       key: "door",
       title: `Door — ${n(s?.checked_in ?? 0)} checked in`,
       state: (s?.checked_in ?? 0) > 0 ? "done" : "todo",
-      detail: s ? `Walk-ins included. ${n(Math.max(0, s.registered - s.checked_in))} haven’t come.` : "",
+      detail: s ? `Walk-ins included. ${n(Math.max(0, s.registered - s.checked_in))} didn’t come.` : "",
       action: (s?.checked_in ?? 0) > 0 ? undefined : { label: "Door", href: `${V2}/events/${eventId}/day` },
     },
     ...merch.slice(0, 1).map((m) => ({
       key: "swag",
       title: "Swag handed out",
       state: (m.collected > 0 ? "done" : "todo") as CloseoutState,
-      detail: `${n(m.collected)} of ${n(m.total)} got the ${m.name}.`,
+      detail: `${n(m.collected)} of ${n(m.total)} got ${/^[aeiou]/i.test(m.name) ? "an" : "a"} ${m.name}.`,
       action: m.collected > 0 ? undefined : { label: "Swag", href: `${V2}/events/${eventId}/day/swag` },
     })),
     {
       key: "doors",
       title: "Close the doors",
       state: s?.door_open ? "todo" : "done",
-      detail: s?.door_open ? "Stops check-in on every door device." : "The door is shut.",
+      detail: s?.door_open ? (phones && phones > 1 ? `Stops check-in on all ${n(phones)} door devices.` : phones === 1 ? "Stops check-in on the door device." : "Stops check-in on every door device.") : "The door is shut.",
       action: s?.door_open ? { label: "Close doors", href: `${V2}/events/${eventId}/day` } : undefined,
     },
     {
@@ -148,8 +158,18 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
       title: "End the live room",
       state: live ? "todo" : "done",
       detail: live ? `${n(live)} ${plural(live, "poll is", "polls are")} still open on the big screen.` : "Nothing is on air.",
-      action: live ? { label: "Live room", href: `${V2}/events/${eventId}/day/live` } : undefined,
+      action: live ? { label: ending ? "Ending…" : "End now", onClick: () => void endLive(), busy: ending } : undefined,
     },
+    ...(thanks
+      ? [
+          {
+            key: "thanks",
+            title: "Thank-you email",
+            state: "scheduled" as CloseoutState,
+            detail: `Goes out by itself at ${clock(thanks.dueAt!, tz)} to ${thanks.template.audience.who === "CHECKED_IN" ? `the ${n(came)} who came` : thanks.template.audience.who === "NOT_CHECKED_IN" ? "the no-shows" : "everyone registered"}.`,
+          },
+        ]
+      : []),
     {
       key: "survey",
       title: "Feedback survey",
@@ -163,22 +183,23 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
     <>
       <Title
         title="Checklist & report"
-        subtitle={`Ends at ${clock(endsAt, tz)} · the report fills in as you finish these`}
+        subtitle={`Doors close at ${clock(endsAt, tz)} · the report fills in as you finish these`}
         actions={
           <DcButton tone="accent" disabled={update.isPending} onClick={() => update.mutate({ status: "closed" }, { onSuccess: () => toast.success("Event closed", { description: "Settings are locked and the door is shut. An owner can move it back to Live." }) })}>
             Close the event
           </DcButton>
         }
       />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      {/* F9.2: the checklist 622 wide, 16 from the 360 column. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <DcPanel className="overflow-hidden">
           <DcPanelHeader eyebrow="Before you close" meta={`${n(done)} of ${n(steps.length)} done`} />
           <ul className="divide-y divide-dc-line">
             {steps.map((x, i) => (
-              <li key={x.key} className="flex items-center gap-3.5 px-5 py-3.5">
-                <Dot state={x.state} first={i === steps.findIndex((y) => y.state !== "done")} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="dc-body text-dc-ink">{x.title}</span>
+              <li key={x.key} className="flex items-center gap-3 px-5 py-3.5">
+                <Dot state={x.state} first={i === steps.findIndex((y) => y.state !== "done")} size={16} />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className={cn("dc-small-medium", x.state === "done" ? "text-dc-text" : "text-dc-ink")}>{x.title}</span>
                   <span className="dc-caption text-dc-muted">{x.detail}</span>
                 </span>
                 {x.action ? <ActionButton a={x.action} /> : TAG[x.state] ? <DcTag tone={TAG[x.state]!.tone} dot={x.state !== "scheduled"}>{TAG[x.state]!.word}</DcTag> : null}
@@ -189,23 +210,24 @@ function BeforeClose({ eventId, s, endsAt }: { eventId: number; s: EventSummary 
         <DcPanel className="overflow-hidden">
           <DcPanelHeader eyebrow="When you close the event" />
           <ul className="flex flex-col gap-3.5 px-5 pt-5 pb-3.5">
-            {["Settings and ticket types lock", "The door shuts on every device", "The report can be made", "The checklist takes over here"].map((t) => (
+            {["Settings and ticket types lock", "Door devices sign out", "The report starts filling in", "Certificates can be issued"].map((t) => (
               <li key={t} className="dc-small flex gap-2 text-dc-ink">
                 <span className="text-dc-muted">·</span>
                 {t}
               </li>
             ))}
           </ul>
-          <p className="dc-caption px-5 pb-5 text-dc-muted">An owner can move it back to Live.</p>
+          <p className="dc-caption px-5 pb-5 text-dc-muted">An owner can reopen it.</p>
         </DcPanel>
       </div>
     </>
   );
 }
 
-function Dot({ state, first }: { state: CloseoutState; first: boolean }) {
-  if (state === "done") return <span className="size-3.5 shrink-0 rounded-full bg-dc-good" aria-hidden="true" />;
-  return <span className={cn("size-3.5 shrink-0 rounded-full border-[1.5px]", first ? "border-dc-link" : "border-dc-line-hover")} aria-hidden="true" />;
+function Dot({ state, first, size = 14 }: { state: CloseoutState; first: boolean; size?: 14 | 16 }) {
+  const box = size === 16 ? "size-4" : "size-3.5";
+  if (state === "done") return <span className={cn(box, "shrink-0 rounded-full bg-dc-good")} aria-hidden="true" />;
+  return <span className={cn(box, "shrink-0 rounded-full", size === 16 ? "border-2" : "border-[1.5px]", first ? "border-dc-link" : size === 16 ? "border-dc-line" : "border-dc-line-hover")} aria-hidden="true" />;
 }
 
 /* ── The checklist (F21.1) and all done (F21.4) ───────────────────────── */

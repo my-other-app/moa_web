@@ -90,7 +90,7 @@ export const FROZEN_NOW = new Date("2026-12-12T10:15:00+05:30");
 
 export const CLOSEOUT: DcFrame[] = [
   { name: "F9.1-certificates-setup", preview: "certificates", width: 1440, height: 963, light: "237:24316", dark: "253:41755", now: FIGMA_BEFORE },
-  { name: "F9.2-closeout-wrap-up", preview: "closeout-live", width: 1440, height: 963, light: "237:24935", dark: "253:41818", now: FIGMA_DAY },
+  { name: "F9.2-closeout-wrap-up", preview: "closeout-live", width: 1440, height: 963, light: "237:24935", dark: "253:41818", now: new Date("2026-12-20T17:35:00+05:30") },
   { name: "F9.3-certificates-issue", preview: "certificates-issue", width: 1440, height: 963, light: "237:25581", dark: "253:41903", now: FIGMA_AFTER },
   { name: "F9.4-certificates-issued", preview: "certificates-issued", width: 1440, height: 1087, light: "238:25841", dark: "253:42039", now: FIGMA_AFTER },
   { name: "F9.5-feedback-results", preview: "feedback-results", width: 1440, height: 963, light: "238:26573", dark: "253:42165", now: FIGMA_AFTER },
