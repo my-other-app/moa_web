@@ -22,6 +22,9 @@ import { DcAvatar, DcButton, DcChip, DcNoAccess } from "@moa/dc";
 import { DcCrumbs, DcFrame, DcNavLink, DcSidebar, DcSubNavLink, DcTopBar, isActive, useDcPath, type Crumb, type DcSidebarSlot } from "@moa/dc/shell";
 
 import { blockedBy, useAccess } from "@/features/access";
+import { useMyClub } from "@/features/club";
+import { useMailSummary, useMailboxOnServer } from "@/features/mailbox/queries";
+import { useSummary, useWhatsAppOnServer } from "@/features/whatsapp";
 import { PlanLockHost } from "@/features/plan";
 import { useClubNotVerified, AwaitingApproval } from "@/components/awaiting-approval";
 
@@ -52,6 +55,9 @@ function ClubSidebar({ clubName, rail, onToggle, onNavigate, inEvent }: { clubNa
   const logout = useLogout();
   const access = useAccess();
   const who = access.member ? `${access.member.full_name ?? access.member.email}` : clubName;
+  // Figma D1/F42.1: the switcher names the club ("GC GDG Cloud Trivandrum"); the footer the person signed in.
+  const club = useMyClub().data?.name || clubName;
+  const awaiting = useInboxUnread(access.can);
   // O26: the server's "Owner · Core team" when the club has teams (BATCH6 E6); else the role, or the club's own login.
   const role = access.roleLine ?? (access.member ? access.roleLabel : "Owner · club account");
 
@@ -70,18 +76,28 @@ function ClubSidebar({ clubName, rail, onToggle, onNavigate, inEvent }: { clubNa
       onNavigate={onNavigate}
       switcher={
         <div className="flex w-full items-center gap-2.5 rounded-dc-img bg-dc-sunken px-2.5 py-2">
-          <DcAvatar text={initials(clubName)} size={24} />
-          <span className="dc-small-medium min-w-0 flex-1 truncate text-dc-ink">{clubName}</span>
+          <DcAvatar text={initials(club)} size={24} />
+          <span className="dc-small-medium min-w-0 flex-1 truncate text-dc-ink">{club}</span>
           <ChevronDownIcon className="size-3.5 text-dc-muted" strokeWidth={1.75} aria-hidden="true" />
         </div>
       }
       groups={[{ items: CLUB_TOP }, { label: "Club", items: CLUB_GROUP.filter((i) => i.href !== MONEY_HREF || access.can.money) }]}
       // Inside an event the folded rail marks nothing: the event menu carries the place (Figma F1–F9).
       highlight={!inEvent}
+      counts={awaiting ? { [`${V2}/inbox`]: awaiting } : undefined}
       footer={CLUB_SETTINGS}
       account={{ name: who, role, initials: initials(who), onSignOut: () => void signOut(), signingOut: logout.isPending, signOutMuted: true }}
     />
   );
+}
+
+/** Figma D1 "Inbox 3": what waits unread in the inbox (WhatsApp and mail), for those who may read it, as the current sidebar counts it. */
+function useInboxUnread(can: ReturnType<typeof useAccess>["can"]): number {
+  const whatsapp = useWhatsAppOnServer(Boolean(can.whatsapp));
+  const mailbox = useMailboxOnServer(Boolean(can.mail));
+  const wa = useSummary(Boolean(can.whatsapp_inbox) && whatsapp === true).data?.unread_total ?? 0;
+  const mail = useMailSummary(Boolean(can.mail_inbox) && mailbox === true).data?.unread_total ?? 0;
+  return wa + mail;
 }
 
 /* ── Event Menu ───────────────────────────────────────────────────────── */

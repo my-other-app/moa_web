@@ -55,11 +55,12 @@ export function CloseoutTitle({ title, subtitle, actions }: { title: string; sub
   );
 }
 
-export function Note({ tone = "info", title, body, action }: { tone?: "info" | "warn" | "good" | "plain"; title: string; body?: React.ReactNode; action?: React.ReactNode }) {
+/** `roomy`: Figma's banner instance (14 inside, 2 between the lines), as F9.1 draws it (64 tall with the line). */
+export function Note({ tone = "info", title, body, action, roomy }: { tone?: "info" | "warn" | "good" | "plain"; title: string; body?: React.ReactNode; action?: React.ReactNode; roomy?: boolean }) {
   const box = { info: "border-dc-info-line bg-dc-link-soft", warn: "border-dc-warn-line bg-dc-warn-bg", good: "border-dc-good-line bg-dc-good-bg", plain: "border-dc-line bg-dc-sunken" }[tone];
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-3 rounded-dc-lg border px-4 py-3 ${box}`}>
-      <span className="flex min-w-0 flex-1 basis-[240px] flex-col">
+    <div className={`flex flex-wrap items-center justify-between gap-3 rounded-dc-lg border px-4 ${roomy ? "py-[13px]" : "py-3"} ${box}`}>
+      <span className={`flex min-w-0 flex-1 basis-[240px] flex-col ${roomy ? "gap-0.5" : ""}`}>
         <span className="dc-small-medium text-dc-ink">{title}</span>
         {body ? <span className="dc-caption text-dc-text">{body}</span> : null}
       </span>

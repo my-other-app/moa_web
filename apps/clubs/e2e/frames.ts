@@ -28,7 +28,7 @@ export const FIGMA_DAY = new Date("2026-12-20T11:00:00+05:30");
 export const FIGMA_AFTER = new Date("2027-01-05T09:00:00+05:30");
 
 export const PILOT: DcFrame[] = [
-  { name: "home", preview: "home", width: 1440, height: 1161, light: "165:11892", dark: "184:4078" },
+  { name: "home", preview: "home", width: 1440, height: 1161, window: 1024, light: "165:11892", dark: "184:4078", now: new Date("2026-12-22T19:00:00+05:30") },
   { name: "event-published", preview: "event-published", width: 1440, height: 1002, light: "218:6445", dark: "252:39252" },
   { name: "guests", preview: "guests", width: 1440, height: 1078, light: "220:7836", dark: "221:10209" },
   { name: "tickets-paid", preview: "tickets-paid", width: 1440, height: 969, light: "234:23139", dark: "253:41181" },
@@ -40,6 +40,8 @@ export const PILOT: DcFrame[] = [
  * each row's baseline is written only once it matches its Figma frame.
  */
 export const SCREENS: DcFrame[] = [
+  // D1 (session 12): Sun 20 Dec's hackathon "closed 2 days ago", "Good evening": Tue 22 Dec, 19:00; the sidebar the 1024 window tall.
+  { name: "D1-home", preview: "home", width: 1440, height: 1161, window: 1024, light: "165:11892", dark: "184:4078", now: new Date("2026-12-22T19:00:00+05:30") },
   // F42.1 is drawn on Sun 7 Dec in a 2025 calendar ("Sat 20 Dec", "Sat 10 Jan"): the frame's clock is that day; the rows sit 0/13/34/69 days on.
   { name: "F42.1-events-season", preview: "events-season", width: 1440, height: 1499, window: 1499, light: "620:100259", dark: "620:100958", now: new Date("2025-12-07T10:15:00+05:30") },
 ];
@@ -118,7 +120,6 @@ export const REVIEW: DcFrame[] = [
 
 /** Frames with a Figma reference and a preview, measured but not yet tuned (session 7 refs); the clock is a first guess per frame. */
 export const MEASURE: DcFrame[] = [
-  { name: "D1-home", preview: "home", width: 1440, height: 1161, light: "165:11892", dark: "184:4078", now: FIGMA_BEFORE },
   { name: "E1-upcoming", preview: "events", width: 1440, height: 1024, light: "166:12646", dark: "184:4360", now: FIGMA_BEFORE },
   { name: "F21.4-closed", preview: "closeout-done", width: 1440, height: 1044, light: "282:57023", dark: "282:58091", now: FIGMA_AFTER },
   { name: "F22.1-how-to-start", preview: "new-event", width: 1440, height: 960, light: "283:57268", dark: "283:59150", now: FIGMA_BEFORE },

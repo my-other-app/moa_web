@@ -29,7 +29,7 @@ import { useSendDocuments } from "@/features/deliveries/queries";
 
 import { dayLabel, fmt } from "../event/event-frame";
 import { V2 } from "../shell/nav";
-import { DcChip, DcPager, DcSearchField, DcSegmented, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage, DcSwitch } from "@moa/dc";
+import { DcChip, DcPager, DcSearchField, DcChoiceCard, DcButton, DcPanel, DcPanelHeader, DcTag, DcSkeletonPage, DcSwitch } from "@moa/dc";
 import { CloseoutFrame, CloseoutTitle, DANGER, Note, OVERLAY, n, plural } from "./closeout-frame";
 
 const ROLES = [
@@ -69,7 +69,7 @@ function DesignPanel({ eventId, version, sample }: { eventId: number; version: n
   return (
     <DcPanel className="overflow-hidden">
       <DcPanelHeader eyebrow="Design" meta={version ? `v${version}${made ? ` · made ${made}` : ""}` : "Not made yet"} action={version ? "Edit design" : undefined} href={version ? href : undefined} />
-      <div className="bg-dc-sunken p-5">
+      <div className={cn("p-5", version ? "bg-dc-sunken" : "bg-dc-bg")}>
         {version && sample ? (
           // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived bucket link
           <img src={sample.image_url} alt={`Your certificate for a sample guest, ${sample.sample_name}${sample.serial ? `, ${sample.serial}` : ""}`} className="mx-auto block h-auto w-full max-w-[440px] rounded-dc-lg" />
@@ -81,9 +81,9 @@ function DesignPanel({ eventId, version, sample }: { eventId: number; version: n
             <span className="dc-mono text-[11px] text-dc-muted">Your design v{version} · open any issued one to see it</span>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-dc-lg border border-dashed border-dc-line bg-dc-bg px-6 py-8 text-center">
-            <span className="dc-title-s text-dc-ink">No certificate design yet</span>
-            <span className="dc-small max-w-[420px] text-dc-text">Start from the club’s template or upload your own. Names, the event and a QR that proves it’s genuine fill in by themselves.</span>
+          <div className="flex flex-col items-center gap-2.5 rounded-dc-lg border border-dashed border-dc-line bg-dc-bg px-6 pt-7 pb-6 text-center">
+            <span className="dc-title-m text-dc-ink">No certificate design yet</span>
+            <span className="dc-small max-w-[424px] text-dc-text">Start from the club’s template or upload your own. Names, the event and a QR that proves it’s genuine fill in by themselves.</span>
             <DcButton tone="accent" href={href}>
               Design the certificate
             </DcButton>
@@ -98,9 +98,9 @@ function DesignPanel({ eventId, version, sample }: { eventId: number; version: n
 
 function Audience({ value, onChange, roles, onRoles }: { value: CertificateAudience; onChange?: (v: CertificateAudience) => void; roles: string[]; onRoles?: (r: string[]) => void }) {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3.5">
       {CERTIFICATE_AUDIENCES.map((a) => (
-        <DcChoiceCard key={a.value} on={value === a.value} title={a.label} body={a.note} onClick={() => onChange?.(a.value)} />
+        <DcChoiceCard key={a.value} on={value === a.value} title={a.label} body={a.note} onClick={() => onChange?.(a.value)} className={value === a.value ? "py-3" : undefined} />
       ))}
       {value === "roles" && onRoles ? (
         <div className="flex flex-wrap gap-2">
@@ -143,26 +143,30 @@ function Before({ eventId, design }: { eventId: number; design: number }) {
   return (
     <>
       <CloseoutTitle title="Certificates" subtitle="Set them up now — you issue them after the event ends" />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
         <DesignPanel eventId={eventId} version={design} />
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-4">
           <DcPanel className="overflow-hidden">
-            <DcPanelHeader eyebrow="Who earns one" meta="chosen when you issue" />
-            <div className="px-5 py-4">
+            <DcPanelHeader eyebrow="Who earns one" />
+            <div className="p-5">
               <Audience value="checked_in" roles={[]} />
             </div>
           </DcPanel>
           <DcPanel className="overflow-hidden">
             <DcPanelHeader eyebrow="How it reaches them" />
-            <div className="flex flex-col gap-3 px-5 py-4">
-              <DcSegmented label="Send by" options={ch.options} value={ch.mode} onChange={ch.set} className="self-start" />
+            <div className="flex flex-col gap-3.5 p-5">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Send by">
+                {ch.options.map((o) => (
+                  <DcChip key={o.value} on={ch.mode === o.value} label={o.label} onClick={() => ch.mode !== o.value && ch.set(o.value)} />
+                ))}
+              </div>
               <p className="dc-caption text-dc-muted">{ch.note}</p>
             </div>
           </DcPanel>
           <AfterFeedback eventId={eventId} />
         </div>
       </div>
-      <Note title="Issuing unlocks after the event ends" body={design ? "Everyone who earns one gets it, numbered, with a QR to check it." : "You’ll need a design, and at least one person who earns one."} />
+      <Note roomy title="Issuing unlocks after the event ends" body={design ? "Everyone who earns one gets it, numbered, with a QR to check it." : "You’ll need a design, and at least one person who earns one."} />
     </>
   );
 }

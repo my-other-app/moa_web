@@ -14,6 +14,8 @@ import { attentionPath } from "@moa/app-kit";
 import { useClubDashboard, useMyClub } from "@/features/club";
 import { fetchClubOverview } from "@/features/club";
 import { PERIOD_OPTIONS, pendingRequestItems, type OverviewEvent } from "@/features/club/overview-schemas";
+import { useEventDetail } from "@/features/events";
+import { useMessageUsage, type MessageUsage } from "@/features/message-usage";
 
 import { useDcPage } from "../shell/dc-shell";
 import { V2 } from "../shell/nav";
@@ -28,15 +30,44 @@ function greeting(d = new Date()) {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
+/** "Sun 20 Dec" (Figma D1), without the comma en-IN puts after the weekday. */
 function dayLabel(iso?: string | null) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  const d = new Date(iso);
+  const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-IN", o);
+  return `${f({ weekday: "short" })} ${f({ day: "numeric" })} ${f({ month: "short" })}`;
 }
 
 function daysAgo(iso?: string | null) {
   if (!iso) return null;
   const d = Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000);
   return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
+}
+
+/**
+ * D1: an event called "Series: Title" goes by its title in running copy ("Gemini Hackathon"
+ * for "Build with AI: Gemini Hackathon"); a name without one is used whole.
+ */
+export function shortName(name: string): string {
+  const i = name.lastIndexOf(": ");
+  const tail = i > 0 ? name.slice(i + 2).trim() : "";
+  return tail.length >= 6 ? tail : name;
+}
+
+/** D1 footer: this month's sends by channel and where they stand against the plan. */
+export function usageLine(u: MessageUsage | null | undefined): string {
+  if (!u) return "Messages this month are counted against your plan.";
+  const { email, whatsapp } = u.channels;
+  const states = [email.state, whatsapp.state];
+  const where = states.some((x) => x === "blocked" || x === "over")
+    ? "past your plan’s limit"
+    : states.includes("credits")
+      ? "partly on bought credits"
+      : states.includes("near")
+        ? "close to your plan’s limit"
+        : "within your plan";
+  const sent = [`${num(email.used)} ${email.used === 1 ? "email" : "emails"}`, ...(whatsapp.used > 0 || whatsapp.limit !== 0 ? [`${num(whatsapp.used)} WhatsApp`] : [])].join(" and ");
+  return `Messages this month: ${sent} sent, ${where}.`;
 }
 
 /** The most recent event that has already happened. */
@@ -51,6 +82,7 @@ export function DcHome() {
   const overview = useQuery({ queryKey: ["club-overview", days], queryFn: () => fetchClubOverview(days) });
   const pulse = useClubDashboard();
   const club = useMyClub();
+  const usage = useMessageUsage();
   const client = useIsClient();
   useDcPage({ crumbs: [{ label: "Home" }] });
 
@@ -60,6 +92,7 @@ export function DcHome() {
   const o = overview.data;
   const clubName = club.data?.name ?? "";
   const last = lastEvent([...o.reach, ...o.needs_attention, ...o.upcoming]);
+  const lastName = last ? shortName(last.name) : "";
   const next = o.next_event;
   const attention = [...(pulse.data?.attention ?? []), ...pendingRequestItems(o, pulse.data?.attention ?? [])];
   const checkedIn = o.reach.reduce((s, e) => s + e.attended, 0);
@@ -68,7 +101,7 @@ export function DcHome() {
   const subtitle = next
     ? `Next up: ${next.name}, ${dayLabel(next.event_datetime)}.`
     : last
-      ? `Nothing on the calendar yet. ${last.name} closed ${daysAgo(last.event_datetime)} — ${num(last.attended)} people came.`
+      ? `Nothing on the calendar yet. ${lastName} closed ${daysAgo(last.event_datetime)} — ${num(last.attended)} people came.`
       : "Nothing on the calendar yet.";
 
   return (
@@ -107,7 +140,7 @@ export function DcHome() {
             {next
               ? `${dayLabel(next.event_datetime)}${next.location_name ? ` · ${next.location_name}` : ""} · ${num(next.registrations)} registered so far.`
               : last
-                ? `Start fresh, or reuse the ${last.name}’s tickets, registration form, emails and door setup.`
+                ? `Start fresh, or reuse the ${lastName}’s tickets, registration form, emails and door setup.`
                 : "Start with the basics: a name, a date and where it happens. Tickets and the form come next."}
           </p>
         </div>
@@ -123,7 +156,7 @@ export function DcHome() {
           )}
           {!next && last ? (
             <DcButton href={`${V2}/events/new?from=${last.id}`}>
-              Duplicate {last.name}
+              Duplicate {lastName}
             </DcButton>
           ) : null}
         </div>
@@ -139,7 +172,7 @@ export function DcHome() {
         />
         <DcKpiCard label="Checked in" value={num(checkedIn)} caption={`${pct(o.kpis.attendance_rate.value)} turnout of confirmed`} href={`${V2}/events`} />
         <DcKpiCard label="Followers" value={num(o.followers.total)} caption="people following the club" href={`${V2}/people`} />
-        <DcKpiCard label="Page views" value={num(o.kpis.page_views.value)} caption={`event pages · last ${days} days`} href={`${V2}/grow`} />
+        <LastRating last={last} name={lastName} fallback={<DcKpiCard label="Page views" value={num(o.kpis.page_views.value)} caption={`event pages · last ${days} days`} href={`${V2}/grow`} />} />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
@@ -240,7 +273,8 @@ export function DcHome() {
       {/* reach by event */}
       <DcPanel>
         <DcPanelHeader eyebrow="Reach by event" meta="views show what was seen; sign-ups show what appealed" />
-        <div className="overflow-x-auto">
+        {/* Figma D1 "body": 4 under the last row. */}
+        <div className="overflow-x-auto pb-1">
           {/* Figma D1 "panel · reach" (165:12353): right edges at 546/682/808/934/1040 of 1060, 16 between columns, 20 at the ends. */}
           <table className="w-full min-w-[640px] table-fixed">
             <thead>
@@ -282,13 +316,21 @@ export function DcHome() {
       </DcPanel>
 
       <p className="dc-small flex flex-wrap gap-2 text-dc-muted">
-        <span>Messages this month are counted against your plan.</span>
+        <span>{usageLine(usage.data)}</span>
         <Link href={`${V2}/settings/plan`} className="dc-small-medium text-dc-link hover:underline">
           Billing &amp; usage →
         </Link>
       </p>
     </div>
   );
+}
+
+/** D1: the last event's average rating from the app's reviews; page views until it has one. */
+function LastRating({ last, name, fallback }: { last: OverviewEvent | null; name: string; fallback: React.ReactNode }) {
+  const d = useEventDetail(last?.id ?? 0).data;
+  const count = d?.total_rating ?? 0;
+  if (!last || !d?.rating || !count) return <>{fallback}</>;
+  return <DcKpiCard label="Average rating" value={d.rating.toFixed(1)} caption={`from ${num(count)} ${count === 1 ? "rating" : "ratings"} · ${name}`} href={`${V2}/events/${last.id}/closeout/feedback`} />;
 }
 
 function Spark({ title, value, caption, bars, width }: { title: string; value: string; caption: string; bars: number[]; width: number }) {

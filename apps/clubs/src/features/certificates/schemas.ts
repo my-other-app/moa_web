@@ -4,8 +4,8 @@ import { deliveryBriefSchema } from "@/features/deliveries";
 
 export const CERTIFICATE_AUDIENCES = [
   { value: "checked_in", label: "Everyone who checked in", note: "The usual rule — a certificate says they were there." },
-  { value: "everyone", label: "Everyone registered", note: "Including no-shows — for an online event, or a course." },
-  { value: "roles", label: "Certain roles", note: "Speakers, staff, or attendees only." },
+  { value: "everyone", label: "Everyone registered", note: "Including no-shows. For online events or courses." },
+  { value: "roles", label: "Certain roles", note: "Speakers, volunteers or attendees only." },
 ] as const;
 export type CertificateAudience = (typeof CERTIFICATE_AUDIENCES)[number]["value"];
 

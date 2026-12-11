@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, GUESTS_DAY, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, f14Closeout, F14_SUMMARY, F92_SUMMARY, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, GUESTS_DAY, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, f14Closeout, F14_SUMMARY, F92_SUMMARY, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, homeMessageUsage, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -88,6 +88,7 @@ import { DcErrorState, DcNoAccess } from "@moa/dc";
 import { certificatePageSchema, issuePreviewSchema, samplePreviewSchema } from "@/features/certificates/schemas";
 import { deliveryChannelsStateSchema } from "@/features/deliveries/schemas";
 import { DcEventCloseout } from "../pages/event-closeout";
+import { MESSAGE_USAGE_KEY, messageUsageSchema } from "@/features/message-usage";
 import { closeoutSettingsSchema, figuresSchema, reportSchema, retentionStatusSchema } from "@/features/closeout";
 import { financeSummarySchema } from "@/features/finance";
 import { certificateSummarySchema } from "@/features/deliveries";
@@ -436,6 +437,8 @@ export function DcPreview({ screen }: { screen: string }) {
     const forever = { updatedAt: Date.now() + 3_600_000 };
     qc.setDefaultOptions({ queries: { staleTime: Infinity, retry: false, refetchInterval: false } });
     qc.setQueryData(["club-overview", 30], homeOverview, forever);
+    // D1's footer: this month's sends against the plan (only the home draws it from this read).
+    if (screen === "home") qc.setQueryData([...MESSAGE_USAGE_KEY, "month"], messageUsageSchema.parse(homeMessageUsage), forever);
     qc.setQueryData([...qk.clubs.self(), "dashboard"], clubPulse, forever);
     qc.setQueryData(qk.clubs.self(), myClub, forever);
     qc.setQueryData(["club-access", "list"], accessListSchema.parse(accessList), forever);
@@ -486,6 +489,9 @@ export function DcPreview({ screen }: { screen: string }) {
       const on = screen !== "inbox-none";
       qc.setQueryData(["whatsapp", "account"], accountSchema.parse({ available: true, connected: on, status: on ? "connected" : null, display_phone_number: "+91 ••••• ••450", verified_name: "GDG Cloud Trivandrum" }), forever);
       qc.setQueryData(["mailbox", "status"], mailboxSchema.parse({ available: true, set_up: on, address: "gdgcloudtvm@myotherapp.in", state: "open", can_mail: on, can_manage: true, credits_left: 1688 }), forever);
+      // The sidebar's "Inbox 3" (Figma D1, F42.1): 2 WhatsApp + 1 mail waiting unread.
+      qc.setQueryData(["whatsapp", "summary"], { unread_total: on ? 2 : 0, unread_conversations: on ? 2 : 0, waiting: on ? 2 : 0, mine: 0 }, forever);
+      qc.setQueryData(["mailbox", "summary"], { unread_total: on ? 1 : 0, unread_threads: on ? 1 : 0, spam_unread: 0, archive_unread: 0 }, forever);
       const conv = (id: number, name: string, text: string, m: number) => ({ id, phone: "+91 98470 00000", profile_name: name, contact: { name, events: [] }, status: "open", unread_count: 1, awaiting_reply: true, last_message: { direction: "in", type: "text", preview: text, status: "", at: ago(m) }, last_inbound_at: ago(m), window_open: true });
       const busy = screen === "inbox";
       const page = (items: unknown[]) => ({ pages: [conversationListSchema.parse({ items, total: items.length, unread_total: items.length })], pageParams: [0] });
@@ -672,7 +678,8 @@ export function DcPreview({ screen }: { screen: string }) {
       qc.setQueryData([...ck, "reports"], co.reports.map((x) => reportSchema.parse(x)), forever);
       qc.setQueryData([...ck, "retention"], retentionStatusSchema.parse(co.retention), forever);
       if (o.id === 101 || o.id === 205 || o.id === 203) qc.setQueryData(["finance", "event", o.id, "", ""], { ...financeSummarySchema.parse(co.finance), income_by_category: co.finance.income_by_category }, forever);
-      qc.setQueryData([...qk.events.detail(o.id), "certificates", "summary"], certificateSummarySchema.parse(co.certs), forever);
+      // F9.1 draws the setup before any design exists ("Not made yet").
+      qc.setQueryData([...qk.events.detail(o.id), "certificates", "summary"], certificateSummarySchema.parse(screen === "certificates" ? { ...co.certs, design_version: 0 } : co.certs), forever);
       // BATCH9/10 certificate-after-feedback has no Figma frame: off in previews, as on a server without it.
       qc.setQueryData([...qk.events.detail(o.id), "certificates", "settings"], null, forever);
       qc.setQueryData(["ticket-transfers", o.id], null, forever); // BATCH14 transfers: no Figma frame yet

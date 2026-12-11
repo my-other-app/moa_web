@@ -68,11 +68,8 @@ export const previewUser = {
 
 /* ── Events (E1 / E2) ───────────────────────────────────────────────── */
 
-const geminiDate = (() => {
-  const d = new Date(Date.now() - 16 * 86_400_000);
-  d.setUTCHours(3, 30, 0, 0); // 9:00 am IST
-  return d.toISOString();
-})();
+// Sun 20 Dec, 09:00 IST (Figma D1 "Sun 20 Dec · Closed"; 16 days before the after-the-event clock of 5 Jan).
+const geminiDate = "2026-12-20T03:30:00.000Z";
 
 export const geminiRow = {
   id: 101,
@@ -1412,3 +1409,13 @@ export function f14Closeout(co: ReturnType<typeof closeout>) {
 
 /** F9.2 (Figma 237:24935, 17:35 on the day): 288 in, the door on 4 devices. */
 export const F92_SUMMARY = { checked_in: 288, door_phones: 4 };
+
+/** D1 footer (GET /clubs/me/message-usage): this month's 6,518 emails and 785 WhatsApp, within the plan. */
+export const homeMessageUsage = {
+  period: "2026-12", period_label: "December 2026", plan_key: "club", plan_name: "Club", billing: "prepaid",
+  channels: {
+    email: { used: 6518, limit: 20000, extra: 0, blocked: 0, rate_paise: 0, extra_paise: 0, percent: 33, state: "ok", kinds: {}, warned: [] },
+    whatsapp: { used: 785, limit: 2000, extra: 0, blocked: 0, rate_paise: 0, extra_paise: 0, percent: 39, state: "ok", kinds: {}, warned: [] },
+  },
+  estimated_extra_paise: 0,
+};

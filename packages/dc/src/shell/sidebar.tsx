@@ -35,6 +35,7 @@ export function DcSidebar({
   onToggle,
   onNavigate,
   dots,
+  counts,
   highlight = true,
   label = "Main",
 }: {
@@ -50,6 +51,8 @@ export function DcSidebar({
   onNavigate?: () => void;
   /** hrefs that carry an attention dot. */
   dots?: ReadonlySet<string>;
+  /** A count beside an item, by href (the club's Inbox: posts awaiting a reply, Figma D1). */
+  counts?: Readonly<Record<string, number>>;
   /** False: no item is drawn as current (inside an event the event menu carries the place). */
   highlight?: boolean;
   label?: string;
@@ -79,7 +82,7 @@ export function DcSidebar({
         <React.Fragment key={g.label ?? gi}>
           {gi > 0 ? rail ? <div className="h-px w-12 shrink-0 bg-dc-line" aria-hidden="true" /> : g.label ? <p className="dc-eyebrow w-full px-2.5 pt-3.5 pb-1.5 text-dc-muted">{g.label}</p> : null : null}
           {g.items.map((i) => (
-            <DcNavLink key={i.href} item={i} pathname={pathname} rail={rail} highlight={highlight} onNavigate={onNavigate} dot={dots?.has(i.href)} />
+            <DcNavLink key={i.href} item={i} pathname={pathname} rail={rail} highlight={highlight} onNavigate={onNavigate} dot={dots?.has(i.href)} count={counts?.[i.href]} />
           ))}
         </React.Fragment>
       ))}
