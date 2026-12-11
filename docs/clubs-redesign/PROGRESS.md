@@ -1,6 +1,26 @@
 # Club dashboard /v2 — progress
 
-## Resume here (session 9 end, 12 Dec)
+## Resume here (session 10 end, 12 Dec — stopped by the owner)
+
+**Counts (measured, full run of all 95 frames with refs, both themes, `PX_EDGES=1 PX_PILLS=1`):** done in code 22 / 252 · pixel light 33 · pixel dark 33 (built/working: +F4.7, F4.5 working now yes).
+- Tooling: `pixel_compare.py --pills` (ported from the admin lane; short pill/tag edges ≤120px re-checked at 3 points + sides; 48px rule unchanged) and `--crop`; `pixel_all.sh` uses `~/.pyenv/versions/3.11.11/bin/python3` (plain python3 here prints nothing) and `PX_PILLS=1`. New helpers in `apps/clubs/e2e/tools/`: `figdump.py NODE` (Figma tree, token read at run time) and `px_scan.py` (colour steps along a row/column).
+- Passes this session: F8.1 light + F4.3 both + F1.6 dark (pill check: box edges within 1px — the F1.6 'Check' button is 1px narrow from text rounding, DcFit is on the admin branch only, not here); **F4.7** (new page `/messages/update`, opened from F4.3's Reaches line; reach from GET /updates/reach) 0.71/0.68; **F4.5** (a closed event's delivery log: fix per row) 0.92/1.0; **F2.3** 1.15/1.06; **F2.5** 1.23/1.09; **F1.5** 0.81/0.78 (DcTaskRow now Figma's one-row Task).
+- Fixed: `?compose` on the Messages route was preview-only; it now opens the composer (after the event too).
+- e2e baselines refreshed: tickets, messages (incl. F4.7), guests, overview.
+- F29.1/F29.2 previews now use the upcoming event 202 at 14 Dec; F29 needs its own layout (no KPI row, channel chips) — not started.
+
+**Owner decision (12 Dec, via coordinator): payouts have NO minimum** — clubs can request a payout for any amount owed; drop any ₹10,000 minimum line/threshold and mask it as approved. Checked: no clubs Figma frame (page 165:11891, all text searched) and no clubs code has a payout minimum or threshold, so nothing to drop or mask here; the decision applies wherever that screen lives (likely the admin lane).
+
+**New backend asks (all optional in code):** update `title`; registration list `attended_on`; summary `door_phones`; cancel notice `email_sent`/`email_bounced`; delivery row `read_in_app`.
+
+**Owner questions**
+- F4.7 entry: the F4.3 "Reaches …" line is the link to the full page (keeps F4.3 pixel-identical). *Recommend:* accept.
+- F4.7 title: the server has no title, so it is sent as "Title: message". *Recommend:* accept until the backend adds `title`.
+- Figma-slip masks added: F4.7 ('doors open', 164/142 counts, focused box), F4.5 (focused field), F2.3 ('RN' avatar, '61' last-15, menu counts), F2.5/F2.6 (menu 'Review queue 0'/'Closeout 3'), F1.5 (refund bars not following their numbers). *Recommend:* approve.
+
+**Next (in order):** F1.4 (2.47, 15 edges), F9.2, F9.3, D1; F29.1–F29.3 layout; frames at 3–7; the 114 unbuilt screens; F2.6 missing answers.
+
+## Earlier: Resume here (session 9 end, 12 Dec)
 
 **Counts (measured, full run of every frame 12 Dec):** done in code 19 / 252 (20 with F8.1's yes*) · built 138 · working 33 · pixel light 26 (27 with F8.1*) · pixel dark 26.
 - New passes: F8.2–F8.6 both themes, F8.1 dark (light: one tag edge run ends at 47px of the detector's 48, box edges identical), F2.1 both, F9.5 both.
