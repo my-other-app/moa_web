@@ -47,4 +47,18 @@ describe("TR1 team reports", () => {
     expect(rowName({ name: "Kavya", cases: 3 })).toBe("Kavya");
     expect(rowFigures({ id: 4, cases: 3 })).toBe("3 cases");
   });
+
+  it("words the period, the medians and the bars as Figma does", async () => {
+    const { periodWords, durationWords, barShare } = await import("./team-reports");
+    expect(periodWords({ from: "2026-11-01", to: "2026-11-30" })).toBe("November 2026");
+    expect(periodWords({ from: "2026-10-01", to: "2026-12-07" })).toBe("October – December 2026");
+    expect(durationWords(2 + 10 / 60)).toBe("2 h 10 min");
+    expect(durationWords(2 + 5 / 60)).toBe("2 h 05 min");
+    expect(durationWords(4)).toBe("4 h");
+    expect(durationWords(0.5)).toBe("30 min");
+    expect(durationWords(null)).toBe("—");
+    expect([52, 41, 33, 22].map((v) => barShare(v, 52))).toEqual([1, 0.8, 0.65, 0.4]);
+    expect(barShare(1, 1000)).toBe(0.05);
+    expect(barShare(0, 10)).toBe(0);
+  });
 });

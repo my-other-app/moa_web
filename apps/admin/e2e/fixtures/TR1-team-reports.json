@@ -1,0 +1,171 @@
+{
+ "GET /api/v1/admin/teamwork/reports?from=2026-11-01&to=2026-11-30": {
+  "support": {
+   "first_reply_median_h": 2.1666666666666665,
+   "resolution_median_h": 9.5,
+   "cases": 161,
+   "open_now": 13,
+   "resolved": 148,
+   "first_reply_on_target": {
+    "on_target": 148,
+    "of": 161
+   },
+   "resolution_on_target": {
+    "on_target": 140,
+    "of": 161
+   },
+   "survey": {
+    "yes": 120,
+    "no": 9
+   },
+   "by_person": [
+    {
+     "user_id": 4,
+     "name": "Kiran V.",
+     "open": 3,
+     "resolved": 52,
+     "first_reply_median_h": 1.6666666666666665
+    },
+    {
+     "user_id": 5,
+     "name": "Neha S.",
+     "open": 4,
+     "resolved": 41,
+     "first_reply_median_h": 2.0833333333333335
+    },
+    {
+     "user_id": 1,
+     "name": "Nikhil Varma",
+     "open": 2,
+     "resolved": 33,
+     "first_reply_median_h": 2.5
+    },
+    {
+     "user_id": 6,
+     "name": "Kavya P.",
+     "open": 4,
+     "resolved": 22,
+     "first_reply_median_h": 3.1666666666666665
+    }
+   ],
+   "by_topic": [
+    {
+     "topic": "refunds",
+     "cases": 46,
+     "open": 3
+    },
+    {
+     "topic": "sign_in",
+     "cases": 38,
+     "open": 2
+    },
+    {
+     "topic": "club_setup",
+     "cases": 29,
+     "open": 4
+    },
+    {
+     "topic": "tickets",
+     "cases": 27,
+     "open": 2
+    },
+    {
+     "topic": "other",
+     "cases": 21,
+     "open": 2
+    }
+   ]
+  },
+  "leads": {
+   "pipeline": {
+    "college": {
+     "new": 3,
+     "contacted": 2,
+     "meeting": 1,
+     "proposal": 2,
+     "negotiation": 0,
+     "won": 3,
+     "lost": 2
+    },
+    "sponsor": {
+     "new": 2,
+     "contacted": 2,
+     "meeting": 0,
+     "proposal": 2,
+     "negotiation": 0,
+     "won": 3,
+     "lost": 3
+    }
+   },
+   "won_lost": {
+    "won": 6,
+    "lost": 5,
+    "by_reason": {
+     "price": 2,
+     "another_tool": 1,
+     "no_budget": 1,
+     "no_reply": 1
+    }
+   },
+   "value_by_stage": {
+    "new": 120000,
+    "contacted": 146000,
+    "meeting": 100000,
+    "proposal": 216000,
+    "negotiation": 0,
+    "won": 214000,
+    "lost": 0
+   },
+   "won_value_inr": 214000
+  }
+ },
+ "GET /api/v1/support/topics": [
+  {
+   "key": "refunds",
+   "label": "Refunds"
+  },
+  {
+   "key": "sign_in",
+   "label": "Sign-in trouble"
+  },
+  {
+   "key": "club_setup",
+   "label": "Club setup"
+  },
+  {
+   "key": "tickets",
+   "label": "Tickets & QR"
+  },
+  {
+   "key": "other",
+   "label": "Other"
+  }
+ ],
+ "GET /api/v1/admin/support/settings": {
+  "retention_days": 365,
+  "first_reply_target_hours": 4,
+  "resolution_target_hours": 16
+ },
+ "GET /api/v1/admin/leads/lost-reasons": [
+  {
+   "id": 1,
+   "key": "price",
+   "label": "Price"
+  },
+  {
+   "id": 2,
+   "key": "another_tool",
+   "label": "Went with another tool"
+  },
+  {
+   "id": 3,
+   "key": "no_budget",
+   "label": "No budget this term"
+  },
+  {
+   "id": 4,
+   "key": "no_reply",
+   "label": "No reply"
+  }
+ ]
+}

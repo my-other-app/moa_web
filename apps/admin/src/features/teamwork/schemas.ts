@@ -171,6 +171,8 @@ export const reportsSchema = z.object({
       open_now: z.coerce.number().nullish(),
       first_reply_on_target: onTargetSchema,
       resolution_on_target: onTargetSchema,
+      /** Proposed (TR1, optional): cases solved in the period, all people together. */
+      resolved: z.coerce.number().nullish(),
     })
     .catch({ first_reply_median_h: null, resolution_median_h: null, by_person: [], by_topic: [], survey: { yes: 0, no: 0 } }),
   leads: z
@@ -184,6 +186,8 @@ export const reportsSchema = z.object({
         })
         .catch({ won: 0, lost: 0, by_reason: {} }),
       value_by_stage: countsSchema,
+      /** Proposed (TR1, optional): ₹ of the leads won in the period. */
+      won_value_inr: z.coerce.number().nullish(),
     })
     .catch({ pipeline: {}, won_lost: { won: 0, lost: 0, by_reason: {} }, value_by_stage: {} }),
 });

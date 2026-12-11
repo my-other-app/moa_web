@@ -585,7 +585,8 @@
    "width": 1440,
    "height": 1024,
    "light": "715:18518",
-   "dark": "715:19298"
+   "dark": "715:19298",
+   "query": "?period=last"
   },
   {
    "name": "LD1-lead",

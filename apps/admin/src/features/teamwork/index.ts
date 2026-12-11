@@ -18,6 +18,7 @@ export {
   usePublicTopics,
   useSavedReplies,
   useLostReasons,
+  useDeskSettings,
 } from "./queries";
 export { ADMIN, BADGE_PATH, fetchBadge, fetchTeams } from "./api";
 export {
