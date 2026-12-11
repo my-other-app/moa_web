@@ -344,7 +344,7 @@ export function TopicsSection({ owner }: { owner: boolean }) {
 
 // --- saved replies ---------------------------------------------------------------------------------
 
-function SavedReplyForm({ reply, onDone }: { reply: SavedReply | null; onDone: () => void }) {
+export function SavedReplyForm({ reply, onDone }: { reply: SavedReply | null; onDone: () => void }) {
   const topics = usePublicTopics();
   const save = useSaveSavedReply();
   const [title, setTitle] = React.useState(reply?.title ?? "");

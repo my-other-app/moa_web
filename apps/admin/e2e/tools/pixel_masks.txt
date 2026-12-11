@@ -38,3 +38,7 @@ LD1-lead-dark 940,263,975,283 As light: kept Next follow-up 'Add'
 LD1-lead-dark 940,643,975,663 As light: kept Files 'Add'
 LD1-lead-dark 1335,263,1371,283 As light: kept Details 'Edit'
 LD1-lead-dark 1032,627,1064,659 As light: initials 'DV' for Figma's 'DS'
+TS1-team-settings-light 1236,206,1298,226 Figma's sample contradicts itself: the header says '14 replies' over its three rows (no pager); the fixture keeps three, so it reads '3 replies'. The count only
+TS1-team-settings-light 1185,322,1310,409 Figma's sample words its rows' usage two ways ('Used 46× this month' on the first, 'Used 21×' / 'Used 9×' below); every row reads 'Used N× this month'. Rows 2-3 usage words only
+TS1-team-settings-dark 1236,206,1298,226 As light: '3 replies' for Figma's '14 replies' over three rows
+TS1-team-settings-dark 1185,322,1310,409 As light: rows 2-3 read 'Used N× this month'

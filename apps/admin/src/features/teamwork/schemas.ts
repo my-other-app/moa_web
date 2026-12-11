@@ -291,6 +291,8 @@ export const deskSettingsSchema = z.object({
   retention_days: z.coerce.number().catch(365),
   first_reply_target_hours: z.coerce.number().catch(4),
   resolution_target_hours: z.coerce.number().catch(16),
+  /** Proposed (TS1, optional): where new cases go ("fewest_open" | "round_robin"); routing is per topic today. */
+  assign: z.string().nullish().catch(null),
 });
 export type DeskSettings = z.infer<typeof deskSettingsSchema>;
 

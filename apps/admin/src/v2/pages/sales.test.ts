@@ -76,3 +76,17 @@ describe("LD1 lead page", () => {
     expect(activityLine("email", "Shared the plan", "2026-11-28T12:00:00+05:30", now)).toBe("Shared the plan · 28 Nov");
   });
 });
+
+describe("TS1 team settings", () => {
+  it("words the desk settings and saved-reply usage as Figma does", async () => {
+    const { hoursWords, keptWords, usedWords } = await import("./team-settings");
+    expect(hoursWords({ days: [0, 1, 2, 3, 4, 5], start: "09:00", end: "19:00" })).toBe("Mon–Sat · 9:00–19:00");
+    expect(hoursWords({ days: ["mon", "wed", "fri"], start: "10:00", end: "17:30" })).toBe("Mon, Wed, Fri · 10:00–17:30");
+    expect(keptWords(365)).toBe("1 year");
+    expect(keptWords(730)).toBe("2 years");
+    expect(keptWords(90)).toBe("90 days");
+    expect(usedWords({ used_this_month: 46 })).toBe("Used 46× this month");
+    expect(usedWords({ used_this_month: 0 })).toBe("Not used this month");
+    expect(usedWords({ used_this_month: null })).toBeNull();
+  });
+});

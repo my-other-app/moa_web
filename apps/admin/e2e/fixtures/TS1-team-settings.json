@@ -1,0 +1,47 @@
+{
+ "GET /api/v1/admin/support/settings": {
+  "working_hours": {
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "start": "09:00",
+   "end": "19:00",
+   "timezone": "Asia/Kolkata"
+  },
+  "retention_days": 365,
+  "first_reply_target_hours": 4,
+  "resolution_target_hours": 16,
+  "assign": "fewest_open"
+ },
+ "GET /api/v1/admin/support/saved-replies": [
+  {
+   "id": 1,
+   "title": "Refund on the way",
+   "body": "We’ve sent ₹{{amount}} back to your {{method}}. It shows in 5–7 working days.",
+   "topic": "refunds",
+   "used_this_month": 46,
+   "used_total": 310
+  },
+  {
+   "id": 2,
+   "title": "Can’t change my college",
+   "body": "You can change it once a term from Profile › College. If it’s locked, reply here and we’ll do it.",
+   "topic": "profile",
+   "used_this_month": 21,
+   "used_total": 140
+  },
+  {
+   "id": 3,
+   "title": "Club not verified yet",
+   "body": "We check every club by hand, usually within 2 working days…",
+   "topic": "club_setup",
+   "used_this_month": 9,
+   "used_total": 77
+  }
+ ]
+}
