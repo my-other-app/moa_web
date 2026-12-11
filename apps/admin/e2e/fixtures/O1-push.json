@@ -1,0 +1,26 @@
+{
+ "_doc": "O1 (707:9538): 2 a day, none sent today, last push 3 Dec (18% opened), 48,210 phones, checked 2 min before Figma's now.",
+ "GET /api/v1/admin/push": {
+  "limit_per_day": 2,
+  "sent_today": 0,
+  "left_today": 2,
+  "reach": {
+   "devices": 48210
+  },
+  "recent": [
+   {
+    "id": 31,
+    "title": "DevFest week is here",
+    "body": "See what's on near you",
+    "created_at": "2026-12-03T18:00:00+05:30",
+    "reach": 47800,
+    "opened": 8604,
+    "opened_pct": 18,
+    "turned_off": 41
+   }
+  ],
+  "checked_at": "2026-12-07T09:28:00+05:30",
+  "turned_off_month": 312
+ },
+ "GET /api/v1/interests/list": []
+}

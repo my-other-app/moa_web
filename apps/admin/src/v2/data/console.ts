@@ -351,6 +351,9 @@ export const pushSummarySchema = z.object({
   left_today: nn,
   reach: z.object({ devices: nn }).nullish().catch(null),
   recent: z.array(z.object({ id: z.union([z.string(), z.number()]).nullish(), title: z.string().nullish(), body: z.string().nullish(), created_at: z.string().nullish(), sent_at: z.string().nullish(), reach: nn, opened: nn, opened_pct: nn, turned_off: nn }).passthrough()).catch([]),
+  /* Proposed (batch 23, optional; O1's Push health): when the push service was last checked, and people who turned pushes off this month. */
+  checked_at: z.string().nullish().catch(null),
+  turned_off_month: nn,
 });
 export type PushSummary = z.infer<typeof pushSummarySchema>;
 

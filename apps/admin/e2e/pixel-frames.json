@@ -519,7 +519,23 @@
    "width": 1440,
    "height": 1024,
    "light": "707:9538",
-   "dark": "713:13450"
+   "dark": "713:13450",
+   "fill": [
+    {
+     "label": "Title",
+     "text": "MyOtherApp 1.5 is here"
+    },
+    {
+     "label": "Message",
+     "text": "Save events to your calendar in one tap, and see who else from your college is going."
+    }
+   ],
+   "select": [
+    {
+     "label": "Opens",
+     "option": "What’s new page"
+    }
+   ]
   },
   {
    "name": "O2-delivery",

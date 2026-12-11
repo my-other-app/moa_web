@@ -16,7 +16,8 @@
  * "click" presses a button by name, the "clickIndex"-th match (0 = first;
  * M4's Record payout on the second row opens the dialog), or a list of
  * steps [{role?, name, index?}] (M2: the row's ⋯, then the menu's Refund…);
- * "press" keys after the clicks (K1: Control+k); "wait" ms after.
+ * "press" keys after the clicks (K1: Control+k); "select" picks a native
+ * select's option by its words ([{label, option}], O1); "wait" ms after.
  * Saves to $PX_OUT (default /tmp/admin-px)/<name>-<theme>.png, padded to the
  * frame's height with the page background.
  *
@@ -87,6 +88,8 @@ try {
       // "press": keys after the clicks (K1 opens with ⌘K / Ctrl+K).
       for (const k of f.press ?? []) await page.keyboard.press(k);
       for (const x of f.fill ?? []) await page.getByLabel(x.label, { exact: true }).first().fill(x.text, { timeout: 5000 }).catch(() => console.log(`  no field "${x.label}"`));
+      // "select": picks an option by its words in a native select ([{label, option}], O1's Opens).
+      for (const x of f.select ?? []) await page.getByLabel(x.label, { exact: true }).first().selectOption({ label: x.option }, { timeout: 5000 }).catch(() => console.log(`  no select "${x.label}"`));
       // Typing leaves the field focused; Figma draws it at rest unless the frame names a "focus".
       if (f.fill && !f.focus) await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
       if (f.focus) await page.focus(f.focus);

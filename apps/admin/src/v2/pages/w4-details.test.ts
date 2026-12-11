@@ -319,3 +319,16 @@ describe("SPL1 speakers", () => {
     expect(cityOptions(null, [{ city: "Kozhikode" }, { city: "Kochi" }, { city: "Kochi" }, { city: null }], "Pune")).toEqual(["Pune", "Kochi", "Kozhikode"]);
   });
 });
+
+describe("O1 push health", () => {
+  it("says when the push service was checked", async () => {
+    const { checkedLabel, OPENS } = await import("./push");
+    const now = new Date("2026-12-07T09:30:00+05:30");
+    expect(checkedLabel("2026-12-07T09:28:00+05:30", now)).toBe("Checked 2 min ago");
+    expect(checkedLabel("2026-12-07T09:29:40+05:30", now)).toBe("Checked just now");
+    expect(checkedLabel("2026-12-07T06:00:00+05:30", now)).toBe("Checked 3 h ago");
+    expect(checkedLabel("2026-12-03T06:00:00+05:30", now)).toBe("Checked 3 Dec");
+    expect(checkedLabel(null, now)).toBeNull();
+    expect(OPENS.map((o) => o.label)).toContain("What’s new page");
+  });
+});

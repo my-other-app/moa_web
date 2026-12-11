@@ -93,7 +93,7 @@ export function DetailTabs<T extends string>({ items, value, onChange, label }: 
   );
 }
 
-const SIDE_W = { 340: "lg:w-[340px]", 360: "lg:w-[360px]", 380: "lg:w-[380px]" } as const;
+const SIDE_W = { 340: "lg:w-[340px]", 360: "lg:w-[360px]", 380: "lg:w-[380px]", 400: "lg:w-[400px]" } as const;
 
 /** 686 + 360 at 1440 (SPD1 draws 666 + 380, T1 706 + 340: `sideWidth`); stacked below lg. */
 export function TwoColumns({ main, side, sideWidth = 360 }: { main: React.ReactNode; side: React.ReactNode; sideWidth?: keyof typeof SIDE_W }) {
