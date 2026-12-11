@@ -521,6 +521,16 @@ export const updatesPageSchema = z.object({
 });
 export type UpdatesPage = z.infer<typeof updatesPageSchema>;
 
+/** GET /updates/reach (batch 13): what a send to one audience on these channels reaches now; each person once, by the first channel they have. */
+export const updateReachSchema = z.object({
+  audience: z.string(),
+  channels: z.array(z.string()).catch([]),
+  reach: z.object({ push: optCount, whatsapp: optCount, email: optCount, none: optCount }),
+  pushes_left_today: optCount,
+  pushes_limit: optCount,
+});
+export type UpdateReach = z.infer<typeof updateReachSchema>;
+
 export const UPDATE_KINDS = [
   { value: "schedule", label: "Schedule change", placeholder: "e.g. Demos start at 9:40 — ten minutes late" },
   { value: "room", label: "Room change", placeholder: "e.g. Demos move to Lab 3B — same time" },

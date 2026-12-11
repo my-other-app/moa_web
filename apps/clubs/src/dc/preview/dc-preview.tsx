@@ -63,13 +63,14 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
 import { pushAudienceSchema } from "@/features/announcements";
-import { updatesPageSchema, quizSchema, roundSummarySchema, hostStateSchema, qaBoardSchema, pollSchema, feedbackSchema, winnerSchema } from "@/features/live";
+import { updateReachSchema, updatesPageSchema, quizSchema, roundSummarySchema, hostStateSchema, qaBoardSchema, pollSchema, feedbackSchema, winnerSchema } from "@/features/live";
 import { DcEventMessages } from "../pages/event-messages";
+import { DcEventSendUpdate } from "../pages/event-send-update";
 import { DcEventAutomaticEmails } from "../pages/event-automatic-emails";
 import { DcEventDoor } from "../pages/event-door";
 import { DcEventDevices } from "../pages/event-devices";
@@ -190,6 +191,7 @@ const PATHS: Record<string, string> = {
   messages: "/v2/events/202/messages",
   "messages-compose": "/v2/events/202/messages",
   "messages-live": "/v2/events/203/messages",
+  "send-update": "/v2/events/203/messages/update",
   "messages-after": "/v2/events/101/messages",
   "messages-empty": "/v2/events/201/messages",
   door: "/v2/events/202/day",
@@ -337,6 +339,8 @@ const SCREENS: Record<string, () => React.ReactNode> = {
     />
   ),
   "messages-live": () => <DcEventMessages eventId={203} update="Lunch moves to 13:15 — the keynote is running 15 minutes late." />,
+  // Figma F4.7: the full page, half written, to everyone with a ticket on all three channels.
+  "send-update": () => <DcEventSendUpdate eventId={203} draft={{ title: "Venue change", message: "We’ve moved to Hall B, 2nd floor — same time.", audience: "registered" }} />,
   "messages-after": () => <DcEventMessages eventId={101} />,
   "messages-empty": () => <DcEventMessages eventId={201} />,
   door: () => <DcEventDoor eventId={202} />,
@@ -614,6 +618,8 @@ export function DcPreview({ screen }: { screen: string }) {
       for (const [who, c] of [["ALL", 182], ["CHECKED_IN", 212], ["NOT_CHECKED_IN", 177], ["CONFIRMED", 141], ["WAITING_FOR_REVIEW", 41]] as const) qc.setQueryData([...ek, "audience", { who, roles: [] }], { recipients: c, withoutEmail: 0 }, forever);
       qc.setQueryData([...qk.notifications.all, "audience", o.id], pushAudienceSchema.parse({ event: { id: o.id, name: "Build with AI", starts_at: null }, registered: 182, checked_in: 0, reachable: 141, by_audience: { all: { people: 182, reachable: 141 }, attendees: { people: 0, reachable: 0 }, non_attendees: { people: 182, reachable: 141 } } }), forever);
       qc.setQueryData(["live", o.id, "updates"], updatesPageSchema.parse(liveUpdates), forever);
+      // GET /updates/reach (batch 13): F4.3 in the house by app + WhatsApp; F4.7 everyone on all three.
+      for (const [aud, ch, r] of updateReach) qc.setQueryData(["live", o.id, "updates", "reach", aud, ch], updateReachSchema.parse({ audience: aud, channels: ch.split(","), reach: r, pushes_left_today: 7, pushes_limit: 10 }), forever);
       // Door (F5): the team, and the admissions as the live list and the report ask for them.
       qc.setQueryData([...qk.events.detail(o.id), "team"], doorTeamSchema.parse(doorTeam(o.id === 203 || o.id === 101)), forever);
       qc.setQueryData([...qk.events.detail(o.id), "check-ins", { eventId: o.id, order: "newest", page: 1, pageSize: 20 }], checkInLogSchema.parse(checkInLog(false)), forever);

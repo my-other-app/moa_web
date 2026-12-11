@@ -903,6 +903,11 @@ export const liveUpdates = {
     { id: "u2", kind: "general", text: "Doors are open — bring your ticket QR", audience: "not_checked_in", recipients: 301, pushed: 280, sent_at: IST(12, 20, 9, 5), read_pct: 64 },
   ],
 };
+/** GET /updates/reach answers: [audience, channels, reach]. F4.7: 168 by app, 101 by WhatsApp, 37 by email. */
+export const updateReach: [string, string, { push: number; whatsapp: number; email: number; none?: number }][] = [
+  ["checked_in", "push,whatsapp", { push: 198, whatsapp: 14, email: 0 }],
+  ["registered", "push,whatsapp,email", { push: 168, whatsapp: 101, email: 37 }],
+];
 /** F4.3 "Sent today": the journey's last call went out at 07:00 on the day, 2 bounced. */
 export const sentMessagesDay = {
   ...sentMessages,

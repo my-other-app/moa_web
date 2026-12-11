@@ -35,3 +35,7 @@ F8.4-tickets-day both 0,776,1440,963
 F8.5-tickets-final both 864,444,1038,682
 # Same slips as F8.2 (owner, 11 Dec): F8.6 says "40 days to go" for Sat 9 Jan, and its CLUBMEMBER row is 125 tall from the empty spacer; masked as on F8.2 (the codes sit 184 lower under the plan notice).
 F8.6-tickets-money both 690,132,790,154 398,884,1000,1068
+# Owner, 11 Dec (decisions 2, 5; standing rule), F4.7: Figma data slips against F4.3 on the same day: the header's "doors open" (F4.3 "door open"),
+# "Only people inside · 164" / "not here yet · 142" (F4.3: 212 in the house, 177 not in yet; we show the live counts); and Figma's focused
+# Message box (2px link edge) where we keep our one focus style (decision 5), so the box is masked.
+F4.7-send-an-update-by-channel both 715,134,800,152 540,436,640,458 585,512,700,534 416,771,1000,817

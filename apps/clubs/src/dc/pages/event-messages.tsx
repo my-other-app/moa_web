@@ -30,7 +30,7 @@ import { useSendAnnouncement, usePushAudience } from "@/features/announcements";
 import { newClientRef, emailTemplateFieldsSchema, useCreateTemplate, useAfterEvent, useAudienceCount, useEmailContext, useMessages, useSaveTemplate, useSendMessage, useTemplates, type JourneyStage, type Message } from "@/features/emails";
 import { useCertificateSummary } from "@/features/certificates";
 import type { EventDetail } from "@/features/events";
-import { UPDATE_CHANNELS, UPDATE_KINDS, useUpdateMutations, useUpdates, type LiveUpdate, type UpdateChannel } from "@/features/live";
+import { UPDATE_CHANNELS, UPDATE_KINDS, useUpdateMutations, useUpdateReach, useUpdates, type LiveUpdate, type UpdateChannel } from "@/features/live";
 
 import { DcEventHeader, stageOf, useDcEvent, type StageKey } from "../event/event-frame";
 import { V2 } from "../shell/nav";
@@ -675,8 +675,10 @@ function SendUpdate({ eventId, canSend, messages, now, pushesLeft, initialText }
     registered: a?.registered ?? null,
   };
   const reach = counts[audience];
-  const by = updates.data?.reach?.[audience] ?? null;
   const on = UPDATE_CHANNELS.filter((c) => channels[c]);
+  // Per channel: GET /updates/reach (batch 13); the page's `reach` from a server without the route.
+  const reachQ = useUpdateReach(eventId, audience, on);
+  const by = reachQ.data?.reach ?? updates.data?.reach?.[audience] ?? null;
   const parts = by ? on.flatMap((c) => (by[c] != null ? [`${n(by[c]!)} by ${c === "push" ? "app" : CHANNEL_LABEL[c]}`] : [])) : on.length === 1 && on[0] === "push" ? ["by app push"] : [];
   const today = todayRows(updates.data?.items ?? [], messages, now);
   const out = pushesLeft === 0 && channels.push;
@@ -726,9 +728,14 @@ function SendUpdate({ eventId, canSend, messages, now, pushesLeft, initialText }
               ))}
             </div>
             <div className="flex min-h-[45px] flex-wrap items-center gap-2 border-t border-dc-line pt-3">
-              <span className="dc-small-medium min-w-0 flex-1 text-dc-ink">
+              {/* Owner 11 Dec: the reach line opens the full page (F4.7), with how it reaches them by channel. */}
+              <Link
+                href={`${V2}/events/${eventId}/messages/update?audience=${audience}${text.trim() ? `&message=${encodeURIComponent(text.trim())}` : ""}`}
+                title="Choose the channels on the full page"
+                className="dc-small-medium min-w-0 flex-1 text-dc-ink hover:underline"
+              >
                 {out ? "No pushes left today — send by WhatsApp or email, or tomorrow" : reach === null ? "Reaches …" : [`Reaches ${n(reach)}`, ...parts].join(" · ")}
-              </span>
+              </Link>
               {canSend ? (
                 <DcButton
                   tone="accent"

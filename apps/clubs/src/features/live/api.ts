@@ -28,6 +28,7 @@ import {
   themePresetSchema,
   updateSchema,
   updatesPageSchema,
+  updateReachSchema,
   winnerSchema,
   type HostAction,
   type LiveUpdate,
@@ -327,6 +328,11 @@ export type UpdateBody = { kind: LiveUpdate["kind"]; text: string; audience: Liv
 export async function pushUpdate(eventId: number, { channels, ...body }: UpdateBody) {
   const onlyPush = !channels || (channels.length === 1 && channels[0] === "push");
   return updateSchema.parse(await post(`${base(eventId)}/updates`, onlyPush ? body : { ...body, channels }));
+}
+
+/** Batch 13: what a send to `audience` on `channels` would reach now, per channel. */
+export async function fetchUpdateReach(eventId: number, audience: LiveUpdate["audience"], channels: UpdateChannel[]) {
+  return updateReachSchema.parse(await get(`${base(eventId)}/updates/reach`, { query: { audience, channels: channels.join(",") } }));
 }
 
 export async function shiftSchedule(eventId: number, item_id: string, minutes: number) {

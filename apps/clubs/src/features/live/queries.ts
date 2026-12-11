@@ -34,6 +34,7 @@ import {
   fetchTheme,
   fetchThemePresets,
   fetchUpdates,
+  fetchUpdateReach,
   fetchWinners,
   markOverall,
   markWinners,
@@ -63,7 +64,7 @@ import {
   type SettingsPatch,
 } from "./api";
 import { announce } from "./notify";
-import type { HostAction, LiveUpdate, ModerateAction, Notified, ScreenControl, SurveyQuestion } from "./schemas";
+import type { HostAction, LiveUpdate, ModerateAction, Notified, ScreenControl, SurveyQuestion, UpdateChannel } from "./schemas";
 import type { ThemeDraft } from "./theme";
 
 export const liveKey = (eventId: number) => ["live", eventId] as const;
@@ -318,6 +319,17 @@ export function useFeedbackMutations(eventId: number) {
 
 export function useUpdates(eventId: number, enabled = true) {
   return useQuery({ queryKey: [...liveKey(eventId), "updates"], queryFn: () => fetchUpdates(eventId), staleTime: 5_000, enabled });
+}
+
+/** Per-channel reach for a send (batch 13); null from a server without the route (the page's `reach`, if any, stands in). */
+export function useUpdateReach(eventId: number, audience: LiveUpdate["audience"], channels: UpdateChannel[], enabled = true) {
+  return useQuery({
+    queryKey: [...liveKey(eventId), "updates", "reach", audience, channels.join(",")],
+    queryFn: () => nullIfRouteMissing(() => fetchUpdateReach(eventId, audience, channels)),
+    staleTime: 15_000,
+    enabled: enabled && channels.length > 0,
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useUpdateMutations(eventId: number) {

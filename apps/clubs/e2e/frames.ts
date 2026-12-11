@@ -104,6 +104,7 @@ export const MESSAGES: DcFrame[] = [
   { name: "F4.3-messages-update", preview: "messages-live", width: 1440, height: 967, light: "225:13322", dark: "252:40140", now: FIGMA_DAY },
   { name: "F4.4-messages-after", preview: "messages-after", width: 1440, height: 963, light: "225:13978", dark: "252:40303", now: FIGMA_AFTER },
   { name: "F4.5-delivery-log", preview: "log", width: 1440, height: 963, light: "225:14626", dark: "252:40370", now: FIGMA_BEFORE },
+  { name: "F4.7-send-an-update-by-channel", preview: "send-update", width: 1440, height: 963, light: "252:38537", dark: "252:40222", now: FIGMA_DAY },
 ];
 
 /** Guests › Review queue (F3.1, F3.2, F3.4, F3.5; F3.3 has no preview yet). */
@@ -167,7 +168,6 @@ export const MEASURE: DcFrame[] = [
   { name: "F38.1-email", preview: "auth-login", width: 1440, height: 1024, light: "310:72380", dark: "310:72858", now: FIGMA_BEFORE },
   { name: "F38.6-check-your-email", preview: "auth-forgot", width: 1440, height: 1024, light: "310:72667", dark: "310:73055", now: FIGMA_BEFORE },
   { name: "F39.1-create-your-account", preview: "auth-signup", width: 1440, height: 1024, light: "311:72564", now: FIGMA_BEFORE },
-  { name: "F4.7-send-an-update-by-channel", preview: "messages-live", width: 1440, height: 963, light: "252:38537", dark: "252:40222", now: FIGMA_DAY },
   { name: "F6.1-prepare", preview: "live-prepare", width: 1440, height: 963, light: "229:17201", dark: "230:19355", now: FIGMA_DAY },
   { name: "F6.4-results", preview: "live-results", width: 1440, height: 1004, light: "230:18658", dark: "230:19861", now: FIGMA_DAY },
   { name: "F7.3-link-detail", preview: "links-detail", width: 1440, height: 1003, light: "231:20770", now: FIGMA_BEFORE },
