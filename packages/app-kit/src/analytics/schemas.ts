@@ -209,6 +209,8 @@ export const eventSummarySchema = z.object({
   places: placesField,
   /** Door volunteers the event asks for and how many confirmed (absent: an API without it; Figma F1.2 "2 of 4 door volunteers confirmed"). */
   volunteers: z.object({ needed: z.number(), confirmed: z.number() }).nullish().catch(null),
+  /** Backend ask (F2.3 "door mode on 3 phones"): team phones in door mode now. Absent: not said. */
+  door_phones: z.number().nullish().catch(null),
   /** The next reminder email waiting to go out (absent: none, or an API without it; Figma F1.2 "Reminder email scheduled"). */
   reminder: z.object({ scheduled_at: z.string() }).nullish().catch(null),
 });

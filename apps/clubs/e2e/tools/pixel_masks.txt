@@ -41,3 +41,10 @@ F8.6-tickets-money both 690,132,790,154 398,884,1000,1068
 F4.7-send-an-update-by-channel both 715,134,800,152 540,436,640,458 585,512,700,534 416,771,1000,817
 # Owner, 11 Dec (decision 5): F4.5 draws Meera's address field focused (1.5px link edge); we keep our one focus style, so the field is masked.
 F4.5-delivery-log both 1122,532,1297,568
+# Standing rule (owner, 11 Dec), F2.3 Figma slips: Arun Nair's avatar reads "RN" (the layer is "Rahul Nair"); "61 in the last 15 minutes" where the day's
+# arrivals (pinned by F5.2/F1.3) give 11 at 11:00; and the menu's Guest list / Review queue counts, which F2.3 hides but F2.5/F2.6 show.
+F2.3-guests-live both 446,556,476,586 768,288,792,306 316,312,350,370
+# Standing rule (owner, 11 Dec), F2.5/F2.6 Figma slips: the menu shows "Review queue 0" and "Closeout 3" on a closed event whose closeout is done
+# (F2.3 shows no counts, F2.1 only the queue's 41); we count the queue only when something waits and Closeout not at all.
+F2.5-guests-bulk both 318,350,350,370 318,482,350,504
+F2.6-guests-panel both 318,350,350,370 318,482,350,504

@@ -298,6 +298,8 @@ export const OVERVIEWS: Record<string, { id: number; detail: object; summary: ob
     detail: detailOf(203, "live", { event_datetime: LIVE_START, max_participants: null, reg_enddate: "2026-12-20T08:00:00+05:30" }),
     summary: summaryOf(203, "live", {
       door_open: true,
+      // F2.3 "door mode on 3 phones" (backend ask door_phones).
+      door_phones: 3,
       starts_at: LIVE_START,
       ends_at: "2026-12-20T18:00:00+05:30",
       registered: 389,
@@ -695,6 +697,15 @@ export const GUESTS = [
   guest(7, "Meera Krishnan", "meera.k@example.com", null, "attendee", "App Track", "MOA-UGU8T-QYB5B", "bounced", "2026-11-30T11:00:00+05:30"),
   guest(8, "Joel Mathew", "joel.m@example.com", "LBS Institute of Technology", "attendee", "General", "MOA-P9H5P-26N8R", "delivered", "2026-11-29T15:00:00+05:30"),
 ];
+/** F2.3 on the day: the guests' delivery words and arrival times as that frame draws them. */
+const dayIn = (hh: number, mm: number) => `2026-12-20T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00+05:30`;
+export const GUESTS_DAY: Record<string, Partial<(typeof GUESTS)[number]> & { attended_on?: string }> = {
+  g1: { attended_on: dayIn(10, 9) },
+  g2: { ticket_deliveries: sent("delivered") },
+  g3: { ticket_deliveries: sent("read") },
+  g4: { attended_on: dayIn(8, 47) },
+  g6: { ticket_deliveries: sent("delivered"), attended_on: dayIn(8, 31) },
+};
 export const deliverySummary = (n: number, missing = 3) => ({ kind: "ticket", registrations: n, revoked: 0, providers: [], channels: [{ channel: "email", sent: n - missing, failed: missing ? 1 : 0, skipped: 0, pending: 0, unsent: missing ? missing - 1 : 0 }] });
 export const guestProfile = {
   kind: "registration",

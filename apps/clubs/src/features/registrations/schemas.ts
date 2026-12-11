@@ -35,6 +35,8 @@ export const registrationSchema = z.object({
   paid_amount: z.number().nullish().catch(null),
   is_paid: z.boolean().default(false),
   is_attended: z.boolean().default(false),
+  /** When they came in. The detail has it; on the list it is a backend ask (F2.3 "In · 10:09"). */
+  attended_on: z.string().nullish(),
   is_won: z.boolean().default(false),
   /*
    * Defaulted rather than required: every row has one server-side, but a
@@ -66,7 +68,6 @@ export const registrationPageSchema = paginatedSchema(registrationSchema);
 
 /** One guest in full: the record, and everything that was sent to them. */
 export const registrationDetailSchema = registrationSchema.extend({
-  attended_on: z.string().nullish(),
   additional_details: z.record(z.unknown()).nullish(),
   certificate_issued_at: z.string().nullish(),
   certificate_revoked_at: z.string().nullish(),

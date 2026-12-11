@@ -316,7 +316,7 @@ function Body({ head, detail: d, summary, stage, now, pending, initialOpen, init
           </div>
         ) : (
           <>
-            <StatusBar eventId={eventId} day={day || after} live={day && !params.search ? { registered, inHouse: inHouse ?? 0, last15: summary?.analytics.arrivals.at(-1)?.admits ?? null } : null} notDelivered={notDelivered} delivery={delivery.data ?? null} tally={day || after ? (ticketTally.data ?? null) : null} />
+            <StatusBar eventId={eventId} day={day || after} live={day && !params.search ? { registered, inHouse: inHouse ?? 0, last15: summary?.analytics.arrivals.at(-1)?.admits ?? null, phones: summary?.door_phones ?? null } : null} notDelivered={notDelivered} delivery={delivery.data ?? null} tally={day || after ? (ticketTally.data ?? null) : null} />
 
             {/* Figma toolbar (220:7868): chips and selects, then the search 10px under them. */}
             {/* With the guest panel open (F2.6) the selects go and the search joins the chips' last row. */}
@@ -514,7 +514,7 @@ function useCount(eventId: number, q: Partial<RegistrationQuery>, enabled = true
 
 // ─── The bar above the chips ─────────────────────────────────────────────
 
-function StatusBar({ eventId, day, live, notDelivered, delivery, tally }: { tally: { delivered: number; bounced: number; complained: number } | null; eventId: number; day: boolean; live: { registered: number; inHouse: number; last15: number | null } | null; notDelivered: number | null; delivery: { registrations: number; channels: { channel: string; sent: number; failed: number; pending: number; unsent: number }[] } | null }) {
+function StatusBar({ eventId, day, live, notDelivered, delivery, tally }: { tally: { delivered: number; bounced: number; complained: number } | null; eventId: number; day: boolean; live: { registered: number; inHouse: number; last15: number | null; phones: number | null } | null; notDelivered: number | null; delivery: { registrations: number; channels: { channel: string; sent: number; failed: number; pending: number; unsent: number }[] } | null }) {
   // F2.3: on the day the strip counts the house; F2.4 (searching at the desk) and after the day it is the tickets again.
   if (live) {
     const share = live.registered ? Math.min(1, live.inHouse / live.registered) : 0;
@@ -522,7 +522,7 @@ function StatusBar({ eventId, day, live, notDelivered, delivery, tally }: { tall
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-dc-lg bg-dc-sunken px-4 py-3">
         <span className="dc-eyebrow text-dc-muted">Live</span>
         <DcDataBar share={share} track="muted" thin className="w-[220px] max-sm:w-full" />
-        <span className="dc-small min-w-0 flex-1 text-dc-ink">{[`${n(live.inHouse)} of ${n(live.registered)} in`, live.last15 != null ? `${n(live.last15)} in the last 15 minutes` : null].filter(Boolean).join(" · ")}</span>
+        <span className="dc-small min-w-0 flex-1 text-dc-ink">{[`${n(live.inHouse)} of ${n(live.registered)} in`, live.last15 != null ? `${n(live.last15)} in the last 15 minutes` : null, live.phones ? `door mode on ${n(live.phones)} ${live.phones === 1 ? "phone" : "phones"}` : null].filter(Boolean).join(" · ")}</span>
         <a href={`${V2}/events/${eventId}/day`} className="dc-small-medium text-dc-link hover:underline">
           Door →
         </a>
@@ -601,9 +601,10 @@ function GuestRow({
   const tag = ticketTag(r);
   const mark = useMarkAttendance(eventId);
   const setRole = useRoleChange(eventId);
+  // Figma F2.3: "In · 10:09" with the time they came in (attended_on), in a 24px slot like the delivery tag.
   const checkIn = r.is_attended ? (
     <DcTag tone="good" size="sm">
-      In
+      {r.attended_on ? `In · ${dayTime.format(new Date(r.attended_on))}` : "In"}
     </DcTag>
   ) : after ? (
     <DcTag tone="neutral" size="sm">
@@ -662,7 +663,7 @@ function GuestRow({
         </>
       )}
       <td className={cn("py-3 pr-3 max-md:hidden", panel && "hidden")}>{tagCell}</td>
-      <td className={cn("py-3 pr-3 max-md:p-0", panel && "hidden")}>{day || after ? checkIn : <span className="dc-mono flex h-6 items-start pt-0.5 text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
+      <td className={cn("py-3 pr-3 max-md:p-0", panel && "hidden")}>{day || after ? <span className="flex h-6 items-start">{checkIn}</span> : <span className="dc-mono flex h-6 items-start pt-0.5 text-[12px] text-dc-text">{registeredText(r.created_at, now)}</span>}</td>
       <td className={cn("py-3 pr-3 text-right max-md:p-0", panel && "xl:py-[11.57px]")} onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -740,9 +741,11 @@ function BulkBar({ eventId, eventName, rows, after, filter, canEdit, canExport, 
     URL.revokeObjectURL(a.href);
   };
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-dc-hero px-4 py-2.5 text-dc-on-dark">
+    // Figma F2.5 bulk bar: 10/16 in, 10 between, an 8px spacer after the count.
+    <div className="flex flex-wrap items-center gap-2.5 bg-dc-hero px-4 py-2.5 text-dc-on-dark">
       <Check on={false} some label="Clear the selection" onChange={onClear} />
-      <span className="dc-small-medium mr-1">{n(rows.length)} selected</span>
+      <span className="dc-small-medium">{n(rows.length)} selected</span>
+      <span className="w-2" aria-hidden="true" />
       <DcButton size="sm" icon={SendIcon} onClick={onMessage}>
         Message {n(rows.length)} {who}
       </DcButton>
@@ -773,7 +776,7 @@ function BulkBar({ eventId, eventName, rows, after, filter, canEdit, canExport, 
           Remove…
         </button>
       ) : null}
-      <button type="button" onClick={onClear} className="dc-small-medium h-8 px-2 text-dc-on-dark-muted hover:text-dc-bg">
+      <button type="button" onClick={onClear} className="dc-small-medium h-8 text-dc-on-dark-muted hover:text-dc-bg">
         Clear
       </button>
     </div>

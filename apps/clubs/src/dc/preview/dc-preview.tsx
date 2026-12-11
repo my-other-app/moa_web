@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, GUESTS_DAY, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -591,7 +591,10 @@ export function DcPreview({ screen }: { screen: string }) {
       // The guest list: the page's rows, and one-row reads for the chips' counts.
       const totals: Record<number, { all: number; inside: number; nd: number }> = { 205: { all: 214, inside: 0, nd: 0 }, 201: { all: 0, inside: 0, nd: 0 }, 202: { all: 182, inside: 0, nd: 3 }, 203: { all: 389, inside: 212, nd: 1 }, 101: { all: 389, inside: 288, nd: 1 } };
       const t0 = totals[o.id] ?? { all: 0, inside: 0, nd: 0 };
-      const rowsFor = (pick: (g: (typeof GUESTS)[number]) => boolean, attended?: boolean) => GUESTS.filter(pick).map((g) => registrationSchema.parse({ ...g, event_id: o.id, is_attended: attended ?? (o.id === 202 ? false : g.is_attended) }));
+      // F2.3 (the day, 203): its own delivery words and arrival times (Figma: Delivered, Delivered, Read, Read, …; In · 10:09 / 08:47 / 08:31).
+      // F2.5 (101 after the day) draws the same delivery words as F2.3; F2.1 (202) has its own.
+      const day203 = (g: (typeof GUESTS)[number]) => (o.id === 203 ? { ...g, ...(GUESTS_DAY[g.id] ?? {}) } : o.id === 101 ? { ...g, ticket_deliveries: GUESTS_DAY[g.id]?.ticket_deliveries ?? g.ticket_deliveries } : g);
+      const rowsFor = (pick: (g: (typeof GUESTS)[number]) => boolean, attended?: boolean) => GUESTS.filter(pick).map((g) => registrationSchema.parse({ ...day203(g), event_id: o.id, is_attended: attended ?? (o.id === 202 ? false : g.is_attended) }));
       const page = (items: unknown[], total: number, limit: number) => ({ items, total, offset: 0, limit, next: null, previous: null });
       const reg = (q: object, data: object) => qc.setQueryData([...qk.events.registrations(o.id), { eventId: o.id, offset: 0, ...q }], data, forever);
       const all = t0.all ? rowsFor(() => true) : [];
