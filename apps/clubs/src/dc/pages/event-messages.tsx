@@ -639,7 +639,7 @@ export function todayRows(updates: LiveUpdate[], messages: Message[], now: numbe
     ...updates.map((u) => ({
       id: `u-${u.id}`,
       at: u.sent_at,
-      title: u.text,
+      title: u.title && u.text !== u.title ? `${u.title}: ${u.text}` : u.text,
       meta: [`${kindLabel(u.kind)}`, `${AUDIENCE_SHORT[u.audience] ?? u.audience} ${n(u.recipients)}`, u.read_pct != null ? `read ${Math.round(u.read_pct)}%` : null].filter(Boolean).join(" · "),
       bounced: u.bounced ?? 0,
     })),

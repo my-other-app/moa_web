@@ -503,6 +503,8 @@ export const updateSchema = z.object({
   id: z.string(),
   // "food" (Food & breaks) is a backend ask (G83).
   kind: z.enum(["schedule", "room", "food", "general"]),
+  /** Batch 25: the update's own title (≤80); null on older rows and servers. */
+  title: z.string().nullish().catch(null),
   text: z.string(),
   // "not_checked_in" (Not in yet) is a backend ask.
   audience: z.enum(["checked_in", "not_checked_in", "registered"]),

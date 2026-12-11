@@ -15,7 +15,7 @@ vi.mock("@moa/app-kit", async (orig) => {
   };
 });
 
-const { updateText, creditsLine } = await import("./event-send-update");
+const { updateText, updateBody, creditsLine } = await import("./event-send-update");
 const { fetchUpdateReach } = await import("@/features/live/api");
 
 describe("F4.7 Send an update, by channel", () => {
@@ -36,5 +36,16 @@ describe("F4.7 Send an update, by channel", () => {
     const r = await fetchUpdateReach(203, "registered", ["push", "whatsapp", "email"]);
     expect(got.at(-1)).toEqual({ path: "/api/v1/events/203/live/updates/reach", query: { audience: "registered", channels: "push,whatsapp,email" } });
     expect(r.reach).toEqual({ push: 168, whatsapp: 101, email: 37, none: 83 });
+  });
+});
+
+describe("updateBody (batch 25 title)", () => {
+  it("sends the title as its own field, trimmed and at most 80", () => {
+    expect(updateBody(" Venue  change ", "Hall B now.")).toEqual({ title: "Venue change", text: "Hall B now." });
+    expect(updateBody("x".repeat(90), "m").title).toHaveLength(80);
+  });
+  it("sends the title as the text when the message is empty, and no title when there is none", () => {
+    expect(updateBody("Doors close at 10", "")).toEqual({ title: "Doors close at 10", text: "Doors close at 10" });
+    expect(updateBody("", "Only the message")).toEqual({ text: "Only the message" });
   });
 });

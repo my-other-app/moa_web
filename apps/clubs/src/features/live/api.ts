@@ -322,7 +322,7 @@ export async function fetchUpdates(eventId: number) {
   return updatesPageSchema.parse(await get(`${base(eventId)}/updates`));
 }
 
-export type UpdateBody = { kind: LiveUpdate["kind"]; text: string; audience: LiveUpdate["audience"]; channels?: UpdateChannel[] };
+export type UpdateBody = { kind: LiveUpdate["kind"]; title?: string; text: string; audience: LiveUpdate["audience"]; channels?: UpdateChannel[] };
 
 /** An update by app push alone is the body a server without channels knows; WhatsApp/email go as `channels` (backend ask, G79). */
 export async function pushUpdate(eventId: number, { channels, ...body }: UpdateBody) {

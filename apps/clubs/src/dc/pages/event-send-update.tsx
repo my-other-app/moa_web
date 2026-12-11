@@ -9,8 +9,8 @@
  * the fastest channel they have (app push, else WhatsApp, else email), with
  * the counts from GET /updates/reach (batch 13) as channels are switched.
  *
- * The server's update has no title (backend ask): the title leads the text,
- * "Venue change: We've moved…", so the locked phone's first line carries it.
+ * Batch 25: the title goes as its own field (≤80); the server heads the push
+ * "{event}: {title}". A message left empty sends the title as the text.
  */
 
 import * as React from "react";
@@ -38,12 +38,18 @@ const CHANNEL: Record<UpdateChannel, { label: string; note: string }> = {
   email: { label: "Email", note: "Neither of the above" },
 };
 
-/** What goes to the server: the title leads the one-line text (the update has no title field yet). */
+/** One line for display: the title leads the text (older rows carry it inside the text). */
 export function updateText(title: string, message: string): string {
   const t = title.trim(), m = message.trim();
   if (!t) return m;
   if (!m) return t;
   return `${t}${/[.:!?—-]$/.test(t) ? "" : ":"} ${m}`;
+}
+
+/** What goes to the server (batch 25): the title as its own field, the message as the text. */
+export function updateBody(title: string, message: string): { title?: string; text: string } {
+  const t = title.trim().replace(/\s+/g, " ").slice(0, 80), m = message.trim();
+  return t ? { title: t, text: m || t } : { text: m };
 }
 
 /** "Each person gets it once. Uses 101 WhatsApp and 37 email credits." */
@@ -95,10 +101,11 @@ function SendUpdatePage({ eventId, draft }: { eventId: number; draft?: { title?:
   const chanCount = (c: UpdateChannel) => (!channels[c] ? 0 : by?.[c] ?? null);
   const total = counts[audience];
   const text = updateText(title, message);
+  const body = updateBody(title, message);
   const canSend = Boolean(can.edit_events);
   const send = () =>
     push.mutate(
-      { kind: "general", text, audience, channels: on },
+      { kind: "general", ...body, audience, channels: on },
       { onSuccess: () => (setTitle(""), setMessage("")) },
     );
 
