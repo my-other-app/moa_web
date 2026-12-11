@@ -1,0 +1,242 @@
+{
+ "GET /api/v1/admin/leads?view=board&page=1&page_size=100": {
+  "items": [
+   {
+    "id": 1,
+    "name": "Model Engineering College",
+    "type": "college",
+    "stage": "new",
+    "city": "Kochi",
+    "owner": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "value_inr": 40000,
+    "next_follow_up": {
+     "id": 11,
+     "due_at": "2026-12-08T11:00:00+05:30",
+     "kind": "call",
+     "title": "Call"
+    },
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "value_period": "year"
+   },
+   {
+    "id": 2,
+    "name": "Byte Bazaar",
+    "type": "sponsor",
+    "stage": "new",
+    "city": "Kochi",
+    "owner": {
+     "id": 2,
+     "name": "Rahul P."
+    },
+    "value_inr": 25000,
+    "next_follow_up": null,
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "last_activity_kind": "email"
+   },
+   {
+    "id": 3,
+    "name": "Nimbus Cloud",
+    "type": "sponsor",
+    "stage": "contacted",
+    "city": "Kochi",
+    "owner": {
+     "id": 2,
+     "name": "Rahul P."
+    },
+    "value_inr": 60000,
+    "next_follow_up": null,
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "last_inbound_at": "2026-12-07T08:40:00+05:30"
+   },
+   {
+    "id": 4,
+    "name": "CUSAT IEDC",
+    "type": "college",
+    "stage": "meeting",
+    "city": "Kochi",
+    "owner": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "value_inr": 54000,
+    "next_follow_up": {
+     "id": 12,
+     "due_at": "2026-12-10T15:00:00+05:30",
+     "kind": "meeting",
+     "title": "Demo"
+    },
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "value_period": "year"
+   },
+   {
+    "id": 5,
+    "name": "Rajagiri School of Engineering",
+    "type": "college",
+    "stage": "proposal",
+    "city": "Kochi",
+    "owner": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "value_inr": 54000,
+    "next_follow_up": {
+     "id": 13,
+     "due_at": "2026-12-07T17:00:00+05:30",
+     "kind": "email",
+     "title": "Send the revised proposal"
+    },
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "value_period": "year"
+   },
+   {
+    "id": 6,
+    "name": "Arka Robotics",
+    "type": "sponsor",
+    "stage": "proposal",
+    "city": "Kochi",
+    "owner": {
+     "id": 3,
+     "name": "Kavya V."
+    },
+    "value_inr": 30000,
+    "next_follow_up": null,
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30"
+   },
+   {
+    "id": 7,
+    "name": "Kayal Labs",
+    "type": "club",
+    "stage": "won",
+    "city": "Kochi",
+    "owner": {
+     "id": 2,
+     "name": "Rahul P."
+    },
+    "value_inr": 24000,
+    "next_follow_up": null,
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "plan_name": "Pro yearly",
+    "closed_at": "2026-12-02T16:00:00+05:30"
+   },
+   {
+    "id": 8,
+    "name": "Ocean Ed",
+    "type": "company",
+    "stage": "lost",
+    "city": "Kochi",
+    "owner": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "value_inr": null,
+    "next_follow_up": null,
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "lost_reason": "price",
+    "lost_note": "went elsewhere",
+    "closed_at": "2026-11-28T16:00:00+05:30"
+   }
+  ],
+  "total": 32,
+  "by_stage": {
+   "new": 8,
+   "contacted": 5,
+   "proposal": 3,
+   "won": 12,
+   "lost": 4
+  },
+  "value_by_stage": {
+   "new": 120000,
+   "contacted": 246000,
+   "proposal": 216000,
+   "won": 260000
+  },
+  "open_value_inr": 582000
+ },
+ "GET /api/v1/admin/leads?view=table&owner=1&page=1&page_size=1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "Model Engineering College",
+    "type": "college",
+    "stage": "new",
+    "city": "Kochi",
+    "owner": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "value_inr": 40000,
+    "next_follow_up": {
+     "id": 11,
+     "due_at": "2026-12-08T11:00:00+05:30",
+     "kind": "call",
+     "title": "Call"
+    },
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "value_period": "year"
+   }
+  ],
+  "total": 7,
+  "by_stage": {}
+ },
+ "GET /api/v1/admin/leads?view=table&due=overdue&page=1&page_size=1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "Model Engineering College",
+    "type": "college",
+    "stage": "new",
+    "city": "Kochi",
+    "owner": {
+     "id": 1,
+     "name": "Nikhil Varma"
+    },
+    "value_inr": 40000,
+    "next_follow_up": {
+     "id": 11,
+     "due_at": "2026-12-08T11:00:00+05:30",
+     "kind": "call",
+     "title": "Call"
+    },
+    "overdue": false,
+    "contacts_count": 1,
+    "updated_at": "2026-12-06T12:00:00+05:30",
+    "value_period": "year"
+   }
+  ],
+  "total": 3,
+  "by_stage": {}
+ },
+ "GET /api/v1/admin/leads/lost-reasons": [
+  {
+   "id": 1,
+   "key": "price",
+   "label": "Price"
+  },
+  {
+   "id": 2,
+   "key": "no_budget",
+   "label": "No budget"
+  }
+ ]
+}

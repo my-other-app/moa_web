@@ -121,9 +121,9 @@ export const V2_NAV: V2Group[] = [
     icon: TrendingUpIcon,
     items: [
       it("leads", "Leads", "/leads", "/teamwork/leads", { probe: "teamwork" }),
-      it("team-reports", "Team reports", "/team-reports", "/teamwork/reports", { probe: "teamwork" }),
-      // O3: Team settings under Sales, as drawn (G31: its own item).
-      it("team-settings", "Team settings", "/team-settings", "/teamwork/settings", { probe: "teamwork" }),
+      // O3: Team settings under Sales, as drawn: no item of its own; Team reports' header button opens it
+      // and the item stays lit there (TS1, G31).
+      it("team-reports", "Team reports", "/team-reports", "/teamwork/reports", { probe: "teamwork", also: [`${V2}/team-settings`, "/teamwork/settings"] }),
     ],
   },
   {
@@ -152,7 +152,7 @@ export const V2_PAGES = {
 } as const;
 
 /** Items with a v2 page. Kept here so one line flips an item over when its page lands. */
-export const BUILT = new Set<string>(["people", "organisations", "clubs", "events", "speakers", "badges", "payments", "avatars", "topics", "activity", "delivery", "trash", "payouts", "disputes", "leads", "team-reports", "team-settings", "settings", "jobs", "developers", "money-overview", "plans", "push", "announcements", "backups", "admins", "my-day", "support", "mail", "whatsapp", "flagged"]);
+export const BUILT = new Set<string>(["people", "organisations", "clubs", "events", "speakers", "badges", "payments", "avatars", "topics", "activity", "delivery", "trash", "payouts", "disputes", "leads", "team-reports", "settings", "jobs", "developers", "money-overview", "plans", "push", "announcements", "backups", "admins", "my-day", "support", "mail", "whatsapp", "flagged"]);
 
 export interface NavGate {
   role: RoleOrNone;

@@ -1,26 +1,32 @@
 "use client";
 
 /**
- * L1 Leads (707:10541) on GET /admin/leads: Board / Table / Mine /
- * Follow-up due, search, type, sort (table), server paging; stage moves
- * through today's mover (Lost asks why, a move with no follow-up asks for
- * one); Import, New lead. A card opens today's lead page until LD1.
+ * L1 Leads (707:10541) on GET /admin/leads: Board / Table / Mine (count) /
+ * Follow-up due (count). The board is Figma's five columns (New, Talking =
+ * Contacted + Meeting, Proposal = Proposal + Negotiation, Won, Lost), each
+ * with its count and ₹; a card shows type · value, the owner and its corner
+ * (cardStatus). Drag a card to another column to move it through today's
+ * mover (Lost asks why, a move with no follow-up asks for one); the lead page
+ * moves stages too. Search, type and sort live on the table views (Figma's
+ * board draws none). Import, New lead.
  *
- * Waits on backend: ₹ per stage column and "₹ open in the pipeline"
- * (by_stage has counts only).
+ * Proposed (optional): page `value_by_stage`, `open_value_inr`; rows
+ * `value_period`, `plan_name`, `closed_at`, `lost_reason`, `lost_note`,
+ * `last_inbound_at`, `last_activity_kind`. Without them the board adds up the
+ * cards it has (and drops ₹ when it holds only the first 100).
  */
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useListParams } from "@moa/app-kit";
-import { DcButton, DcPanel, DcSearchField, DcSelect, DcTag } from "@moa/dc";
+import { DcAvatar, DcButton, DcPanel, DcSearchField, DcSelect, DcTag } from "@moa/dc";
 
-import { ImportDialog, NewLeadDialog, STAGES, STAGE_LABEL, byStage, stageLabel, useLeads, useStageMover, type LeadQuery, type LeadRow } from "@/features/leads";
-import { useTeamRights } from "@/features/teamwork";
-import { ListScreen, ViewChips, countEyebrow, dayLabel, rupees } from "../ui/list-screen";
+import { ImportDialog, NewLeadDialog, stageLabel, useLeads, useStageMover, type LeadQuery, type LeadRow, type Stage } from "@/features/leads";
+import { useLostReasons, useTeamRights, words } from "@/features/teamwork";
+import { ListScreen, ViewChips, countEyebrow, dayLabel, rupees, shortDayLabel } from "../ui/list-screen";
 import { AdminPageHeader } from "../ui/page-header";
 import { SectionError, SectionLoading } from "../ui/section";
-import { ListRow, PersonCell } from "../ui/table";
+import { ListRow, PersonCell, initialsOf } from "../ui/table";
 
 type View = "board" | "table" | "mine" | "due";
 const VIEWS = [
@@ -28,7 +34,7 @@ const VIEWS = [
   { id: "table", label: "Table" },
   { id: "mine", label: "Mine" },
   { id: "due", label: "Follow-up due" },
-] as const;
+] as const satisfies readonly { id: View; label: string }[];
 const SORTS = [
   { value: "", label: "Latest activity" },
   { value: "value", label: "Biggest first" },
@@ -36,7 +42,6 @@ const SORTS = [
   { value: "name", label: "Name A–Z" },
 ] as const;
 const GRID = "grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)]";
-const STAGE_OPTIONS = STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s] }));
 
 export function leadsQuery(view: View, meId: number | null, q: string, type: string | undefined, sort: string | undefined, page: number, pageSize: number): LeadQuery {
   const known = SORTS.some((s) => s.value === sort) && sort ? sort : undefined;
@@ -53,23 +58,69 @@ export function leadsQuery(view: View, meId: number | null, q: string, type: str
   };
 }
 
-function cardMeta(l: LeadRow): string {
-  return [l.type.charAt(0).toUpperCase() + l.type.slice(1), l.value_inr ? rupees(l.value_inr) : null].filter(Boolean).join(" · ");
+/** Figma's five board columns over the server's seven stages: Talking holds Contacted + Meeting, Proposal holds Proposal + Negotiation. */
+export const BOARD_COLUMNS = [
+  { id: "new", label: "New", stages: ["new"] },
+  { id: "talking", label: "Talking", stages: ["contacted", "meeting"] },
+  { id: "proposal", label: "Proposal", stages: ["proposal", "negotiation"] },
+  { id: "won", label: "Won", stages: ["won"] },
+  { id: "lost", label: "Lost", stages: ["lost"] },
+] as const satisfies readonly { id: string; label: string; stages: readonly Stage[] }[];
+
+const TZ = "Asia/Kolkata";
+const ymd = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: TZ });
+const typeWord = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "College · ₹40,000/yr"; a won club's plan ("Club · Pro yearly"); a lost lead's note ("Company · went elsewhere"). */
+export function cardMeta(l: LeadRow): string {
+  const value = l.value_inr ? `${rupees(l.value_inr)}${l.value_period === "year" ? "/yr" : ""}` : null;
+  const second = l.stage === "won" && l.plan_name ? l.plan_name : l.stage === "lost" && l.lost_note ? l.lost_note : value;
+  return [typeWord(l.type), second].filter(Boolean).join(" · ");
 }
 
-function Card({ l, onOpen, onMove }: { l: LeadRow; onOpen: () => void; onMove: (to: string) => void }) {
+/**
+ * The card's corner: won → "Won 2 Dec"; lost → the reason; they wrote today →
+ * amber "Wrote today"; a follow-up due today → amber "Due today", past → red
+ * "Overdue", this week → "Call Tue", later → "Call 18 Dec"; else our last step
+ * ("Email sent") or "Waiting".
+ */
+export function cardStatus(l: LeadRow, reasons: ReadonlyMap<string, string>, now = new Date()): { tag?: "warn" | "bad"; text: string } {
+  const day = (iso: string) => new Date(iso);
+  if (l.stage === "won") return { text: `Won ${shortDayLabel(l.closed_at ?? l.updated_at, now)}` };
+  if (l.stage === "lost") return { text: l.lost_reason ? (reasons.get(l.lost_reason) ?? words(l.lost_reason)) : "Lost" };
+  if (l.last_inbound_at && ymd(day(l.last_inbound_at)) === ymd(now)) return { tag: "warn", text: "Wrote today" };
+  const f = l.next_follow_up;
+  if (f?.due_at) {
+    const due = day(f.due_at);
+    if (ymd(due) === ymd(now)) return { tag: "warn", text: "Due today" };
+    if (l.overdue || due < now) return { tag: "bad", text: "Overdue" };
+    const what = f.title || words(f.kind);
+    const days = (Date.parse(ymd(due)) - Date.parse(ymd(now))) / 86_400_000;
+    return { text: `${what} ${days < 7 ? due.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short" }) : shortDayLabel(f.due_at, now)}` };
+  }
+  const sent: Record<string, string> = { email: "Email sent", whatsapp: "WhatsApp sent", call: "Called", meeting: "Met" };
+  return { text: (l.last_activity_kind && sent[l.last_activity_kind]) || "Waiting" };
+}
+
+function Card({ l, reasons, onOpen }: { l: LeadRow; reasons: ReadonlyMap<string, string>; onOpen: () => void }) {
+  const st = cardStatus(l, reasons);
   return (
-    <div className="flex flex-col gap-2 rounded-dc-img border border-dc-line bg-dc-bg p-3">
-      <button type="button" onClick={onOpen} className="flex flex-col gap-0.5 text-left">
-        <span className="dc-small-medium text-dc-ink">{l.name}</span>
-        <span className="dc-caption text-dc-muted">{cardMeta(l)}</span>
-      </button>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {l.next_follow_up ? <DcTag tone={l.overdue ? "bad" : "neutral"}>{l.next_follow_up.title || dayLabel(l.next_follow_up.due_at)}</DcTag> : null}
-        <span className="dc-caption ml-auto text-dc-muted">{l.owner?.name ?? "No owner"}</span>
-      </div>
-      <DcSelect label={`Stage of ${l.name}`} value={l.stage} options={STAGE_OPTIONS} onChange={(v) => onMove(String(v))} />
-    </div>
+    <button
+      type="button"
+      draggable
+      onDragStart={(e) => e.dataTransfer.setData("text/x-lead", String(l.id))}
+      onClick={onOpen}
+      aria-label={`Open ${l.name}`}
+      className="flex flex-col gap-1.5 rounded-dc-img border border-dc-line bg-dc-bg px-3 py-2.5 text-left hover:border-dc-line-hover"
+    >
+      <span className="dc-small-medium text-dc-ink">{l.name}</span>
+      <span className="dc-caption truncate text-dc-text">{cardMeta(l)}</span>
+      <span className="flex w-full items-center gap-1.5">
+        <DcAvatar text={initialsOf(l.owner?.name, "–")} size={24} />
+        <span className="flex-1" />
+        {st.tag ? <DcTag tone={st.tag}>{st.text}</DcTag> : <span className="dc-caption truncate text-dc-muted">{st.text}</span>}
+      </span>
+    </button>
   );
 }
 
@@ -86,17 +137,21 @@ export function Leads() {
   const mover = useStageMover();
   const [adding, setAdding] = React.useState(false);
   const [importing, setImporting] = React.useState(false);
-  const open = (l: LeadRow) => router.push(`/v2/leads/${l.id}`);
+  const openLead = (l: LeadRow) => router.push(`/v2/leads/${l.id}`);
+  const lostReasons = useLostReasons(view === "board");
+  const reasons = React.useMemo(() => new Map((lostReasons.data ?? []).flatMap((r) => [[r.key ?? r.label, r.label] as const, [r.label, r.label] as const])), [lostReasons.data]);
+  const mine = useLeads(leadsQuery("mine", rights.meId, "", undefined, undefined, 1, 1), rights.meId != null);
+  const due = useLeads(leadsQuery("due", rights.meId, "", undefined, undefined, 1, 1));
   const move = (l: LeadRow, to: string) => mover.request({ id: l.id, name: l.name, stage: l.stage, ownerId: l.owner?.id }, to);
   const page = leads.data ? { items: leads.data.items, total: leads.data.total } : undefined;
   const actions = rights.createLeads ? (
     <>
-      <DcButton size="sm" onClick={() => setImporting(true)}>Import</DcButton>
-      <DcButton size="sm" tone="dark" onClick={() => setAdding(true)}>New lead</DcButton>
+      <DcButton tone="ghost" onClick={() => setImporting(true)}>Import</DcButton>
+      <DcButton onClick={() => setAdding(true)}>New lead</DcButton>
     </>
   ) : null;
   const header = {
-    views: <ViewChips views={VIEWS} value={view} onPick={(x) => params.setParam("view", x === "board" ? undefined : x)} />,
+    views: <ViewChips views={VIEWS.map((x) => ({ ...x, count: x.id === "mine" ? mine.data?.total : x.id === "due" ? due.data?.total : undefined }))} value={view} onPick={(x) => params.setParam("view", x === "board" ? undefined : x)} />,
     filters: (
       <>
         <DcSearchField value={params.searchInput} onChange={params.setSearchInput} placeholder="Name, city…" label="Search leads" className="min-w-60 flex-1" />
@@ -114,30 +169,44 @@ export function Leads() {
   );
 
   if (view === "board") {
-    const cols = byStage(leads.data?.items ?? []);
+    const data = leads.data;
+    const capped = (data?.items.length ?? 0) >= query.pageSize;
+    const cols = BOARD_COLUMNS.map((c) => {
+      const items = (data?.items ?? []).filter((l) => (c.stages as readonly string[]).includes(l.stage));
+      const count = c.stages.reduce((a, st) => a + (data?.by_stage[st] ?? 0), 0) || items.length;
+      const told = data?.value_by_stage ? c.stages.reduce((a, st) => a + (data.value_by_stage?.[st] ?? 0), 0) : null;
+      return { ...c, items, count, value: told ?? (capped ? null : items.reduce((a, l) => a + (l.value_inr ?? 0), 0)) };
+    });
+    const open = data?.open_value_inr ?? (capped ? null : cols.filter((c) => c.id !== "won" && c.id !== "lost").reduce((a, c) => a + (c.value ?? 0), 0));
+    const drop = (c: (typeof cols)[number]) => (e: React.DragEvent) => {
+      e.preventDefault();
+      const l = data?.items.find((x) => String(x.id) === e.dataTransfer.getData("text/x-lead"));
+      if (l && !(c.stages as readonly string[]).includes(l.stage)) move(l, c.stages[0]);
+    };
     return (
-      <div className="flex flex-col gap-5">
-        <AdminPageHeader title="Leads" subtitle="Colleges, companies and sponsors we’re talking to" actions={actions} />
+      <div className="flex flex-col gap-6">
+        <AdminPageHeader title="Leads" subtitle={`Colleges, companies and sponsors we’re talking to${open ? ` · ${rupees(open)} open in the pipeline` : ""}`} actions={actions} />
         {header.views}
-        <div className="flex flex-wrap items-center gap-2">{header.filters}</div>
         {leads.isError ? (
           <DcPanel>
             <SectionError what="Leads" error={leads.error} onRetry={() => void leads.refetch()} retrying={leads.isFetching} />
           </DcPanel>
-        ) : !leads.data ? (
+        ) : !data ? (
           <DcPanel>
             <SectionLoading rows={5} />
           </DcPanel>
         ) : (
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {STAGES.map((s) => (
-              <section key={s} aria-label={STAGE_LABEL[s]} className="flex w-64 shrink-0 flex-col gap-2 rounded-dc-xl bg-dc-sunken p-2">
-                <header className="flex items-center justify-between px-1 py-1">
-                  <span className="dc-small-medium text-dc-ink">{STAGE_LABEL[s]}</span>
-                  <span className="dc-mono text-dc-muted">{leads.data.by_stage[s] ?? cols[s].length}</span>
+          <div className="grid grid-cols-[repeat(5,minmax(180px,1fr))] items-start gap-3 overflow-x-auto pb-px">
+            {cols.map((c) => (
+              <section key={c.id} aria-label={c.label} onDragOver={(e) => e.preventDefault()} onDrop={drop(c)} className="flex flex-col gap-2 rounded-dc-lg bg-dc-sunken px-2.5 py-3">
+                <header className="flex h-7 items-center gap-1.5 px-1">
+                  <span className="dc-small-medium text-dc-ink">{c.label}</span>
+                  <DcTag tone="neutral" dot={false} className="min-w-7 justify-center">{c.count.toLocaleString("en-IN")}</DcTag>
+                  <span className="flex-1" />
+                  {c.id !== "lost" && c.value != null ? <span className="dc-caption text-dc-muted">{rupees(c.value)}</span> : null}
                 </header>
-                {cols[s].length === 0 ? <p className="dc-caption px-1 text-dc-muted">None</p> : cols[s].map((l) => <Card key={l.id} l={l} onOpen={() => open(l)} onMove={(to) => move(l, to)} />)}
-                {(leads.data.by_stage[s] ?? 0) > cols[s].length ? <p className="dc-caption px-1 text-dc-muted">+{(leads.data.by_stage[s] ?? 0) - cols[s].length} more in Table</p> : null}
+                {c.items.length === 0 ? <p className="dc-caption px-1 text-dc-muted">None</p> : c.items.map((l) => <Card key={l.id} l={l} reasons={reasons} onOpen={() => openLead(l)} />)}
+                {capped && c.count > c.items.length ? <p className="dc-caption px-1 text-dc-muted">+{(c.count - c.items.length).toLocaleString("en-IN")} more in Table</p> : null}
               </section>
             ))}
           </div>
@@ -166,7 +235,7 @@ export function Leads() {
       pageSize={params.pageSize}
       onPage={params.setPage}
       renderRow={(l) => (
-        <ListRow key={l.id} grid={GRID} onOpen={() => open(l)} label={`Open ${l.name}`}>
+        <ListRow key={l.id} grid={GRID} onOpen={() => openLead(l)} label={`Open ${l.name}`}>
           <PersonCell name={l.name} sub={[l.type, l.city].filter(Boolean).join(" · ")} />
           <span>{stageLabel(l.stage)}</span>
           <span className="dc-mono">{l.value_inr ? rupees(l.value_inr) : "—"}</span>

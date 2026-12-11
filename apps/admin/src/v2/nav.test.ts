@@ -43,9 +43,9 @@ describe("roles (O1)", () => {
 });
 
 describe("nav", () => {
-  it("has Home plus seven groups and 31 pages (Team settings under Sales, O3)", () => {
+  it("has Home plus seven groups and 30 pages (Team settings opens from Team reports, O3 / G31)", () => {
     expect(V2_NAV.map((g) => g.label)).toEqual(["Home", "Needs you", "Platform", "Money", "Catalogue", "Outreach", "Sales", "System"]);
-    expect(V2_NAV.reduce((n, g) => n + g.items.length, 0)).toBe(31);
+    expect(V2_NAV.reduce((n, g) => n + g.items.length, 0)).toBe(30);
   });
 
   it("drops items whose tool the backend lacks, and a group left empty", () => {

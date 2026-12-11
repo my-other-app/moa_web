@@ -58,6 +58,17 @@ export const leadRowSchema = z.object({
   overdue: z.boolean().catch(false),
   contacts_count: z.coerce.number().catch(0),
   updated_at: z.string().nullish(),
+  /** Proposed (L1 board card, optional): "year" draws the value as "₹40,000/yr". */
+  value_period: z.string().nullish(),
+  /** Proposed (L1): the plan a won club took ("Pro yearly"), and when the lead was won or lost. */
+  plan_name: z.string().nullish(),
+  closed_at: z.string().nullish(),
+  /** L1 Lost cards: the reason's key and the note ("went elsewhere"); proposed on the list rows. */
+  lost_reason: z.string().nullish(),
+  lost_note: z.string().nullish(),
+  /** Proposed (L1): when they last wrote to us, and the kind of our last step ("email" → "Email sent"). */
+  last_inbound_at: z.string().nullish(),
+  last_activity_kind: z.string().nullish(),
 });
 export type LeadRow = z.infer<typeof leadRowSchema>;
 
@@ -65,6 +76,9 @@ export const leadPageSchema = z.object({
   items: z.array(leadRowSchema),
   total: z.coerce.number().catch(0),
   by_stage: z.record(z.coerce.number()).catch({}),
+  /** Proposed (L1, optional): ₹ per stage and ₹ open in the pipeline; without them the board adds up the cards it has. */
+  value_by_stage: z.record(z.coerce.number()).nullish(),
+  open_value_inr: z.coerce.number().nullish(),
 });
 export type LeadPage = z.infer<typeof leadPageSchema>;
 
