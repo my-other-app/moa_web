@@ -931,6 +931,19 @@ export const deliveryRows = {
     drow("d7", "Hiba N.", "hiba.n@example.com", "ticket", "email", "sent", null, 0.22),
   ],
 };
+/** F4.5 (owner 11 Dec: the log after the event): Meera's address bounced, Joel isn't on WhatsApp, Sneha's mailbox is full, Arun marked it as spam but read it in the app. */
+export const deliveryRowsAfter = [
+  drow("f1", "Meera Krishnan", "meera.krishnan@example.com", "ticket", "email", "sent", "bounced", 30, "Recipient address rejected: mailbox does not exist"),
+  drow("f2", "Joel Mathew", "+91 ••••• •••41", "ticket", "whatsapp", "failed", null, 28, "Not on WhatsApp"),
+  drow("f3", "Sneha Thomas", "sneha.t@example.com", "message", "email", "sent", "bounced", 20, "Mailbox full", "Reminder"),
+  { ...drow("f4", "Arun Nair", "arun.nair@example.com", "ticket", "email", "sent", "complained", 26, "Marked as spam"), read_in_app: true },
+];
+/** Sent 2,880 = 865 tickets + 2,015 messages; 411 delivered of 418 reported; 2,462 waiting; 3 bounced, 1 spam, 3 not delivered. */
+export const F45_TALLIES = {
+  ticket: { sent: 865, delivered: 300, awaiting: 560, bounced: 2, complained: 1, failed: 0, skipped: 0, pending: 0 },
+  certificate: { sent: 0, delivered: 0, awaiting: 0, bounced: 0, complained: 0, failed: 0, skipped: 0, pending: 0 },
+  message: { sent: 2015, delivered: 111, awaiting: 1902, bounced: 1, complained: 0, failed: 0, skipped: 0, pending: 0 },
+};
 export const tally = (sent: number, delivered: number, awaiting: number, bounced: number, failed: number, pending = 0) => ({ sent, delivered, awaiting, bounced, complained: 0, failed, skipped: 0, pending });
 
 /** Event day › Door (F5): the door team, the admissions, the day's figures. */

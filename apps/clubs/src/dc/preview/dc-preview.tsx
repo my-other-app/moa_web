@@ -63,7 +63,7 @@ import { cancelKey, cancelStateSchema } from "@/features/event-cancel";
 import { eventAnalyticsSchema } from "@/features/registrations";
 
 import { PreviewFiguresContext } from "./figures";
-import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
+import { AGENDAS, FIGMA_FIGURES, figmaDecidedPage, figmaOneByOnePage, GUESTS, deliveryRows, tally, emailContext, journeyTemplates, reviewEmails, doorTeam, checkInLog, DEVICES, cardSummary, PRINTERS, printQueue, printJobs, liveUpdates, updateReach, deliveryRowsAfter, F45_TALLIES, liveRoom, activities, swag, closeout, sentMessages, sentMessagesDay, afterEvent, payments205, requestPage, deliverySummary, guestProfile, LINKS, SHARE_KITS, posterBoard, posterSettings, posterStats, socialAccounts, socialPlatformsOn, socialPosts, linkDetail, LAYOUTS, PARTNERS, accessList, cohostListing, volunteers, sponsorMoney, OVERVIEWS, TICKETS, formAnswered, gatewayNotConnected, overviewAnalytics, clubPulse, eventsFigures, geminiRow, homeOverview, seasonRows, seasonFigures, myClub, pendingInvites, previewUser, followersList, followersInsights, clubSpeakers, speakerDetail, contactsPage } from "./fixtures";
 import { requestPageSchema } from "@/features/requests";
 import { eventPaymentsSchema } from "@/features/event-payments";
 import { afterEventSchema, emailContextSchema, messagePageSchema, reviewEmailsSchema, templatesSchema } from "@/features/emails";
@@ -239,8 +239,9 @@ const PATHS: Record<string, string> = {
   "automatic-after": "/v2/events/101/messages/automatic",
   "automatic-resend": "/v2/events/202/messages/automatic",
   "email-edit": "/v2/events/202/messages/automatic/review/request_received",
-  log: "/v2/events/101/messages/log",
-  "log-fix": "/v2/events/101/messages/log",
+  log: "/v2/events/202/messages/log",
+  "log-after": "/v2/events/101/messages/log",
+  "log-fix": "/v2/events/202/messages/log",
   "log-sending": "/v2/events/203/messages/log",
 };
 
@@ -395,8 +396,11 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   "automatic-after": () => <DcEventAutomaticEmails eventId={101} />,
   "automatic-resend": () => <DcEventAutomaticEmails eventId={202} resend="REQUEST_APPROVED" />,
   "email-edit": () => <DcEventEmailEdit eventId={202} stage="request_received" />,
-  log: () => <DcEventDeliveryLog eventId={101} />,
-  "log-fix": () => <DcEventDeliveryLog eventId={101} fix="d1" />,
+  // F29.1/F29.2 (before the day, owner 11 Dec): the upcoming event's log.
+  log: () => <DcEventDeliveryLog eventId={202} />,
+  // Figma F4.5: the closed event's log, problems first, Meera's address open to fix.
+  "log-after": () => <DcEventDeliveryLog eventId={101} fix="f1" />,
+  "log-fix": () => <DcEventDeliveryLog eventId={202} fix="d1" />,
   "log-sending": () => <DcEventDeliveryLog eventId={203} />,
 };
 
@@ -683,10 +687,13 @@ export function DcPreview({ screen }: { screen: string }) {
       const sendingNow = o.id === 203;
       // F2.4/F2.5/F2.6: the day event (203) and the closed one (101) have every ticket out: 388 delivered, 1 bounced (Figma's numbers).
       const tallies: Record<string, ReturnType<typeof tally>> = { ticket: o.id === 203 || o.id === 101 ? tally(389, 388, 0, 1, 0) : tally(865, 411, 447, 2, 1), certificate: tally(0, 0, 0, 0, 0), message: tally(2015, 0, 2015, 1, 0, sendingNow ? 35 : 0) };
+      // F4.5 (after the event): 865 tickets + 2,015 messages, 411 of 418 reported delivered, 3 bounced + 4 more that didn't arrive.
+      const after = screen === "log-after" && o.id === 101;
+      if (after) Object.assign(tallies, F45_TALLIES);
       const dl = (q: object, items: unknown[], t: ReturnType<typeof tally>, total = items.length) => qc.setQueryData([...qk.events.detail(o.id), "deliveries", "log", { eventId: o.id, ...q }], deliveryLogSchema.parse({ items, total, page: 1, page_size: (q as { pageSize: number }).pageSize, tally: t }), forever);
       for (const k of ["ticket", "certificate", "message"]) dl({ kind: k, page: 1, pageSize: 1 }, [], tallies[k]!);
       const sum = tally(2880, 411, 2462, 3, 1, sendingNow ? 35 : 0);
-      dl({ kind: undefined, problem: true, search: undefined, page: 1, pageSize: 50 }, deliveryRows.problems, sum);
+      dl({ kind: undefined, problem: true, search: undefined, page: 1, pageSize: 50 }, after ? deliveryRowsAfter : deliveryRows.problems, sum);
       dl({ kind: undefined, problem: false, search: undefined, page: 1, pageSize: 50 }, [...deliveryRows.good, ...deliveryRows.problems], sum, 2880);
       const ps = PARTNERS[o.id];
       if (ps) qc.setQueryData(eventPartnersKey(o.id), ps.map((x) => eventPartnerSchema.parse(x)), forever);

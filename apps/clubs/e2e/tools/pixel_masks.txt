@@ -39,3 +39,5 @@ F8.6-tickets-money both 690,132,790,154 398,884,1000,1068
 # "Only people inside · 164" / "not here yet · 142" (F4.3: 212 in the house, 177 not in yet; we show the live counts); and Figma's focused
 # Message box (2px link edge) where we keep our one focus style (decision 5), so the box is masked.
 F4.7-send-an-update-by-channel both 715,134,800,152 540,436,640,458 585,512,700,534 416,771,1000,817
+# Owner, 11 Dec (decision 5): F4.5 draws Meera's address field focused (1.5px link edge); we keep our one focus style, so the field is masked.
+F4.5-delivery-log both 1122,532,1297,568

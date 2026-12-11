@@ -103,7 +103,7 @@ export const MESSAGES: DcFrame[] = [
   { name: "F4.2-messages-compose", preview: "messages-compose", width: 1440, height: 1032, light: "224:13500", dark: "252:39847", now: FIGMA_BEFORE },
   { name: "F4.3-messages-update", preview: "messages-live", width: 1440, height: 967, light: "225:13322", dark: "252:40140", now: FIGMA_DAY },
   { name: "F4.4-messages-after", preview: "messages-after", width: 1440, height: 963, light: "225:13978", dark: "252:40303", now: FIGMA_AFTER },
-  { name: "F4.5-delivery-log", preview: "log", width: 1440, height: 963, light: "225:14626", dark: "252:40370", now: FIGMA_BEFORE },
+  { name: "F4.5-delivery-log", preview: "log-after", width: 1440, height: 963, light: "225:14626", dark: "252:40370", now: FIGMA_AFTER },
   { name: "F4.7-send-an-update-by-channel", preview: "send-update", width: 1440, height: 963, light: "252:38537", dark: "252:40222", now: FIGMA_DAY },
 ];
 
@@ -132,8 +132,8 @@ export const MEASURE: DcFrame[] = [
   { name: "F27.2-paid-tickets-need-payments-fir", preview: "features-paid", width: 1440, height: 1215, light: "291:53647", dark: "291:55010", now: FIGMA_BEFORE },
   { name: "F28.1-guests-spread-the-word", preview: "posters", width: 1440, height: 996, light: "292:54300", dark: "292:55469", now: FIGMA_BEFORE },
   { name: "F28.2-i-was-there", preview: "posters-closed", width: 1440, height: 963, light: "292:54912", dark: "292:55583", now: FIGMA_AFTER },
-  { name: "F29.1-problems-first", preview: "log", width: 1440, height: 963, light: "292:55651", dark: "292:57211", now: FIGMA_DAY },
-  { name: "F29.2-fix-and-resend", preview: "log-fix", width: 1440, height: 963, light: "292:56258", dark: "292:57296", now: FIGMA_DAY },
+  { name: "F29.1-problems-first", preview: "log", width: 1440, height: 963, light: "292:55651", dark: "292:57211", now: FIGMA_BEFORE },
+  { name: "F29.2-fix-and-resend", preview: "log-fix", width: 1440, height: 963, light: "292:56258", dark: "292:57296", now: FIGMA_BEFORE },
   { name: "F29.3-sending-right-now", preview: "log-sending", width: 1440, height: 963, light: "292:56649", dark: "292:57413", now: FIGMA_DAY },
   { name: "F30.1-grouped-by-event", preview: "bell", width: 1440, height: 975, light: "293:56331", dark: "293:56978", now: FIGMA_BEFORE },
   { name: "F32.1-none-yet", preview: "sponsors-empty", width: 1440, height: 963, light: "302:61757", dark: "302:65341", now: FIGMA_BEFORE },

@@ -107,6 +107,8 @@ export const deliveryLogRowSchema = z.object({
   attempts: z.number().default(0),
   sent_at: z.string().nullish(),
   outcome_at: z.string().nullish(),
+  /** Backend ask (F4.5): the guest read it in the app anyway ("Leave it — they read it in the app"). */
+  read_in_app: z.boolean().nullish().catch(null),
   ...via,
 });
 export type DeliveryLogRow = z.infer<typeof deliveryLogRowSchema>;
