@@ -40,7 +40,7 @@ export function useCreateDoor(eventId: number) {
 export function useUpdateDoor(eventId: number) {
   const refresh = useRefreshTeam(eventId);
   return useMutation({
-    mutationFn: ({ doorId, ...body }: { doorId: string; name?: string; kind?: DoorKind; active?: boolean; sort_order?: number; link_can_walkup?: boolean }) => updateDoor(eventId, doorId, body),
+    mutationFn: ({ doorId, ...body }: { doorId: string; name?: string; kind?: DoorKind; active?: boolean; sort_order?: number; link_can_walkup?: boolean; link_can_merch?: boolean }) => updateDoor(eventId, doorId, body),
     onSuccess: refresh,
     onError: toastError,
   });
@@ -61,7 +61,7 @@ export function useDeleteDoor(eventId: number) {
 export function useIssueGateLink(eventId: number) {
   const refresh = useRefreshTeam(eventId);
   return useMutation({
-    mutationFn: ({ doorId, ...body }: { doorId: string; can_walkup: boolean; days?: number }) => issueGateLink(eventId, doorId, body),
+    mutationFn: ({ doorId, ...body }: { doorId: string; can_walkup: boolean; can_merch?: boolean; days?: number }) => issueGateLink(eventId, doorId, body),
     onSuccess: refresh,
     onError: toastError,
   });

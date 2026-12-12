@@ -12,7 +12,7 @@ export async function createDoor(eventId: number, body: { name: string; kind: Do
   return doorSchema.parse(await api.post<unknown>(`${base(eventId)}/doors`, body));
 }
 
-export async function updateDoor(eventId: number, doorId: string, body: { name?: string; kind?: DoorKind; active?: boolean; sort_order?: number; link_can_walkup?: boolean }) {
+export async function updateDoor(eventId: number, doorId: string, body: { name?: string; kind?: DoorKind; active?: boolean; sort_order?: number; link_can_walkup?: boolean; link_can_merch?: boolean }) {
   return doorSchema.parse(await api.patch<unknown>(`${base(eventId)}/doors/${encodeURIComponent(doorId)}`, body));
 }
 
@@ -20,7 +20,7 @@ export async function deleteDoor(eventId: number, doorId: string) {
   await api.del<unknown>(`${base(eventId)}/doors/${encodeURIComponent(doorId)}`);
 }
 
-export async function issueGateLink(eventId: number, doorId: string, body: { can_walkup: boolean; days?: number }) {
+export async function issueGateLink(eventId: number, doorId: string, body: { can_walkup: boolean; can_merch?: boolean; days?: number }) {
   return linkSchema.parse(await api.post<unknown>(`${base(eventId)}/doors/${encodeURIComponent(doorId)}/link`, body));
 }
 

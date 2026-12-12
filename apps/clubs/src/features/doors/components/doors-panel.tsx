@@ -78,11 +78,14 @@ function GateLinkBody({
   // A station or swag desk registers nobody: its link scans tickets only.
   const quest = door.purpose ?? null;
   const [walkup, setWalkup] = React.useState(quest ? false : (door.link?.can_walkup ?? false));
+  // Its own switch, and a swag desk's link wants it most: handing swag over
+  // was out of a link's reach, so only a signed-in volunteer could do it.
+  const [merch, setMerch] = React.useState(door.link?.can_merch ?? false);
   const [link, setLink] = React.useState<GateLink | null>(null);
   const [png, setPng] = React.useState<string | null>(null);
   const make = () =>
     issue.mutate(
-      { doorId: door.id, can_walkup: walkup },
+      { doorId: door.id, can_walkup: walkup, can_merch: merch },
       {
         onSuccess: (l) => {
           setLink(l);
@@ -134,6 +137,13 @@ function GateLinkBody({
             hint="Someone without a ticket can be put on the list and let in here."
           />
         </div>
+        <ChoiceCard
+          checked={merch}
+          onClick={() => setMerch(!merch)}
+          tone="admit"
+          title="Hand out swag"
+          hint="Scan a guest and tick off what they are owed: swag, food, anything on the Swag page."
+        />
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel
@@ -157,6 +167,7 @@ function GateLinkBody({
             : link.can_walkup
               ? "It may register walk-ups."
               : "It scans tickets only."}
+          {link.can_merch ? " Swag may be handed out with it." : ""}
           {link.expires_at
             ? ` It stops working ${formatDateTime(link.expires_at)}.`
             : ""}
@@ -262,7 +273,7 @@ function DoorRow({
   const link = door.link;
   const linkLine =
     link && !link.expired
-      ? ` · link …${link.prefix}${link.can_walkup ? ", walk-ups allowed" : ""}${link.expires_at ? `, until ${formatDateTime(link.expires_at)}` : ""}`
+      ? ` · link …${link.prefix}${link.can_walkup ? ", walk-ups allowed" : ""}${link.can_merch ? ", hands out swag" : ""}${link.expires_at ? `, until ${formatDateTime(link.expires_at)}` : ""}`
       : "";
 
   return (

@@ -31,7 +31,7 @@ export const doorSchema = z.object({
   active: z.boolean(),
   volunteers: z.array(z.object({ id: z.number(), name: z.string() })).default([]),
   check_ins: z.number().default(0),
-  link: z.object({ prefix: z.string(), can_walkup: z.boolean(), expires_at: z.string().nullish(), expired: z.boolean() }).nullable(),
+  link: z.object({ prefix: z.string(), can_walkup: z.boolean(), can_merch: z.boolean().catch(false), expires_at: z.string().nullish(), expired: z.boolean() }).nullable(),
   created_at: z.string().nullish(),
   /** Null for an entrance (every door from before quests); "station" or "swag_desk" for a quest door, set when it is made. */
   purpose: doorPurpose.optional(),
@@ -47,7 +47,7 @@ export const PURPOSE_META: Record<DoorPurpose, { label: string; note: string }> 
 /** An entrance: where guests are admitted (every door that is not a station or swag desk). */
 export const isEntrance = (d: Pick<Door, "purpose">) => !d.purpose;
 
-export const linkSchema = z.object({ url: z.string(), key: z.string(), door_id: z.string(), expires_at: z.string().nullish(), can_walkup: z.boolean() });
+export const linkSchema = z.object({ url: z.string(), key: z.string(), door_id: z.string(), expires_at: z.string().nullish(), can_walkup: z.boolean(), can_merch: z.boolean().catch(false) });
 export type GateLink = z.infer<typeof linkSchema>;
 
 export const teamVolunteerSchema = z.object({
